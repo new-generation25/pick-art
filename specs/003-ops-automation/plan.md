@@ -124,3 +124,9 @@ _attic/                          # R5: 루트 일회성 스크립트
   - 인박스(cb6c4e6): 탭 «인박스(COLLECTED)·공개 후보·동의 필요·사람 판단·현재 노출». 공개 후보는 골라서 «선택한 것 공개 승인»(`publish_approved_at`), 세 탭 모두 «반영 안 함»(REJECTED), 동의 필요·사람 판단은 «공개 후보로 옮기기». 휴지통에서 되돌리면 무더기가 있는 줄은 REVIEW로 간다. «장소 확인» 탭(FR-008)은 아직 없음.
   - 남은 끝 조건: ③ 무작위 20건 눈 확인 ④ 공개 후보 1건 승인 → 다음 정기 실행에서 공개 피드 표시. 인박스 화면은 브라우저로 아직 열어 보지 않음.
 - **R4·R5 목록 완료, 이동은 승인 대기** — [docs/plan/cleanup_lists_2026-11-26.md](../../docs/plan/cleanup_lists_2026-11-26.md) 끝의 «승인에 필요한 선택» 9개.
+- **R4·R5 적용 (11/26 저녁, 운영자 «추천대로 해»)** — 옮기기만 하고 지운 것은 frontend 화면·API뿐(git 기록에 남음).
+  - R4(08b740c): 수집기 39개 → `collector/_attic/`(DB를 쓰거나 지우거나 RLS를 여는 9개는 `_attic/danger/`), `main.py`의 쓰지 않는 import 2줄 삭제, 안내서 명령 경로 수정. 최상위 `.py` 16개(목록 작성 뒤 `dedupe`·`genre`·`poster_finder`가 새로 생겨 15를 넘음). `pytest` 164 통과, `import main` 확인.
+  - 환경 파일: `collector/.env.local`로 통일. `.env`에만 있던 NAVER 키 2개를 옮기고 `.env`는 `.env.bak-20261126`으로 이름만 바꿈(둘 다 git 밖). 코드 수정 없음(`geocode_venues`는 `.env.local`을 먼저 읽는다).
+  - R5(ed17506): 루트 일회성 34개 → `_attic/`(삭제 쿼리 2개는 `_attic/danger/`), 옛 안내서 7개 → `_attic/docs/`, `admin/`(Streamlit)·`testsprite_tests/` 두 곳·frontend 로그 → `_attic/`. `QA_CASE_STUDIES.md`는 남긴 `.agent/`가 가리켜서 루트에 둠.
+  - R5 frontend(57ed660): `/admin/stats`·`/admin/blacklist`·`/admin/whitelist`, API `crawlLogs`·`updatePrompt`·`crawl/kopis` 삭제, 의존성 `pg`·`react-datepicker`·`@types/react-datepicker`(frontend)·`instaloader`(루트) 제거. 남김: `/admin/ai-prompt`·`getPrompt`(인박스 사용), `/signup`, `/api/newsletter`. `next build --webpack` 통과, 관리자 화면 14개 200·지운 경로 404.
+  - 남은 끝 조건: 11/27 08:20 정기 실행의 출처별 발견 건수를 11/26 15:00 회차와 비교. README 다시 쓰기는 안 함.
