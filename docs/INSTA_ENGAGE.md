@@ -99,7 +99,11 @@
 
 **상시 동의 계정은 한 달에 한 번 찾아간다** (2026-11-25 운영자 지시): 상시 동의 계정마다 마지막 방문 뒤 30일이 지나면 프로필을 열어 새 공연·전시 소식이 있는지 본다. 있으면 다시 묻지 않고 피카 DB에 먼저 넣고 게시 후보로 쓴다. 볼 차례인 계정은 `insta_state.py standing-due`, 다녀오면 `insta_state.py standing-visited @계정 --found <새 행사 수>`. 1차 게시 에이전트가 하루 3계정까지 본다.
 
-**상시 동의** (2026-11-24): 위 문안에 「네」 등 허락하면 그 계정은 **상시 동의**다. dm.json 그 줄에 `"standing": true`를 넣는다(`insta_state.py update dm ... --set '{"status":"yes","standing":true}'`). 상시 동의 계정의 새 공연·전시 게시물은 다시 묻지 않고 바로 인스타에 올리고 피카 앱 DB에 넣는다(`insta_state.py standing`으로 목록을 본다). **이미 허락한 계정도 상시 동의로 본다** (2026-11-24 운영자 지시): 옛 문안(이번 소식만)으로 허락한 계정에 다시 묻지 않는다. 그 18줄은 `standing: true`로 바꿔 두었다.
+**동의 3단계** (2026-11-26 운영자 결정, 11/24 「이미 허락한 계정도 상시 동의로 본다」를 대체):
+- **임시동의** (`"consent":"temporary"`, `standing: false`): 그 행사 한 건만 「네·올려 주세요」라고 답한 경우. 그 행사만 올린다. 같은 계정의 새 행사는 다시 묻는다. 11/24에 일괄로 상시 표시했던 19계정 가운데 18계정이 여기에 해당한다(앞으로의 소식을 실제로 물은 적이 없었음).
+- **실제동의** (`"consent":"ongoing"`, `standing: true`): 「앞으로의 소식도 공유해도 될지」 물어 그렇다고 답했거나, 스스로 「언제든 올려도 된다」고 답한 경우. 새 공연·전시는 다시 묻지 않고 피카 DB에 넣고 게시한다(`insta_state.py standing`). 2026-11-26 현재 @intermissionbusan 1곳.
+- **정식 협약** (`"consent":"agreement"`): picka.news 단체·공간 안내(/partners)의 서비스 설명과 동의 페이지(정보 제공 동의서, docs/partner/동의서_초안.md)로 동의한 경우. **앞으로 새로 받는 동의는 이 방식으로 모은다.** 인스타 허락 댓글·DM에는 동의 페이지 주소를 함께 안내한다(동의 페이지는 앱 개선 세션에서 만드는 중).
+- 기록: dm.json 줄마다 `consent`, `consent_note`. 11/26 바꾸기 전 원본은 `docs/insta/backup_2026-11-26/dm_before_consent_tiers.json`.
 
 기록: `docs/insta/dm.json`에 `{"date","channel":"comment|dm","account","name","post_url","event","text","status":"sent|yes|no|none|posted","reply","standing"?,"standing_asked"?}`. 일반 댓글과 따로 이 파일에 적는다(`engaged.json`에는 적지 않는다).
 
