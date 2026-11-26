@@ -133,7 +133,7 @@ def main():
         shots = []
         for block, scr in phones:
             kind = scr.split("-", 1)[1]
-            label = {"home": "홈 피드", "map": "«지도» 버튼을 누른 화면", "detail": "행사 상세 (어린이 서커스 쇼)"}.get(kind, kind)
+            label = {"home": "홈 피드", "map": "«지도» 버튼을 누른 화면", "detail": "행사 상세 (어린이 서커스 쇼)", "venue": "공간 페이지 (김해서부문화센터 · 협약 배지는 표시 예시)", "me": "내 정보 (이름·찜은 예시)"}.get(kind, kind)
             notes = "".join(f"<li>{html.escape(n)}</li>" for n in meta.get("notes", {}).get(kind, []))
             c = chk.get(scr, "")
             block = re.sub(r'src="img/([^"]+)"', lambda m: f'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="{m.group(1)}"', block.strip())
@@ -147,9 +147,9 @@ def main():
 
     toc = "".join(f'<a href="#{k}">{k[1:]} {html.escape(m.get("name", k))}</a>' for k, m, *_ in frags)
     body = f"""<div class="pg"><div class="pg-in">
-<p class="pg-meta">pica · 2026.11.26 · 화면 시안 4차 (코드 반영 전, 확인용)</p>
-<h1 class="pg-h1">피카 화면 시안 — 3번 색 · 1번 짜임 · 지도 버튼</h1>
-<p class="pg-lead">3차 3안에서 운영자가 고른 대로 합쳤습니다. 색은 03(종이색·짙은 초록·명조 제목), 짜임은 01(맨 위 로고·찾기·내 정보 한 줄, 칩 한 줄, 좌우 선반, 맨 위에 포스터를 세운 상세), 지도는 01의 아래 «지도» 버튼 하나만 남기고, 누르면 지도가 아래에서 올라오는 화면을 새로 그렸습니다. 목록 맨 아래 지도 칸과 늘 떠 있는 지도는 뺐습니다. 화면은 필터 «이번 주 + 김해»를 켠 상태이고, 틀 안에서 넘겨 볼 수 있습니다.</p>
+<p class="pg-meta">pica · 2026.11.26 · 화면 시안 확정본 (운영자 11/26 확정, 코드 반영 전)</p>
+<h1 class="pg-h1">피카 화면 확정 시안 — 종이색 · 선반 · 지도 버튼</h1>
+<p class="pg-lead">3차 3안에서 운영자가 고른 대로 합쳤습니다. 색은 03(종이색·짙은 초록·명조 제목), 짜임은 01(맨 위 로고·찾기·내 정보 한 줄, 칩 한 줄, 좌우 선반, 맨 위에 포스터를 세운 상세), 지도는 01의 아래 «지도» 버튼 하나만 남기고, 누르면 지도가 아래에서 올라오는 화면을 그렸습니다. 운영자가 이 시안을 확정했고(11/26), 공간 페이지(협약 공간 배지, 기관·단체 아이콘)와 내 정보 화면을 같은 디자인으로 더했습니다. 화면은 필터 «이번 주 + 김해»를 켠 상태이고, 틀 안에서 넘겨 볼 수 있습니다.</p>
 <div class="pg-rules">
 <div><b>지킨 것</b>필터는 위에 붙는 한 줄 · 첫 화면에 행사 3건 이상 · 카드에 시각·관람료·«피카가 본 이유» · 상세 첫 화면에 제목·기간·장소 · «원본 안내 페이지 열기» 아래 고정 · 가로 넘침 없음</div>
 <div><b>바꾸지 않은 원칙</b>확인한 정보만(김해 오늘 6건·이번 주 11건·장소 좌표 모두 11/26 picka.news 공개 데이터) · 포스터는 원본 그대로 · 포스터 없는 행사는 글자 포스터 · AI 그림·이모지 없음 · 큰 기관 행사라고 카드를 키우지 않음</div>
@@ -161,11 +161,22 @@ def main():
 <figure><img src="{ref_imgs['e01-detail.png']}" alt="3차 01 상세"><figcaption>상세 짜임: 3차 01</figcaption></figure><figure><img src="{now_imgs['design_now_home_top.jpg']}" alt="지금 사이트 홈"><figcaption>지금 사이트 홈 (11/26)</figcaption></figure>
 <figure><img src="{now_imgs['design_now_detail_top.jpg']}" alt="지금 사이트 상세"><figcaption>지금 사이트 상세 (11/26)</figcaption></figure></div>
 {''.join(sec_html)}
-<section class="pg-pick"><h2>운영자가 정할 것</h2><ol>
-<li><b>이 시안으로 확정할지.</b> 확정하면 브랜드 가이드(색·글꼴)를 먼저 고치고, 앱 개선 세션에서 코드로 옮깁니다.</li>
-<li><b>안내 그림만 있는 행사.</b> «공연 이미지 준비 중» 그림 대신 글자 포스터로 보일지.</li>
-<li><b>다음 화면.</b> 공간 페이지, 내 정보(찜·알림) 화면을 이 시안으로 이어서 그릴지.</li>
+<section class="pg-pick"><h2>다음에 정할 것</h2><ol>
+<li><b>협약 여부를 어디에 둘지.</b> 지금 DB에는 «협약 맺은 공간·단체» 칸이 없습니다. 배지를 실제로 보이려면 공간·단체 표에 협약 여부(와 맺은 날)를 더해야 합니다.</li>
+<li><b>브랜드 가이드 고치기.</b> 확정한 색·글꼴(종이색 #F4EFE6, 짙은 초록 #2E6B4E, Gowun Batang 제목)을 가이드에 먼저 적은 뒤 코드로 옮깁니다.</li>
+<li><b>지도 불러오는 방식.</b> 아래 «지도 호출 비용»을 보고, 상세·공간 페이지의 작은 지도를 실제 지도로 할지 그림·링크로 할지.</li>
 </ol></section>
+<section class="pg-pick"><h2>지도 호출 비용 (네이버 · 카카오, 11/26 공식 요금표)</h2>
+<div style="overflow-x:auto;margin-top:14px"><table style="border-collapse:collapse;font-size:14px;min-width:640px">
+<thead><tr style="text-align:left;border-bottom:2px solid #18181B"><th style="padding:8px 12px 8px 0">항목</th><th style="padding:8px 12px">네이버 Maps (지금 사이트가 씀)</th><th style="padding:8px 12px">카카오맵 API</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid #D9D9DE"><td style="padding:8px 12px 8px 0">웹 지도 무료량</td><td style="padding:8px 12px">Dynamic Map 월 6,000,000건 (대표 계정 1개)</td><td style="padding:8px 12px">지도 Web SDK 하루 300,000건 (개발자 계정의 첫 번째 앱만)</td></tr>
+<tr style="border-bottom:1px solid #D9D9DE"><td style="padding:8px 12px 8px 0">무료량 넘으면</td><td style="padding:8px 12px">건당 0.1원 (사용한 만큼 월 청구)</td><td style="padding:8px 12px">건당 0.1원 (비즈월렛 연결·유료 설정을 안 했으면 호출이 막힘)</td></tr>
+<tr style="border-bottom:1px solid #D9D9DE"><td style="padding:8px 12px 8px 0">정적 지도(그림)</td><td style="padding:8px 12px">Static Map 월 3,000,000건 무료, 넘으면 건당 2원</td><td style="padding:8px 12px">정적 지도 하루 1,000건 무료, 넘으면 건당 2원</td></tr>
+<tr><td style="padding:8px 12px 8px 0">옮길 때 드는 일</td><td style="padding:8px 12px">없음 (내 주변 지도·길찾기가 이미 네이버)</td><td style="padding:8px 12px">지도 코드·키·길찾기 링크를 새로</td></tr>
+</tbody></table></div>
+<p class="pg-foot" style="margin-top:12px">출처: ncloud.com Maps 요금·FAQ, developers.kakao.com 쿼터·카카오맵 공통 안내 (2026-11-26 확인). 두 곳 모두 «1건»이 지도 한 번 띄우기인지 타일 단위인지는 요금 페이지에 적혀 있지 않습니다. 실제 사용량은 각 콘솔에서 확인합니다.</p>
+</section>
 <p class="pg-foot">행사 정보·장소 좌표: picka.news 공개 데이터(2026-11-26 조회) · 포스터는 각 주최 측과 공연예술통합전산망(KOPIS) 원본(축소본) · 지도는 시안용 도식(실제 길·동네 이름 없음, 핀 위치는 위도·경도 비례) · 글꼴: Pretendard · Gowun Batang · Space Grotesk (모두 OFL)</p>
 </div></div>"""
 
@@ -178,7 +189,7 @@ def main():
               "var q=new URLSearchParams(location.search).get('only');if(!q)return;var el=document.querySelector('[data-screen=\"'+q+'\"]');if(!el)return;"
               "document.body.classList.add('only');document.querySelector('.pg').style.display='none';document.body.prepend(el);})();</script>")
     style = "<style>\n" + fonts + "\n" + shell + "\n" + "\n".join(css_all) + "\n</style>"
-    title = "<title>피카 화면 시안 4차</title>"
+    title = "<title>피카 화면 확정 시안</title>"
     (ROOT / "mockups_v4.html").write_text(
         f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{title}{style}</head>'
         f'<body style="margin:0">{body}{script}</body></html>', encoding="utf-8")
