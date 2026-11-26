@@ -5,11 +5,9 @@ import atexit
 import asyncio
 from dotenv import load_dotenv
 from database import Database
-from insta_scraper import InstaScraper
 from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
 from naver_blog_scraper import scrape_blog
-from fb_scraper_service import FacebookScraper
 from notifier import TelegramNotifier
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler

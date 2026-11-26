@@ -76,7 +76,7 @@ python -u main.py
 
 ```bash
 cd collector
-python watch_logs.py
+PYTHONPATH=. python _attic/watch_logs.py
 ```
 
 **출력 예시:**
@@ -105,7 +105,7 @@ python watch_logs.py
 
 ```bash
 cd collector
-python verify_crawl.py
+PYTHONPATH=. python _attic/verify_crawl.py
 ```
 
 ## 로그 레벨 이해하기
@@ -176,13 +176,13 @@ python verify_crawl.py
 
 2. **Whitelist 확인**
    ```bash
-   python verify_crawl.py
+   PYTHONPATH=. python _attic/verify_crawl.py
    ```
    - 1번 섹션에서 whitelist에 소스가 등록되어 있는지 확인
 
 3. **로그 확인**
    ```bash
-   python watch_logs.py
+   PYTHONPATH=. python _attic/watch_logs.py
    ```
    - 에러 메시지가 있는지 확인
 
