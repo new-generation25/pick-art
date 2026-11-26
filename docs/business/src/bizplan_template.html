@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피카 사업계획서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&display=block">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/*BASE_CSS*/
+/* ---- 사업계획서 추가 ---- */
+.big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.who { border-top: 5px solid var(--ink); padding-top: 10px; }
+.who .t { font-family: var(--display); font-size: 22px; line-height: 1.2; margin-bottom: 4px; }
+.who .q { font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+.who ul.b > li { font-size: 13px; }
+.hbar { display: grid; grid-template-columns: 54px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 3px; }
+.hbar .bg { height: 13px; background: transparent; }
+.hbar .fg { height: 100%; background: var(--slate); }
+.hbar .fg.ink { background: var(--ink); }
+.hbar .n { font-family: var(--mono); font-weight: 600; text-align: right; font-size: 11.5px; }
+.stack { display: flex; height: 30px; gap: 3px; }
+.stack div { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+.k-ink { background: var(--ink); color: var(--cream); }
+.k-slate { background: var(--slate); color: var(--cream); }
+.k-red { background: var(--red); color: #fff; }
+.k-tint { background: var(--tint); color: var(--ink); border: 1px solid var(--line); }
+.legend2 { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; margin: 6px 0 0; }
+.legend2 i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.chartcap { font-weight: 800; font-size: 13.5px; margin: 0 0 8px; }
+.shot { border: 1.5px solid var(--ink); background: #fff; display: block; width: 100%; }
+.shots { display: grid; gap: 12px; align-items: start; }
+.cap { font-size: 11.5px; color: var(--slate); margin-top: 5px; line-height: 1.45; }
+.bignum { font-family: var(--mono); font-weight: 600; font-size: 44px; line-height: 1; }
+.bignum small { font-family: var(--body); font-size: 16px; margin-left: 2px; }
+.pull { font-family: var(--display); font-size: 25px; line-height: 1.3; margin: 0; }
+.pull .r { color: var(--red); }
+table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
+.scen td.num, .scen th.num { text-align: right; font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.road .s { border-top: 5px solid var(--ink); padding: 10px 14px 0 0; }
+.road .s.hot { border-top-color: var(--red); }
+.road .s .no { font-family: var(--mono); font-weight: 600; font-size: 11px; color: var(--slate); }
+.road .s .t { font-family: var(--display); font-size: 21px; line-height: 1.25; margin: 4px 0 6px; }
+.road .s ul.b > li { font-size: 12.8px; }
+.ask { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="page cover">
+  <div class="inner">
+    <div class="meta"><span>BUSINESS PLAN</span><span>2026.11</span></div>
+    <div class="stampline"></div>
+    <h1>작은 무대도<br><span class="r">같은 무게로</span><br>보이는 지역</h1>
+    <p class="sub">공식 출처로 확인한 지역 공연·전시 기록을 관객에게는 무료 안내로, 기관에는 업무 자료로 공급하는 피카의 사업계획입니다.</p>
+  </div>
+  <div class="brand">
+    <div class="w"><span class="ko">피카</span>pica</div>
+    <small>가까운 공연·전시·축제 · 이번 주, 어디 가지?</small>
+  </div>
+  <div class="logo">
+    <img src="{{LOGO}}" alt="엽서를 문 까치가 앉은 한국 우체통 로고">
+    <span class="ov">pica</span>
+  </div>
+  <div class="bottom">
+    <div><span class="lab">DATE</span><span class="date">2026.11.</span></div>
+    <div><span class="lab">작성</span><b>피카 운영자 이권</b> · picka.news</div>
+    <div style="text-align:right"><span class="lab">연락</span><span class="mono" style="font-weight:600">pick.art.pica@gmail.com</span></div>
+  </div>
+</section>
+
+<!-- 한 장 요약 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">00 · 한 장 요약</div>
+    <h2>지역의 공연·전시를 다 모아<br>세 쪽이 같이 쓰게 합니다</h2>
+    <div class="rule"></div>
+    <p class="lead">관객은 갈 곳을 찾지 못하고, 작은 단체는 알릴 힘이 없고, 기관은 관내에서 무엇이 열리는지 다 세지 못합니다. 셋 다 같은 기록이 없어서 생기는 일입니다. 피카는 그 기록을 자동 수집과 사람 확인으로 만들고, 관객·단체에게는 무료로, 기관에는 업무 자료로 공급합니다.</p>
+
+    <div class="sum">
+      <div class="box">
+        <span class="tag">문제</span>
+        <h4>작은 무대는 어디에도 모이지 않습니다</h4>
+        <ul class="b">
+          <li>공공 집계(KOPIS)는 전산 발권 공연만 받고, 전시는 받지 않습니다.</li>
+          <li>피카 게시 703건 중 KOPIS에서 온 것은 305건(43%). 경남 시군만 보면 26%입니다.</li>
+          <li>나머지는 기관 누리집 수십 곳, 단체 인스타그램에 흩어져 있습니다.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <span class="tag">해법 · 이미 운영 중</span>
+        <h4>모으고, 규칙으로 확인하고, 공개합니다</h4>
+        <ul class="b">
+          <li>KOPIS와 기관·단체 출처 330여 곳을 매일 자동 수집합니다.</li>
+          <li>날짜·원본 링크·중복 3가지 규칙을 통과한 것만 공개합니다.</li>
+          <li>1인 운영, 운영비는 거의 0입니다(서버리스 호스팅·무료 DB).</li>
+        </ul>
+      </div>
+      <div class="box">
+        <span class="tag">돈을 내는 쪽</span>
+        <h4>관객·단체는 무료, 기관이 업무에 쓰고 냅니다</h4>
+        <ul class="b">
+          <li>시민 안내 공급 연 300만~600만 원 <span class="est">(추정)</span></li>
+          <li>지원사업 사후 점검 연 600만~1,200만 원 <span class="est">(추정)</span></li>
+          <li>관내 공연·전시 현황 보고 연 1,500만~2,500만 원 <span class="est">(추정)</span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <span class="tag">필요한 것</span>
+        <h4>1년 차 6천만 원과 첫 협력 기관 2곳</h4>
+        <ul class="b">
+          <li>대부분 사람이 하는 확인 일(검수·현장 확인)에 씁니다.</li>
+          <li>무료 시범을 받아 줄 문화재단·시군 2곳</li>
+          <li>무료 협약 단체 30곳(6개월)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stats stats4" style="margin-top:16px">
+      <div class="stat"><div class="v">703<small>건</small></div><div class="l">게시 중 행사<br>(2026-11-26)</div></div>
+      <div class="stat"><div class="v">19<small>곳</small></div><div class="l">부산과 18개 시군</div></div>
+      <div class="stat"><div class="v">334<small>곳</small></div><div class="l">단체 페이지<br>(공간 182곳)</div></div>
+      <div class="stat"><div class="v">55<small>%</small></div><div class="l">KOPIS 중심 서비스에<br>없는 행사(11-25 대조)</div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 1 문제 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">01 · 문제</div>
+    <h2>같은 기록이 없어서<br>세 쪽이 모두 손해를 봅니다</h2>
+    <div class="rule"></div>
+
+    <div class="big3">
+      <div class="who">
+        <div class="t">관객</div>
+        <div class="q">「이번 주 가까운 데 뭐 하지?」에 답이 없습니다</div>
+        <ul class="b">
+          <li>시군 누리집, 문화회관, 재단, 인스타그램을 따로 뒤져야 합니다.</li>
+          <li>작은 공연·전시는 끝난 뒤에야 알게 됩니다.</li>
+        </ul>
+      </div>
+      <div class="who">
+        <div class="t">작은 단체</div>
+        <div class="q">알릴 돈도 시간도 없습니다 <span class="est">(추정)</span></div>
+        <ul class="b">
+          <li>공연 한 편 홍보비 0~30만 원, 홍보 담당이 배우를 겸합니다.</li>
+          <li>공모는 많지만 해당 여부를 가리기 어렵고 마감 직전에야 압니다.</li>
+        </ul>
+      </div>
+      <div class="who">
+        <div class="t">기관</div>
+        <div class="q">관내에서 무엇이 열리는지 다 세지 못합니다</div>
+        <ul class="b">
+          <li>지원한 공연이 열렸는지는 단체 결과보고서로만 봅니다.</li>
+          <li>지역 간 문화격차 조사도 담당 공무원 설문에 기댑니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px"><span class="n">1-1</span>공공 집계는 전산 발권 공연만 받습니다</h3>
+    <ul class="b">
+      <li>공연법 제4조 제3항: 공연정보를 KOPIS(공연예술통합전산망)에 보내야 하지만 <b>「전산예매시스템에 의하여 발권되지 아니한 경우」는 제외</b>합니다. 네이버 폼·계좌이체·현장 판매 공연은 들어오지 않습니다.</li>
+      <li>전시는 KOPIS 대상이 아닙니다. 국가 공연예술조사도 2023년부터 티켓 매출을 KOPIS 집계로 잡습니다.</li>
+    </ul>
+
+    <h3><span class="n">1-2</span>지역으로 내려갈수록 공공 집계 밖의 행사가 많습니다</h3>
+    <p class="chartcap">피카 게시 행사 703건의 출처 (2026-11-26)</p>
+    <div class="bar-row" style="margin-bottom:10px">
+      <div class="lab">부산<small>331건</small></div>
+      <div><div class="stack"><div class="k-ink" style="width:63.1%">KOPIS 209 (63%)</div><div class="k-slate" style="width:31.1%">누리집 103</div><div class="k-tint" style="flex:1">19</div></div></div>
+    </div>
+    <div class="bar-row" style="margin-bottom:6px">
+      <div class="lab">경남 18개 시군<small>372건</small></div>
+      <div><div class="stack"><div class="k-ink" style="width:25.8%">KOPIS 96 (26%)</div><div class="k-slate" style="width:55.1%">기관·재단 누리집 205 (55%)</div><div class="k-red" style="width:15.3%">인스타 57</div><div class="k-tint" style="flex:1">14</div></div></div>
+    </div>
+    <div class="legend2" style="margin-left:146px"><span><i class="k-ink"></i>KOPIS</span><span><i class="k-slate"></i>기관·재단 누리집</span><span><i class="k-red"></i>단체·공간 인스타그램</span><span><i class="k-tint"></i>웹검색·제보</span></div>
+    <p class="small" style="margin-top:8px">경남 시군에서는 행사 넷 중 셋이 KOPIS 밖에서 옵니다. 전시 125건은 하나도 KOPIS에서 오지 않습니다.</p>
+
+    <h3><span class="n">1-3</span>KOPIS 중심 서비스와 대조하면 절반 넘게 빠져 있습니다</h3>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="lab">KOPIS 중심 민간 서비스<small>전국 대상</small></div>
+        <div><div class="track"><div class="seg s" style="width:46.7%">337건</div></div>
+        <div class="bar-note">그중 KOPIS 자료 <b>92%</b>, 전시 <b>5건</b></div></div>
+      </div>
+      <div class="bar-row" style="margin-bottom:4px">
+        <div class="lab">피카<small>722건</small></div>
+        <div><div class="track"><div class="seg s" style="width:45.3%">두 곳 모두 있음</div><div class="seg r" style="flex:1">비교 서비스에 없음 395건(55%)</div></div></div>
+      </div>
+    </div>
+    <p class="small">2026-11-25 부산·경남 진행·예정 행사 기준 대조. 1-2의 703건(11-26 게시 중)과 기준일이 다릅니다.</p>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 2 왜 지금 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">02 · 왜 지금</div>
+    <h2>예전에는 사람 몇이 붙어야 했던 일을<br>지금은 혼자 매일 할 수 있습니다</h2>
+    <div class="rule"></div>
+
+    <div class="grid2" style="gap:16px">
+      <div class="box">
+        <h4>수집 비용이 거의 0이 됐습니다</h4>
+        <ul class="b">
+          <li>출처 330여 곳을 매일 자동으로 읽고, 규칙으로 걸러 공개합니다.</li>
+          <li>2026년 10월 154건이던 공개 행사가 11월에 953건 더해졌습니다. 운영 인원은 1명 그대로입니다.</li>
+          <li>AI는 리플렛 글자 읽기처럼 정한 일에만 쓰고, 공개 판단은 규칙과 사람이 합니다.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>공공 숫자는 전산 집계 쪽으로 갑니다</h4>
+        <ul class="b">
+          <li>공연예술조사는 2023년부터 티켓 매출을 KOPIS 집계로 잡습니다.</li>
+          <li>전국 문화예술활동현황조사(문예연감)는 공연 3만 273건, 전시 1만 7,145건을 셉니다(2024년 기준). 이 조사 용역 하나가 1억 5천만 원입니다(2024 공고 기초금액).</li>
+          <li>공공이 이 기록에 돈을 쓰고 있지만, 지역의 작은 무대까지 매일 세는 곳은 없습니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px"><span class="n">2-1</span>지금 모인 기록의 모양</h3>
+    <div class="grid2" style="gap:20px">
+      <div>
+        <p class="chartcap">지역별 게시 행사 (703건)</p>
+        <div class="hbar"><span>부산</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">331</span></div>
+        <div class="hbar"><span>창원</span><div class="bg"><div class="fg" style="width:44.4%"></div></div><span class="n">147</span></div>
+        <div class="hbar"><span>김해</span><div class="bg"><div class="fg" style="width:21.5%"></div></div><span class="n">71</span></div>
+        <div class="hbar"><span>진주</span><div class="bg"><div class="fg" style="width:16%"></div></div><span class="n">53</span></div>
+        <div class="hbar"><span>통영</span><div class="bg"><div class="fg" style="width:6.9%"></div></div><span class="n">23</span></div>
+        <div class="hbar"><span>거제</span><div class="bg"><div class="fg" style="width:4.5%"></div></div><span class="n">15</span></div>
+        <div class="hbar"><span>양산</span><div class="bg"><div class="fg" style="width:3.3%"></div></div><span class="n">11</span></div>
+        <div class="hbar"><span>밀양</span><div class="bg"><div class="fg" style="width:3%"></div></div><span class="n">10</span></div>
+        <div class="hbar"><span>함안</span><div class="bg"><div class="fg" style="width:2.1%"></div></div><span class="n">7</span></div>
+        <div class="hbar"><span>거창</span><div class="bg"><div class="fg" style="width:2.1%"></div></div><span class="n">7</span></div>
+        <div class="hbar"><span>사천</span><div class="bg"><div class="fg" style="width:1.8%"></div></div><span class="n">6</span></div>
+        <div class="hbar"><span>함양</span><div class="bg"><div class="fg" style="width:1.5%"></div></div><span class="n">5</span></div>
+        <div class="hbar"><span>그 외 7곳</span><div class="bg"><div class="fg" style="width:5.1%"></div></div><span class="n">17</span></div>
+        <p class="cap">그 외: 고성 4, 남해 3, 의령 3, 산청 2, 하동 2, 창녕 2, 합천 1. 군 지역은 아직 출처가 적습니다. 현장 확인과 단체 협약이 필요한 곳입니다.</p>
+      </div>
+      <div>
+        <p class="chartcap">분야별 (703건)</p>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>공연</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">534</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>전시</span><div class="bg"><div class="fg" style="width:23.4%"></div></div><span class="n">125</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>축제·행사·체험</span><div class="bg"><div class="fg" style="width:8.2%"></div></div><span class="n">44</span></div>
+        <p class="cap">공연 534건 중 KOPIS에서 온 것은 305건(57%)입니다. 전시 125건은 모두 기관 누리집·인스타그램·제보에서 왔습니다.</p>
+
+        <p class="chartcap" style="margin-top:18px">출처 유형별 (703건)</p>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>누리집</span><div class="bg"><div class="fg" style="width:100%"></div></div><span class="n">308</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>KOPIS</span><div class="bg"><div class="fg ink" style="width:99%"></div></div><span class="n">305</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>인스타그램</span><div class="bg"><div class="fg" style="width:21.4%"></div></div><span class="n">66</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>웹검색·제보</span><div class="bg"><div class="fg" style="width:7.8%"></div></div><span class="n">24</span></div>
+        <p class="cap">누리집: 창원문화재단 104, 부산문화회관·시민회관 69, 경상남도문화예술회관 22 등 기관·재단 수십 곳.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 3 해법·제품 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">03 · 해법</div>
+    <h2>계획이 아니라<br>지금 열려 있는 서비스입니다</h2>
+    <div class="rule"></div>
+    <p class="lead" style="margin-bottom:12px"><b class="mono">picka.news</b>에서 바로 쓸 수 있고, 휴대폰 홈 화면에 앱처럼 설치됩니다. 인스타그램 <b class="mono">@picka.news</b>로 매주 소식을 냅니다.</p>
+
+    <div class="flow" style="margin-bottom:16px">
+      <div class="st"><div class="h"><span class="mono">01</span>수집</div><ul class="b"><li>KOPIS API</li><li>기관·재단 누리집, 단체 인스타그램·블로그 330여 곳</li><li>리플렛 사진 등록·제보(앱, 카카오톡 채널 준비 중)</li></ul></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="h"><span class="mono">02</span>규칙 검증</div><ul class="b"><li>날짜가 있는가</li><li>원본 링크가 열리는가</li><li>중복이 아닌가</li><li>단체 제공 정보는 운영자 확인</li></ul></div>
+      <div class="ar">→</div>
+      <div class="st"><div class="h"><span class="mono">03</span>공개</div><ul class="b"><li>날짜순 목록·지도·상세</li><li>단체·공간 페이지</li><li>캘린더 구독, 인스타그램</li><li>기관용 CSV·리포트</li></ul></div>
+    </div>
+
+    <div class="shots" style="grid-template-columns: 0.78fr 1.35fr 0.78fr">
+      <div><img class="shot" src="{{IMG_HOME}}" alt="피카 첫 화면"><div class="cap">첫 화면 — 지금 볼 수 있는 행사를 날짜별로 묶음(휴대폰)</div></div>
+      <div><img class="shot" src="{{IMG_DETAIL}}" alt="행사 상세 화면"><div class="cap">행사 상세 — 기간·시각·장소·관람료·관람 연령과 출처. 포스터는 주최 측 자료</div></div>
+      <div><img class="shot" src="{{IMG_ORG}}" alt="단체 페이지 샘플"><div class="cap">단체 페이지 샘플 — 가상의 단체로 만든 예시</div></div>
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 4 실적 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">04 · 지금까지의 실적</div>
+    <h2>한 달 반 만에<br>19개 지역 703건을 올렸습니다</h2>
+    <div class="rule"></div>
+
+    <div class="stats">
+      <div class="stat"><div class="v">1,107<small>건</small></div><div class="l">지금까지 공개한 행사<br>(10월 154 · 11월 953)</div></div>
+      <div class="stat"><div class="v">330<small>여 곳</small></div><div class="l">자동 수집 출처<br>(등록 339)</div></div>
+      <div class="stat"><div class="v">334<small>곳</small></div><div class="l">단체 페이지</div></div>
+      <div class="stat"><div class="v">182<small>곳</small></div><div class="l">공간 페이지</div></div>
+      <div class="stat"><div class="v">94<small>%</small></div><div class="l">KOPIS 공연 주최·주관<br>단체 연결</div></div>
+    </div>
+
+    <h3 style="margin-top:22px"><span class="n">4-1</span>초기 이용 — 숫자는 작고, 방향은 분명합니다</h3>
+    <div class="grid2" style="gap:18px">
+      <div>
+        <p class="chartcap">인스타그램 팔로워</p>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>11-17 시작</span><div class="bg"><div class="fg" style="width:17.9%"></div></div><span class="n">7</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>11-25</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">39</span></div>
+        <p class="cap">게시물 103개 · 최근 7일 조회 2,396 · 도달 469 · 상호작용 120 (11-25)</p>
+      </div>
+      <div>
+        <p class="chartcap">웹 (최근 7일, 11-19~11-26)</p>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>방문자</span><div class="bg"><div class="fg" style="width:37.2%"></div></div><span class="n">35</span></div>
+        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>페이지뷰</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">94</span></div>
+        <p class="cap">유입 순서: 인스타그램 > 구글 > 페이스북 · 모바일 71% · iOS 61% (Vercel Web Analytics)</p>
+      </div>
+    </div>
+    <div class="tintbox" style="margin-top:12px; font-size:13px">
+      관객 지표는 아직 시작 단계입니다. 이 계획은 관객 수로 돈을 벌지 않습니다. 관객 지표는 기관에 「알려지고 있다」는 근거로 쓰고, 매출은 기관 업무 공급에서 냅니다(6절).
+    </div>
+
+    <h3><span class="n">4-2</span>이미 만들어 둔 것</h3>
+    <ul class="b feat">
+      <li>날짜순 목록, 지역·분야 필터, 「곧 끝남」</li>
+      <li>내 주변: 거리순, 지도, 네이버 지도 길찾기</li>
+      <li>행사 상세: 원본 링크, 예매 방법, 주최·주관</li>
+      <li>단체·공간 페이지(사이트맵 등록)</li>
+      <li>즐겨찾기, 캘린더 추가·구독(장소별·단체별)</li>
+      <li>오류 신고, 행사 제보, 운영자 처리 화면</li>
+      <li>리플렛 사진 등록(운영자 확인 뒤 공개)</li>
+      <li>행사별 노출·클릭 집계(날짜별 숫자만, CSV)</li>
+      <li>단체 안내(/partners)·서비스 소개(/about)</li>
+      <li>휴대폰 홈 화면 설치(PWA)</li>
+    </ul>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 5 고객과 가치 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">05 · 누구에게 무엇을</div>
+    <h2>관객과 단체는 무료로 쓰고,<br>기관은 업무에 쓰고 값을 냅니다</h2>
+    <div class="rule"></div>
+
+    <div class="grid2" style="gap:14px">
+      <div class="box">
+        <h4>관객 — 무료</h4>
+        <ul class="b">
+          <li>내 주변 이번 주 공연·전시를 한 화면에서</li>
+          <li>장소·단체별 캘린더 구독으로 새 일정 자동 받기</li>
+          <li>원본 링크로 예매처까지 바로</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>작은 단체 — 무료 협약</h4>
+        <ul class="b">
+          <li>사진 한 장으로 등록(앱, 카카오톡 채널 준비 중), 하루 안 정정</li>
+          <li>단체 페이지와 월간 노출·클릭 정리</li>
+          <li>조건에 맞는 공모를 마감 2주 전에 알림(준비 중)</li>
+          <li>지난 공연 기록이 출처와 함께 남아 공모 신청 때 실적 정리에 씀</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">기관 — 네 가지 업무에 씁니다</h3>
+    <table class="tight">
+      <thead><tr><th style="width:21%">업무</th><th style="width:27%">지금은</th><th>피카로 바꾸면</th></tr></thead>
+      <tbody>
+        <tr><th>① 문화정책 기초 자료<br><span class="small">시군·문화재단</span></th><td>담당 공무원 설문, KOPIS 집계, 그때그때 조사 용역</td><td>읍면동·분야·공간 유형별 개최 수와 1년 내내 행사가 없던 지역을 실제 기록으로 셈 → 시행계획·문화 소외지역 판단·성과 보고</td></tr>
+        <tr><th>② 지원사업 사후 점검<br><span class="small">문화재단</span></th><td>단체 결과보고서, 담당자 개별 확인</td><td>지원 목록과 피카 기록을 매달 대조해 「열림 / 일정 바뀜 / 기록 없음」으로 나눔. 기록 없는 건만 확인하면 됨. 노출·클릭 수 첨부</td></tr>
+        <tr><th>③ 공모 안내·단체 발굴<br><span class="small">문화재단</span></th><td>누리집 공고와 설명회</td><td>꾸준히 활동하지만 지원 기록이 없는 단체 목록, 협약 단체에 맞춤 공고 알림</td></tr>
+        <tr><th>④ 시민·관광 안내<br><span class="small">시군 누리집·안내소</span></th><td>담당자가 손으로 올리거나 비워 둠 <span class="chk">[확인 필요]</span></td><td>출처가 붙은 관내 일정을 위젯·피드로 자동 공급</td></tr>
+      </tbody>
+    </table>
+    <div class="inkbox" style="margin-top:14px; font-size:13px">
+      <b>세 쪽이 서로를 키웁니다.</b> 단체가 무료로 많이 올릴수록 기관이 받는 기록이 촘촘해지고, 기관이 쓰는 기록이 많을수록 관객 화면이 풍부해지며, 관객이 늘수록 단체가 올릴 이유가 커집니다.
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 6 수익 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">06 · 수익 모델</div>
+    <h2>쓰는 업무에 따라<br>세 가지 상품으로 팝니다</h2>
+    <div class="rule"></div>
+
+    <table class="cmp">
+      <thead><tr>
+        <th class="k" style="background:var(--ink)"></th>
+        <th><span class="big">가</span><span class="s">시민 안내 공급</span></th>
+        <th><span class="big">나</span><span class="s">지원사업 사후 점검</span></th>
+        <th><span class="big">다</span><span class="s">관내 공연·전시 현황 보고</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><th class="k">쓰는 업무</th><td>④</td><td>②·③</td><td>①</td></tr>
+        <tr><th class="k">결과물</th><td>일정 위젯·피드, 월간 노출 수</td><td>월간 대조표, 기록 없는 건 확인, 연말 노출 정리, 활동 단체 목록</td><td>분기 DB(CSV), 읍면동·분야별 집계, 연 1회 현황 보고서</td></tr>
+        <tr><th class="k">금액대</th><td><span class="money">연 300만~600만 원</span> <span class="est">(추정)</span></td><td><span class="money">연 600만~1,200만 원</span> <span class="est">(추정)</span></td><td><span class="money">연 1,500만~2,500만 원</span> <span class="est">(추정)</span></td></tr>
+        <tr><th class="k">가격 근거</th><td>사람 일이 거의 없음 → 구독료 수준</td><td>대조·확인에 드는 사람 시간. 담당자가 직접 하는 것보다 싸야 함</td><td>같은 성격 조사 용역(2025 예술위 공공지원 현황 조사 약 3천만 원)보다 낮게</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:20px"><span class="n">6-1</span>매출 시나리오 <span class="est">(가정)</span></h3>
+    <table class="tight scen">
+      <thead><tr><th>연도</th><th>가정</th><th class="num">매출</th></tr></thead>
+      <tbody>
+        <tr><th>1년 차 (2027)</th><td>지원사업으로 검수·현장 확인 체계 구축, 무료 시범 2곳, 첫 계약 1~2건(가·나)</td><td class="num">600만~1,800만</td></tr>
+        <tr><th>2년 차 (2028)</th><td>가 4곳 + 나 2곳 + 다 1곳 (중간값으로 계산)</td><td class="num">약 5,500만</td></tr>
+        <tr><th>3년 차 (2029)</th><td>2년 차 고객 유지 + 인접 지역 1곳 확장(같은 구성 절반) + 예매·결제 대행 수수료 시작</td><td class="num">8천만 이상</td></tr>
+      </tbody>
+    </table>
+    <p class="small">계산: 가 450만×4 + 나 900만×2 + 다 2,000만×1 = 5,600만 원. 모두 피카의 가정이며 계약 실적이 아닙니다.</p>
+
+    <h3><span class="n">6-2</span>나중에 붙일 것과 하지 않을 것</h3>
+    <div class="grid2" style="gap:12px">
+      <div class="box"><h4>2년 차 이후</h4><ul class="b">
+        <li><b>예매·결제 대행</b> — 계좌이체·폼으로 파는 단체에 카드·간편결제 예매와 공연 뒤 정산. PG 계약·통신판매중개업 신고 필요, 수수료 미정</li>
+        <li><b>데이터 구독</b> — 관광 사업자·기관 API, 곳당 연 300만~1천만 원 <span class="est">(추정)</span></li>
+      </ul></div>
+      <div class="box"><h4>하지 않는 것</h4><ul class="b">
+        <li>돈을 받고 목록 순서 바꾸기</li>
+        <li>홍보물 직접 제작 대행(추천 업체 목록만, 수수료 없음)</li>
+        <li>관객 유료 구독(1년 차)</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 7 경쟁 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">07 · 경쟁과 차별</div>
+    <h2>공공 데이터를 다시 보여 주는 곳은 많고,<br>빈칸을 채우는 곳은 없습니다</h2>
+    <div class="rule"></div>
+
+    <table>
+      <thead><tr><th style="width:24%">서비스</th><th style="width:30%">성격</th><th>피카와 다른 점</th></tr></thead>
+      <tbody>
+        <tr><th>공다방 (진주, 전국)</th><td>KOPIS·관광공사 자동 수집 + 제보</td><td>부산·경남 337건 중 KOPIS 92%, 전시 5건</td></tr>
+        <tr><th>오늘어디 (전국)</th><td>공공데이터만</td><td>등록 행사 24건</td></tr>
+        <tr><th>RichPlace (전국)</th><td>KOPIS 공연 지도</td><td>공연만</td></tr>
+        <tr><th>부산문화포털 다봄</th><td>부산시 공식</td><td>부산만, 행정 메뉴와 섞여 있음</td></tr>
+        <tr><th>아트맵 (전국)</th><td>미술 전시 앱</td><td>전시만</td></tr>
+        <tr><th>팝업in부산 (인스타그램)</th><td>팝업·전시, 팔로워 1만</td><td>팝업 중심, 출처 확인·날짜순 탐색 없음</td></tr>
+        <tr><th>해외: Tokyo Art Beat, Time Out</th><td>편집 선별, 출처 표기, 캘린더 구독</td><td>피카가 가져온 장치: 「곧 끝남」, 캘린더 구독, 출처 표기</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:6px">2026-11-25~26 피카 조사. 각 서비스의 공개 화면 기준입니다.</p>
+
+    <h3 style="margin-top:22px"><span class="n">7-1</span>따라오기 어려운 이유</h3>
+    <div class="grid3">
+      <div class="box"><h4>출처 330곳의 수집 설정</h4><p style="font-size:12.8px;margin:0">기관마다 다른 누리집 구조를 하나씩 맞춘 설정입니다. 시간이 쌓인 자산이고, 다른 지역에 옮겨 쓸 수 있습니다.</p></div>
+      <div class="box"><h4>단체 협약</h4><p style="font-size:12.8px;margin:0">단체가 직접 보내는 일정·리플렛은 공개 데이터에 없습니다. 먼저 협약한 쪽에 모입니다.</p></div>
+      <div class="box"><h4>공정한 목록</h4><p style="font-size:12.8px;margin:0">돈을 받고 순서를 바꾸지 않습니다. 기관이 믿고 쓸 수 있는 이유이고, 광고형 서비스가 따라 할 수 없는 선택입니다.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 8 로드맵 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">08 · 성장 계획</div>
+    <h2>한 지역을 촘촘히 만든 뒤,<br>같은 틀을 옆 지역에 옮깁니다</h2>
+    <div class="rule"></div>
+
+    <div class="road">
+      <div class="s hot">
+        <div class="no">2026.12 – 2027.3</div>
+        <div class="t">기관 시범</div>
+        <ul class="b">
+          <li>단체 페이지 안내·동의서 발송</li>
+          <li>문화재단·시군 대면, 무료 시범 2곳(지난해 지원 목록 대조 1회 + 위젯 3개월)</li>
+          <li>협약 단체와 시범 결과를 실적으로 정리해 지원사업 신청</li>
+        </ul>
+      </div>
+      <div class="s">
+        <div class="no">2027</div>
+        <div class="t">사람 확인 체계</div>
+        <ul class="b">
+          <li>검수·현장 확인 매니저 1명, 파트타임 1명</li>
+          <li>협약 단체 30곳, 군 지역 현장 확인</li>
+          <li>첫 계약(가·나), 맞춤 공모 알림, 카카오톡 채널 등록</li>
+          <li>연말 「관내 공연·전시 현황 보고서」 첫 판</li>
+        </ul>
+      </div>
+      <div class="s">
+        <div class="no">2028 –</div>
+        <div class="t">옆 지역으로</div>
+        <ul class="b">
+          <li>수집 설정 이식 + 현장 파트너 1명</li>
+          <li>지역당 비용 연 1천만~1,500만 원 <span class="est">(추정)</span></li>
+          <li>지역 재단 계약 1건이면 손익분기 <span class="est">(추정)</span></li>
+          <li>예매·결제 대행 시범</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px"><span class="n">8-1</span>성과 지표</h3>
+    <table class="tight">
+      <thead><tr><th style="width:22%">지표</th><th>정의</th><th style="width:26%">1년 차 목표 <span class="est">(안)</span></th></tr></thead>
+      <tbody>
+        <tr><th>공공 집계 밖 행사</th><td>KOPIS에 없는 행사 공개 건수</td><td>월 150건 이상</td></tr>
+        <tr><th>정확도</th><td>원본 링크 작동률, 오류 신고 처리 시간</td><td>95% 이상, 48시간 안</td></tr>
+        <tr><th>협약 단체</th><td>동의서 체결 단체 수, 월 1건 이상 등록 유지율</td><td>30곳, 유지율 50%</td></tr>
+        <tr><th>기관 계약</th><td>가·나·다 계약 수</td><td>시범 2곳, 계약 1~2건</td></tr>
+        <tr><th>관객</th><td>월 방문자(Vercel Web Analytics)</td><td>월 3,000명</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 9 원칙·위험 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">09 · 원칙과 위험</div>
+    <h2>기관이 믿고 쓰려면<br>지켜야 할 것이 있습니다</h2>
+    <div class="rule"></div>
+
+    <ol class="prin">
+      <li><div><b>확인한 정보만 공개합니다.</b> 공식 출처로 확인한 것만 싣고, 단체 제공 정보는 운영자가 확인한 뒤 「단체 제공」으로 표시합니다.</div></li>
+      <li><div><b>작은 무대를 같은 무게로 다룹니다.</b> 홍보비가 없는 단체의 공연도 큰 기관 행사와 같은 카드, 같은 크기입니다.</div></li>
+      <li><div><b>보안과 개인정보를 지킵니다.</b> 방문은 날짜별 숫자만 남기고, 개인 휴대전화는 공개하지 않습니다.</div></li>
+      <li><div><b>AI는 정한 범위에서만 씁니다.</b> 공개 판단은 규칙과 사람이 합니다.</div></li>
+      <li><div><b>데이터는 단체와 발주처의 것입니다.</b> 단체가 요청하면 7일 안에 지우고, 발주처는 CSV와 수집 규칙 문서를 돌려받습니다.</div></li>
+    </ol>
+
+    <h3 style="margin-top:22px">주요 위험과 대응</h3>
+    <table class="tight">
+      <thead><tr><th style="width:20%">위험</th><th style="width:34%">내용</th><th>대응</th></tr></thead>
+      <tbody>
+        <tr><th>정보 오류</th><td>날짜·장소가 바뀌었는데 늦게 반영</td><td>원본 링크 매일 점검, 오류 신고 24~48시간 처리, 공연 전 확인 전화</td></tr>
+        <tr><th>수집처 변경</th><td>누리집 구조가 바뀌어 수집 중단</td><td>출처별 결과 0건이면 「구조 의심」 자동 경고</td></tr>
+        <tr><th>단체 참여 저조</th><td>협약·등록이 늘지 않음</td><td>이미 만든 단체 페이지를 먼저 보여 주고 동의서 한 장만 받음</td></tr>
+        <tr><th>1인 운영</th><td>운영자 공백 시 서비스 정지</td><td>운영 문서·자동화, 매니저 채용, 수집 규칙 문서화</td></tr>
+        <tr><th>공공 계약 공정성</th><td>발주 기관 행사 우대 요구</td><td>일반 목록 정렬은 발주와 분리, 위탁 사실 화면 공개</td></tr>
+        <tr><th>이미지 권리</th><td>포스터·사진 사용</td><td>주최 측 공식 자료만, 출처 표기, 요청 시 즉시 내림</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 10 팀과 요청 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">10 · 팀과 필요한 것</div>
+    <h2>현장을 아는 기획자가<br>직접 만들고 운영합니다</h2>
+    <div class="rule"></div>
+
+    <div class="grid2" style="gap:16px">
+      <div class="box">
+        <h4>대표 이권</h4>
+        <ul class="b">
+          <li>문화예술 기획·공연제작 9년 — 지역 극단·공연장·작가 네트워크, 작은 무대의 홍보·정산을 당사자로 앎</li>
+          <li>지역관광추진조직(DMO) 사업단 총괄 PM 2년 4개월 — 지자체·문화재단·상인과 협업</li>
+          <li>피카 수집 구조·검증 규칙·웹 서비스를 직접 설계·개발·운영</li>
+          <li><span class="fill">[운영자 기입: 학력·대표 수행 실적]</span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>채용 계획 (2027)</h4>
+        <ul class="b">
+          <li>검수·현장 확인 매니저 1명 — 정정·취소 확인, 오류 신고 처리, 단체 방문·협약</li>
+          <li>데이터 검수 파트타임 1명 — 수집 결과 대조, 공간 정보 정리</li>
+          <li>운영 문서(검수 기준·협약 절차·리포트 양식)로 새 인력이 바로 이어받음</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">필요한 것</h3>
+    <div class="ask">
+      <div>
+        <p class="chartcap">1년 차 자금 6천만 원의 쓰임 <span class="est">(안)</span></p>
+        <div class="hbar" style="grid-template-columns:110px 1fr 54px"><span>검수·현장 인건비</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">3,900만</span></div>
+        <div class="hbar" style="grid-template-columns:110px 1fr 54px"><span>리포트·API 외주</span><div class="bg"><div class="fg" style="width:25.6%"></div></div><span class="n">1,000만</span></div>
+        <div class="hbar" style="grid-template-columns:110px 1fr 54px"><span>법무·서버 등</span><div class="bg"><div class="fg" style="width:12.8%"></div></div><span class="n">500만</span></div>
+        <div class="hbar" style="grid-template-columns:110px 1fr 54px"><span>단체 안내·설명회</span><div class="bg"><div class="fg" style="width:10.3%"></div></div><span class="n">400만</span></div>
+        <div class="hbar" style="grid-template-columns:110px 1fr 54px"><span>현장 방문 여비</span><div class="bg"><div class="fg" style="width:5.1%"></div></div><span class="n">200만</span></div>
+        <p class="cap">65%가 사람이 하는 확인 일입니다. 자동화로 줄일 수 없는 부분에만 돈을 씁니다.</p>
+      </div>
+      <div class="inkbox" style="font-size:13.4px">
+        <b>함께해 주셨으면 하는 것</b>
+        <ul class="b" style="margin-top:8px">
+          <li style="color:var(--cream)">문화재단·시군: 지난해 지원 목록으로 하는 무료 시범 1회</li>
+          <li style="color:var(--cream)">작은 단체·공간: 동의서 한 장과 다음 공연 리플렛</li>
+          <li style="color:var(--cream)">지원 기관: 1년 차 사람 확인 체계를 세울 자금</li>
+        </ul>
+        <p style="margin:10px 0 0">연락 <span class="mono">pick.art.pica@gmail.com</span> · <span class="mono">picka.news</span></p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">사업자 형태·등록번호 <span class="fill">[운영자 기입]</span></p>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<!-- 부록 출처 -->
+<section class="page">
+  <div class="body">
+    <div class="kicker">부록</div>
+    <h2>숫자의 출처</h2>
+    <div class="rule"></div>
+    <ol class="src">
+      <li><b>피카 행사 집계(2026-11-26)</b> — 피카 DB 조회. 게시 상태이면서 종료일이 11-26 이후인 703건. 지역·분야·출처 유형은 DB 값 그대로. 출처 유형은 KOPIS / 인스타그램 / 웹검색 / 그 외 기관·재단 누리집으로 묶음. 공개 누적 1,107건은 게시 상태 전체.</li>
+      <li><b>단체·공간 수</b> — 피카 DB orgs 334, venues 182 (2026-11-26). 사이트맵 기준으로는 333·163(11-26 문서)으로 집계 시점·기준이 다릅니다.</li>
+      <li><b>KOPIS 중심 서비스 대조(2026-11-25)</b> — 부산·경남 진행·예정 행사. 공개 목록과 피카 목록을 피카가 대조.</li>
+      <li><b>공연법 제4조 제3항, KOPIS 안내</b> — 전산 발권 예외. <span class="u">https://kopis.or.kr/mob/cs/csInfo.do</span></li>
+      <li><b>공연예술조사 조사 방법 변경</b> — 예술경영지원센터 「2023 공연예술조사 주요결과 요약」.</li>
+      <li><b>문화예술활동현황조사(문예연감)</b> — 국가승인통계, 전수조사. 2024년 기준 공연 30,273건·전시 17,145건(2025-12 발표 보도). 2024 용역(2023년 기준 조사·2024 문예연감 발간) 기초금액 1억 5천만 원(문체부 입찰 공고).</li>
+      <li><b>지역문화실태조사</b> — 지역문화진흥법 제11조, 문체부 보도자료(기초자치단체 담당 공무원 설문).</li>
+      <li><b>비교 용역 금액</b> — 2025 시각·다원예술분야 공공지원 현황 조사 연구(한국문화예술위원회) 기초금액 30,126,661원.</li>
+      <li><b>이용 지표</b> — Vercel Web Analytics(11-19~11-26), 인스타그램 인사이트(11-25).</li>
+      <li><b>금액·시나리오</b> — 피카 내부 추정·가정(2026-11). 확정 견적이나 계약 실적이 아닙니다.</li>
+      <li><b>작은 단체의 사정</b> — 피카가 정리한 추정이며 실태 조사 결과가 아닙니다.</li>
+    </ol>
+    <div class="tintbox" style="margin-top:14px; font-size:12px">
+      <b>표기 약속</b> · <span class="est">(추정)</span> <span class="est">(가정)</span> <span class="est">(안)</span> 피카가 계산하거나 정한 값 · <span class="chk">[확인 필요]</span> 다시 확인할 내용 · <span class="fill">[운영자 기입]</span> 제출 전에 채울 칸
+    </div>
+  </div>
+  <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
+</section>
+
+<script>
+(function () {
+  var pages = document.querySelectorAll('.page');
+  var tot = String(pages.length).padStart(2, '0');
+  document.querySelectorAll('.tot').forEach(function (el) { el.textContent = tot; });
+})();
+</script>
+</body>
+</html>
