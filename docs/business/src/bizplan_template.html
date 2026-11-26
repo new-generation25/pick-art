@@ -45,6 +45,8 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
 .road .s .no { font-family: var(--mono); font-weight: 600; font-size: 11px; color: var(--slate); }
 .road .s .t { font-family: var(--display); font-size: 21px; line-height: 1.25; margin: 4px 0 6px; }
 .road .s ul.b > li { font-size: 12.8px; }
+.hbar.rb { grid-template-columns: 62px 1fr 30px; margin-bottom: 1px; font-size: 11.5px; }
+.hbar.rb .bg { height: 11px; }
 .ask { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
 </style>
 </head>
@@ -87,7 +89,7 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
         <h4>작은 무대는 어디에도 모이지 않습니다</h4>
         <ul class="b">
           <li>공공 집계(KOPIS)는 전산 발권 공연만 받고, 전시는 받지 않습니다.</li>
-          <li>피카 게시 703건 중 KOPIS에서 온 것은 305건(43%). 경남 시군만 보면 26%입니다.</li>
+          <li>피카 게시 703건 중 KOPIS에서 온 것은 부산 63%, 경남 26%입니다.</li>
           <li>나머지는 기관 누리집 수십 곳, 단체 인스타그램에 흩어져 있습니다.</li>
         </ul>
       </div>
@@ -122,7 +124,7 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
 
     <div class="stats stats4" style="margin-top:16px">
       <div class="stat"><div class="v">703<small>건</small></div><div class="l">게시 중 행사<br>(2026-11-26)</div></div>
-      <div class="stat"><div class="v">19<small>곳</small></div><div class="l">부산과 18개 시군</div></div>
+      <div class="stat"><div class="v">32<small>곳</small></div><div class="l">행사가 있는 기초 지역<br>(부산 14개 구·군 · 경남 18개 시군)</div></div>
       <div class="stat"><div class="v">334<small>곳</small></div><div class="l">단체 페이지<br>(공간 182곳)</div></div>
       <div class="stat"><div class="v">55<small>%</small></div><div class="l">KOPIS 중심 서비스에<br>없는 행사(11-25 대조)</div></div>
     </div>
@@ -173,15 +175,15 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
     <h3><span class="n">1-2</span>지역으로 내려갈수록 공공 집계 밖의 행사가 많습니다</h3>
     <p class="chartcap">피카 게시 행사 703건의 출처 (2026-11-26)</p>
     <div class="bar-row" style="margin-bottom:10px">
-      <div class="lab">부산<small>331건</small></div>
+      <div class="lab">부산<small>331건 · 14개 구·군</small></div>
       <div><div class="stack"><div class="k-ink" style="width:63.1%">KOPIS 209 (63%)</div><div class="k-slate" style="width:31.1%">누리집 103</div><div class="k-tint" style="flex:1">19</div></div></div>
     </div>
     <div class="bar-row" style="margin-bottom:6px">
-      <div class="lab">경남 18개 시군<small>372건</small></div>
+      <div class="lab">경남<small>372건 · 18개 시군</small></div>
       <div><div class="stack"><div class="k-ink" style="width:25.8%">KOPIS 96 (26%)</div><div class="k-slate" style="width:55.1%">기관·재단 누리집 205 (55%)</div><div class="k-red" style="width:15.3%">인스타 57</div><div class="k-tint" style="flex:1">14</div></div></div>
     </div>
     <div class="legend2" style="margin-left:146px"><span><i class="k-ink"></i>KOPIS</span><span><i class="k-slate"></i>기관·재단 누리집</span><span><i class="k-red"></i>단체·공간 인스타그램</span><span><i class="k-tint"></i>웹검색·제보</span></div>
-    <p class="small" style="margin-top:8px">경남 시군에서는 행사 넷 중 셋이 KOPIS 밖에서 옵니다. 전시 125건은 하나도 KOPIS에서 오지 않습니다.</p>
+    <p class="small" style="margin-top:8px">경남에서는 행사 넷 중 셋이 KOPIS 밖에서 옵니다. 전시 125건은 하나도 KOPIS에서 오지 않습니다.</p>
 
     <h3><span class="n">1-3</span>KOPIS 중심 서비스와 대조하면 절반 넘게 빠져 있습니다</h3>
     <div class="bars">
@@ -226,40 +228,54 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
       </div>
     </div>
 
-    <h3 style="margin-top:24px"><span class="n">2-1</span>지금 모인 기록의 모양</h3>
-    <div class="grid2" style="gap:20px">
+    <h3 style="margin-top:20px"><span class="n">2-1</span>지금 모인 기록의 모양 — 지역별 (703건)</h3>
+    <div class="grid2" style="gap:22px">
       <div>
-        <p class="chartcap">지역별 게시 행사 (703건)</p>
-        <div class="hbar"><span>부산</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">331</span></div>
-        <div class="hbar"><span>창원</span><div class="bg"><div class="fg" style="width:44.4%"></div></div><span class="n">147</span></div>
-        <div class="hbar"><span>김해</span><div class="bg"><div class="fg" style="width:21.5%"></div></div><span class="n">71</span></div>
-        <div class="hbar"><span>진주</span><div class="bg"><div class="fg" style="width:16%"></div></div><span class="n">53</span></div>
-        <div class="hbar"><span>통영</span><div class="bg"><div class="fg" style="width:6.9%"></div></div><span class="n">23</span></div>
-        <div class="hbar"><span>거제</span><div class="bg"><div class="fg" style="width:4.5%"></div></div><span class="n">15</span></div>
-        <div class="hbar"><span>양산</span><div class="bg"><div class="fg" style="width:3.3%"></div></div><span class="n">11</span></div>
-        <div class="hbar"><span>밀양</span><div class="bg"><div class="fg" style="width:3%"></div></div><span class="n">10</span></div>
-        <div class="hbar"><span>함안</span><div class="bg"><div class="fg" style="width:2.1%"></div></div><span class="n">7</span></div>
-        <div class="hbar"><span>거창</span><div class="bg"><div class="fg" style="width:2.1%"></div></div><span class="n">7</span></div>
-        <div class="hbar"><span>사천</span><div class="bg"><div class="fg" style="width:1.8%"></div></div><span class="n">6</span></div>
-        <div class="hbar"><span>함양</span><div class="bg"><div class="fg" style="width:1.5%"></div></div><span class="n">5</span></div>
-        <div class="hbar"><span>그 외 7곳</span><div class="bg"><div class="fg" style="width:5.1%"></div></div><span class="n">17</span></div>
-        <p class="cap">그 외: 고성 4, 남해 3, 의령 3, 산청 2, 하동 2, 창녕 2, 합천 1. 군 지역은 아직 출처가 적습니다. 현장 확인과 단체 협약이 필요한 곳입니다.</p>
+        <p class="chartcap">부산 331건 · 16개 구·군 중 14곳</p>
+        <div class="hbar rb"><span>남구</span><div class="bg"><div class="fg ink" style="width:46.9%"></div></div><span class="n">69</span></div>
+        <div class="hbar rb"><span>해운대구</span><div class="bg"><div class="fg" style="width:45.6%"></div></div><span class="n">67</span></div>
+        <div class="hbar rb"><span>동구</span><div class="bg"><div class="fg" style="width:34.0%"></div></div><span class="n">50</span></div>
+        <div class="hbar rb"><span>부산진구</span><div class="bg"><div class="fg" style="width:22.4%"></div></div><span class="n">33</span></div>
+        <div class="hbar rb"><span>수영구</span><div class="bg"><div class="fg" style="width:16.3%"></div></div><span class="n">24</span></div>
+        <div class="hbar rb"><span>강서구</span><div class="bg"><div class="fg" style="width:9.5%"></div></div><span class="n">14</span></div>
+        <div class="hbar rb"><span>금정구</span><div class="bg"><div class="fg" style="width:8.8%"></div></div><span class="n">13</span></div>
+        <div class="hbar rb"><span>기장군</span><div class="bg"><div class="fg" style="width:7.5%"></div></div><span class="n">11</span></div>
+        <div class="hbar rb"><span>영도구</span><div class="bg"><div class="fg" style="width:6.8%"></div></div><span class="n">10</span></div>
+        <div class="hbar rb"><span>중구</span><div class="bg"><div class="fg" style="width:6.8%"></div></div><span class="n">10</span></div>
+        <div class="hbar rb"><span>동래구</span><div class="bg"><div class="fg" style="width:6.1%"></div></div><span class="n">9</span></div>
+        <div class="hbar rb"><span>사하구</span><div class="bg"><div class="fg" style="width:4.8%"></div></div><span class="n">7</span></div>
+        <div class="hbar rb"><span>북구</span><div class="bg"><div class="fg" style="width:2.0%"></div></div><span class="n">3</span></div>
+        <div class="hbar rb"><span>사상구</span><div class="bg"><div class="fg" style="width:1.4%"></div></div><span class="n">2</span></div>
+        <div class="hbar rb"><span>서구</span><div class="bg"><div class="fg" style="width:0.0%"></div></div><span class="n">0</span></div>
+        <div class="hbar rb"><span>연제구</span><div class="bg"><div class="fg" style="width:0.0%"></div></div><span class="n">0</span></div>
+        <div class="hbar rb"><span>장소 미상</span><div class="bg"><div class="fg" style="width:6.1%"></div></div><span class="n">9</span></div>
+        <p class="cap">구·군은 공연장·전시장 주소로 나눴습니다. 서구·연제구는 아직 0건입니다.</p>
       </div>
       <div>
-        <p class="chartcap">분야별 (703건)</p>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>공연</span><div class="bg"><div class="fg ink" style="width:100%"></div></div><span class="n">534</span></div>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>전시</span><div class="bg"><div class="fg" style="width:23.4%"></div></div><span class="n">125</span></div>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>축제·행사·체험</span><div class="bg"><div class="fg" style="width:8.2%"></div></div><span class="n">44</span></div>
-        <p class="cap">공연 534건 중 KOPIS에서 온 것은 305건(57%)입니다. 전시 125건은 모두 기관 누리집·인스타그램·제보에서 왔습니다.</p>
-
-        <p class="chartcap" style="margin-top:18px">출처 유형별 (703건)</p>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>누리집</span><div class="bg"><div class="fg" style="width:100%"></div></div><span class="n">308</span></div>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>KOPIS</span><div class="bg"><div class="fg ink" style="width:99%"></div></div><span class="n">305</span></div>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>인스타그램</span><div class="bg"><div class="fg" style="width:21.4%"></div></div><span class="n">66</span></div>
-        <div class="hbar" style="grid-template-columns:70px 1fr 44px"><span>웹검색·제보</span><div class="bg"><div class="fg" style="width:7.8%"></div></div><span class="n">24</span></div>
-        <p class="cap">누리집: 창원문화재단 104, 부산문화회관·시민회관 69, 경상남도문화예술회관 22 등 기관·재단 수십 곳.</p>
+        <p class="chartcap">경남 372건 · 18개 시군 모두</p>
+        <div class="hbar rb"><span>창원</span><div class="bg"><div class="fg ink" style="width:100.0%"></div></div><span class="n">147</span></div>
+        <div class="hbar rb"><span>김해</span><div class="bg"><div class="fg" style="width:48.3%"></div></div><span class="n">71</span></div>
+        <div class="hbar rb"><span>진주</span><div class="bg"><div class="fg" style="width:36.1%"></div></div><span class="n">53</span></div>
+        <div class="hbar rb"><span>통영</span><div class="bg"><div class="fg" style="width:15.6%"></div></div><span class="n">23</span></div>
+        <div class="hbar rb"><span>거제</span><div class="bg"><div class="fg" style="width:10.2%"></div></div><span class="n">15</span></div>
+        <div class="hbar rb"><span>양산</span><div class="bg"><div class="fg" style="width:7.5%"></div></div><span class="n">11</span></div>
+        <div class="hbar rb"><span>밀양</span><div class="bg"><div class="fg" style="width:6.8%"></div></div><span class="n">10</span></div>
+        <div class="hbar rb"><span>함안</span><div class="bg"><div class="fg" style="width:4.8%"></div></div><span class="n">7</span></div>
+        <div class="hbar rb"><span>거창</span><div class="bg"><div class="fg" style="width:4.8%"></div></div><span class="n">7</span></div>
+        <div class="hbar rb"><span>사천</span><div class="bg"><div class="fg" style="width:4.1%"></div></div><span class="n">6</span></div>
+        <div class="hbar rb"><span>함양</span><div class="bg"><div class="fg" style="width:3.4%"></div></div><span class="n">5</span></div>
+        <div class="hbar rb"><span>고성</span><div class="bg"><div class="fg" style="width:2.7%"></div></div><span class="n">4</span></div>
+        <div class="hbar rb"><span>남해</span><div class="bg"><div class="fg" style="width:2.0%"></div></div><span class="n">3</span></div>
+        <div class="hbar rb"><span>의령</span><div class="bg"><div class="fg" style="width:2.0%"></div></div><span class="n">3</span></div>
+        <div class="hbar rb"><span>산청</span><div class="bg"><div class="fg" style="width:1.4%"></div></div><span class="n">2</span></div>
+        <div class="hbar rb"><span>하동</span><div class="bg"><div class="fg" style="width:1.4%"></div></div><span class="n">2</span></div>
+        <div class="hbar rb"><span>창녕</span><div class="bg"><div class="fg" style="width:1.4%"></div></div><span class="n">2</span></div>
+        <div class="hbar rb"><span>합천</span><div class="bg"><div class="fg" style="width:0.7%"></div></div><span class="n">1</span></div>
+        <p class="cap">군 지역은 출처가 적어 1~7건입니다. 현장 확인과 단체 협약이 필요한 곳입니다.</p>
       </div>
     </div>
+    <p class="small" style="margin-top:4px">막대 길이는 두 쪽 모두 창원 147건을 기준으로 맞췄습니다.</p>
+
   </div>
   <div class="foot"><span class="t">피카 pica · 사업계획서</span><span><span class="pno"></span> / <span class="tot"></span></span></div>
 </section>
@@ -293,7 +309,7 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
 <section class="page">
   <div class="body">
     <div class="kicker">04 · 지금까지의 실적</div>
-    <h2>한 달 반 만에<br>19개 지역 703건을 올렸습니다</h2>
+    <h2>한 달 반 만에<br>부산·경남 32개 시군구 703건</h2>
     <div class="rule"></div>
 
     <div class="stats">
@@ -304,7 +320,21 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
       <div class="stat"><div class="v">94<small>%</small></div><div class="l">KOPIS 공연 주최·주관<br>단체 연결</div></div>
     </div>
 
-    <h3 style="margin-top:22px"><span class="n">4-1</span>초기 이용 — 숫자는 작고, 방향은 분명합니다</h3>
+    <h3 style="margin-top:20px"><span class="n">4-1</span>무엇이, 어디서 왔나 (703건)</h3>
+    <div class="grid2" style="gap:22px">
+      <div>
+        <p class="chartcap">분야별</p>
+        <div class="stack"><div class="k-ink" style="width:76%">공연 534</div><div class="k-slate" style="width:17.8%">전시 125</div><div class="k-tint" style="flex:1">44</div></div>
+        <p class="cap">공연 중 KOPIS에서 온 것 305건(57%). 전시는 모두 KOPIS 밖. 회색 칸: 축제·행사·체험</p>
+      </div>
+      <div>
+        <p class="chartcap">출처 유형별</p>
+        <div class="stack"><div class="k-slate" style="width:43.8%">누리집 308</div><div class="k-ink" style="width:43.4%">KOPIS 305</div><div class="k-red" style="width:9.4%">66</div><div class="k-tint" style="flex:1"></div></div>
+        <p class="cap">빨강: 인스타그램 66 · 회색: 웹검색·제보 24. 누리집은 창원문화재단 104, 부산문화회관·시민회관 69 등</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px"><span class="n">4-2</span>초기 이용 — 숫자는 작고, 방향은 분명합니다</h3>
     <div class="grid2" style="gap:18px">
       <div>
         <p class="chartcap">인스타그램 팔로워</p>
@@ -323,7 +353,7 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
       관객 지표는 아직 시작 단계입니다. 이 계획은 관객 수로 돈을 벌지 않습니다. 관객 지표는 기관에 「알려지고 있다」는 근거로 쓰고, 매출은 기관 업무 공급에서 냅니다(6절).
     </div>
 
-    <h3><span class="n">4-2</span>이미 만들어 둔 것</h3>
+    <h3><span class="n">4-3</span>이미 만들어 둔 것</h3>
     <ul class="b feat">
       <li>날짜순 목록, 지역·분야 필터, 「곧 끝남」</li>
       <li>내 주변: 거리순, 지도, 네이버 지도 길찾기</li>
@@ -609,7 +639,7 @@ table.tight th, table.tight td { padding: 6px 8px; font-size: 12.5px; }
     <h2>숫자의 출처</h2>
     <div class="rule"></div>
     <ol class="src">
-      <li><b>피카 행사 집계(2026-11-26)</b> — 피카 DB 조회. 게시 상태이면서 종료일이 11-26 이후인 703건. 지역·분야·출처 유형은 DB 값 그대로. 출처 유형은 KOPIS / 인스타그램 / 웹검색 / 그 외 기관·재단 누리집으로 묶음. 공개 누적 1,107건은 게시 상태 전체.</li>
+      <li><b>피카 행사 집계(2026-11-26)</b> — 피카 DB 조회. 게시 상태이면서 종료일이 11-26 이후인 703건. 분야·출처 유형은 DB 값 그대로. 지역은 부산·경남으로 나누고, 부산은 공연장·전시장 주소(공간 DB)로 구·군을 정함(주소 없는 9건은 「장소 미상」). 출처 유형은 KOPIS / 인스타그램 / 웹검색 / 그 외 기관·재단 누리집으로 묶음. 공개 누적 1,107건은 게시 상태 전체.</li>
       <li><b>단체·공간 수</b> — 피카 DB orgs 334, venues 182 (2026-11-26). 사이트맵 기준으로는 333·163(11-26 문서)으로 집계 시점·기준이 다릅니다.</li>
       <li><b>KOPIS 중심 서비스 대조(2026-11-25)</b> — 부산·경남 진행·예정 행사. 공개 목록과 피카 목록을 피카가 대조.</li>
       <li><b>공연법 제4조 제3항, KOPIS 안내</b> — 전산 발권 예외. <span class="u">https://kopis.or.kr/mob/cs/csInfo.do</span></li>
