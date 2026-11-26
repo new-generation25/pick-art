@@ -1,0 +1,34 @@
+[
+ {
+  "id": "b278a55a-53b0-4168-a07a-965093be64d9",
+  "content_before": {
+   "review_bucket": "candidate",
+   "review_reason": "standing_consent",
+   "review_note": "상시 동의 @double_stage"
+  }
+ },
+ {
+  "id": "70eee58e-bab5-427a-8785-e6052f3010e9",
+  "content_before": {
+   "review_bucket": "candidate",
+   "review_reason": "standing_consent",
+   "review_note": "상시 동의 @drunken_theater"
+  }
+ },
+ {
+  "id": "52fd7517-fcc6-443a-952b-36326f278f32",
+  "content_before": {
+   "review_bucket": "candidate",
+   "review_reason": "standing_consent",
+   "review_note": "상시 동의 @drunken_theater"
+  }
+ },
+ {
+  "id": "3a46c0f9-4f31-4143-9871-3dd7ffa355a1",
+  "content_before": {
+   "review_bucket": "candidate",
+   "review_reason": "standing_consent",
+   "review_note": "상시 동의 @drunken_theater"
+  }
+ }
+]
