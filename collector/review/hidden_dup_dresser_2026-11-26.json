@@ -1,0 +1,18 @@
+{
+ "at": "2026-11-26T15:11:26+09:00",
+ "why": "중복: 같은 공연(더 드레서 김해 12/11~12)이 KOPIS 행 415590c4로 이미 공개됨. 진주 회차와 같은 처리(누리집 행 숨김)",
+ "new_status": "HIDDEN",
+ "rows": [
+  {
+   "id": "a9d85809-67fb-4224-8e60-aeba43bcf87c",
+   "title": "연극 [더 드레서]",
+   "source": "김해문화의전당",
+   "region": "김해",
+   "venue": "김해문화의전당",
+   "event_date_start": "2026-12-11",
+   "event_date_end": "2026-12-12",
+   "status": "PUBLISHED",
+   "original_url": "https://gasc.ghct.or.kr/board/detail/show02/2001398"
+  }
+ ]
+}
