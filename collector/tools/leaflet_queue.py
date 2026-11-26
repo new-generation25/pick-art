@@ -140,6 +140,10 @@ class Store:
                .eq("id", sid).eq("image_path", path).execute())
         return bool(res.data)
 
+    def venues(self):
+        """확인된 장소 목록(이름·별칭·지역). 읽은 장소 칸을 맞춰 볼 때만 쓴다"""
+        return self.sb.table("venues").select("id,name,aliases,region").limit(2000).execute().data or []
+
 
 # ---------- 검사 ----------
 
@@ -245,6 +249,9 @@ _ABBR_DOT = re.compile(r"(?P<y>20\d{2})\s*\.\s*(?P<m>\d{1,2})\s*\.\s*(?P<d>\d{1,
                        r"\s*[~∼–\-]\s*(?P<ed>\d{1,2})(?!\d)(?!\s*\.\s*\d)(?!\s*[:시월])")
 
 
+LONG_DASH = re.compile(r"\s*[—―－–]+\s*")
+
+
 def normalize_abbrev_end(text):
     """«2027년 1월 9일~10일» → «2027년 1월 9일 ~ 1월 10일», «2027. 1. 9 ~ 10»·«2027.1.9~10(일)» → «… ~ 1. 10…».
     시작의 월을 끝날에 채울 뿐 연도는 넣지 않는다(연도는 인쇄된 것만). 줄임 표기가 아니면 그대로 돌려준다."""
@@ -267,10 +274,78 @@ def parse_dates(date_raw, multiple_events=False):
     한 장에 행사가 여럿(multiple_events)이면 날짜 목록이 첫 날짜 하루로 바뀌는 오답을 막으려고 파싱하지 않는다."""
     if not date_raw or multiple_events:
         return None, None
+    # 긴 줄표(— ― － –)로 쓴 기간은 규칙 파서가 범위로 보지 않아 끝날을 버리고 «시작일 하루»로 바꿨다
+    # (11/27 카카오 제보 읽기 검증: «2026.2.24 —2027.8.29» → 2/24 하루). 범위 기호로 바꿔 읽는다
+    date_raw = LONG_DASH.sub(" ~ ", date_raw)
     p = parse_period(normalize_abbrev_end(date_raw), None)
     if not p["parsed"] or not p["start"] or not p["end"] or p["end"] < p["start"]:
         return None, None
+    if p["start"] == p["end"]:   # «2026. 11. 27.(금) | 28.(토)» 처럼 나열한 공연일은 마지막 날까지(검증 11/27: 27일 하루로 줄었다)
+        return p["start"], list_last_day(date_raw, p["start"]) or p["end"]
     return p["start"], p["end"]
+
+
+# 나열 구분자(| , / · &) 뒤의 «28.(토)»·«12. 6(일)»·«6일» — 시각(19:30)은 구분자 뒤에 오지 않는다고 본다
+_LIST_TAIL = re.compile(r"[|,/·&]\s*(?:(?P<m>\d{1,2})\s*[.월]\s*)?(?P<d>\d{1,2})(?!\s*:)\s*[.일]?\s*(?:\([^)]{1,4}\)|\[[^\]]{1,4}\])?")
+
+
+def list_last_day(text, start_iso):
+    """시작일 하루로 읽힌 날짜 글자에 나열된 날짜가 더 있으면 그 마지막 날(ISO). 없거나 이상하면 None"""
+    from datetime import date
+    try:
+        y, m0, d0 = (int(x) for x in start_iso.split("-"))
+        start = date(y, m0, d0)
+    except Exception:
+        return None
+    last = None
+    for mt in _LIST_TAIL.finditer(text or ""):
+        m = int(mt["m"]) if mt["m"] else (last.month if last else m0)
+        try:
+            cand = date(y + (1 if m < m0 else 0), m, int(mt["d"]))
+        except ValueError:
+            continue
+        if cand > (last or start):
+            last = cand
+    if not last or (last - start).days > 62:   # 두 달 넘게 벌어지면 나열이 아닐 수 있다 → 손대지 않는다
+        return None
+    return last.isoformat()
+
+
+_VTOK = re.compile(r"[0-9A-Za-z가-힣]+")
+
+
+def _vtokens(s):
+    return [t.lower() for t in _VTOK.findall(s or "")]
+
+
+def match_venue(text, venues):
+    """읽은 장소 글자 → 확인된 장소 목록(venues)의 한 곳. 못 찾거나 여러 지역에 걸치면 None.
+    장소 이름(또는 별칭)의 낱말이 모두 읽은 글자에 들어 있어야 맞은 것으로 본다(«진주성 공북문앞 중영» ⊇ «진주성 중영»).
+    이름이 너무 짧으면(붙인 글자 4자 미만) 쓰지 않는다 — «대공연장»만 읽힌 것으로 아무 회관이나 고르지 않게.
+    포스터 글자를 바꾸지 않는다: 지역이 인쇄돼 있지 않을 때 운영자 화면에 지역을 미리 채워 줄 근거로만 쓴다(검증 11/27)."""
+    toks = set(_vtokens(text))
+    if not toks:
+        return None
+    flat = "".join(_vtokens(text))
+    best = []
+    for v in venues or []:
+        for name in [v.get("name")] + list(v.get("aliases") or []):
+            nt = _vtokens(name)
+            joined = "".join(nt)
+            if len(joined) < 4:
+                continue
+            if all(t in toks or t in flat for t in nt):
+                best.append((len(joined), v))
+                break
+    if not best:
+        return None
+    top = max(n for n, _ in best)
+    hits = [v for n, v in best if n == top]
+    regions = {v.get("region") for v in hits}
+    if len(regions) != 1 or not hits[0].get("region"):
+        return None
+    v = hits[0]
+    return {"venue_id": v.get("id"), "name": v.get("name"), "region": v.get("region")}
 
 
 def build_result(data):
@@ -369,6 +444,12 @@ def save(store, sid, result_path, cache_dir=CACHE_DIR):
     with open(result_path, encoding="utf-8") as fh:
         data = json.load(fh)
     result = build_result(data)
+    venue_text = result["venue"]["raw"] or result["venue"]["value"]
+    if venue_text:
+        try:
+            result["venue_match"] = match_venue(venue_text, store.venues())
+        except Exception:  # 장소 목록을 못 읽어도 읽은 결과는 저장한다
+            result["venue_match"] = None
     ok = store.mark_read(sid, result, now_iso())
     if ok:
         remove_cache(sid, cache_dir, also=result_path)
