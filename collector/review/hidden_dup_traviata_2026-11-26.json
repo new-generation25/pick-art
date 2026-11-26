@@ -1,0 +1,18 @@
+{
+ "at": "2026-11-26T15:19:24+09:00",
+ "why": "중복: 함안 「라 트라비아타」 11/20이 KOPIS 행 c0b953e4로 이미 공개됨(누리집 행 숨김). 인스타도 두 번 게시됐던 건",
+ "new_status": "HIDDEN",
+ "rows": [
+  {
+   "id": "ec9fcc3a-4c86-4b36-86b9-6077bee9585f",
+   "title": "오페라 라 트라비아타",
+   "source": "함안문화예술회관",
+   "region": "함안",
+   "venue": "함안문화예술회관 대공연장",
+   "event_date_start": "2026-11-20",
+   "event_date_end": "2026-11-20",
+   "status": "PUBLISHED",
+   "original_url": "https://www.haman.go.kr/02574/02587.web?amode=view&sno=4360&"
+  }
+ ]
+}
