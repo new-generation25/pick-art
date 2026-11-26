@@ -54,6 +54,25 @@ def similar(a: str, b: str) -> bool:
     return short == long_ or (len(short) >= 3 and short in long_)
 
 
+def words(title: str) -> frozenset:
+    """제목 낱말 묶음(순서 무시): [지역]·(괄호)·기호를 빼고 띄어쓰기로 가른다.
+    2026-11-26 「제82회 부산시립교향악단 기획음악회: 청소년 협주곡의 밤 [부산]」(KOPIS) vs
+    「부산시립교향악단 기획음악회 제82회 청소년 협주곡의 밤」(부산문화회관) — 낱말 순서만 달라 similar 로 못 잡았다"""
+    t = _strip_region_brackets(title)
+    t = re.sub(r"\([^)]*\)", " ", t).lower()
+    t = re.sub(r"(?<!\d)20\d\d(?!\d)", " ", t)
+    return frozenset(w for w in (re.sub(r"[^0-9a-z가-힣]", "", x) for x in t.split()) if w)
+
+
+def same_url(a: str, b: str) -> bool:
+    """원문 주소가 같은가: http/https·www·끝 / 차이는 무시한다(같은 기관 글을 KOPIS 와 기관 누리집이 함께 가리킨 경우)"""
+    def n(u):
+        u = (u or "").strip().lower()
+        u = re.sub(r"^https?://(www\.)?", "", u)
+        return u.rstrip("/")
+    return bool(n(a)) and n(a) == n(b)
+
+
 def is_bundle_and_day(a: dict, b: dict) -> bool:
     """묶음 축제와 그 안의 일자별 공연: 끝나는 날이 다르고, 한쪽 제목에 「(12.01)」 같은 날짜 꼬리가 있다"""
     if (a.get("event_date_end") or "") == (b.get("event_date_end") or ""):
@@ -69,7 +88,17 @@ def same_event(a: dict, b: dict) -> bool:
         return False
     if is_bundle_and_day(a, b):
         return False
-    return similar(loose(a.get("title")), loose(b.get("title")))
+    if similar(loose(a.get("title")), loose(b.get("title"))):
+        return True
+    # 낱말 순서만 다른 제목(낱말 3개 이상이 모두 같음)
+    wa, wb = words(a.get("title")), words(b.get("title"))
+    if len(wa) >= 3 and wa == wb:
+        return True
+    # 출처가 다른 두 행이 같은 원문 주소를 가리킴(KOPIS 와 기관 누리집). 같은 출처끼리는 보지 않는다 —
+    # 인스타·블로그 글 하나에 행사 여러 개가 실리면 주소가 같아도 다른 행사다(11/26 미리보기에서 확인)
+    if (a.get("source") or "") != (b.get("source") or ""):
+        return same_url(a.get("original_url"), b.get("original_url"))
+    return False
 
 
 def keep_rank(row: dict) -> int:
