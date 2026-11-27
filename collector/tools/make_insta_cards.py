@@ -339,7 +339,7 @@ def slides_html(f: dict, poster: str, handle: str) -> list:
   <div class="pad disp h2 print" style="top:170px">피카는<br>이래서 만들었어요</div>
   <div class="pad story-txt" style="top:420px">
     <p>동네 극단, 작은 합창단, 작가 모임이 몇 달 준비한 공연도 포스터 한 장 붙이고 끝나는 일이 많아요.</p>
-    <p>피카(픽아트)는 흩어진 공지를 매일 모아 <b>공식 출처로 확인한 것만</b> 날짜순으로 보여 드려요. 작은 단체 행사도 큰 기관 행사와 같은 크기로요.</p>
+    <p>피카(픽아트)는 흩어진 공지를 매일 모아 <b>공식 출처로 확인한 것만</b> 날짜순으로 보여 드려요.</p>
   </div>
   <div class="pad feats" style="top:900px"><span>오늘·이번 주</span><span>지역·분야로 고르기</span><span>지도로 보기</span></div>
   <div class="pad gocta" style="bottom:120px">가까운 공연·전시·축제 전체는<br><b>프로필 링크 → 피카</b>에서 볼 수 있어요</div>
