@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/site";
 import { todayKST } from "@/lib/utils";
 import { loginHref } from "@/lib/reports";
 import { ShelfTile, type ShelfCard } from "@/components/ui/Shelf";
+import { KakaoLinkCard } from "@/components/me/KakaoLinkCard";
 
 type Profile = {
     nickname: string; phone: string; region: string; interests: string[];
@@ -179,6 +180,8 @@ export default function MePage() {
                 </div>
             </div>
             <p className="mx-4 mt-2 h-5 text-[12.5px] text-accent" aria-live="polite">{msg}</p>
+
+            <KakaoLinkCard className={card} />
 
             <div className={card}>
                 <Link href="/partners" className="no-underline text-ink"><Line icon={Info} title="단체·공간 안내" sub="공연·전시 정보를 보내는 방법" right={<ChevronRight className="h-5 w-5 text-ink-soft" />} /></Link>

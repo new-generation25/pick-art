@@ -42,8 +42,14 @@ export const MAX_IMAGES = 10;
 /** 카카오에서 내려받을 때 상한(PC에서 보낸 원본 PNG 7.5MB 확인). 저장 전에 긴 변 2048px JPEG 로 줄인다 */
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
+/** 피카 회원 잇기(운영자 11/27 «연결 코드 방식»): «내 정보»에서 받은 6자리 코드를 «연결 123456»처럼 보낸다 */
+const LINK_RE = /^(?:피카\s*)?(?:회원\s*)?연결(?:\s*코드)?\s*[:：]?\s*(\d{6})$/;
+const LINK_HELP_WORDS = new Set(["연결", "회원 연결", "피카 연결", "연결 코드", "회원연결"]);
+
 export type SkillAction =
     | { kind: "welcome" }
+    | { kind: "link"; code: string }
+    | { kind: "linkHelp" }
     | { kind: "agree" }
     | { kind: "tip" }
     | { kind: "ask" }
@@ -120,6 +126,9 @@ export function parseSkillRequest(body: unknown): SkillRequest | null {
         return { userKey, action: { kind: "image", urls: words } };
     }
     if (utterance === AGREE_TEXT) return { userKey, action: { kind: "agree" } };
+    const link = LINK_RE.exec(utterance.replace(/\s+/g, " "));
+    if (link) return { userKey, action: { kind: "link", code: link[1] } };
+    if (LINK_HELP_WORDS.has(utterance)) return { userKey, action: { kind: "linkHelp" } };
     if (TIP_WORDS.has(utterance) || blockName === TIP_BLOCK) return { userKey, action: { kind: "tip" } };
     if (ASK_WORDS.has(utterance) || blockName === ASK_BLOCK) return { userKey, action: { kind: "ask" } };
     if (/웰컴|welcome/i.test(blockName) || !utterance) return { userKey, action: { kind: "welcome" } };
@@ -197,6 +206,10 @@ export const MSG = {
     gotText: (attached: boolean) => reply([
         attached ? "방금 보낸 사진과 함께 받았어요. 운영자가 확인한 뒤에 피카에 올립니다." : "글로 받았어요. 운영자가 확인한 뒤에 피카에 올립니다. 리플렛·포스터 사진이 있으면 이 채팅창에 함께 보내 주세요.",
     ]),
+    linked: () => reply(["피카 회원과 연결했어요. 이 채팅방에서 보내는 행사 제보는 회원님이 보낸 것으로 기록돼요.\n연결을 끊으려면 피카 «내 정보»(picka.news/me)에서 «연결 끊기»를 눌러 주세요."]),
+    badCode: () => reply(["연결 코드가 맞지 않거나 10분이 지났어요. 피카 «내 정보»(picka.news/me)에서 새 코드를 받아 «연결 123456»처럼 보내 주세요."]),
+    linkLimit: () => reply(["오늘은 연결을 더 시도할 수 없어요. 내일 다시 해 주세요."]),
+    linkHelp: () => reply(["피카 회원과 연결하려면 피카 «내 정보»(picka.news/me)에서 «연결 코드 받기»를 누르고, 받은 6자리를 «연결 123456»처럼 이 채팅창에 보내 주세요."]),
     noImage: () => reply(["사진을 받지 못했어요. 이 채팅창에 사진을 다시 보내 주세요."]),
     limit: () => reply(["오늘은 더 받을 수 없어요(하루 5건까지). 내일 다시 보내 주세요."]),
     error: () => reply(["지금은 받지 못했어요. 잠시 뒤에 다시 보내 주세요."]),
