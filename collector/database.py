@@ -45,43 +45,16 @@ class Database:
                 return None
 
         # 2. 화이트리스트 체크 (자동 승인)
-        whitelist = self.get_whitelist()
-        is_whitelisted = False
-        auto_pub = False
-        for item in whitelist:
-            wl_value = item['value']
-            # 다양한 매칭 전략 사용
-            is_match = False
-
-            # 전략 1: 정확한 매칭 (source_id 또는 source_url 정확히 일치)
-            if wl_value in [source_id, source_url]:
-                is_match = True
-                print(f"        🎯 [DB:Whitelist] Exact match: {wl_value}", flush=True)
-
-            # 전략 2: URL 도메인 기반 매칭 (같은 도메인이면 허용)
-            elif source_url and wl_value:
-                # URL에서 도메인 추출 (https://host/... → host)
-                from urllib.parse import urlparse
-                try:
-                    wl_domain = urlparse(wl_value).netloc if 'http' in wl_value else wl_value
-                    source_domain = urlparse(source_url).netloc if 'http' in source_url else source_url
-
-                    # 도메인이 일치하거나 포함되면 매칭
-                    if wl_domain and source_domain and (wl_domain == source_domain or wl_domain in source_domain or source_domain in wl_domain):
-                        is_match = True
-                        print(f"        🌐 [DB:Whitelist] Domain match: {wl_domain} in {source_domain}", flush=True)
-                    # URL 경로 부분 매칭 (예: show01_01 포함 확인)
-                    elif wl_value and any(part in source_url for part in wl_value.split('/') if part and part not in ['http:', 'https:', '']):
-                        is_match = True
-                        print(f"        🔗 [DB:Whitelist] Path component match: {wl_value}", flush=True)
-                except:
-                    pass
-
-            if is_match:
-                is_whitelisted = True
-                auto_pub = item.get('auto_publish', False)
-                print(f"        ✅ [DB:Whitelist] Matched: {item['value']}, auto_publish={auto_pub}", flush=True)
-                break
+        # 인스타그램처럼 한 도메인을 여러 계정이 쓰는 곳은 계정이 같아야 맞는다(whitelist_match.py, 2026-11-28)
+        from whitelist_match import match_whitelist
+        account = ((data.get('content') or {}).get('ai_suggestion') or {}).get('account')
+        item = match_whitelist(self.get_whitelist(), source_id, source_url, account=account)
+        is_whitelisted = item is not None
+        auto_pub = bool(item and item.get('auto_publish', False))
+        if item:
+            print(f"        ✅ [DB:Whitelist] Matched: {item['value']}, auto_publish={auto_pub}", flush=True)
+        else:
+            print(f"        ➖ [DB:Whitelist] No match", flush=True)
 
         # 3. 기본 저장 (raw_posts)
         # 자동 발행이 꺼져 있으므로 항상 COLLECTED. PUBLISHED로 저장하면 인박스에도 events에도 안 보인다
