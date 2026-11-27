@@ -211,6 +211,10 @@ async def run_crawlers(specific_target=None):
             # (공개 후보·동의 필요·사람 판단). 인스타 수집을 건너뛴 회차에도 돈다. 실패해도 루틴은 계속한다
             triage = await run_tool("triage_review.py", timeout_min=10, args=["--apply"])
             review_line = "• REVIEW 정리: " + triage["summary"].replace("✅ ✅ REVIEW 정리: ", "✅ ", 1)
+            # 판단 대기 인스타 글의 포스터를 저장소에 미리 올린다: 인스타 그림 서버가 다른 사이트에서 띄우는 것을 막아
+            # 관리자 «공개 판단» 카드에 «포스터 없음»으로 보였다(운영자 2026-11-28). 실패해도 루틴은 계속한다
+            posters = await run_tool("store_review_posters.py", timeout_min=15, args=["--apply"])
+            review_line += "\n• 판단 대기 포스터: " + posters["summary"].replace("✅ ✅ ", "✅ ", 1).replace("✅ ⚠️ ", "⚠️ ", 1)
             # 관리자가 인박스 «공개 후보»에서 승인한 것(content.publish_approved_at)만 같은 검증(날짜·링크·중복)을 거쳐
             # 공개한다. 검증에 걸리면 REVIEW 로 두고 review_reason 을 남긴다. AUTO_PUBLISH=off 면 함께 멈춘다
             if os.getenv("AUTO_PUBLISH", "on").lower() != "off":
