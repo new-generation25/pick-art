@@ -5,12 +5,9 @@ import atexit
 import asyncio
 from dotenv import load_dotenv
 from database import Database
-from insta_scraper import InstaScraper
 from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
 from naver_blog_scraper import scrape_blog
-from fb_scraper_service import FacebookScraper
-from notifier import TelegramNotifier
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from datetime import datetime, timezone, timedelta
@@ -25,7 +22,6 @@ else:
 
 # Load environment variables
 load_dotenv(".env.local")
-notifier = TelegramNotifier()
 
 RUNNING_TIMEOUT = timedelta(minutes=30)
 PID_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".running.pid")
@@ -132,11 +128,17 @@ async def run_crawlers(specific_target=None):
     
     try:
         configs = []
+        paused_sources = []
         if specific_target:
             configs = [specific_target]
         else:
             whitelist_items = db.get_whitelist()
             for item in whitelist_items:
+                # 관리자 화면에서 «쉬게 함»으로 둔 출처(whitelist.paused_reason, specs/019 A5)는 읽지 않고 이유만 보고한다
+                if (item.get('paused_reason') or '').strip() and 'instagram.com' not in (item.get('value') or ''):
+                    paused_sources.append({"name": item.get('name') or item.get('value'), "status": "SUCCESS",
+                                           "summary": f"⏸️ 일시 중지: {item['paused_reason'].strip()}"})
+                    continue
                 value = item.get('value') or ''
                 target_type = 'website'
                 if 'instagram.com' in value: target_type = 'instagram'
@@ -160,6 +162,7 @@ async def run_crawlers(specific_target=None):
             results = await public.scrape([c for c in configs if c['target_type'] == 'website'])
             # KOPIS(공연 API)는 화이트리스트와 무관하게 정기 크롤마다 돈다
             results.append(await KopisScraper(db).scrape())
+            results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
             for c in configs:
                 if c['target_type'] != 'naver_blog':
@@ -168,6 +171,12 @@ async def run_crawlers(specific_target=None):
                     blog_id = re.search(r"blog\.naver\.com/([\w-]+)", c['value']).group(1)
                     region = next((r for r in BLOG_REGIONS if r in c['name']), "경남")
                     res = await scrape_blog(blog_id, region, c['name'], db)
+                    if not res['found'] and res.get('roundups') == 0:
+                        # 월간 「행사 모음」 글이 없는 블로그(단체·기관 블로그의 낱개 행사 글)는 이 수집 방식이 읽지 못한다.
+                        # 발견 0건 경고 대신 미구현으로 건너뛴 것으로 적는다(2026-11-27, 경고 19건 정리)
+                        results.append({"name": c['name'], "status": "SUCCESS",
+                                        "summary": "⏭️ 블로그 건너뜀: 최근 50개 글에 월간 행사 모음 글이 없음 — 낱개 행사 글 수집은 미구현"})
+                        continue
                     results.append({"name": c['name'], "status": "SUCCESS",
                                     "summary": f"✅ 블로그 행사 {len(res['found'])}건 (신규 {res['new']}, 중복 {res['dup']})"})
                 except Exception as e:
@@ -230,6 +239,9 @@ async def run_crawlers(specific_target=None):
             # 공개 후 중복 점검(2026-11-26): 공개 행 전체를 (시작일·지역)으로 묶어 견주고, 같은 행사면 순위 낮은 쪽을 백업 후 숨긴다
             dd = await run_tool("dedupe_published.py", timeout_min=10, args=["--apply"])
             geo_line += f"\n• 공개 후 중복 점검: {dd['summary']}"
+            # 휴대폰 알림(specs/018): 찜한 행사 전날·금요일 주말 요약·찜한 장소 새 행사. 같은 알림은 두 번 보내지 않는다
+            ps = await run_tool("send_push.py", timeout_min=5)
+            geo_line += f"\n• 휴대폰 알림: {ps['summary']}"
 
             # 인스타 운영 기록(docs/insta, git 밖) 글 파일을 구글드라이브 폴더로 복사. 실패해도 루틴은 계속한다
             backup = await run_tool("backup_insta.py", timeout_min=10)
@@ -265,27 +277,23 @@ async def run_crawlers(specific_target=None):
             lines.append(f"• AI 추출: {'켜짐' if AIExtractor().enabled else '꺼짐 (기본값 사용)'}")
 
             # 실행 기록·이상 판정(specs/003 R1): 출처별 숫자를 ops_snapshots 에 남기고 경고를 켜고 끈다.
-            # 텔레그램은 경고가 켜지거나 풀렸을 때와 그날 오후 첫 실행의 하루 요약만 보낸다.
-            # 판정이 실패하면 예전처럼 전체 보고를 그대로 보낸다
+            # 결과는 로그와 관리자 «현황»에서 본다(텔레그램 알림은 2026-11-27 없앰).
             try:
                 import ops_log
                 blog_names = {c['name'] for c in configs if c['target_type'] == 'naver_blog'}
                 rows = ops_log.to_rows(results, run_at, blog_names, publish_line)
                 res = ops_log.record(db, rows, quiet=quiet_runs(configs))
                 lines.append("• 실행 기록: " + ops_log.summary_line(res))
-                outgoing = []
-                alert = ops_log.alert_message(res["opened"], res["resolved"])
-                if alert:
-                    outgoing.append(alert)
-                if ops_log.is_daily_summary_run(res["rows"], run_at):
-                    outgoing.append(ops_log.daily_message(rows, res["open"]))
+                # 관리자 «현황»의 회차 요약(specs/019 A6): 이 회차의 단계별 한 줄을 남긴다. 실패해도 루틴은 계속한다
+                try:
+                    step_lines = [l for block in (publish_line, review_line, geo_line, backup_line) for l in block.split("\n")]
+                    ops_log.record_steps(db, run_at, step_lines, head=lines[0])
+                except Exception as e:
+                    lines.append(f"• 회차 요약 저장 실패: {e}")
             except Exception as e:
                 lines.append(f"• 실행 기록 실패: {e}")
-                outgoing = None
             message = "\n".join(lines)
             print(message, flush=True)
-            for text in (outgoing if outgoing is not None else [message]):
-                await notifier.send_message(text)
         
     except Exception as e:
         print(f"Crawler error: {e}")

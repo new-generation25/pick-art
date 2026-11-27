@@ -25,6 +25,11 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
     const box = useRef<HTMLDivElement>(null);
     const mapRef = useRef<any>(null);
     const markers = useRef<any[]>([]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- naver maps 타입 없음(위와 같음)
+    const meMarker = useRef<any>(null);
+    // 처음 그릴 때만 장소들이 다 보이게 맞춘다. 그 뒤(내 위치로 순서가 바뀌는 등)에는 사용자가 맞춘 배율을 건드리지 않는다
+    const fitted = useRef(false);
+    const [mapReady, setMapReady] = useState(false);
 
     // 뒤로 가기 = 시트 닫기
     useEffect(() => {
@@ -67,6 +72,13 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
         return { places: list, noCoords: none };
     }, [events, venues, me]);
 
+    // 장소를 고르면(핀·목록) 배율은 그대로 두고 지도를 그 장소로 옮긴다. 고른 장소의 행사는 지도 아래에 나오므로 가운데로 옮기면 가리지 않는다
+    function pick(p: Place) {
+        setSelected(p.venue.id);
+        const map = mapRef.current;
+        if (map && window.naver?.maps) map.panTo(new window.naver.maps.LatLng(p.venue.lat, p.venue.lng));
+    }
+
     // 지도 만들기·핀 그리기
     useEffect(() => {
         if (!venues || !box.current || mapFailed) return;
@@ -83,6 +95,7 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
                 });
             }
             const map = mapRef.current;
+            setMapReady(true);
             markers.current.forEach(m => m.setMap(null));
             markers.current = [];
             const b = new maps.LatLngBounds();
@@ -92,17 +105,38 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
                 // 핀 안 글자는 숫자뿐 (데이터를 HTML 로 넣지 않는다)
                 const m = new maps.Marker({
                     position: pos, map, title: `${p.venue.name} · 행사 ${p.events.length}건`,
-                    icon: { content: `<div class="pica-pin" data-selected="${selected === p.venue.id}">${p.events.length}</div>`, anchor: new maps.Point(18, 18) },
+                    icon: { content: `<div class="pica-pin" data-selected="${selected === p.venue.id}">${p.events.length}</div>`, anchor: new maps.Point(13, 13) },
+                    zIndex: selected === p.venue.id ? 40 : undefined,
                 });
-                maps.Event.addListener(m, "click", () => setSelected(p.venue.id));
+                maps.Event.addListener(m, "click", () => pick(p));
                 markers.current.push(m);
             }
-            if (places.length > 1 && !selected) map.fitBounds(b, { top: 40, right: 40, bottom: 40, left: 40 });
-            else if (places.length === 1 && !selected) map.setCenter(new maps.LatLng(places[0].venue.lat, places[0].venue.lng));
+            if (!fitted.current && places.length > 0) {
+                fitted.current = true;
+                if (places.length > 1 && !selected) map.fitBounds(b, { top: 40, right: 40, bottom: 40, left: 40 });
+                else if (places.length === 1 && !selected) map.setCenter(new maps.LatLng(places[0].venue.lat, places[0].venue.lng));
+            }
             window.clearTimeout(guard);
         }).catch(() => { if (!cancelled) setMapFailed(true); });
         return () => { cancelled = true; window.clearTimeout(guard); };
     }, [venues, places, selected, mapFailed]);
+
+    // 위치를 허락하면 지도에 내 위치 점을 찍고, 지금 배율 그대로 내 위치로 옮긴다(위치는 이 화면에서만 쓰고 보내지 않는다)
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!me || !map || !window.naver?.maps) return;
+        const { maps } = window.naver;
+        const at = new maps.LatLng(me.lat, me.lng);
+        if (!meMarker.current) {
+            meMarker.current = new maps.Marker({
+                position: at, map, title: "내 위치", zIndex: 50,
+                icon: { content: '<div class="pica-origin" aria-hidden="true"></div>', anchor: new maps.Point(9, 9) },
+            });
+        } else {
+            meMarker.current.setPosition(at);
+        }
+        map.panTo(at);
+    }, [me, mapReady]);
 
     const sel = places.find(p => p.venue.id === selected) || null;
     const askLocation = () => navigator.geolocation?.getCurrentPosition(
@@ -110,11 +144,18 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
         () => { /* 거절하면 행사 수 순 그대로 */ },
         { maximumAge: 600000, timeout: 8000 },
     );
+    // 이미 위치를 허락한 사람은 지도를 열 때 바로 내 위치를 보여 준다(묻는 창은 띄우지 않는다)
+    useEffect(() => {
+        if (!venues || mapFailed) return;
+        navigator.permissions?.query({ name: "geolocation" as PermissionName })
+            .then(st => { if (st.state === "granted") askLocation(); })
+            .catch(() => { /* 지원하지 않는 브라우저는 버튼으로만 */ });
+    }, [venues, mapFailed]);
 
     return (
         <div className="pica-portal fixed inset-0 z-[1200]" role="dialog" aria-modal="true" aria-label="지도">
-            <button type="button" aria-label="지도 닫기" onClick={close} className="absolute inset-0 bg-[rgba(30,26,21,.5)]" />
-            <div className="absolute inset-x-0 bottom-0 top-[58px] overflow-y-auto rounded-t-[22px] bg-paper pb-24 shadow-[0_-8px_24px_rgba(30,26,21,.25)] [scrollbar-width:none] lg:left-auto lg:right-0 lg:top-[60px] lg:w-[560px] lg:rounded-none lg:rounded-tl-[22px]">
+            <button type="button" aria-label="지도 닫기" onClick={close} className="pica-fade-in absolute inset-0 bg-[rgba(30,26,21,.5)]" />
+            <div className="pica-sheet-up absolute inset-x-0 bottom-0 top-[58px] overflow-y-auto rounded-t-[22px] bg-paper pb-24 shadow-[0_-8px_24px_rgba(30,26,21,.25)] [scrollbar-width:none] lg:left-auto lg:right-0 lg:top-[60px] lg:w-[560px] lg:rounded-none lg:rounded-tl-[22px]">
                 <span className="mx-auto mt-2 block h-[5px] w-10 rounded bg-[#CFC5B4]" aria-hidden />
                 <div className="flex items-center justify-between px-4 pb-2.5 pt-2">
                     <div>
@@ -156,7 +197,7 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
                 <ul className="mx-4 mt-3.5 border-t border-line">
                     {places.filter(p => p.venue.id !== selected).map(p => (
                         <li key={p.venue.id}>
-                            <button type="button" onClick={() => setSelected(p.venue.id)} className="flex h-[50px] w-full items-center gap-2.5 border-b border-line text-left text-[14.5px] font-semibold">
+                            <button type="button" onClick={() => pick(p)} className="flex h-[50px] w-full items-center gap-2.5 border-b border-line text-left text-[14.5px] font-semibold">
                                 <b className="pica-num grid h-[26px] min-w-[26px] place-items-center rounded-full bg-card px-1 text-[14px] shadow-[inset_0_0_0_1.5px_var(--pk-ink)]">{p.events.length}</b>
                                 <span className="flex-1 truncate">{p.venue.name}</span>
                                 <small className="text-[12.5px] font-medium text-ink-soft">{[p.today && `오늘 ${p.today}`, p.week && `예정 ${p.week}`].filter(Boolean).join(" · ")}</small>

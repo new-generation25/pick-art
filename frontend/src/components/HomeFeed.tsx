@@ -4,16 +4,21 @@ import { FeedSections } from "@/components/ui/FeedSections";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { EventList } from "@/components/ui/EventList";
 import { MapButton } from "@/components/ui/MapButton";
-import { regionPath } from "@/lib/regions";
+import { GN_REGIONS, guList, regionList, regionPath, splitList } from "@/lib/regions";
 import { SECTION_LABELS, type SectionKey } from "@/lib/feedOrder";
-import { Container, Title, Text, TextInput, Button, SimpleGrid, Group, Box, Alert, Stack } from "@mantine/core";
-import { ArrowLeft } from "lucide-react";
+import { Box } from "@mantine/core";
+import { ArrowLeft, CalendarPlus, MessageCircle } from "lucide-react";
+import { INSTAGRAM_URL, InstagramIcon } from "@/components/ui/InstagramLink";
+import { PushButton } from "@/components/ui/PushButton";
+
+/** 카카오톡 채널 «피카» 홈 (specs/017) */
+const KAKAO_CHANNEL = "https://pf.kakao.com/_xoxdxkvX";
 
 import { formatPeriod, todayKST } from "@/lib/utils";
 import { orderFeed } from "@/lib/feedOrder";
 import { ageLabel, fitsAge, kidsInfo, readKidsParam } from "@/lib/kids";
 import { isEndingSoon } from "@/lib/eventDetails";
-import { SUBCATEGORIES, normalizeCategory } from "@/lib/categories";
+import { CATEGORIES, SUBCATEGORIES, normalizeCategory } from "@/lib/categories";
 
 const DATE_LABEL: Record<string, string> = { today: "오늘", week: "이번 주", month: "이번 달", ending: "곧 끝남" };
 
@@ -27,22 +32,31 @@ export type HomeParams = {
   subscribed?: string;
   section?: string;
   sub?: string;
+  gu?: string;
 };
 
 /** 홈 목록 화면. 지역 페이지(/region/[name])는 region 을 고정해 같은 화면을 쓴다 */
 export async function HomeFeed({ params: resolvedParams, region, district }: { params: HomeParams; region?: string; district?: string }) {
+  // 지역·분야는 필터 창에서 여러 개 고를 수 있다(«김해,양산», «공연,전시»). 위쪽 칩은 하나씩 (2026-11-26)
+  const regions = region ? [region] : regionList(resolvedParams.region);
+  const gus = district ? [district] : guList(resolvedParams.gu);
+  if (gus.length && !regions.includes("부산")) regions.push("부산");
+  // 예전 «체험·교육» 주소도 «체험»으로 (specs/015)
+  const cats = [...new Set(splitList(resolvedParams.category).map(c => normalizeCategory(c)))].filter(c => (CATEGORIES as readonly string[]).includes(c));
   const filters = {
-    region: region ?? resolvedParams.region,
-    category: normalizeCategory(resolvedParams.category) ?? undefined, // 예전 «체험·교육» 주소도 «체험»으로 (specs/015)
+    region: regions.length === 1 ? regions[0] : undefined,
+    regions: regions.length > 1 ? regions : undefined,
+    category: cats.length === 1 ? cats[0] : undefined,
+    categories: cats.length > 1 ? cats : undefined,
     search: resolvedParams.q,
     date: resolvedParams.date,
     ended: resolvedParams.ended
   };
 
-  // 부산 구·군 페이지: 그 구에 있는 장소의 행사만 (장소를 모르는 행사는 «부산» 페이지에만 나온다)
-  const districtVenues = district ? await getDistrictVenueIds(district) : null;
-  const fetched = (await getPublishedEvents(filters)).filter((e: any) => !districtVenues || districtVenues.has(e.venue_id));
-  const isSubscribed = resolvedParams.subscribed === "true";
+  // 부산 구·군: 그 구에 있는 장소의 행사만 (장소를 모르는 행사는 «부산» 전체에만 나온다). 다른 지역 행사는 그대로
+  const guVenues = new Set<string>();
+  for (const g of gus) for (const id of await getDistrictVenueIds(g)) guVenues.add(id);
+  const fetched = (await getPublishedEvents(filters)).filter((e: any) => !gus.length || e.region !== "부산" || guVenues.has(e.venue_id));
 
   // 아이와 같이 가기 좋은 곳(specs/004): 규칙·운영자 수정으로 행사마다 구분을 매기고, 「아이」 필터가 켜지면 맞는 것만 남긴다
   const kids = readKidsParam(resolvedParams.kids);
@@ -106,6 +120,30 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
     cards: s.items.map(toShelf).sort((a, b) => a.kidRank - b.kidRank),
   }));
 
+  // 기간 필터(오늘·이번 주)를 걸었어도 그 뒤 기간 행사는 아래에 접힌 한 줄로 보여 준다(«상시·장기»처럼, 11/27 운영자).
+  // 다른 조건(지역·분야·세부·아이·검색)은 그대로 둔다
+  const AFTER: Record<string, SectionKey[]> = { today: ["week", "next"], week: ["next"] };
+  const extraKeys = resolvedParams.section ? [] : AFTER[filters.date || ""] ?? [];
+  let extraSections: typeof sections = [];
+  if (extraKeys.length) {
+    const rest = (await getPublishedEvents({ ...filters, date: undefined }))
+      .filter((e: any) => !gus.length || e.region !== "부산" || guVenues.has(e.venue_id));
+    for (const e of rest) if (!kidsOf.has(e.id)) kidsOf.set(e.id, kidsInfo(e));
+    const restRows = rest
+      .filter((e: any) => !kids.on || fitsAge(kidsOf.get(e.id)!, kids.age))
+      .filter((e: any) => !sub || e.subcategory === sub);
+    extraSections = orderFeed(restRows, today)
+      .filter(s => extraKeys.includes(s.key))
+      .map(s => ({ key: s.key, cards: s.items.map(toShelf).sort((a, b) => a.kidRank - b.kidRank) }));
+  }
+  // 순서: 기간 안 묶음 → 접힌 다음 기간 → 상시·장기 → 최근 끝난 행사
+  const tailKeys: SectionKey[] = ["long", "ended"];
+  const shown = [
+    ...sections.filter(s => !tailKeys.includes(s.key)),
+    ...extraSections,
+    ...sections.filter(s => tailKeys.includes(s.key)),
+  ];
+
   // «모두 보기»(?section=…): 그 묶음만 세로 목록. 다른 조건은 그대로 둔다
   const base = region ? regionPath(region, district) : "/";
   const keep = new URLSearchParams();
@@ -113,20 +151,24 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
     if (typeof v === "string" && v && k !== "section" && k !== "subscribed" && !(region && k === "region")) keep.set(k, v);
   }
   const moreBase = `${base}${keep.toString() ? `?${keep.toString()}` : ""}`;
+  // 접힌 다음 기간의 «모두 보기»는 기간 필터를 뺀 주소로
+  const keepNoDate = new URLSearchParams(keep);
+  keepNoDate.delete("date");
+  const extraMoreBase = `${base}${keepNoDate.toString() ? `?${keepNoDate.toString()}` : ""}`;
   const sectionKey = resolvedParams.section as SectionKey | undefined;
   const one = sectionKey && SECTION_LABELS[sectionKey] ? ordered.find(s => s.key === sectionKey) : undefined;
 
-  const paperInput = { input: { backgroundColor: 'var(--pk-card)', border: '1px solid var(--pk-line)', color: 'var(--pk-ink)' } };
-  const hasFilter = !!((filters.region && !region) || filters.category || sub || filters.search || filters.date || kids.on);
-  const place = region ? (district ? `${region} ${district}` : region) : null;
+  const hasFilter = !!((regions.length && !region) || cats.length || sub || filters.search || filters.date || kids.on);
+  // 경남 18곳을 모두 골랐으면 «경남 전체»로 줄여 쓴다
+  const GN_ONLY = GN_REGIONS.filter(r => r !== "부산");
+  const allGn = GN_ONLY.every(r => regions.includes(r));
+  const placeParts = allGn ? ["경남 전체", ...regions.filter(r => !GN_ONLY.includes(r))] : regions;
+  const place = regions.length
+    ? placeParts.map(r => r === "부산" && gus.length ? `부산 ${gus.join("·")}` : r).join(" · ")
+    : null;
 
   return (
     <Box>
-      {isSubscribed && (
-        <Alert variant="light" color="green" title="구독 완료" withCloseButton styles={{ root: { borderRadius: 0 } }}>
-          뉴스레터 구독이 완료되었습니다. 매주 가까운 곳의 공연·전시·축제 소식을 메일로 보내 드립니다.
-        </Alert>
-      )}
 
       {/* 칩 한 줄 (시안 f01). 큰 제목은 화면 읽기용으로만 둔다 */}
       <div className="mx-auto max-w-6xl px-4 pt-1 sm:px-6">
@@ -139,9 +181,10 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
             <b className="pica-num text-ink">{dbEvents.length}</b>건
           </p>
         )}
-      </div>
 
-      <div className="mx-auto max-w-6xl pb-6 pt-2 sm:px-2">
+      {/* 선반을 칩 줄과 같은 부모 안에 둔다: 칩 줄(sticky)은 부모 높이 안에서만 붙어 있으므로, 부모가 칩 줄 높이뿐이면
+          내리자마자 같이 올라간다(specs/014 FR-006 «칩 줄 고정», 11/27 converge 에서 찾음). 좌우 여백은 예전과 같게 -mx-4 */}
+      <div className="-mx-4 pb-6 pt-2">
         {one ? (
           <div className="px-4">
             <a href={moreBase} className="inline-flex items-center gap-1.5 py-2 text-[14px] font-semibold text-ink-soft hover:text-ink">
@@ -153,99 +196,38 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
             <p className="mb-4 text-[12.5px] text-ink-soft">{SECTION_LABELS[one.key].note}</p>
             <EventList initialEvents={one.items.map(toCard)} filters={filters} showEndNote={false} />
           </div>
-        ) : sections.length === 0 ? (
+        ) : shown.length === 0 ? (
           <div className="px-4 py-16 text-center">
             <p className="text-[16px] font-bold text-ink">조건에 맞는 행사가 없어요</p>
             {hasFilter && <a href={base} className="mt-3 inline-block rounded-full bg-accent px-5 py-2.5 text-[14px] font-bold text-on-accent">필터 풀기</a>}
           </div>
         ) : (
-          <FeedSections sections={sections} moreBase={moreBase} />
+          <FeedSections sections={shown} moreBase={moreBase} folded={extraSections.map(s => s.key)} foldedMoreBase={extraMoreBase} />
         )}
+      </div>
       </div>
 
       {/* «지도» 버튼 (specs/014 US3): 누르면 지금 필터 결과의 장소를 지도 시트로 */}
       {!one && (
         <MapButton
-          summary={[DATE_LABEL[filters.date || ""] || "", place || "", filters.category ? (sub ? `${filters.category} · ${sub}` : filters.category) : "", kids.on ? "아이와" : ""].filter(Boolean).join(" · ")}
+          summary={[DATE_LABEL[filters.date || ""] || "", place || "", cats.length ? (sub ? `${cats[0]} · ${sub}` : cats.join("·")) : "", kids.on ? "아이와" : ""].filter(Boolean).join(" · ")}
           events={dbEvents.map((e: any) => ({ ...toShelf(e), venueId: e.venue_id ?? null, today: (e.event_date_start || e.event_date_end || today) <= today }))}
         />
       )}
 
-      {/* 소식 받기: 뉴스레터 + 키워드 알림 */}
-      <Box component="section" bg="var(--pk-soft)" c="var(--pk-ink)" mt={24}>
-        <Container size="xl" py={{ base: 32, sm: 56 }}>
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing={{ base: 40, md: 64 }}>
-            <Box>
-              <Title order={2} fz={{ base: 22, sm: 26 }} className="pica-display" mb={8}>
-                매주 한 번, 가까운 공연·전시 소식
-              </Title>
-              <Text fz="sm" c="var(--pk-ink-soft)" mb="lg">새로 올라온 공연과 전시를 정리해 메일로 보내 드립니다.</Text>
-              <form action="/api/newsletter" method="POST">
-                <Group align="flex-start" gap="xs">
-                  <TextInput
-                    name="email"
-                    type="email"
-                    placeholder="이메일 주소"
-                    aria-label="이메일 주소"
-                    required
-                    size="md"
-                    radius={10}
-                    flex={1}
-                    styles={paperInput}
-                  />
-                  <Button type="submit" size="md" radius={10} color="var(--pk-accent)" c="var(--pk-on-accent)" fw={700}>
-                    구독하기
-                  </Button>
-                </Group>
-              </form>
-              <Text fz="xs" c="var(--pk-ink-soft)" mt={8}>
-                입력한 이메일은 소식 발송에만 쓰고, 언제든 그만 받을 수 있어요.{" "}
-                <Link href="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>개인정보처리방침</Link>
-              </Text>
-            </Box>
-
-            <Box>
-              <Title order={2} fz={{ base: 22, sm: 26 }} className="pica-display" mb={8}>
-                원하는 키워드가 올라오면 알림
-              </Title>
-              <Text fz="sm" c="var(--pk-ink-soft)" mb="lg">예: 창원, 무료, 국악. 키워드에 맞는 행사가 등록되면 바로 메일을 보냅니다.</Text>
-              <form action="/api/keywords" method="POST">
-                <Stack gap="xs">
-                  <TextInput
-                    name="email"
-                    type="email"
-                    placeholder="이메일 주소"
-                    aria-label="알림 받을 이메일 주소"
-                    required
-                    size="md"
-                    radius={10}
-                    styles={paperInput}
-                  />
-                  <Group gap="xs" align="flex-start">
-                    <TextInput
-                      name="keywords"
-                      placeholder="키워드 (쉼표로 구분)"
-                      aria-label="키워드"
-                      required
-                      size="md"
-                      radius={10}
-                      flex={1}
-                      styles={paperInput}
-                    />
-                    <Button type="submit" size="md" radius={10} variant="outline" color="var(--pk-ink)" fw={700}>
-                      알림 신청
-                    </Button>
-                  </Group>
-                </Stack>
-              </form>
-              <Text fz="xs" c="var(--pk-ink-soft)" mt={8}>
-                입력한 이메일은 소식 발송에만 쓰고, 언제든 그만 받을 수 있어요.{" "}
-                <Link href="/privacy" style={{ color: "inherit", textDecoration: "underline" }}>개인정보처리방침</Link>
-              </Text>
-            </Box>
-          </SimpleGrid>
-        </Container>
-      </Box>
+      {/* 소식 받기 (11/27): 메일을 보내는 기능이 없어 이메일 구독·키워드 알림 칸을 뺐다. 실제로 받아 볼 수 있는 길만 둔다 */}
+      <section className="mt-6 bg-[var(--pk-soft)]">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+          <h2 className="pica-display text-[22px] text-ink sm:text-[26px]">새 소식 받아 보기</h2>
+          <p className="mt-1 text-[14px] text-ink-soft">찜한 행사 전날과 주말 행사를 휴대폰 알림으로, 또는 쓰시는 곳에서 받아 보세요.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <PushButton compact />
+            <Link href="/calendar" className="pica-chip"><CalendarPlus size={15} aria-hidden />캘린더로 받기</Link>
+            <a href={KAKAO_CHANNEL} target="_blank" rel="noopener noreferrer" className="pica-chip"><MessageCircle size={15} aria-hidden />카카오톡 채널 «피카»</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="pica-chip"><InstagramIcon size={15} />인스타그램 @picka.news</a>
+          </div>
+        </div>
+      </section>
     </Box>
   );
 }

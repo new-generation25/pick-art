@@ -44,3 +44,23 @@ def test_jazz_festival_bundle_not_duplicate():
 
 def test_rank_prefers_kopis():
     assert keep_rank({"source": "KOPIS"}) < keep_rank({"source": "김해문화의전당"}) < keep_rank({"source": "인스타그램"})
+
+
+def test_word_order_and_same_url_busan_youth_concerto():
+    # 2026-11-26 부산 «청소년 협주곡의 밤»: KOPIS 와 부산문화회관 누리집이 같은 공연을 낱말 순서만 다르게 올렸다
+    kopis = ev("제82회 부산시립교향악단 기획음악회: 청소년 협주곡의 밤 [부산]", "KOPIS", "부산", "2026-11-26", "2026-11-26", "5e9169b8")
+    hall = ev("부산시립교향악단 기획음악회 제82회 청소년 협주곡의 밤", "부산문화회관·부산시민회관", "부산", "2026-11-26", "2026-11-26", "ece2ba4f")
+    assert same_event(kopis, hall)
+    assert [(k["id"], d["id"]) for k, d in find_dupes([hall, kopis])] == [("5e9169b8", "ece2ba4f")]
+    # 제목이 아주 달라도 같은 원문 주소(http/https 차이)면 같은 행사
+    a = dict(kopis, title="공연 A", original_url="http://www.bscc.or.kr/01_perfor/?mcode=0401010200&mode=2&no=26868")
+    b = dict(hall, title="공연 B 다른 이름", original_url="https://www.bscc.or.kr/01_perfor/?mcode=0401010200&mode=2&no=26868")
+    assert same_event(a, b)
+    # 주소가 비었거나 날짜가 다르면 아니다
+    assert not same_event(dict(a, original_url=""), dict(b, original_url=""))
+    assert not same_event(a, dict(b, event_date_start="2026-11-27"))
+    # 같은 출처(블로그 글 하나에 행사 여러 개)면 주소가 같아도 다른 행사
+    blog1 = ev("제2회 김해시수도박물관 전국 어린이 사생대회", "김해시 블로그", "김해", "2026-10-17", "2026-10-17", "x1")
+    blog2 = ev("노을 아래 대성동고분군 음악회 (3차)", "김해시 블로그", "김해", "2026-10-17", "2026-10-17", "x2")
+    blog1["original_url"] = blog2["original_url"] = "https://blog.naver.com/gimhaecity/1"
+    assert not same_event(blog1, blog2)

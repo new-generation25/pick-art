@@ -1,0 +1,36 @@
+[
+ {
+  "id": "1498202c-495c-4212-b9df-2f4ebfa1e185",
+  "type": "instagram",
+  "value": "https://www.instagram.com/heejo__lim/",
+  "name": "임희조 (화가)",
+  "auto_publish": false,
+  "schedule": "daily",
+  "created_at": "2026-11-27T11:37:41.190048+00:00",
+  "role": "artist",
+  "score": null,
+  "score_detail": "2026-11-27 Claude 판단(@picka.news 책갈피 게시물 확인) 분야:전시 지역:부산 · 화가(소개글 Painter), 변웅필·임희조 2인전 〈링가링가링〉 2026.12.09~2027.01.31 갤러리 아리랑(해운대) https://www.instagram.com/p/DgMt3-qEwzp/ 태그 · 활동 지역은 전시 장소 기준(본거지 미확인) · 전시세부:회화·드로잉(화가) · 팔로워 1,725",
+  "field": "전시",
+  "consent": "none",
+  "consent_at": null,
+  "consent_evidence": null,
+  "paused_reason": null
+ },
+ {
+  "id": "321d0172-7403-494a-8670-7b58fa77fd57",
+  "type": "instagram",
+  "value": "https://www.instagram.com/tonight.tongyeong/",
+  "name": "투나잇 통영 (통영시 야간관광)",
+  "auto_publish": false,
+  "schedule": "daily",
+  "created_at": "2026-11-27T11:37:41.338752+00:00",
+  "role": "official",
+  "score": null,
+  "score_detail": "2026-11-27 Claude 판단(@picka.news 책갈피 게시물 확인) 분야:축제 지역:통영 · 통영시 공식 야간관광 계정, @tyaeonna 「통영 미술 전시관 5곳」 게시물 태그 https://www.instagram.com/p/DgOsaJHHTG3/ · 팔로워 8,951",
+  "field": "축제",
+  "consent": "none",
+  "consent_at": null,
+  "consent_evidence": null,
+  "paused_reason": null
+ }
+]

@@ -40,7 +40,7 @@ Python의 출력 버퍼링 때문에 로그가 지연됨
 ### 1. 직접 크롤링 테스트
 ```bash
 cd collector
-python test_wgcc_direct.py
+PYTHONPATH=. python _attic/test_wgcc_direct.py
 ```
 
 예상 결과:
@@ -53,7 +53,7 @@ python test_wgcc_direct.py
 ### 2. 데이터베이스 확인
 ```bash
 cd collector
-python verify_crawl.py
+PYTHONPATH=. python _attic/verify_crawl.py
 ```
 
 확인 사항:
@@ -150,7 +150,7 @@ start_collector.bat
 ### Q: "크롤링 로그에 SUCCESS 나오는데 인박스에 없어요"
 **A**: test_wgcc_direct.py로 실제 에러 확인
 ```bash
-python test_wgcc_direct.py
+PYTHONPATH=. python _attic/test_wgcc_direct.py
 ```
 
 에러가 있다면 로그에서 `❌ [DB:Error]` 확인

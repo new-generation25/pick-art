@@ -11,6 +11,9 @@ Playwright(Chromium)로 HTML 을 렌더링해 PNG 를 찍고, Graph API 발행�
 사용:
   python tools/make_insta_cards.py <event_id> [--facts f.json] [--out DIR] [--slug NAME]
   python tools/make_insta_cards.py --today 2026-11-01      (오늘 열리는 후보만 출력)
+  python tools/make_insta_cards.py <event_id> --story [--facts f.json] [--slug NAME]
+      스토리 1장(1080x1920) <slug>_story.png + jpeg_for_api/<slug>_story.jpg 만 만든다(2026-11-27 피드 5건 + 스토리).
+      facts 의 story_hook(없으면 hook)·chip·poster 를 쓴다. 위 250px·아래 340px 은 인스타 화면이 덮어 글자를 두지 않는다.
 
 facts JSON 키(모두 선택): hook, kicker, title, date_label, time, venue, address, price,
   audience, what[], how[], contact, notice, cover_note, chip(표지 분홍 칩, 기본 "오늘 날짜"), poster(로컬 경로·URL, DB 포스터 대신), source_name, source_url, poster_credit,
@@ -34,6 +37,7 @@ load_dotenv(".env.local")
 from database import Database  # noqa: E402
 
 W, H = 1080, 1350
+STORY_H = 1920
 WEEK = "월화수목금토일"
 # 인스타그램은 2025-12 부터 게시물·릴스 캡션의 해시태그를 5개까지로 줄이고 있다
 MAX_TAGS = 5
@@ -200,6 +204,53 @@ body { background: #888; }
 .how li { counter-increment: n; display: grid; grid-template-columns: 90px 1fr; align-items: start; gap: 26px; margin-bottom: 48px; font-size: 44px; font-weight: 700; line-height: 1.38; }
 .how li::before { content: counter(n); font-family: 'Black Han Sans', sans-serif; font-size: 52px; width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; background: %(blue)s; color: #fff; box-shadow: 5px 4px 0 %(pink)s; }
 
+/* 스토리 1장 (1080x1920). 위 250px·아래 340px 은 인스타 화면(프로필 줄·답장 칸)이 덮는다 */
+.story { height: 1920px; }
+.story .top { top: 270px; }
+.story .chips { position: absolute; left: 72px; top: 350px; display: flex; gap: 14px; z-index: 3; }
+.story .hook { position: absolute; left: 72px; right: 72px; top: 430px; font-size: 82px; line-height: 1.06; }
+.story .poster { position: absolute; left: 50%%; top: 780px; transform: translateX(-50%%) rotate(2deg);
+  border: 4px solid %(ink)s; box-shadow: 14px 14px 0 %(blue)s; background: #fff; }
+.story .poster img { display: block; height: 640px; width: auto; max-width: 860px; object-fit: contain; }
+.story .titlebox { position: absolute; left: 0; right: 0; top: 1470px; padding: 24px 72px; }
+.story .titlebox .t { font-size: 46px; font-weight: 900; line-height: 1.22; }
+.story .titlebox .s { font-size: 32px; margin-top: 6px; opacity: .92; font-weight: 600; }
+.story .more { position: absolute; left: 72px; right: 72px; top: 1640px; font-size: 28px; font-weight: 700; color: %(ink_soft)s; }
+
+/* 6. 제보 이벤트 · 7. 단체 안내 */
+.event .ev-big { display: flex; align-items: flex-end; gap: 22px; }
+.event .ev-big .n { font-family: 'Black Han Sans', sans-serif; font-size: 240px; line-height: .85; color: %(blue)s; }
+.event .ev-big span:last-child { font-size: 56px; font-weight: 900; line-height: 1.2; padding-bottom: 12px; }
+.event .ways div { font-size: 40px; font-weight: 700; padding: 26px 30px; margin-bottom: 18px; background: %(card)s; border: 3px solid %(ink)s; }
+.event .ways b, .group .gocta b { font-weight: 900; }
+.event .ways .pt { display: inline-block; margin-left: 16px; font-size: 30px; font-weight: 800; color: #fff; background: %(blue)s; padding: 4px 16px; vertical-align: middle; }
+.event .small { font-size: 26px; font-weight: 500; color: %(ink_soft)s; line-height: 1.55; }
+.group .gl div { font-size: 40px; font-weight: 700; line-height: 1.4; padding: 26px 0; border-bottom: 3px solid %(ink)s; }
+.group .gocta { background: %(blue)s; color: #fff; font-size: 36px; font-weight: 700; line-height: 1.5; padding: 30px 36px; border: 4px solid %(ink)s; }
+
+/* 4. 반으로 나눈 장 */
+.how .half { position: absolute; left: 72px; right: 72px; display: flex; flex-direction: column; justify-content: center; }  /* 칸마다 내용을 세로 가운데로(2026-11-27 운영자 「위치수정 1번」) */
+.how .half.up { top: 150px; height: 520px; }
+.how .half.down { top: 700px; height: 520px; border-top: 4px solid %(ink)s; }
+.how .h3 { font-size: 68px; line-height: 1.1; margin-bottom: 34px; }
+.how .half li { font-size: 38px; margin-bottom: 26px; }
+.how .half li::before { width: 72px; height: 72px; font-size: 44px; }
+.how .half li.ct::before { content: '☎'; font-size: 36px; }
+.how .where { font-size: 46px; font-weight: 800; line-height: 1.35; }
+.how .where .wa { font-size: 32px; font-weight: 600; color: %(ink_soft)s; margin-top: 8px; padding-left: 58px; }
+.how .where .wv { display: inline; }
+.how .hint { margin-top: 40px; display: inline-block; background: %(card)s; border: 3px solid %(ink)s; padding: 16px 26px; font-size: 32px; font-weight: 700; }
+.how .hint b { color: %(blue)s; }
+
+/* 6. 피카 소개 */
+.intro .story-txt p { font-size: 40px; font-weight: 600; line-height: 1.55; margin-bottom: 34px; }
+.intro .story-txt b { color: %(blue)s; }
+.intro .feats { display: flex; gap: 16px; }
+.intro .feats span { border: 3px solid %(ink)s; background: %(card)s; padding: 12px 22px; font-size: 30px; font-weight: 800; }
+.intro .gocta { background: %(blue)s; color: #fff; font-size: 40px; font-weight: 700; line-height: 1.4; padding: 30px 36px; border: 4px solid %(ink)s; }
+.intro .gocta b { font-weight: 900; }
+.intro .gocta .cnt { display: inline-block; margin-top: 18px; font-size: 32px; font-weight: 700; opacity: .92; }
+
 /* 5. CTA */
 .cta { background: %(blue)s; color: #fff; }
 .cta::before { background-image: radial-gradient(rgba(255,255,255,.10) 1.2px, transparent 1.3px); }
@@ -213,7 +264,7 @@ body { background: #888; }
 
 
 def slides_html(f: dict, poster: str, handle: str) -> list:
-    n_total = 5
+    n_total = 7  # 행사 4장 + 피카 소개 1장 + 제보 이벤트 1장 + 단체 안내 1장(2026-11-27 운영자 지시)
     brand = f'<div class="brand">픽아트 <b>pica</b>{(" · " + esc(handle)) if handle else ""}</div>'
 
     def top(i):
@@ -260,34 +311,80 @@ def slides_html(f: dict, poster: str, handle: str) -> list:
   {credit}
 </div>""")
 
-    # 4. 가는 법·예약
+    # 4. 가는 법·예약 + 어디서 — 한 장을 위아래 반으로 나눠 각각 한 메시지(2026-11-27 운영자 지시)
     how = f["how"] or [f"공식 안내: {esc(f['source_name'])}"]
-    contact = f'<div class="pad chip" style="bottom:120px;font-size:34px">문의 {esc(f["contact"])}</div>' if f["contact"] else ""
-    place = (f'<div class="pad notice" style="bottom:210px;background:{RISO["card"]}">📍 {esc(f["venue"])}'
-             f'{"<br><span style=font-weight:600>" + esc(f["address"]) + "</span>" if f["address"] else ""}</div>') if f["venue"] else ""
+    contact = f'<li class="ct"><span>문의 {esc(f["contact"])}</span></li>' if f["contact"] else ""
+    where = (f'<div class="wv">{esc(f["venue"])}</div>'
+             f'{"<div class=wa>" + esc(f["address"]) + "</div>" if f["address"] else ""}') if f["venue"] else '<div class="wv">장소는 공식 안내 확인</div>'
     out.append(f"""
 <div class="slide how">{top(4)}
-  <div class="pad disp h2 print" style="top:170px">이렇게 가요</div>
-  <ol class="pad" style="top:360px">{''.join(f'<li><span>{x}</span></li>' for x in how)}</ol>
-  {place}
-  {contact}
+  <div class="half up">
+    <div class="disp h3 print">이렇게 가요</div>
+    <ol>{''.join(f'<li><span>{x}</span></li>' for x in how)}{contact}</ol>
+  </div>
+  <div class="half down">
+    <div class="disp h3 print">어디서 해요?</div>
+    <div class="where">📍 {where}</div>
+    <div class="hint">지도·길찾기는 <b>프로필 링크 → 피카</b>에서</div>
+  </div>
   {credit}
 </div>""")
 
-    # 5. 저장·공유 CTA + 출처
+    # 5. 피카 소개 — 왜 만들었는지 + 사이트로 오는 길(2026-11-27 운영자 지시)
+    # 주소는 카드에 쓰지 않는다(2026-11-21 링크 금지 규칙). 사이트는 「프로필 링크」로 보낸다.
     out.append(f"""
-<div class="slide cta">
-  <div class="top"><div class="brand" style="color:#fff">픽아트 <b style="color:{RISO['pink']}">pica</b>{(" · " + esc(handle)) if handle else ""}</div><div class="page" style="color:#fff">5/5</div></div>
-  <div class="pad disp big" style="top:220px">같이 갈<br>사람<br>태그!</div>
-  <div class="pad acts" style="top:720px">
-    <div class="act"><span class="i">🔖</span>저장해 두기</div>
-    <div class="act"><span class="i">📨</span>친구에게 보내기</div>
-    <div class="act"><span class="i">➕</span>팔로우하고<br>매일 받기</div>
+<div class="slide intro">{top(5)}
+  <div class="pad disp h2 print" style="top:170px">그래서<br>피카를 만들었어요</div>
+  <div class="pad story-txt" style="top:420px">
+    <p>몇 달 동안 준비한 동네 극단, 작은 합창단, 예술가의 전시가 포스터 몇 장 붙이고 소리 소문 없이 끝나는 일이 많아요.</p>
+    <p>피카(pick art)는 흩어진 이런 소식을 매일 모아 <b>출처를 확인하고</b> 여러분들에게 전해 드려요.</p>
   </div>
-  <div class="pad src" style="top:1010px">출처 · {esc(source_label(f))}<br>방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.</div>
-  <div class="credit"><span>{esc(f['poster_credit'])}</span><span>문화예술 큐레이션</span></div>
+  <div class="pad feats" style="top:900px"><span>오늘·이번 주</span><span>지역·분야로 고르기</span><span>지도로 보기</span></div>
+  <div class="pad gocta" style="bottom:120px">가까운 공연·전시·축제 전체는<br><b>프로필 링크 → 피카</b>에서 볼 수 있어요{f'<br><span class="cnt">현재 등록된 부산경남 소식 {f["live_count"]:,}개</span>' if f.get("live_count") else ''}</div>
+  {credit}
+</div>""")
+
+    # 6. 숨은 행사 찾기 — 제보 이벤트(2026-11-27 운영자 결정, 이름 「숨은 행사 찾기」, docs/PLAN_community_2026-11.md 12-1)
+    out.append(f"""
+<div class="slide event">{top(6)}
+  <div class="pad" style="top:160px"><span class="chip pink">숨은 행사 찾기</span></div>
+  <div class="pad disp h2 print" style="top:250px">우리 동네 행사,<br>알려 주세요</div>
+  <div class="pad ev-big" style="top:480px"><span class="n">5</span><span>명께 매주<br>커피 쿠폰</span></div>
+  <div class="pad ways" style="top:760px">
+    <div><b>피카 사이트</b> 「행사 제보하기」<span class="pt">실리면 100포인트</span></div>
+    <div><b>카카오톡 채널 «피카»</b> 「행사 알리기」</div>
+  </div>
+  <div class="pad small" style="bottom:110px">커피 쿠폰은 12월까지 · 그 주에 확인해서 피카에 실린 제보 가운데 골라요 · 당첨은 인스타그램과 카카오톡 채널 «피카»에서 알려요<br>제일 많이 알리신 두 분은 무조건 당첨.<br>이 이벤트는 인스타그램이 후원·보증·관리하지 않으며, 인스타그램과 관련이 없습니다.</div>
+</div>""")
+
+    # 7. 단체·예술가 안내(2026-11-27 운영자 결정, 같은 문서 12-3)
+    out.append(f"""
+<div class="slide group">{top(7)}
+  <div class="pad" style="top:160px"><span class="chip pink">단체·예술가 대상 안내</span></div>
+  <div class="pad disp h2 print" style="top:250px">작은 공연·전시,<br>무료로 실어 드려요</div>
+  <div class="pad gl" style="top:540px">
+    <div>신청하신 행사는 그 주에 먼저 소개해요</div>
+    <div>한 번 동의하면 앞으로의 소식도 계속 실어요</div>
+    <div>원하지 않으시면 언제든 그만두실 수 있어요</div>
+  </div>
+  <div class="pad gocta" style="bottom:120px">신청: <b>프로필 링크 → 피카</b> 「동의하고 파트너십 맺기」<br>또는 카카오톡 채널 «피카» 「행사 알리기」</div>
 </div>""")
     return out
+
+
+def story_html(f: dict, poster: str, handle: str) -> str:
+    """스토리 1장. 표지와 같은 말(때·훅·포스터·제목)을 세로 판에 맞게 다시 놓는다."""
+    brand = f'<div class="brand">픽아트 <b>pica</b>{(" · " + esc(handle)) if handle else ""}</div>'
+    hook = f.get("story_hook") or f["hook"]
+    sub = " · ".join(x for x in [f["date_label"], f["time"], f["venue"]] if x)
+    return f"""
+<div class="slide story"><div class="top">{brand}</div>
+  <div class="chips"><span class="chip pink">{esc(f['chip'])}</span><span class="chip">{esc(f['kicker'])}</span></div>
+  <div class="hook disp print">{esc(hook)}</div>
+  {f'<div class="poster"><img src="{poster}"></div>' if poster else ''}
+  <div class="titlebox band"><div class="t">{esc(f['title'])}</div><div class="s">{esc(sub)}</div></div>
+  <div class="more">{esc(f['poster_credit'])}<br>자세한 안내는 프로필 링크(피카)에서 · 방문 전 공식 안내 확인</div>
+</div>"""
 
 
 def caption_text(f: dict, handle: str) -> str:
@@ -320,9 +417,65 @@ def _strip(s: str) -> str:
     return re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", " ", s))
 
 
-def render(pages: list, out_dir: str, slug: str) -> list:
+# 새 화면 테마 (2026-11-27 운영자 제안 「기존 레이아웃은 유지하고 버튼·폰트·컬러만」 — 시안 단계, 기본값은 riso 그대로)
+# 사이트 화면 팔레트·글꼴(BRAND_GUIDE 2·3절 2026-11-26): 종이·흰 면·짙은 초록, 제목 Gowun Batang, 숫자 Space Grotesk
+SCREEN = {"paper": "#F4EFE6", "card": "#FFFFFF", "ink": "#1E1A15", "ink_soft": "#6B6257", "blue": "#2E6B4E", "pink": "#E6EFE9"}
+SCREEN_CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Space+Grotesk:wght@600;700&display=block');
+.slide::before { display: none; }
+.disp { font-family: 'Gowun Batang', serif; font-weight: 700; letter-spacing: -0.03em; }
+.print { text-shadow: none; }
+.brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.5px; }
+.brand b { color: #2E6B4E; }
+.brand span { font-weight: 600; font-size: 26px; color: #6B6257; margin-left: 10px; }
+.chip { border: none; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgba(30,26,21,.14); padding: 10px 26px; }
+.chip.pink { background: #2E6B4E; color: #fff; }
+.band { background: #2E6B4E; }
+.cover .poster { border: none; border-radius: 12px; box-shadow: 0 8px 26px rgba(30,26,21,.24); }
+.cover .sticker { border: none; border-radius: 999px; background: #E6EFE9; color: #2E6B4E; }
+.cover .swipe { border-radius: 999px; padding: 12px 26px; }
+.ticket { border: none; border-radius: 22px; background: #fff; box-shadow: 0 3px 14px rgba(30,26,21,.12); overflow: hidden; }
+.ticket .row { border-top: 2px solid #E3DBCD; }
+.ticket .k { background: transparent; color: #6B6257; font-weight: 700; }
+.notice { border: none; border-left: 8px solid #2E6B4E; border-radius: 14px; background: #E6EFE9; }
+.what .poster2 { border: none; border-radius: 12px; box-shadow: 0 6px 20px rgba(30,26,21,.2); }
+.what li, .what li:first-child { border-color: #E3DBCD; }
+.how li::before { font-family: 'Space Grotesk', sans-serif; font-weight: 700; border-radius: 50%; box-shadow: none; }
+.cover .hook { font-size: 62px; line-height: 1.18; width: 400px; }
+.story .hook { font-size: 78px; }
+.cta .big { text-shadow: none; }
+.cta .brand b { color: #E6EFE9; }
+.cta .brand span { color: rgba(255,255,255,.8); }
+.cta .act { border: none; border-radius: 22px; background: rgba(255,255,255,.14); }
+.story .poster { border: none; border-radius: 12px; box-shadow: 0 8px 26px rgba(30,26,21,.24); }
+.intro .feats span { border: none; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgba(30,26,21,.14); }
+.intro .gocta { border: none; border-radius: 22px; }
+.how .half.down { border-top: 2px solid #E3DBCD; }
+.how .hint { border: none; border-radius: 999px; background: #E6EFE9; }
+.event .ev-big .n { font-family: 'Space Grotesk', sans-serif; letter-spacing: -8px; }
+.event .ways div { border: none; border-radius: 20px; box-shadow: 0 3px 12px rgba(30,26,21,.12); }
+.event .ways .pt { border-radius: 999px; }
+.group .gl div { border-bottom: 2px solid #E3DBCD; }
+.group .gocta { border: none; border-radius: 22px; }
+"""
+THEME = "screen"  # 2026-11-27 운영자 결정 「새 색·글꼴」
+
+
+def _screen_page(html: str) -> str:
+    """riso 표기(픽아트 pica · @계정)를 사이트 글자 로고(pica. + @계정)로 바꾼다."""
+    html = re.sub(r'픽아트 <b(?: style="[^"]*")?>pica</b>(?: · ([^<]+))?',
+                  lambda m: 'pica<b>.</b>' + (f'<span>{m.group(1)}</span>' if m.group(1) else ''), html)
+    return html.replace('<b style="color:#ff4fa3">', '<b>')
+
+
+def render(pages: list, out_dir: str, slug: str, height: int = H, names: list = None) -> list:
     from playwright.sync_api import sync_playwright
-    css = CSS % {"W": W, "H": H, **RISO}
+    if THEME == "screen":
+        imp, rest = SCREEN_CSS.strip().split("\n", 1)  # @import 는 맨 앞에 있어야 먹는다
+        css = imp + "\n" + CSS % {"W": W, "H": H, **SCREEN} + rest
+        pages = [_screen_page(pg) for pg in pages]
+    else:
+        css = CSS % {"W": W, "H": H, **RISO}
     doc = f"<!doctype html><html><head><meta charset='utf-8'><style>{css}</style></head><body>" + \
           "".join(pages) + "</body></html>"
     html_path = os.path.join(out_dir, f"{slug}_slides.html")
@@ -331,12 +484,13 @@ def render(pages: list, out_dir: str, slug: str) -> list:
     files = []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        pg = b.new_page(viewport={"width": W, "height": height}, device_scale_factor=1)
         pg.goto("file:///" + os.path.abspath(html_path).replace("\\", "/"), wait_until="networkidle")
         pg.evaluate("document.fonts.ready")
-        pg.wait_for_function("document.fonts.check(\"40px 'Black Han Sans'\") && document.fonts.check(\"40px 'Pretendard Variable'\")", timeout=20000)
+        title_font = "Gowun Batang" if THEME == "screen" else "Black Han Sans"
+        pg.wait_for_function(f"document.fonts.check(\"40px '{title_font}'\") && document.fonts.check(\"40px 'Pretendard Variable'\")", timeout=20000)
         for i, el in enumerate(pg.query_selector_all(".slide"), 1):
-            png = os.path.join(out_dir, f"{slug}_{i:02d}.png")
+            png = os.path.join(out_dir, f"{slug}_{names[i - 1]}.png" if names else f"{slug}_{i:02d}.png")
             el.screenshot(path=png)
             files.append(png)
         b.close()
@@ -367,7 +521,11 @@ def main():
     ap.add_argument("--slug")
     ap.add_argument("--handle", default="")
     ap.add_argument("--today")
+    ap.add_argument("--story", action="store_true", help="스토리 1장(1080x1920)만 만든다")
+    ap.add_argument("--theme", choices=["riso", "screen"], default="screen", help="screen = 사이트 새 화면 색·글꼴(2026-11-27 기본), riso = 옛 리소 테마")
     a = ap.parse_args()
+    global THEME
+    THEME = a.theme
     db = Database()
     if a.today:
         return list_today(db, a.today)
@@ -379,9 +537,19 @@ def main():
         with open(a.facts, encoding="utf-8") as fh:
             facts = json.load(fh)
     f = build_facts(ev, facts)
+    # 5장 「현재 등록된 … 소식 N개」: 카드를 만드는 날 공개 중이고 아직 끝나지 않은 행사 수(2026-11-27 운영자 문구)
+    try:
+        f["live_count"] = db.supabase.table("events").select("id", count="exact").eq("status", "PUBLISHED")             .gte("event_date_end", date.today().isoformat()).limit(1).execute().count
+    except Exception:
+        f["live_count"] = None
     slug = a.slug or a.event_id[:8]
     os.makedirs(a.out, exist_ok=True)
-    pages = slides_html(f, poster_data_uri(facts.get("poster") or ev.get("poster_image_url")), a.handle)
+    poster = poster_data_uri(facts.get("poster") or ev.get("poster_image_url"))
+    if a.story:
+        for x in render([story_html(f, poster, a.handle)], a.out, slug, height=STORY_H, names=["story"]):
+            print(x)
+        return
+    pages = slides_html(f, poster, a.handle)
     files = render(pages, a.out, slug)
     cap = os.path.join(a.out, f"{slug}_caption.txt")
     with open(cap, "w", encoding="utf-8") as fh:

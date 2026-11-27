@@ -11,7 +11,8 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { Box, Button, Group, Stack, Text, Title, Paper, Badge, Checkbox } from "@mantine/core";
-import { ExternalLink, CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, MapPin, Calendar } from "lucide-react";
+import { ExternalLink, CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, MapPin, Calendar, MessageSquare } from "lucide-react";
+import { notesOf, opensDetail } from "./notes";
 
 export type ReviewBucket = "candidate" | "consent" | "human";
 
@@ -23,6 +24,7 @@ export interface ReviewContent {
     review_reason?: string;
     review_note?: string;
     publish_approved_at?: string;
+    publish_approved_by?: string;
     publish_failed_at?: string;
     ai_suggestion?: {
         date_start?: string; date_end?: string; region?: string; venue?: string;
@@ -78,7 +80,7 @@ function errMsg(e: unknown): string {
     return String(e);
 }
 
-function reasonText(reason?: string): string {
+export function reasonText(reason?: string): string {
     if (!reason) return "";
     if (reason.startsWith("publish_failed: ")) return `공개 검증 실패 — ${reason.slice("publish_failed: ".length)}`;
     if (reason.startsWith("admin_moved")) return "관리자가 공개 후보로 옮김";
@@ -132,9 +134,18 @@ interface Props {
     posts: ReviewPost[];
     loading: boolean;
     onChanged: (changes: ReviewChange[]) => void;
+    /** 묶음 안에 넣을 때: 제목 줄·설명을 그리지 않는다(동의 필요의 계정별 묶음) */
+    compact?: boolean;
+    /** 승인·옮기기를 누른 관리자(메일). raw_posts 는 관리자만 읽는 표다 */
+    actor?: string;
+    /** 줄을 누르면 자세히 보기 창을 연다(대기 이유·수집한 글·운영자 코멘트) */
+    onOpen?: (post: ReviewPost) => void;
 }
 
-export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
+const PAGE = 20;   // 한 번에 그리는 카드 수(동의 필요는 수백 건이다)
+
+export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false, actor = "", onOpen }: Props) {
+    const [shown, setShown] = useState(PAGE);
     const [selected, setSelected] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
 
@@ -153,7 +164,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
             for (const id of picked) {
                 const c = fresh[id];
                 if (!c) { failed.push(`${id}: 이미 처리됨`); continue; }
-                const next = { ...c, publish_approved_at: now };
+                const next = { ...c, publish_approved_at: now, publish_approved_by: actor || undefined };
                 try {
                     await writeContent(id, next);
                     changes.push({ id, status: "REVIEW", content: next });
@@ -212,6 +223,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                 review_bucket: "candidate",
                 review_bucket_at: new Date().toISOString(),
                 review_reason: `admin_moved_from_${bucket}`,
+                review_moved_by: actor || undefined,
             };
             await writeContent(post.id, next);
             onChanged([{ id: post.id, status: "REVIEW", content: next }]);
@@ -225,8 +237,8 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
         setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
     return (
-        <Box mb={60}>
-            <Group justify="space-between" mb="xs" wrap="wrap">
+        <Box mb={compact ? 8 : 40}>
+            {!compact && <Group justify="space-between" mb="xs" wrap="wrap">
                 <Group>
                     <Box w={4} h={24} bg={bucket === "candidate" ? "teal" : bucket === "consent" ? "orange" : "gray"} style={{ borderRadius: 999 }} />
                     <Title order={2} size="h3" fw={900}>{BUCKET_LABEL[bucket]} ({posts.length})</Title>
@@ -251,8 +263,8 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                         </Button>
                     </Group>
                 )}
-            </Group>
-            <Text size="sm" c="dimmed" mb="lg">{BUCKET_NOTE[bucket]}</Text>
+            </Group>}
+            {!compact && <Text size="sm" c="dimmed" mb="lg">{BUCKET_NOTE[bucket]}</Text>}
 
             {loading ? (
                 <Text ta="center" c="dimmed" py={60} fw={700}>데이터를 불러오는 중...</Text>
@@ -262,15 +274,19 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                 </Paper>
             ) : (
                 <Stack gap="md">
-                    {posts.map((post) => {
+                    {posts.slice(0, shown).map((post) => {
                         const c = post.content || {};
+                        const body = String(c.description || c.text || c.caption || "").trim();
                         const a = c.ai_suggestion || {};
                         const state = approvalState(c);
                         const thumb = post.image_urls?.[0] || a.poster_url || "";
                         const account = a.account ? `@${a.account}` : "";
                         const datesOk = ISO.test(a.date_start || "") && ISO.test(a.date_end || "");
+                        const noteCount = notesOf(c).length;
                         return (
-                            <Paper key={post.id} p="md" radius="lg" withBorder shadow="sm">
+                            <Paper key={post.id} p="md" radius="lg" withBorder shadow="sm"
+                                style={onOpen ? { cursor: "pointer" } : undefined}
+                                onClick={onOpen ? (e) => { if (opensDetail(e)) onOpen(post); } : undefined}>
                                 <Group align="flex-start" wrap="nowrap">
                                     {bucket === "candidate" && (
                                         <Checkbox
@@ -292,14 +308,18 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                                     <Stack flex={1} gap={6} style={{ minWidth: 0 }}>
                                         <Group gap="xs" wrap="wrap">
                                             <Badge color="pink" variant="light" radius="md">{post.source}</Badge>
-                                            {account && <Text size="sm" fw={700}>{account}</Text>}
+                                            {account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}>{account}</Text>}
                                             {a.author && a.author !== a.account && <Text size="sm" c="dimmed">{a.author}</Text>}
                                             {a.role && <Badge variant="default" size="sm">{a.role}</Badge>}
                                             {c.review_reason === "standing_consent" && (
                                                 <Badge color="teal" variant="light" size="sm" style={{ textTransform: "none" }}>{c.review_note || "상시 동의"}</Badge>
                                             )}
                                         </Group>
-                                        <Title order={4} size="h5" lineClamp={2}>{c.title || "제목 없음"}</Title>
+                                        <Title order={4} size="h5" lineClamp={2}>
+                                            {onOpen
+                                                ? <button type="button" onClick={() => onOpen(post)} style={{ all: "unset", cursor: "pointer" }} aria-label={`${c.title || "제목 없음"} 자세히 보기`}>{c.title || "제목 없음"}</button>
+                                                : (c.title || "제목 없음")}
+                                        </Title>
                                         <Group gap="md" wrap="wrap">
                                             <Group gap={4}>
                                                 <Calendar size={14} />
@@ -331,6 +351,13 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                                                 승인됨, 검증 실패({fmtTime(c.publish_failed_at)}) — 다음 정기 실행에서 다시 확인
                                             </Badge>
                                         )}
+                                        {body && <Text size="xs" c="dimmed" lineClamp={2} style={{ wordBreak: "break-word" }}>{body}</Text>}
+                                        {noteCount > 0 && (
+                                            <Group gap={4}>
+                                                <MessageSquare size={13} color="var(--mantine-color-dimmed)" />
+                                                <Text size="xs" c="dimmed">운영자 코멘트 {noteCount}개</Text>
+                                            </Group>
+                                        )}
                                         <Group pt="xs" gap="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-1)" }}>
                                             <Button
                                                 component="a"
@@ -342,8 +369,9 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                                                 color="indigo"
                                                 rightSection={<ExternalLink size={12} />}
                                             >
-                                                원본 보기
+                                                원문 열기
                                             </Button>
+                                            {onOpen && <Button variant="subtle" size="xs" color="gray" onClick={() => onOpen(post)}>자세히 · 코멘트</Button>}
                                             <Box style={{ flex: 1 }} />
                                             <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => reject(post)} leftSection={<XCircle size={14} />}>
                                                 반영 안 함
@@ -359,6 +387,11 @@ export function ReviewQueue({ bucket, posts, loading, onChanged }: Props) {
                             </Paper>
                         );
                     })}
+                    {posts.length > shown && (
+                        <Button variant="default" radius="xl" onClick={() => setShown(n => n + PAGE)}>
+                            더 보기 ({shown}/{posts.length})
+                        </Button>
+                    )}
                 </Stack>
             )}
         </Box>

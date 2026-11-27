@@ -178,11 +178,17 @@ body {
 .pica-portal.mantine-Drawer-content, .pica-portal.mantine-Menu-dropdown { background: var(--pk-paper); color: var(--pk-ink); }
 .pica-portal .pica-chip { border: 0; box-shadow: 0 1px 5px rgba(30, 26, 21, 0.13); height: 36px; padding: 0 12px; font-size: 13.5px; }
 .pica-portal .pica-chip[aria-pressed="true"] { box-shadow: none; }
+/* 필터 창은 휴대폰 화면을 덜 차지하게 칩을 조금 낮게 (11/27 운영자 «20% 정도 줄여») */
+.pica-filter-drawer .pica-chip { height: 30px; padding: 0 11px; font-size: 13px; }
 .pica-public[data-pica-theme="paper"] .pica-cat { border-radius: 6px; height: 22px; padding: 0 7px; }
 .pica-public[data-pica-theme="paper"] .pica-cat[data-cat="행사"] { border-color: transparent; }
 .pica-public[data-pica-theme="paper"] .pica-chip { border: 0; box-shadow: 0 1px 5px rgba(30, 26, 21, 0.13); height: 36px; padding: 0 12px; font-size: 13.5px; }
 .pica-public[data-pica-theme="paper"] .pica-chip:hover { background: var(--pk-paper); }
 .pica-public[data-pica-theme="paper"] .pica-chip[aria-pressed="true"] { box-shadow: none; }
+/* 고른 칩(초록)은 마우스를 올려도 초록 그대로 — 위 hover(종이색)가 덮으면 흰 글자가 안 보인다 */
+.pica-public[data-pica-theme="paper"] .pica-chip[aria-pressed="true"]:hover,
+.pica-portal .pica-chip[aria-pressed="true"]:hover,
+.pica-chip[aria-pressed="true"]:hover { background: var(--pk-mark); border-color: var(--pk-mark); color: var(--pk-on-mark); filter: brightness(0.93); }
 
 /* 숫자·날짜 (Space Grotesk, 자리 맞춤) */
 .pica-num { font-family: var(--pk-font-num, inherit); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
@@ -356,23 +362,31 @@ body {
 
 /* 내 주변 지도 표시 (specs/005). 지도 위 마커 안의 HTML 이라 테마 변수를 그대로 쓴다 */
 .pica-pin {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 8px;
+  /* 11/27 운영자 «검정 숫자 원이 너무 커, 30% 줄여»: 36 → 25px */
+  min-width: 25px;
+  height: 25px;
+  padding: 0 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--pk-ink, #1e1a15);
   color: #fff;
-  border: 2.5px solid #fff;
+  border: 2px solid #fff;
   border-radius: 999px;
-  font: 700 14px/1 "Pretendard", system-ui, sans-serif;
+  font: 700 11px/1 "Pretendard", system-ui, sans-serif;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   cursor: pointer;
 }
-.pica-pin-cluster,
-.pica-pin[data-selected="true"] {
+.pica-pin-cluster {
   background: var(--pk-accent, #2e6b4e);
+}
+/* 고른 장소: 묶음(초록)·보통(검정)과 다르게 흰 바탕 + 초록 테두리, 조금 크게 (11/27) */
+.pica-pin[data-selected="true"] {
+  background: #fff;
+  color: var(--pk-accent, #2e6b4e);
+  border: 3px solid var(--pk-accent, #2e6b4e);
+  transform: scale(1.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .pica-origin {
   width: 18px;
@@ -382,3 +396,38 @@ body {
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px var(--pk-ink, #1e1a15);
 }
+
+/* 열림 애니메이션 (11/27 «필터 창처럼 부드럽게»): 지도 시트는 아래에서 올라오고, 뒤 배경은 서서히, 찾기 칸은 살짝 커지며 나타난다 */
+@keyframes pica-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pica-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pica-pop-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+.pica-sheet-up { animation: pica-sheet-up .3s cubic-bezier(.2, .8, .2, 1) both; }
+.pica-fade-in { animation: pica-fade-in .25s ease both; }
+.pica-pop-in { animation: pica-pop-in .2s cubic-bezier(.2, .8, .2, 1) both; transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) {
+  .pica-sheet-up, .pica-fade-in, .pica-pop-in { animation: none; }
+}
+
+/* 관리자 화면 (specs/019 A1). 종이 테마 색을 쓰고, Mantine 단추·표시의 남색(indigo)·파랑(blue)을 짙은 초록으로 맞춘다.
+   화면마다 색 이름을 고치지 않고 여기 한 곳에서 바꾼다. 창(Modal)·메뉴는 몸통 밖(Portal)에 그려지므로 :root 에 건다 */
+:root:has(.pica-admin) {
+  --mantine-color-indigo-0: #eef5f1; --mantine-color-indigo-1: #dce9e2; --mantine-color-indigo-2: #b9d3c5; --mantine-color-indigo-3: #93bca7; --mantine-color-indigo-4: #73a88d;
+  --mantine-color-indigo-5: #4f8f6f; --mantine-color-indigo-6: #2e6b4e; --mantine-color-indigo-7: #285f45; --mantine-color-indigo-8: #21503a; --mantine-color-indigo-9: #193e2d;
+  --mantine-color-indigo-filled: #2e6b4e; --mantine-color-indigo-filled-hover: #285f45;
+  --mantine-color-indigo-light: rgba(46, 107, 78, 0.1); --mantine-color-indigo-light-hover: rgba(46, 107, 78, 0.16); --mantine-color-indigo-light-color: #2e6b4e;
+  --mantine-color-indigo-outline: #2e6b4e; --mantine-color-indigo-outline-hover: rgba(46, 107, 78, 0.06); --mantine-color-indigo-text: #2e6b4e;
+  --mantine-color-blue-0: #eef5f1; --mantine-color-blue-1: #dce9e2; --mantine-color-blue-2: #b9d3c5; --mantine-color-blue-3: #93bca7; --mantine-color-blue-4: #73a88d;
+  --mantine-color-blue-5: #4f8f6f; --mantine-color-blue-6: #2e6b4e; --mantine-color-blue-7: #285f45; --mantine-color-blue-8: #21503a; --mantine-color-blue-9: #193e2d;
+  --mantine-color-blue-filled: #2e6b4e; --mantine-color-blue-filled-hover: #285f45;
+  --mantine-color-blue-light: rgba(46, 107, 78, 0.1); --mantine-color-blue-light-hover: rgba(46, 107, 78, 0.16); --mantine-color-blue-light-color: #2e6b4e;
+  --mantine-color-blue-outline: #2e6b4e; --mantine-color-blue-outline-hover: rgba(46, 107, 78, 0.06); --mantine-color-blue-text: #2e6b4e;
+  --mantine-primary-color-filled: #2e6b4e; --mantine-primary-color-filled-hover: #285f45;
+  --mantine-primary-color-light: rgba(46, 107, 78, 0.1); --mantine-primary-color-light-hover: rgba(46, 107, 78, 0.16); --mantine-primary-color-light-color: #2e6b4e;
+  --mantine-color-anchor: #2e6b4e;
+}
+/* 관리자 화면의 Mantine 카드(Paper)는 종이 위 흰 카드로 */
+.pica-admin { --mantine-color-gray-0: #faf7f1; }
+.pica-admin a { text-underline-offset: 3px; }
+/* 표가 든 카드는 휴대폰 폭에서 카드 안에서만 좌우로 넘긴다(쪽 전체가 옆으로 밀리지 않게, FR-006) */
+.pica-admin .mantine-Paper-root:has(.mantine-Table-table) { overflow-x: auto; }
+
