@@ -43,7 +43,8 @@ async function storeImage(secret: string, id: string, path: string, url: string)
         const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
         if (!isKakaoImageUrl(res.url || url)) throw new Error("redirected outside kakaocdn");
         const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-        if (!res.ok || !/^image\/(jpeg|png|webp)$/.test(type)) throw new Error(`fetch ${res.status} ${type}`);
+        // 카카오는 휴대폰 사진을 표준이 아닌 «image/jpg» 로 보낸다(11/28 운영자 휴대폰 시험, 이 때문에 사진을 버렸음)
+        if (!res.ok || !/^image\/(jpe?g|pjpeg|png|webp)$/.test(type)) throw new Error(`fetch ${res.status} ${type}`);
         const buf = await res.arrayBuffer();
         if (buf.byteLength === 0 || buf.byteLength > MAX_IMAGE_BYTES) throw new Error(`size ${buf.byteLength}`);
         const { body, contentType } = await toJpeg(buf, type);
@@ -82,10 +83,24 @@ export async function POST(request: Request) {
     }
     if (action.kind === "ask") return json(MSG.ask());
     if (action.kind === "linkHelp") return json(MSG.linkHelp());
+    if (action.kind === "endTip") {
+        // 제보 끝내기: 제보 시간을 바로 닫는다(운영자 11/28). 제보 중이 아니었어도 같은 답
+        const r = await intake(secret, userKey, "end");
+        if (r.error === "auth") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+        return json(MSG.ended());
+    }
     if (action.kind === "link") {
         // 피카 회원 잇기: «내 정보»에서 받은 6자리 코드(10분, 틀린 시도 하루 5번까지)
         const r = await intake(secret, userKey, "link", action.code);
         if (r.error === "auth") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+        // 숫자 6자리만 보냈는데 연결 코드가 아니면 평소 글(제보 시간이면 제보)로 받는다
+        if (action.bare && (r.error === "bad_code" || r.error === "link_limit")) {
+            if (!isFriend) return json(MSG.notTip());
+            const t = await intake(secret, userKey, "text", action.code);
+            if (t.error === "not_agreed" || t.error === "not_tip") return json(MSG.notTip());
+            if (t.error === "daily_limit" || t.error === "site_limit") return json(MSG.limit());
+            return json(t.ok ? MSG.gotText(!!t.attached) : MSG.error());
+        }
         if (r.error === "bad_code") return json(MSG.badCode());
         if (r.error === "link_limit") return json(MSG.linkLimit());
         return json(r.ok ? MSG.linked() : MSG.error());
