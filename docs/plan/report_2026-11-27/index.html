@@ -1,0 +1,121 @@
+<title>피카 11/27 작업 리포트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 하루 작업 보고: 한눈에 숫자 → 갈래별(출처 · 행사 품질 · 인스타 · 제보) → 남은 일·운영자 할 일 */
+:root{--bg:#f4f6f3;--surface:#fff;--fg:#1e2421;--muted:#5d6762;--line:#d8ddd7;--accent:#2f6b4f;--accent-soft:#e3efe8;--ok:#2f6b4f;--warn:#9a4a1c;--todo-bg:#e6f4ea;--todo-line:#3c8d5a;
+--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151917;--surface:#1d2320;--fg:#e6ebe7;--muted:#a3ada7;--line:#343c38;--accent:#7cc3a0;--accent-soft:#203229;--ok:#7cc3a0;--warn:#e7a07a;--todo-bg:#173222;--todo-line:#5fbf84;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151917;--surface:#1d2320;--fg:#e6ebe7;--muted:#a3ada7;--line:#343c38;--accent:#7cc3a0;--accent-soft:#203229;--ok:#7cc3a0;--warn:#e7a07a;--todo-bg:#173222;--todo-line:#5fbf84;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.65;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+main{max-width:920px;margin:0 auto;display:grid;gap:34px;min-width:0}
+h1{font-size:26px;margin:0;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--fg);text-wrap:balance}
+h3{font-size:15px;margin:14px 0 6px}
+p,li{max-width:72ch}p{margin:0}
+.lead{color:var(--muted);margin-top:6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi div{background:var(--surface);border:1px solid var(--line);padding:10px 14px;min-width:0}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.kpi span{font-size:13px;color:var(--muted)}
+ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.tbl{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:12.5px;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.warn{border-color:var(--warn);color:var(--warn)}
+code{font-size:13px;background:var(--accent-soft);padding:1px 5px;border-radius:4px;word-break:break-all}
+a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.todo{background:var(--todo-bg);border:2px solid var(--todo-line);padding:14px 18px;border-radius:6px}
+.todo h2{border-bottom-color:var(--todo-line)}
+.todo ol{margin:0;padding-left:20px;display:grid;gap:8px}
+</style>
+<main>
+<header>
+<h1>피카 11/27 작업 리포트</h1>
+<p class="lead">피카 출처·수집 세션이 11/27 낮부터 11/28 새벽까지 한 일입니다. 숫자는 11/28 새벽 DB에서 다시 읽은 값이고, 커밋은 모두 revive/2026-10 에 있습니다(푸시·배포는 하지 않음).</p>
+</header>
+
+<section>
+<h2>한눈에</h2>
+<div class="kpi">
+<div><b>633 → 649곳</b><span>출처 DB (인스타 계정 16 · 위험 사이트 2 표시)</span></div>
+<div><b>190건 → 44건</b><span>포스터 없어 숨긴 행사 → 포스터 찾아 다시 공개</span></div>
+<div><b>21건</b><span>행사 글의 휴대전화 번호 가림 (공개 17)</span></div>
+<div><b>553건</b><span>지금 진행 중인 공개 행사</span></div>
+</div>
+</section>
+
+<section>
+<h2>행사 품질 — 포스터 없는 행사 · 휴대전화 번호 · 위험 사이트</h2>
+<h3>포스터 없는 행사는 올리지 않는다</h3>
+<ul>
+<li>공개 단계(<code>publish_verified</code>)가 포스터 없음·받을 수 없음·「이미지 준비중」 안내 그림이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다. <span class="tag ok">cac80a3</span></li>
+<li>진행 중 공개 행사 중 포스터가 없던 <b>190건</b>을 숨김(지우지 않음, 백업 <code>docs/insta/backup_2026-11-27/hide_no_poster.json</code>).</li>
+<li>수집 단계에서 포스터가 없을 때만 목록 그림 → 상세 페이지 → KOPIS 같은 날·같은 지역 공연 순으로 찾고, 찾으면 숨긴 행사를 다시 공개한다. 따로 매일 도는 검색은 없음. <span class="tag ok">201e548</span></li>
+</ul>
+<div class="tbl" style="margin-top:12px"><table>
+<thead><tr><th>다시 공개한 길</th><th class="n">건수</th><th>예</th></tr></thead>
+<tbody>
+<tr><td>KOPIS 같은 날 공연</td><td class="n">4</td><td>한밤의 유U;콘서트, 김선욱 리사이틀</td></tr>
+<tr><td>공연명 검색(공연장·재단·시청·예매처)</td><td class="n">26</td><td>창원시여성합창단, 부산국제매직페스티벌, 국립합창단(의령)</td></tr>
+<tr><td>수집기 시험 실행(창원문화재단)</td><td class="n">5</td><td>솟대패, 먹선, 시향 378회</td></tr>
+<tr><td>전시명 검색</td><td class="n">7</td><td>마르크 샤갈 특별전, 부산미술대전, 빌드업 프로젝트</td></tr>
+<tr><td>SNS 세션 요청(인스타 원 게시물)</td><td class="n">2</td><td>〈객주, 장사의 시대〉, 〈#해시계〉</td></tr>
+<tr><th>합계</th><th class="n">44</th><th>공연 34 · 전시 10</th></tr>
+</tbody></table></div>
+<p class="note">남은 146건: 공연장 페이지에 포스터가 아직 없음(창원 대관 공연 이미지 칸 비어 있음, 부산 noimg, 김해 「추후 업로드」), 통영(위험 사이트), 일반 관객 대상이 아닌 행사(유치원·어린이집 발표회, 교육, 대관불가 공지 등). 기관이 포스터를 올리면 정기 수집 때 자동으로 다시 공개된다.</p>
+
+<h3>휴대전화 번호는 가리고 원문으로 안내</h3>
+<ul>
+<li>수집한 글의 휴대전화(010·011·016~019·+82 10)만 「(번호는 원문 안내 페이지에서 확인)」으로 바꾼다. 일반전화와 포스터 이미지는 그대로. <span class="tag ok">dd44479</span></li>
+<li>기존 21건(공개 17) 고침. DB 1,216건 전체 다시 검사 → 남은 번호 0. 사이트 화면에서 「원본 안내 페이지 열기」로 원문에 이어지는 것 확인.</li>
+</ul>
+
+<h3>위험 사이트</h3>
+<ul>
+<li>막히는 응답(403·429·방화벽 안내·접속 거부)을 정기 실행마다 1회로 세어 3회 연속이면 출처에 「위험 사이트」를 적고 접근하지 않는다. 관리자 «출처» 화면에 「쉬는 중」으로 보이고, 칸을 비우면 다시 읽는다. <span class="tag ok">cac80a3</span></li>
+<li>통영시 누리집(통영시민문화회관)과 부산문화재단은 운영자 지시로 바로 등록.</li>
+</ul>
+</section>
+
+<section>
+<h2>출처·수집</h2>
+<ul>
+<li>낮: 수집 경고 정리(영도문화예술회관 정의 추가, 막힌·안 맞는 정의 6곳 일시 중지, 전시 게시판 최소 건수 조정) <span class="tag ok">738020d</span>, 인스타 수집 80분 상한·오래 안 본 계정부터 <span class="tag ok">1ebd7f6</span>.</li>
+<li>오늘 게시물 계정 5, 책갈피 계정 10, 정홍일·커뮤니케이션다움·피스카인드홈, 협약 신청한 몰리킴(화가)을 출처 DB에 추가. 어린이 그림 계정(@_robin_ism)과 여행사 판매 계정은 넣지 않음.</li>
+<li><a href="https://claude.ai/artifact/Woq78uHYK7bzVCg3HzEyTW">피카 등록단체 DB</a>에 「그래프」 탭(날짜별 누적·하루 추가, 구분·종류·분야·지역·동의 상태) 추가. 날짜별 수치는 <code>docs/plan/sources_by_date.json</code>. <span class="tag ok">87dd899</span></li>
+<li>인스타 수집기 로그인이 풀려 11/27 15:00 회차가 「0/587」로 끝났던 것을 확인. 운영자가 다시 로그인(쿠키 만료 2027-11-28, picka.news 확인)하고 새벽에 수동 수집 시작. <span class="tag warn">결과 대기</span></li>
+</ul>
+</section>
+
+<section>
+<h2>인스타그램 운영</h2>
+<ul>
+<li><b>책갈피</b>: 1차 10건, 2차 14건 정리. 공공 행사 등록 — 문화로 물들다·〈2026 기록, 부산〉·Art G 2026(SNS 세션), 로컬한끼 페스타·소리 워크숍·BPAM 성과공유회·놀고 가이소!(이 세션). 소규모 2건(극단 우릿 〈이게, 로맨스?!〉, 정홍일 〈세 남자의 이야기 Vol.3〉)은 관리자 「동의 필요」 대기함.</li>
+<li><b>허락 요청</b>: 11/27 규칙(댓글 → DM)을 놓쳐 극단 우릿·변웅필 게시물에 허락 댓글을 달았음(댓글은 운영자 결정으로 남겨 둠). 이후 DM으로 다시 물음(우릿·변웅필·정홍일). 11/28 운영자 지시로 DM을 한 통(허락 요청 + 피카 소개 + picka.news/partners)으로 합침 <span class="tag ok">fa99534</span>. 링크를 못 받은 3곳은 오전 회차가 이어 보냄.</li>
+<li><b>오전 예약 작업 지침</b>: 보고 첫 줄에 「페북 n/피드 수 · 스레드 n/3」, 「스토리는 하지 않는다」 줄 삭제, PC 게시물은 페이스북 페이지로 자동 공유되지 않으니 Business Suite로 직접(SNS 세션 시험 결과 반영), 「허락」 에이전트를 댓글 30건 → DM 40건으로.</li>
+<li><b>Threads 피드</b>: 글 156개 검토, 부산·경남 행사 5건 목록(김미영 개인전, 망미도시대학 캠퍼스 축제, 창원대 〈라 트라비아타〉, 마켓진양호, 성산도서관 전시참여자 모집). 피카 DB에는 아직 없음.</li>
+</ul>
+</section>
+
+<section>
+<h2>숨은 행사 제보 이벤트</h2>
+<ul>
+<li><code>tools/tip_weekly.py</code>: 그 주에 실린 제보를 뽑고 당첨 규칙(반영 제보 상위 회원 2명 무조건 + 나머지 3명 추첨, 발표 인스타·카카오 채널, 12월까지)을 따른다. 운영 DB의 <code>tip_entries</code> 읽기 확인. <span class="tag ok">1d88736 · 8fc417b · b75a6cf</span></li>
+<li>020(비로그인 제보)·021(로그인 제보·포인트)은 피카 앱 개선 세션이 운영자 «배포해»로 배포.</li>
+</ul>
+</section>
+
+<section class="todo">
+<h2>직접 해 주실 것 · 골라 주실 것</h2>
+<ol>
+<li><b>몰리킴 협약 확인</b>: 관리자 «협약 신청»에서 몰리킴 신청의 «협약 확인»을 누르면 상시 동의로 바뀝니다(버튼은 피카 앱 개선 세션 9d7c1be 배포 뒤 동작).</li>
+<li><b>Threads에서 본 행사</b>: 김미영 개인전(11/28 끝)·망미도시대학 축제(11/28)를 피카에 넣을지, 마켓진양호(12/6 플리마켓)를 문화예술 행사로 볼지 정해 주세요.</li>
+<li><b>안성기 추모전(뮤지엄원)</b>: 찾은 이미지가 여행사 판매 광고라 보류 중입니다. 뮤지엄원 공식 포스터가 있으면 알려 주세요.</li>
+</ol>
+</section>
+</main>
