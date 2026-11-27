@@ -1,0 +1,53 @@
+[
+ {
+  "id": "550d76ca-038b-43ce-83b9-679a44ece1e0",
+  "type": "instagram",
+  "value": "https://www.instagram.com/dawoom.official/",
+  "name": "커뮤니케이션다움",
+  "auto_publish": false,
+  "schedule": "daily",
+  "created_at": "2026-11-27T14:17:27.899718+00:00",
+  "role": "group",
+  "score": null,
+  "score_detail": "2026-11-27 Claude 판단(@picka.news 책갈피 게시물 확인) 분야:복합 지역:부산 · 문화·관광·교육 콘텐츠 기획사(051-626-8816), 제21회 부산국제매직페스티벌 〈매직 프레젠트〉 12.12~13 영화의전당 https://www.instagram.com/p/DfyT06Xgnr_/ · 팔로워 3,340",
+  "field": "복합",
+  "consent": "none",
+  "consent_at": null,
+  "consent_evidence": null,
+  "paused_reason": null
+ },
+ {
+  "id": "183b30a7-9013-4b9c-b5ec-0220cfcb51cf",
+  "type": "instagram",
+  "value": "https://www.instagram.com/jhi_official/",
+  "name": "정홍일 (가수)",
+  "auto_publish": false,
+  "schedule": "daily",
+  "created_at": "2026-11-27T14:17:27.967115+00:00",
+  "role": "artist",
+  "score": null,
+  "score_detail": "2026-11-27 Claude 판단(@picka.news 책갈피 게시물 확인) 분야:음악 지역:김해 · 가수 정홍일 공식 계정, 〈세 남자의 이야기 Vol.3〉 12.19 김해 음악이주는선물 https://www.instagram.com/p/DgPWrnEygWi/ (활동 지역은 공연 장소 기준) · 팔로워 394",
+  "field": "음악",
+  "consent": "none",
+  "consent_at": null,
+  "consent_evidence": null,
+  "paused_reason": null
+ },
+ {
+  "id": "6335bef9-9bd0-490b-8435-b6d33015db5d",
+  "type": "instagram",
+  "value": "https://www.instagram.com/peace.kind.home/",
+  "name": "피스카인드홈 (책방)",
+  "auto_publish": false,
+  "schedule": "daily",
+  "created_at": "2026-11-27T14:17:28.049576+00:00",
+  "role": "group",
+  "score": null,
+  "score_detail": "2026-11-27 Claude 판단(@picka.news 책갈피 게시물 확인) 분야:문학 지역:부산 중구 · 독립 책방(흑교로 52번길), 광안리해변도서전 참여 https://www.instagram.com/p/DfytkxCE3-s/ · 팔로워 2,099",
+  "field": "문학",
+  "consent": "none",
+  "consent_at": null,
+  "consent_evidence": null,
+  "paused_reason": null
+ }
+]
