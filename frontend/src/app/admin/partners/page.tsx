@@ -189,8 +189,8 @@ export default function AdminPartnersPage() {
                 </div>
                 <SegmentedControl value={filter} onChange={v => setFilter(v as "todo" | "all")} data={[{ label: "할 것", value: "todo" }, { label: "전체", value: "all" }]} />
             </Group>
-            {error && <Text c="red" mb="md">{error}</Text>}
-            {notice && <Paper withBorder p="sm" radius="md" mb="md" role="status"><Text size="sm" style={{ overflowWrap: "anywhere" }}>{notice}</Text></Paper>}
+            {error && <Text className="pica-err" mb="md">{error}</Text>}
+            {notice && <p className="pica-info mb-4" role="status">{notice}</p>}
             {rows === null ? <Loader size="sm" /> : rows.length === 0 ? (
                 <Text c="dimmed">{filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Text>
             ) : (

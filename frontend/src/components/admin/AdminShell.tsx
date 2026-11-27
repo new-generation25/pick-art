@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Building2, CalendarDays, ExternalLink, Inbox, ListChecks, type LucideIcon } from "lucide-react";
+import { Activity, Building2, CalendarDays, Inbox, ListChecks, type LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
@@ -12,7 +12,7 @@ import { fetchAdminCounts, menuBadges, type AdminCounts } from "@/lib/adminCount
 /**
  * 관리자 틀 (specs/019 A1). 메뉴 다섯: 오늘 할 일 · 대기함 · 행사 · 출처·단체 · 현황.
  * 맨 위 줄은 공개 화면 머리 줄과 같은 짜임이다(운영자 2026-11-28 «상단은 메인페이지 디자인을 따라가야»):
- *   왼쪽 까치 그림 + pica. + «관리» 꼬리표, 오른쪽 «사이트 보기» 알약 + 관리자 원(누르면 /me — 로그아웃은 거기 있다).
+ *   왼쪽 까치 그림 + pica. + «관리» 꼬리표(누르면 사이트 홈 — 운영자 2026-11-28 «피카 로고 누르면 홈으로 가기»), 오른쪽 관리자 원 하나(누르면 /me — 로그아웃은 거기 있다). «사이트 보기» 알약은 뺐다(운영자 2026-11-28 «빼» — 로고가 사이트 홈으로 간다).
  * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
  * 관리자 확인이 끝나기 전에는 화면(children)을 그리지 않는다 — 화면이 그려지지 않으면 그 화면의 조회도 나가지 않는다.
  * 데이터 보호 자체는 DB 정책(profiles.role='admin')이 맡는다.
@@ -124,20 +124,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     <header className="fixed inset-x-0 top-0 z-[100] border-b border-line bg-paper">
                         {/* 첫 줄: 공개 화면 머리 줄과 같은 높이(60px)·여백 */}
                         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-2 pl-[18px] pr-[10px] sm:px-6">
-                            <Link href="/admin" className="flex shrink-0 items-center gap-2 no-underline" aria-label="관리자 첫 화면">
+                            <Link href="/" className="flex shrink-0 items-center gap-2 no-underline" aria-label="pica 홈">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src="/icons/logo-mark.png" alt="" width={40} height={36} className="block h-9 w-auto flex-none" />
                                 <span className="pica-num text-[24px] font-bold leading-none tracking-[-0.6px] text-ink">pica<span className="text-accent">.</span></span>
                                 <span className="rounded-full bg-[var(--pk-accent-soft)] px-2.5 py-[3px] text-[12.5px] font-bold leading-none text-accent">관리</span>
                             </Link>
-                            <div className="flex items-center gap-1.5">
-                                <Link href="/" className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4]">
-                                    <ExternalLink size={14} aria-hidden />사이트 보기
-                                </Link>
-                                <Link href="/me" aria-label="내 정보" className="grid h-11 w-11 place-items-center rounded-full">
-                                    <Avatar admin size={44} />
-                                </Link>
-                            </div>
+                            <Link href="/me" aria-label="내 정보" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
+                                <Avatar admin size={44} />
+                            </Link>
                         </div>
                         {/* 메뉴 줄(PC): 공개 홈의 칩 줄과 같은 흰 알약. 고른 메뉴만 짙은 초록 */}
                         <nav className="mx-auto hidden h-12 max-w-6xl items-center gap-1.5 px-6 md:flex" aria-label="관리자 메뉴">

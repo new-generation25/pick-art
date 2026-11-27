@@ -181,7 +181,7 @@ export default function AdminReportsPage() {
                     </Text>
                 </Paper>
             )}
-            {error && <Text c="red" mb="md">{error}</Text>}
+            {error && <Text className="pica-err" mb="md">{error}</Text>}
             {rows === null ? <Loader size="sm" /> : rows.length === 0 ? (
                 <Text c="dimmed">{emptyText}</Text>
             ) : (

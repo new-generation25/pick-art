@@ -110,7 +110,7 @@ function NewEvent() {
                         <Checkbox checked={showCredit} onChange={e => setShowCredit(e.currentTarget.checked)}
                             label={`행사 화면에 «제보: ${credit}» 보이기`} description="제보한 분이 이름을 남겼습니다. 끄면 이름이 나오지 않습니다." />
                     )}
-                    {msg && <Text size="sm" c="red" role="alert">{msg}</Text>}
+                    {msg && <Text size="sm" className="pica-err" role="alert">{msg}</Text>}
                     <Group justify="flex-end">
                         <Button component={Link} href="/admin/events" variant="default">취소</Button>
                         <Button loading={busy} onClick={save}>공개로 등록</Button>

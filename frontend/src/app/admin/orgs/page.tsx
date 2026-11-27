@@ -110,7 +110,7 @@ export default function AdminOrgsPage() {
                 <button type="submit" className="h-9 rounded-full bg-ink px-3.5 text-[13.5px] font-bold text-paper">찾기</button>
             </form>
 
-            {error && <p className="mt-3 rounded-xl border-[1.5px] border-[#b5432f] bg-card px-3 py-2 text-[13.5px] text-ink" role="alert">{error}</p>}
+            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
             <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">
                 {loading ? "찾는 중…" : <><b className="pica-num text-ink">{total.toLocaleString("ko-KR")}</b>곳{rows.length < total ? ` 중 ${rows.length}곳 보는 중` : ""}</>}
             </p>
@@ -148,7 +148,7 @@ export default function AdminOrgsPage() {
                             description="날짜가 있으면 단체 화면에 «협약» 도장이 보입니다. 비우면 협약 표시를 풉니다." />
                         {savedNote && <Text size="xs" c="dimmed" style={{ whiteSpace: "pre-wrap" }}>지금까지의 메모(관리자만 봄): {savedNote}</Text>}
                         <Textarea label="메모 덧붙이기(관리자만 봄)" autosize minRows={2} value={form.note} onChange={e => setForm({ ...form, note: e.currentTarget.value })} maxLength={300} />
-                        {formMsg && <Text size="sm" c="red" role="alert">{formMsg}</Text>}
+                        {formMsg && <Text size="sm" className="pica-err" role="alert">{formMsg}</Text>}
                         <Group justify="flex-end">
                             <Button variant="default" onClick={() => setEditing(null)}>취소</Button>
                             <Button loading={busy} onClick={save}>저장</Button>

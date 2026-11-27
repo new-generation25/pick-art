@@ -105,7 +105,7 @@ export default function AdminCountsPage() {
                     <Button variant="light" onClick={download} disabled={!shown.length}>CSV 내려받기</Button>
                 </Group>
             </Group>
-            {error && <Text c="red" mb="md">{error}</Text>}
+            {error && <Text className="pica-err" mb="md">{error}</Text>}
             {totals === null ? <Loader size="sm" /> : (
                 <>
                     <Paper withBorder p="sm" mb="md">

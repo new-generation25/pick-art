@@ -86,7 +86,7 @@ export default function AdminMembersPage() {
                 <button type="submit" className="h-9 rounded-full bg-ink px-3.5 text-[13.5px] font-bold text-paper">찾기</button>
             </form>
 
-            {error && <p className="mt-3 rounded-xl border-[1.5px] border-[#b5432f] bg-card px-3 py-2 text-[13.5px] text-ink" role="alert">{error}</p>}
+            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
             <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">
                 {loading ? "찾는 중…" : <><b className="pica-num text-ink">{total.toLocaleString("ko-KR")}</b>명{rows.length < total ? ` 중 ${rows.length}명 보는 중` : ""}</>}
             </p>
