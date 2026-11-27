@@ -177,7 +177,7 @@ export default function SourcesPage() {
 
     return (
         <Box py={24}>
-            <Container size="lg">
+            <Container fluid px={0}>
                 <Group justify="space-between" mb="lg" wrap="wrap">
                     <Stack gap={0}>
                         <Title order={2} fw={900}>출처</Title>

@@ -166,7 +166,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     </header>
 
                     <main className={`${current.pages.length > 1 ? "pt-[104px] md:pt-[152px]" : "pt-[60px] md:pt-[108px]"} pb-[84px] md:pb-10`}>
-                        {children}
+                        {/* 본문 틀 하나 (운영자 2026-11-28 «너비 맞춰»): 머리 줄과 같은 폭(max-w-6xl)·좌우 여백. 화면마다 폭을 따로 주지 않는다 */}
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
                     </main>
 
                     <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">

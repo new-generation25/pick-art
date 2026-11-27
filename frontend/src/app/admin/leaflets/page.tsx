@@ -166,7 +166,7 @@ export default function AdminLeafletsPage() {
     };
 
     return (
-        <Container size="lg" pt={32} pb={80}>
+        <Container fluid px={0} pt={32} pb={80}>
             <Group justify="space-between" align="flex-end" mb="lg">
                 <div>
                     <Title order={1} fw={900}>리플렛 제출</Title>

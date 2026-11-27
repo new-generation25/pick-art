@@ -67,7 +67,7 @@ export default function AdminInstaPage() {
         return { stats, daily, summary, days, runs, last, weekAgo, groups: [...new Set(summary.map(m => m.group || ""))] };
     }, [snaps]);
 
-    if (!snaps || !v) return <div className="mx-auto max-w-5xl px-4 pt-4"><p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p></div>;
+    if (!snaps || !v) return <div className="pt-4"><p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p></div>;
     const { stats, daily, summary, days, runs, last, weekAgo, groups } = v;
     const updated = snaps.insta_daily?.updated_at || snaps.insta_stats?.updated_at;
     const cmp = (key: keyof Stat) => {
@@ -78,7 +78,7 @@ export default function AdminInstaPage() {
     const head = "mb-2 mt-7 px-1 text-[15px] font-bold text-ink";
 
     return (
-        <div className="mx-auto max-w-5xl px-4 pt-4">
+        <div className="pt-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                     <h1 className="pica-display text-[25px] leading-tight text-ink">인스타그램</h1>

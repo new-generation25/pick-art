@@ -87,12 +87,12 @@ export default function AdminTodoPage() {
     const refresh = async () => { setBusy(true); try { await reload(); } finally { setBusy(false); } };
 
     if (!counts) {
-        return <div className="mx-auto max-w-3xl px-4 pt-6"><p className="text-[15px] font-semibold text-ink-soft" role="status">할 일을 세는 중…</p></div>;
+        return <div className="pt-6"><p className="text-[15px] font-semibold text-ink-soft" role="status">할 일을 세는 중…</p></div>;
     }
 
     const total = counts.items.reduce((n, i) => n + i.count, 0);
     return (
-        <div className="mx-auto max-w-3xl px-4 pt-5">
+        <div className="pt-5">
             <div className="flex items-end justify-between gap-3">
                 <div>
                     <h1 className="pica-display text-[27px] leading-tight text-ink">오늘 할 일</h1>

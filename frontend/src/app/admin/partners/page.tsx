@@ -177,7 +177,7 @@ export default function AdminPartnersPage() {
     };
 
     return (
-        <Container size="lg" pt={32} pb={80}>
+        <Container fluid px={0} pt={32} pb={80}>
             <Group justify="space-between" align="flex-end" mb="lg">
                 <div>
                     <Title order={1} fw={900}>협약 신청</Title>

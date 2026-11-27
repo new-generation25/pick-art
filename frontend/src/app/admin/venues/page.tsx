@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -139,10 +138,8 @@ export default function AdminVenuesPage() {
 
     return (
         <div className="pb-10">
-            <div className="container mx-auto px-4 pt-8">
-                <h1 className="pica-display flex items-center gap-2 text-[25px] leading-tight text-ink">
-                    <MapPin className="h-6 w-6 text-accent" aria-hidden /> 장소 좌표 확인
-                </h1>
+            <div className="pt-8">
+                <h1 className="pica-display text-[25px] leading-tight text-ink">장소 좌표 확인</h1>
                 <p className="mt-1 text-[13px] text-ink-soft">
                     「내 주변」 거리 계산에 쓰는 장소 좌표입니다. 확정된 장소만 공개 화면에 거리가 표시됩니다.
                 </p>

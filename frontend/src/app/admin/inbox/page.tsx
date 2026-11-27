@@ -147,7 +147,7 @@ function AdminInbox() {
     const go = (t: Tab) => router.replace(`/admin/inbox?tab=${t}`, { scroll: false });
 
     return (
-        <div className="mx-auto max-w-5xl px-4 pt-4">
+        <div className="pt-4">
             <div className="flex items-end justify-between gap-3">
                 <div>
                     <h1 className="pica-display text-[25px] leading-tight text-ink">공개 판단</h1>

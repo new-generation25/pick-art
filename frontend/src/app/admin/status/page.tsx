@@ -341,7 +341,7 @@ export default function AdminDashboard() {
     }, [ops, period]);
 
     if (!ops || !view) {
-        return <Container size="xl" py={60}><Group><Loader size="sm" /><Text c="dimmed">운영 숫자를 읽는 중…</Text></Group></Container>;
+        return <Container fluid px={0} py={60}><Group><Loader size="sm" /><Text c="dimmed">운영 숫자를 읽는 중…</Text></Group></Container>;
     }
     const { supply, days, lastNew, summary, instaDays, alerts, latestRuns, series, missed, resolvedCollector, trend, byBusan, instaLast } = view;
     const gyeongnam = supply.byRegion.filter(r => r.label !== "부산");
@@ -350,7 +350,7 @@ export default function AdminDashboard() {
     const added7 = days.slice(-7).reduce((s, d) => s + SOURCE_KINDS.reduce((t, k) => t + d[k], 0), 0);
 
     return (
-        <Container size="xl" pt={32} pb={80}>
+        <Container fluid px={0} pt={32} pb={80}>
             <Stack gap="xl">
                 <Group justify="space-between" align="flex-end">
                     <div>
