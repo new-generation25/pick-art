@@ -95,9 +95,11 @@ async def main(dry):
         ctx = await p.chromium.launch_persistent_context(PROFILE_DIR, headless=True, locale="ko-KR", user_agent=UA)
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
         if not await logged_in(ctx):
-            print("⚠️ 인스타그램 로그인 세션이 없다. 먼저 python tools/collect_instagram.py --login 으로 한 번 로그인한다")
+            # 종료 코드 2 로 끝내 정기 루틴이 «실패»로 적고 경고를 켜 두게 한다. 예전에는 그냥 끝나 «성공»으로 적히고
+            # 그날 인스타 수집을 «마침»으로 표시했다(2026-11-28 운영자 «확인해서 경고 없앨수 있게 해야지»)
+            print("⚠️ 인스타그램 로그인 세션이 없다(운영자 로그인 필요): python tools/collect_instagram.py --login")
             await ctx.close()
-            return
+            sys.exit(2)
         for a in accounts:
             if time.monotonic() - t0 > budget:
                 print(f"⏱️ 시간 상한 {budget/60:.0f}분 — 남은 계정 {len(accounts) - done}개는 다음 회차가 오래된 순서로 이어서 본다")
