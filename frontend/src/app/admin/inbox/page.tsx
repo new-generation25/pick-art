@@ -240,7 +240,8 @@ function AdminInbox() {
                 )}
             </div>
 
-            <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved} />
+            <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved}
+                onReview={onReviewChanged} onCollected={onCollectedChanged} onRestore={p => restore(p as Row)} />
             <CriteriaModal opened={criteria} onClose={() => setCriteria(false)} />
 
             <p className="mt-6 px-1 text-[12.5px] text-ink-soft">공개된 행사를 찾아 고치거나 숨기려면 <Link href="/admin/events" className="text-ink underline underline-offset-4">행사</Link> 메뉴로 가세요.</p>

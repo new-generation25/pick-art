@@ -446,3 +446,17 @@ body {
 /* 표가 든 카드는 휴대폰 폭에서 카드 안에서만 좌우로 넘긴다(쪽 전체가 옆으로 밀리지 않게, FR-006) */
 .pica-admin .mantine-Paper-root:has(.mantine-Table-table) { overflow-x: auto; }
 
+/* 날짜 입력칸 (운영자 2026-11-28 «아직도 모바일에서 삐져나가는게 있고»): 아이폰 사파리는 날짜 칸에 자체 최소 폭을 두어
+   min-width:0 · max-width:100% 만으로는 칸 밖으로 넘친다. 기본 모양을 끄고 폭을 강제한다. 값은 왼쪽에 붙인다.
+   비어 있으면 아이폰은 아무 글자도 보여 주지 않으므로, 아이폰에서만 «날짜 고르기»를 칸 안에 보인다
+   (-webkit-touch-callout 은 아이폰·아이패드 사파리에만 있다. 안드로이드·PC 는 «연도. 월. 일.»이 스스로 보인다). */
+.pica-date { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.pica-date::-webkit-date-and-time-value { text-align: left; }
+.pica-date-wrap { position: relative; min-width: 0; }
+.pica-date-wrap[data-empty="true"]::after {
+  content: "날짜 고르기"; display: none; position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  color: var(--pk-ink-soft, #6b6257); font-size: 16px; pointer-events: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .pica-date-wrap[data-empty="true"]::after { display: block; }
+}

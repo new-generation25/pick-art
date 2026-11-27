@@ -45,6 +45,28 @@ def load_state():
         return {"rejected": {}, "scored_at": {}, "fails": {}}
 
 
+SKIP = object()   # 화면을 열지 못해 건너뛴 계정 (None = 없는 계정과 구분)
+STOP_AFTER = 3    # 잇달아 이만큼 못 열면 인스타그램이 응답을 늦추는 것으로 보고 그 회차의 나머지를 건너뛴다
+
+
+async def try_score(page, handle, skipped, score=None, wait=8):
+    """프로필 채점. 화면이 제때 안 열리면(시간 초과 등) 한 번 더 해 보고, 그래도 안 되면 SKIP 을 돌려준다.
+
+    2026-11-26·27 오후 회차: 프로필 하나가 30초 안에 안 열리자 예외가 그대로 올라가 작업 전체가 종료 코드 1 로 끝났다
+    (그날 채점한 것도 저장되지 않음). 한 계정 때문에 전체가 멈추지 않게 여기서 받는다.
+    """
+    score = score or score_profile
+    for attempt in (1, 2):
+        try:
+            return await score(page, handle)
+        except Exception as e:  # playwright 의 TimeoutError·Error 등. 어떤 오류든 이 계정만 건너뛴다
+            if attempt == 1:
+                await asyncio.sleep(wait)
+                continue
+            skipped.append(f"{handle}: {type(e).__name__}")
+            return SKIP
+
+
 async def tag_authors(page, tag, limit=30):
     """해시태그 검색 결과 게시물의 작성자. 게시물 페이지를 열어 작성자 링크를 읽는다."""
     await page.goto(f"https://www.instagram.com/explore/search/keyword/?q=%23{tag}", wait_until="domcontentloaded")
@@ -68,21 +90,29 @@ async def main(dry):
     wl = db.supabase.table("whitelist").select("id,value,name,role,score").eq("type", "instagram").execute().data
     known = {w["value"].rstrip("/").split("/")[-1].lower(): w for w in wl}
     max_new, max_re = int(arg("max-new") or 15), int(arg("max-rescore") or 10)
-    log = {"rescored": [], "dormant": [], "added": [], "rejected": []}
+    log = {"rescored": [], "dormant": [], "added": [], "rejected": [], "skipped": []}
+    streak = 0   # 잇달아 못 연 횟수
 
     async with async_playwright() as p:
         ctx = await p.chromium.launch_persistent_context(PROFILE_DIR, headless=True, locale="ko-KR", user_agent=UA)
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
         if not await logged_in(ctx):
-            print("⚠️ 로그인 세션이 없다. python tools/collect_instagram.py --login")
+            # 종료 코드 2 로 끝내 정기 루틴이 «실패»로 적고 경고를 켜 두게 한다. 예전에는 그냥 끝나 «성공»으로 적혔다(2026-11-28)
+            print("⚠️ 인스타그램 로그인 세션이 없다(운영자 로그인 필요): python tools/collect_instagram.py --login")
             await ctx.close()
-            return
+            sys.exit(2)
 
         # 1) 유지: 오래 채점 안 한 계정부터 다시 채점
         order = sorted(known, key=lambda h: st["scored_at"].get(h, ""))
         for h in [h for h in order if known[h].get("role") != "dormant"][:max_re]:
-            r = await score_profile(page, h)
-            st["scored_at"][h] = today.isoformat()
+            if streak >= STOP_AFTER:
+                break
+            r = await try_score(page, h, log["skipped"])
+            st["scored_at"][h] = today.isoformat()   # 못 연 계정도 오늘 본 것으로 적어, 다음 회차에 같은 계정에서 또 막히지 않게 한다
+            if r is SKIP:
+                streak += 1
+                continue
+            streak = 0
             if not r:
                 log["rescored"].append(f"{h}: 프로필 없음")
                 continue
@@ -108,13 +138,28 @@ async def main(dry):
         cands = dict(seen.get("_mentions", {}))
         start = (today.toordinal() * 4) % len(TAGS)
         for tag in [TAGS[(start + i) % len(TAGS)] for i in range(4)]:
-            for u, c in (await tag_authors(page, tag)).items():
+            if streak >= STOP_AFTER:
+                break
+            try:
+                authors = await tag_authors(page, tag)
+            except Exception as e:  # 해시태그 화면을 못 열면 그 해시태그만 건너뛴다
+                log["skipped"].append(f"#{tag}: {type(e).__name__}")
+                streak += 1
+                continue
+            streak = 0
+            for u, c in authors.items():
                 cands[u] = cands.get(u, 0) + c
         cutoff = (today - timedelta(days=30)).isoformat()
         pool = [h for h, _ in sorted(cands.items(), key=lambda x: -x[1])
                 if h.lower() not in known and h.lower() not in SKIP_HANDLES and st["rejected"].get(h.lower(), "") < cutoff]
         for h in pool[:max_new]:
-            r = await score_profile(page, h)
+            if streak >= STOP_AFTER:
+                break
+            r = await try_score(page, h, log["skipped"])
+            if r is SKIP:   # 다음 회차에 다시 후보로 본다(탈락으로 적지 않는다)
+                streak += 1
+                continue
+            streak = 0
             if r and not r["role"] and not r["kind"] and r["gn"] >= 8 and r["ev"] >= 3 and r["recent"]:
                 # 경남 행사를 꾸준히 올리지만 소개 글로 역할을 못 가른 계정. 주간 검토 때 사람이 역할을 정한다
                 st.setdefault("maybe", {})[h] = f"{r['name']} · {r['detail']}"
@@ -139,12 +184,17 @@ async def main(dry):
         save_seen(seen)
         os.makedirs(".cache", exist_ok=True)
         json.dump(st, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
-    for k in ("added", "dormant", "rescored", "rejected"):
+    for k in ("added", "dormant", "rescored", "rejected", "skipped"):
         for x in log[k]:
             print(f"  [{k}] {x}")
     # 마지막 줄은 정기 루틴 요약에 그대로 쓰인다
+    skip_note = f" | 못 연 화면 {len(log['skipped'])}개(건너뜀)" if log["skipped"] else ""
+    stop_note = " · 잇달아 안 열려 나머지는 다음 회차로" if streak >= STOP_AFTER else ""
     print(f"계정 유지: 재채점 {len(log['rescored'])}개·휴면 {len(log['dormant'])}개 | 새 계정: 후보 {len(pool)}개 중 "
-          f"추가 {len(log['added'])}개·탈락 {len(log['rejected'])}개")
+          f"추가 {len(log['added'])}개·탈락 {len(log['rejected'])}개{skip_note}{stop_note}")
+    # 하나도 열지 못했으면(인스타그램이 통째로 안 열림) 실패로 알린다. 일부만 못 열었으면 성공으로 끝낸다
+    if log["skipped"] and not (log["rescored"] or log["added"] or log["rejected"]):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

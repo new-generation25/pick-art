@@ -26,6 +26,7 @@ VISITS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 # 정기 실행(main.py run_tool)은 90분에 끊는다. 그 전에 스스로 멈춰 기록을 남긴다(2026-11-27: 계정 586개로 늘어 이틀 연속 90분 초과)
 BUDGET_MIN_DEFAULT = 80
 SAVE_EVERY = 25
+FAIL_STREAK_MAX = 10  # 이만큼 잇달아 계정이 안 열리면 멈춘다
 
 
 def load_visits():
@@ -89,15 +90,17 @@ async def main(dry):
     accounts.sort(key=lambda a: visits.get(a["handle"], ""))
     budget = float(arg("budget-min") or BUDGET_MIN_DEFAULT) * 60
     t0 = time.monotonic()
-    done = 0
+    done = fails = 0
     async with async_playwright() as p:
         # 로그아웃 상태로 여러 계정을 읽으면 곧 로그인 화면으로 돌려보낸다(is_from_rle). --login 으로 만든 세션을 쓴다
         ctx = await p.chromium.launch_persistent_context(PROFILE_DIR, headless=True, locale="ko-KR", user_agent=UA)
         page = ctx.pages[0] if ctx.pages else await ctx.new_page()
         if not await logged_in(ctx):
-            print("⚠️ 인스타그램 로그인 세션이 없다. 먼저 python tools/collect_instagram.py --login 으로 한 번 로그인한다")
+            # 종료 코드 2 로 끝내 정기 루틴이 «실패»로 적고 경고를 켜 두게 한다. 예전에는 그냥 끝나 «성공»으로 적히고
+            # 그날 인스타 수집을 «마침»으로 표시했다(2026-11-28 운영자 «확인해서 경고 없앨수 있게 해야지»)
+            print("⚠️ 인스타그램 로그인 세션이 없다(운영자 로그인 필요): python tools/collect_instagram.py --login")
             await ctx.close()
-            return
+            sys.exit(2)
         for a in accounts:
             if time.monotonic() - t0 > budget:
                 print(f"⏱️ 시간 상한 {budget/60:.0f}분 — 남은 계정 {len(accounts) - done}개는 다음 회차가 오래된 순서로 이어서 본다")
@@ -106,7 +109,13 @@ async def main(dry):
                 n_new, n_found, found = await collect_account(page, None if dry else db, a, published, seen, dry=dry)
             except Exception as e:  # 한 계정이 막혀도 나머지는 계속
                 print(f"❌ @{a['handle']}: {e}")
+                fails += 1
+                # 잇달아 막히면 세션이 풀렸거나 차단된 것이다. 587개를 다 두드리지 않고 멈춘다(2026-11-27 15:00 «0/587» 뒤 세션 없음)
+                if fails >= FAIL_STREAK_MAX:
+                    print(f"⚠️ {fails}개 계정이 잇달아 열리지 않아 멈춘다 — 로그인 세션 확인: python tools/collect_instagram.py --login")
+                    break
                 continue
+            fails = 0
             total_new += n_new
             total_found += n_found
             print(f"@{a['handle']} ({a['role']}): 새 게시물 {n_new}, 후보 {n_found}")
@@ -124,6 +133,9 @@ async def main(dry):
         save_seen(seen)
         save_visits(visits)
     print(f"\n계정 {done}/{len(accounts)}개 → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)")
+    if accounts and done == 0:
+        # 하나도 못 읽었으면 «성공»으로 적히지 않게 종료 코드 2 (경고가 켜진 채 남는다)
+        sys.exit(2)
 
 
 async def login():

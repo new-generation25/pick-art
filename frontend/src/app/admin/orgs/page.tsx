@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { appendOrgNote } from "@/lib/orgNotes";
 
-type Org = { id: string; name: string; kind: "기관" | "단체" | "계정"; insta_handle: string | null; small: boolean; partner_since: string | null };
+type Org = { id: string; name: string; kind: "기관" | "단체" | "계정" | "개인"; insta_handle: string | null; small: boolean; partner_since: string | null };
 const COLS = "id,name,kind,insta_handle,small,partner_since";
 const PAGE = 50;
 type Only = "" | "partner" | "small";
@@ -142,7 +142,7 @@ export default function AdminOrgsPage() {
             <Modal opened={!!editing} onClose={() => setEditing(null)} title={editing?.name || "단체"} centered>
                 {editing && (
                     <Stack gap="sm">
-                        <Select label="종류" data={["기관", "단체", "계정"]} value={form.kind} allowDeselect={false} onChange={v => setForm({ ...form, kind: v || "단체" })} />
+                        <Select label="종류" data={["기관", "단체", "개인", "계정"]} value={form.kind} allowDeselect={false} onChange={v => setForm({ ...form, kind: v || "단체" })} />
                         <TextInput label="인스타 계정" placeholder="@ 없이" value={form.insta_handle} onChange={e => setForm({ ...form, insta_handle: e.currentTarget.value })} />
                         <TextInput label="협약 맺은 날" type="date" max={todayKST()} value={form.partner_since} onChange={e => setForm({ ...form, partner_since: e.currentTarget.value })}
                             description="날짜가 있으면 단체 화면에 «협약» 도장이 보입니다. 비우면 협약 표시를 풉니다." />
