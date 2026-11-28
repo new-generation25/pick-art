@@ -104,4 +104,8 @@ def record(db, url: str, blocked: bool, reason: str = "") -> str:
 def paused_hosts(db) -> set:
     """쉬게 한 출처(인스타 제외)의 host 들 — 이 host 의 링크는 확인하지 않는다"""
     rows = db.supabase.table("whitelist").select("value,type,paused_reason").not_.is_("paused_reason", "null").execute().data or []
-    return {host_of(r["value"]) for r in rows if r.get("type") != "instagram" and (r.get("paused_reason") or "").strip()}
+    hosts = {host_of(r["value"]) for r in rows if r.get("type") != "instagram" and (r.get("paused_reason") or "").strip()}
+    # 화이트리스트에 없는 출처(다봄 문화달력 등)도 막힌 기록이 남아 있으면 쉬게 한다: 다음 수집이 열리면 0으로 돌아간다
+    # (2026-11-28 다봄이 이 회선을 막은 뒤 공개 단계가 링크 66개를 20초씩 기다리던 문제)
+    hosts |= {h for h, s in _load().items() if int(s.get("fails") or 0) > 0}
+    return hosts

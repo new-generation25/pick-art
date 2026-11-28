@@ -29,6 +29,10 @@ PRG = {
     "190": ("행사", "기타"), "277": ("행사", "영화·강연"), "210": ("행사", "문화행사"), "220": ("행사", "문화행사"),
 }
 CLOSED = {"2", "3", "4", "5"}  # 마감·취소·연기·휴관
+# 2026-11-28 첫 수집 때 상세 241개를 0.3초 간격으로 열고, 공개 단계가 링크 153개를 다시 열자 다봄이 이 회선을 막았다.
+# 그래서 간격을 넓히고 한 회차에 새로 여는 상세 페이지 수를 묶는다
+DELAY = 2.0
+MAX_NEW = 60
 DESC_DT = re.compile(r"설명|소개|내용|줄거리")
 
 
@@ -122,14 +126,25 @@ class DabomScraper:
                 return items
             page += 1
 
-    async def scrape(self, days=60):
+    async def scrape(self, days=60, max_new=MAX_NEW):
+        import blocked_sites
         today = datetime.now(KST).date()
         start, end = today.strftime("%Y.%m.%d"), (today + timedelta(days=days)).strftime("%Y.%m.%d")
-        new = dup = closed = fail = 0
+        new = dup = closed = fail = deferred = 0
         failures = []
+        state = blocked_sites._load().get("busandabom.net", {})
+        if state.get("risky_since"):
+            return {"name": "다봄 문화달력", "status": "SUCCESS",
+                    "summary": f"⏸️ 다봄 문화달력 쉬는 중: {state['risky_since']}부터 3회 연속 접근 차단 — 관리자 확인 뒤 "
+                               "collector/.cache/blocked_sites.json 의 busandabom.net 줄을 지우면 다시 읽음"}
         try:
             async with aiohttp.ClientSession() as session:
-                raw = await self.list_items(session, start, end)
+                try:
+                    raw = await self.list_items(session, start, end)
+                except Exception as e:
+                    note = blocked_sites.record(self.db, BASE, True, f"목록 {type(e).__name__}")
+                    return {"name": "다봄 문화달력", "status": "FAIL", "summary": f"❌ 다봄 문화달력 목록 실패: {type(e).__name__}{note}"}
+                blocked_sites.record(self.db, BASE, False)
                 seen, items = set(), []
                 for it in raw:  # 같은 행사가 여러 줄(회차)로 오기도 한다
                     if it.get("res_no") in seen:
@@ -142,27 +157,41 @@ class DabomScraper:
                         closed += 1
                         continue
                     sid = f"dabom_{it['res_no']}"
+                    if self.db.check_duplicate_source(SOURCE, sid):
+                        dup += 1
+                        continue
+                    if new >= max_new:   # 한 회차에 상세 페이지는 이만큼만 연다. 나머지는 다음 회차
+                        deferred += 1
+                        continue
                     try:
-                        if self.db.check_duplicate_source(SOURCE, sid):
-                            dup += 1
-                            continue
                         async with session.get(detail_url(it["res_no"], it.get("prg_cd") or ""), headers=HEADERS,
                                                timeout=aiohttp.ClientTimeout(total=30)) as r:
+                            page = await r.text(errors="replace")
+                            blocked_sites.check_response(r.status, page)
                             if r.status != 200:
                                 fail += 1; failures.append(f"{title}: 상세 HTTP {r.status}"); continue
-                            page = await r.text(errors="replace")
-                        if self.db.save_raw_post(to_post(it, parse_detail(page))):
+                        post = to_post(it, parse_detail(page))
+                        # 상세 페이지가 열린 것을 적어 둔다 → 공개 단계는 이 링크를 다시 열지 않는다(요청 수를 줄여 차단을 피한다)
+                        post["content"]["ai_suggestion"]["link_ok_at"] = datetime.now(KST).isoformat(timespec="minutes")
+                        if self.db.save_raw_post(post):
                             new += 1
                         else:
                             fail += 1; failures.append(f"{title}: DB 저장 실패")
-                        await asyncio.sleep(0.3)
+                        await asyncio.sleep(DELAY)
+                    except (blocked_sites.SiteBlocked, aiohttp.ClientError, asyncio.TimeoutError) as e:
+                        # 막혔거나 끊겼다: 더 두드리지 않고 이 회차를 멈춘다(2026-11-28 241건을 연달아 열다 회선이 막힘)
+                        note = blocked_sites.record(self.db, BASE, True, f"상세 {type(e).__name__}")
+                        failures.append(f"{title}: {type(e).__name__} — 이 회차 멈춤{note}")
+                        fail += 1
+                        break
                     except Exception as e:
                         fail += 1; failures.append(f"{title}: {e}")
         except Exception as e:
             return {"name": "다봄 문화달력", "status": "FAIL", "summary": f"❌ 다봄 문화달력 목록 실패: {e}"}
         status = "SUCCESS" if (new or dup) else "FAIL"
         mark = "❌" if status == "FAIL" else ("⚠️" if fail else "✅")
-        summary = f"{mark} 다봄 문화달력 {start}~{end}: {len(items)}건 (신규 {new}, 중복 {dup}, 마감·취소 {closed}, 실패 {fail})"
+        summary = (f"{mark} 다봄 문화달력 {start}~{end}: {len(items)}건 (신규 {new}, 중복 {dup}, 마감·취소 {closed}, 실패 {fail}"
+                   + (f", 다음 회차로 {deferred}" if deferred else "") + ")")
         print(f"[다봄] {summary}", flush=True)
         for x in failures[:20]:
             print(f"  - {x}", flush=True)

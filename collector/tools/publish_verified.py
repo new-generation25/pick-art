@@ -209,7 +209,12 @@ async def main(date_from, date_to, dry, ids=None):
             chosen = None
             link_bad = []
             for r in grp:
-                ok, status, _ = await check_link(session, r["source_url"])
+                # 다봄 문화달력: 수집할 때 상세 페이지가 열린 것을 확인했다(link_ok_at). 다시 열지 않는다
+                # (2026-11-28 링크 153개를 한꺼번에 다시 열다 다봄이 이 회선을 막음)
+                if r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
+                    ok, status = True, 200
+                else:
+                    ok, status, _ = await check_link(session, r["source_url"])
                 if ok:
                     chosen = r; break
                 report["link_failed"].append({"title": r["content"]["title"], "url": r["source_url"], "status": status})

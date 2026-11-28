@@ -42,3 +42,32 @@ def test_category_mapping_and_detail_url():
 def test_missing_venue_falls_back_to_detail_place():
     p = m.to_post(dict(ITEM, place_nm="--선택해주세요--"), det())
     assert p["content"]["ai_suggestion"]["venue"] == "어컴퍼니 accompany"
+
+
+# 차단 막기 (2026-11-28 첫 수집 뒤 다봄이 이 회선을 막음)
+def test_throttle_settings():
+    assert m.DELAY >= 2.0 and m.MAX_NEW <= 60
+
+
+def test_blocked_host_in_local_state_is_paused(tmp_path, monkeypatch):
+    import blocked_sites as bs
+
+    class DB:
+        class supabase:
+            @staticmethod
+            def table(_):
+                class Q:
+                    def select(self, *_): return self
+                    @property
+                    def not_(self): return self
+                    def is_(self, *_): return self
+                    def execute(self):
+                        class R: data = []
+                        return R()
+                return Q()
+    monkeypatch.setattr(bs, "STATE", str(tmp_path / "b.json"))
+    assert "busandabom.net" not in bs.paused_hosts(DB)
+    bs.record(DB, "https://busandabom.net/x", True, "timeout")
+    assert "busandabom.net" in bs.paused_hosts(DB)
+    bs.record(DB, "https://busandabom.net/x", False)
+    assert "busandabom.net" not in bs.paused_hosts(DB)
