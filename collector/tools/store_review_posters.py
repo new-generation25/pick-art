@@ -14,6 +14,12 @@
 사용 (collector 폴더에서. 마지막 줄이 한 줄 요약)
   python tools/store_review_posters.py --dry-run          대상만 센다
   python tools/store_review_posters.py --apply [--limit N] 올리고 image_urls 를 채운다(기본 한 회차 200건)
+  python tools/store_review_posters.py --apply --ids id1,id2   그 글만(세션이 책갈피 등으로 손으로 넣은 직후)
+
+언제 도는가 (2026-11-28 운영자 «수집할 때 바로 포스터도 옮기게» → «그렇게 해»)
+  - 정기 실행(main.py): 인스타 수집 → 분류 → 이 단계
+  - tools/collect_instagram.py 를 따로 돌려도 끝에 이 단계를 부른다
+  - 세션이 raw_posts 에 인스타 글을 손으로 넣었으면 바로 --apply --ids 로 돌린다(안 돌리면 다음 정기 실행까지 관리자 카드에 «포스터 없음»)
 """
 import asyncio
 import hashlib
@@ -61,21 +67,15 @@ def read_rows(sb):
         start += PAGE
 
 
-async def main(argv):
-    apply = "--apply" in argv
-    limit = 200
-    if "--limit" in argv:
-        limit = int(argv[argv.index("--limit") + 1])
-    from dotenv import load_dotenv
-    load_dotenv(".env.local")
-    from database import Database
+async def store(sb, limit=200, only_ids=None):
+    """대상 글의 포스터를 저장소에 올리고 image_urls 를 채운다. only_ids 가 있으면 그 글만.
+    다른 도구(collect_instagram.py 등)가 글을 넣은 직후 바로 부른다(운영자 2026-11-28 «수집할 때 바로 포스터도 옮기게» → «그렇게 해»).
+    돌려주는 값: (저장, 실패, 건너뜀, 남은 것)"""
     from utils import process_and_upload_image
-    sb = Database().supabase
-
     todo = targets(read_rows(sb))
-    if not apply:
-        print(f"✅ 포스터 저장(미리 보기): 대상 {len(todo)}건")
-        return
+    if only_ids is not None:
+        want = set(only_ids)
+        todo = [t for t in todo if t[0] in want]
     saved = failed = skipped = 0
     for post_id, status, url in todo[:limit]:
         _, p_url, _ = await process_and_upload_image(sb, url, storage_key(post_id))
@@ -89,9 +89,34 @@ async def main(argv):
         else:
             skipped += 1   # 그사이 상태가 바뀌었거나 다른 단계가 이미 채웠다
         await asyncio.sleep(0.5)   # 인스타그램에 몰아서 요청하지 않는다
-    left = max(0, len(todo) - limit)
+    return saved, failed, skipped, max(0, len(todo) - limit)
+
+
+def summary(saved, failed, skipped, left):
     mark = "✅" if failed == 0 else "⚠️"
-    print(f"{mark} 포스터 저장: {saved}건 저장 · 실패 {failed}건 · 건너뜀 {skipped}건" + (f" · 다음 회차로 {left}건" if left else ""))
+    return f"{mark} 포스터 저장: {saved}건 저장 · 실패 {failed}건 · 건너뜀 {skipped}건" + (f" · 다음 회차로 {left}건" if left else "")
+
+
+async def main(argv):
+    apply = "--apply" in argv
+    limit = 200
+    if "--limit" in argv:
+        limit = int(argv[argv.index("--limit") + 1])
+    only = None
+    if "--ids" in argv:   # 사람·세션이 손으로 넣은 글만 바로 처리: --ids id1,id2
+        only = [x.strip() for x in argv[argv.index("--ids") + 1].split(",") if x.strip()]
+    from dotenv import load_dotenv
+    load_dotenv(".env.local")
+    from database import Database
+    sb = Database().supabase
+
+    if not apply:
+        todo = targets(read_rows(sb))
+        if only is not None:
+            todo = [t for t in todo if t[0] in set(only)]
+        print(f"✅ 포스터 저장(미리 보기): 대상 {len(todo)}건")
+        return
+    print(summary(*await store(sb, limit, only)))
 
 
 if __name__ == "__main__":

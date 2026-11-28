@@ -133,6 +133,14 @@ async def main(dry):
         save_seen(seen)
         save_visits(visits)
     print(f"\n계정 {done}/{len(accounts)}개 → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)")
+    # 넣은 글의 포스터를 바로 저장소로 옮긴다: 인스타 그림 주소는 picka.news 에서 안 보여 관리자 카드가 «포스터 없음»이 된다
+    # (운영자 2026-11-28 «수집할 때 바로 포스터도 옮기게» → «그렇게 해»). 실패해도 수집 결과는 그대로, 다음 회차가 다시 본다
+    if not dry and total_found:
+        try:
+            from tools.store_review_posters import store, summary
+            print(summary(*await store(db.supabase, limit=200)))
+        except Exception as e:
+            print(f"⚠️ 포스터 저장 실패(다음 정기 실행에서 다시): {e}")
     if accounts and done == 0:
         # 하나도 못 읽었으면 «성공»으로 적히지 않게 종료 코드 2 (경고가 켜진 채 남는다)
         sys.exit(2)
