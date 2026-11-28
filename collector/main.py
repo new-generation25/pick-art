@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from database import Database
 from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
+from dabom_scraper import DabomScraper
 from naver_blog_scraper import scrape_blog
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -162,6 +163,8 @@ async def run_crawlers(specific_target=None):
             results = await public.scrape([c for c in configs if c['target_type'] == 'website'])
             # KOPIS(공연 API)는 화이트리스트와 무관하게 정기 크롤마다 돈다
             results.append(await KopisScraper(db).scrape())
+            # 부산문화포털 다봄 문화달력(부산 공연·전시·행사, 운영자 2026-11-28 「문화달력으로 붙여」)
+            results.append(await DabomScraper(db).scrape())
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
             for c in configs:
@@ -270,7 +273,7 @@ async def run_crawlers(specific_target=None):
             # 전체 종료 알림: 처리·실패·건너뜀을 숫자로 남긴다
             failed = [r for r in results if r['status'] != 'SUCCESS']
             n_blog = sum(1 for c in configs if c['target_type'] == 'naver_blog')
-            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 1 - n_blog} + KOPIS + 블로그 {n_blog}, 실패 {len(failed)})"]
+            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 2 - n_blog} + KOPIS + 다봄 + 블로그 {n_blog}, 실패 {len(failed)})"]
             lines += [f"• {r['name']}: {r['summary']}" for r in results]
             for t, n in skipped.items():
                 lines.append(f"• {t} {n}곳 건너뜀 (미구현)")
