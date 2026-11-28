@@ -111,6 +111,17 @@ export function ConsentGroups({ posts, loading, onChanged, actor, onOpen }: { po
         return t;
     }, [groups, sources, site]);
 
+    // 허락을 받은 계정 전체 수(이 목록에 글이 없는 계정도 센다). 위 tally 만 보이면 «임시 7곳»이 허락 전체로 읽혔다
+    // (운영자 2026-11-28 «동의필요 탭에서 임시 동의자수 위에 표시»)
+    const overall = useMemo(() => {
+        const t = { confirmed: 0, standing: 0, temporary: 0, applied: 0 };
+        for (const k of new Set([...Object.keys(sources), ...Object.keys(site)])) {
+            const r = consentRank(sources[k]?.consent, site[k]);
+            if (r <= 3) t[(["confirmed", "standing", "temporary", "applied"] as const)[r]]++;
+        }
+        return t;
+    }, [sources, site]);
+
     if (loading) return <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>;
     if (posts.length === 0) return <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">동의를 기다리는 글이 없습니다.</p>;
 
@@ -120,7 +131,11 @@ export function ConsentGroups({ posts, loading, onChanged, actor, onOpen }: { po
                 소규모 단체·예술인 계정의 글 {posts.length}건, 계정 {groups.length}곳입니다. 허락을 받은 글만 «공개 승인»을 누르고, 앞으로의 소식까지 허락한 계정은 동의 단계를 «상시 동의»로 바꿉니다.
             </p>
             <p className="mt-1 px-1 text-[13px] text-ink">
-                <b>확정 동의 {tally.confirmed}곳</b> · 상시 {tally.standing}곳 · 임시 {tally.temporary}곳 · 사이트 신청(확인 전) {tally.applied}곳 · 없음 {tally.none}곳{tally.withdrawn ? ` · 철회 ${tally.withdrawn}곳` : ""}
+                <b>허락 받은 계정 전체: 임시 동의 {overall.temporary}곳</b> · 상시 {overall.standing}곳 · 확정 {overall.confirmed}곳{overall.applied ? ` · 사이트 신청(확인 전) ${overall.applied}곳` : ""}
+                <span className="ml-1.5 text-[12.5px] text-ink-soft">지금 이 목록에 글이 없는 계정까지 센 수</span>
+            </p>
+            <p className="mt-1 px-1 text-[13px] text-ink">
+                <span className="text-ink-soft">이 목록에 글이 있는 계정 — </span><b>확정 동의 {tally.confirmed}곳</b> · 상시 {tally.standing}곳 · 임시 {tally.temporary}곳 · 사이트 신청(확인 전) {tally.applied}곳 · 없음 {tally.none}곳{tally.withdrawn ? ` · 철회 ${tally.withdrawn}곳` : ""}
                 <span className="ml-1.5 text-[12.5px] text-ink-soft">확정 동의 = 피카 사이트 협약 페이지에서 동의서를 보내고 운영자가 확인한 계정</span>
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="정렬">
