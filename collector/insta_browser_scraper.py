@@ -229,9 +229,23 @@ def keep_event(e):
     return not out_of_region(e.get("title"), e.get("venue")) and not NOT_EVENT_TITLE.search(e.get("title") or "")
 
 
+# 글자 사이를 띄운 표지(«🧧기 간 : …», «장 소 : …»)를 붙인다. 붙이지 않으면 날짜·장소 줄로 읽지 못한다
+# (2026-11-28 운영자 코멘트 «시작날짜 끝나는 날짜 있는데 왜 없다고해?» — @nangman.lab 〈복덕명당〉)
+SPACED_LABEL = re.compile(r"^([^\w가-힣]*)([가-힣]) ([가-힣])(?: ([가-힣]))?(\s*[:：])")
+
+
+def _join_label(m):
+    return m.group(1) + m.group(2) + m.group(3) + (m.group(4) or "") + m.group(5)
+
+
 def caption_lines(cap):
     """캡션 → 줄 목록(해시태그 줄은 뺀다). 수집과 다시 읽기(tools/reextract_instagram.py)가 같은 규칙을 쓴다"""
-    return [ln.strip() for ln in (cap or "").replace("#", "\n#").split("\n") if ln.strip() and not ln.strip().startswith("#")]
+    out = []
+    for ln in (cap or "").replace("#", "\n#").split("\n"):
+        ln = ln.strip()
+        if ln and not ln.startswith("#"):
+            out.append(SPACED_LABEL.sub(_join_label, ln))
+    return out
 
 
 def third_party_roundup(lines, author, handle):

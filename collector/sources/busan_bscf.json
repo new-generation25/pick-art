@@ -67,7 +67,7 @@
     "id_regex": "evntInfoSn=(\\d+)"
   },
   "detail": {
-    "body": ".program-board-view .data"
+    "body": ".program-board-view td.ctxt"
   },
   "expect": {
     "min_rows": 1,
