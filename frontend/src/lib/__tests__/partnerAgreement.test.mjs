@@ -27,3 +27,10 @@ test("번호: 누구인가요 ①, 동의 ③", () => {
     assert.ok(errs.some(e => e.startsWith("① 개인인지")));
     assert.ok(errs.some(e => e.startsWith("③ «전체 동의»")));
 });
+
+test("instagram.com/@계정 주소에서도 계정을 읽는다(11/28 앙상블 블랑쉬)", async () => {
+    const { normInsta } = await import("../partnerAgreement.ts");
+    assert.equal(normInsta("https://www.instagram.com/@ensemble__blanche"), "ensemble__blanche");
+    assert.equal(normInsta("instagram.com/soundof_lele?hvrq=x"), "soundof_lele");
+    assert.equal(normInsta("@Foo.Bar"), "foo.bar");
+});
