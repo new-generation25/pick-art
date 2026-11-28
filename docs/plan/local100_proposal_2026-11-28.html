@@ -1,0 +1,220 @@
+<title>로컬100 연계 제안 구상</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* 배치: 한 단 보고서. 결론 → 두 제도 비교 → 조합 구조 그림 → 제안 네 가지 → 시군 캘린더 조사 → 확인 못 한 것 → 골라 주실 것 → 출처 */
+:root{
+  --bg:#f3f5f1; --panel:#ffffff; --ink:#1d2621; --sub:#58665d; --line:#d3dbd4;
+  --accent:#2e6b4e; --accent-soft:#e3eee7; --warm:#9a5b12; --warm-soft:#f6ecdc;
+  --ok:#2e6b4e; --mid:#9a5b12; --no:#9b3a2f; --no-soft:#f5e3df;
+  --green-box:#e6f4ea; --green-line:#2f8a4c;
+  --display:"Gowun Batang","Batang",serif; --body:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a16; --panel:#1b231e; --ink:#e4ebe6; --sub:#9fb0a5; --line:#33413a;
+  --accent:#79c39c; --accent-soft:#1f3328; --warm:#e6b06a; --warm-soft:#3a2c17;
+  --ok:#79c39c; --mid:#e6b06a; --no:#ee9b8e; --no-soft:#3b231f;
+  --green-box:#18301f; --green-line:#5fbf7f; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#141a16; --panel:#1b231e; --ink:#e4ebe6; --sub:#9fb0a5; --line:#33413a;
+  --accent:#79c39c; --accent-soft:#1f3328; --warm:#e6b06a; --warm-soft:#3a2c17;
+  --ok:#79c39c; --mid:#e6b06a; --no:#ee9b8e; --no-soft:#3b231f;
+  --green-box:#18301f; --green-line:#5fbf7f; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.72;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1{font-family:var(--display);font-size:2rem;line-height:1.3;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.35rem;margin:0;text-wrap:balance}
+h3{font-size:1.02rem;margin:4px 0 0}
+p{margin:0}
+.meta{color:var(--sub);font-size:.88rem;margin-top:8px}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lead{color:var(--sub);font-size:.94rem}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.concl{background:var(--panel);border:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.concl li b{color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--accent-soft);white-space:nowrap}
+tbody th{background:var(--bg);font-weight:700;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.node{background:var(--panel);border:1px solid var(--line);padding:12px 14px;min-width:0}
+.node b{display:block}
+.node span{font-size:.86rem;color:var(--sub)}
+.node.lm{border-top:4px solid var(--warm)}
+.node.pk{border-top:4px solid var(--accent)}
+.node.ag{border-top:4px solid var(--ink)}
+.arr{display:flex;align-items:center;color:var(--sub);font-weight:700}
+.back{background:var(--warm-soft);border:1px dashed var(--warm);padding:10px 14px;font-size:.92rem}
+.prop{background:var(--panel);border:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.prop header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.prop h3{margin:0;font-size:1.08rem}
+.pill{font-size:.75rem;font-weight:700;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.p-hi{background:var(--accent-soft);color:var(--accent)}
+.p-mid{background:var(--warm-soft);color:var(--warm)}
+.p-lo{background:var(--no-soft);color:var(--no)}
+dl.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 12px;margin:0;font-size:.92rem}
+dl.kv dt{color:var(--sub);font-weight:700}
+dl.kv dd{margin:0;min-width:0}
+.tagok{color:var(--ok);font-weight:700}
+.tagmid{color:var(--mid);font-weight:700}
+.tagno{color:var(--no);font-weight:700}
+.note{font-size:.88rem;color:var(--sub)}
+.green{background:var(--green-box);border:2px solid var(--green-line);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.green h2{color:var(--green-line)}
+.green ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.src{font-size:.85rem;color:var(--sub)}
+.src a, a{color:var(--accent);word-break:break-all}
+a:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+@media (max-width:680px){ .flow{grid-template-columns:1fr} .arr{justify-content:center;transform:rotate(90deg)} h1{font-size:1.55rem} dl.kv{grid-template-columns:1fr} }
+</style>
+
+<div class="wrap">
+
+<header>
+  <h1>로컬100 연계 제안 구상</h1>
+  <p class="meta">2026-11-28 · 한국관광 100선·로컬100 제도 조사, 로컬메모리즈+피카 조합 제안 형태, 부산 16개 구·군과 경남 18개 시군의 문화 캘린더 조사. 금액은 공고 원문을 열지 못해 적지 않았다.</p>
+</header>
+
+<section>
+  <h2>먼저 읽을 것</h2>
+  <div class="concl"><ul>
+    <li><b>로컬100이 로컬메모리즈+피카와 맞는 판이다.</b> 지역 문화명소·문화콘텐츠를 뽑아 2년 동안 홍보하는 사업인데, 경남이 2기(2026~2027)에서 전국 최다 13곳이다. 김해는 「클레이아크 미술관」과 「김해 가야사 문화권 콘텐츠」 두 건이 들었다.</li>
+    <li><b>한국관광 100선은 큰 관광지 중심이라 맞는 폭이 좁다.</b> 운영은 한국관광공사이고, 스탬프투어 운영도 전국 단위 입찰(2026.6)이다. 1인 회사가 단독으로 따기보다 「명소 주변의 오늘 공연·전시」 같은 덧붙임 제안이 현실적이다.</li>
+    <li><b>조합의 핵심:</b> 명소에서 이야기를 듣고(로컬메모리즈 오디오 미션투어), 그날 근처에서 열리는 무대로 이어진다(피카 일정). 선정지는 2년 홍보는 받지만 방문객을 다시 머물게 할 장치가 없다. 1기 스탬프투어도 편의점 결제로 도장을 찍는 방식이었다.</li>
+    <li><b>시군 문화 캘린더는 34곳 중 7곳만 지역 행사를 두루 모은 최신 달력이 있다.</b> 경남 6곳(진주·통영·밀양·거제·양산·남해), 부산 1곳(수영구)이다. 경상남도는 도 전체 공연·전시 달력 「경남 예술집」을 운영하고 있다. 그래서 「시군 문화 캘린더 구축 용역」은 경남보다 부산 구·군에서 빈자리가 크다.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>두 제도 한눈에</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>한국관광 100선</th><th>로컬100 (지역문화매력 100선)</th></tr></thead>
+    <tbody>
+      <tr><th>주관</th><td>문화체육관광부·한국관광공사</td><td>문화체육관광부·지역문화진흥원</td></tr>
+      <tr><th>기간</th><td>2년마다(지금 2025~2026)</td><td>1기 2023~2024, 2기 2026~2027</td></tr>
+      <tr><th>무엇을 뽑나</th><td>대표 관광지 100곳. 이번에 27곳이 새로 들었고 14곳은 7회 연속</td><td>지역문화명소 66곳 + 지역문화콘텐츠(축제·공연 등) 34개. 지자체·국민 추천 1,000여 건에서 빅데이터·전문가 심사·국민투표</td></tr>
+      <tr><th>부산</th><td>6곳: 해동용궁사&amp;오시리아관광단지, 해운대&amp;송정해수욕장, 엑스더스카이&amp;그린레일웨이, 광안리 해변&amp;SUP존, 감천문화마을, 태종대유원지</td><td>확인한 것은 해운대구의 해리단길, 달맞이길&amp;추리문학관(부산 전체 목록은 확인 못 함)</td></tr>
+      <tr><th>경남</th><td>통도사, 남해 독일마을, 진주성, 거제 식물원, 하동 쌍계사·화개장터, 창녕 우포늪, 사천 케이블카·아쿠아리움, 산청 동의보감촌, 통영 디피랑 등(기사마다 표기 차이)</td><td>13곳(전국 최다). 명소 9: 통영 삼도수군통제영, 거제 매미성·대금마을, 김해 클레이아크 미술관, 거창 창포원, 고성 공룡세계엑스포, 산청 남사예담촌, 남해 다랭이마을·바래길 27코스, 함양 개평한옥마을 등. 콘텐츠 4: 진주 남강유등축제, 김해 가야사 문화권 콘텐츠, 밀양 공연예술축제, 함안 낙화놀이</td></tr>
+      <tr><th>선정 뒤</th><td>스탬프투어(2025.5 가정의 달, 7~8월 하나은행·티맵 연계 경품). 2025~2026 스탬프투어 운영은 한국관광공사 담당 입찰(입찰 2026.6.16~6.29)</td><td>2년 동안 문체부의 국내외 홍보(누리집·SNS·유튜브). 1기는 스탬프투어(근처 편의점에서 1천 원 이상 결제하면 도장, 배지·할인 쿠폰)와 방문 인증 캠페인. 민간 협업 상품·체험 운영을 계획한다는 보도가 있음</td></tr>
+      <tr><th>민간이 들어갈 자리</th><td><span class="tagmid">좁음</span> 전국 단위 운영 입찰은 큰 대행사 몫. 명소 주변 연계 콘텐츠 정도</td><td><span class="tagok">넓음</span> 선정된 시군이 2년 동안 「선정지를 어떻게 살릴지」를 스스로 채워야 함. 시군·재단의 연계 프로그램 예산이 들어갈 자리</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">로컬100 2기 선정지에 대한 문체부의 구체적 지원 항목, 한국관광 100선 스탬프투어 입찰 금액·과업은 공고 붙임파일에만 있어 확인하지 못했다.</p>
+</section>
+
+<section>
+  <h2>로컬메모리즈 + 피카 조합의 구조</h2>
+  <p class="lead">로컬메모리즈는 동네를 걷는 웹 오디오 미션투어(결말 직전 결제)와 가게 QR 네트워크다. 피카는 지역 공연·전시 일정과 공간 지도다. 둘을 이으면 「명소에서 이야기를 듣고, 오늘 근처에서 열리는 무대로 간다」가 된다.</p>
+  <div class="flow">
+    <div class="node lm"><b>명소에서 QR</b><span>선정지 안내판·가게에 QR. 앱 설치 없이 웹으로 열림</span></div>
+    <div class="arr">→</div>
+    <div class="node lm"><b>이야기 미션투어</b><span>로컬메모리즈: 명소와 골목의 이야기를 들으며 걷는 코스. 완주 인증</span></div>
+    <div class="arr">→</div>
+    <div class="node pk"><b>오늘의 무대</b><span>피카: 코스 끝에서 근처 오늘·이번 주 공연·전시·축제를 안내</span></div>
+  </div>
+  <div class="back">기관이 받는 것: 선정지별 스캔 수, 완주 수, 이어서 찾아간 공연·전시 클릭 수를 담은 월간 리포트. 선정지 홍보가 「방문 → 체류 → 지역 무대」로 이어졌는지를 숫자로 보여 준다. 가게는 QR로 손님을 보내고 몫을 받는 로컬메모리즈 구조를 그대로 쓴다.</div>
+</section>
+
+<section>
+  <h2>제안할 수 있는 형태</h2>
+
+  <article class="prop">
+    <header><h3>A. 김해 「가야 문화권 × 원도심」 로컬100 활용 코스</h3><span class="pill p-hi">먼저 할 것</span></header>
+    <dl class="kv">
+      <dt>대상</dt><dd>김해시(관광·문화 부서), 김해문화관광재단</dd>
+      <dt>무엇을</dt><dd>로컬100 2기 김해 두 건(가야사 문화권 콘텐츠, 클레이아크 미술관)을 로컬메모리즈 봉황동 오디오 미션투어와 묶은 코스 2~3개. 코스 끝에 피카가 김해의 이번 주 공연·전시(클레이아크 전시, 김해문화의전당 공연 등)를 붙인다.</dd>
+      <dt>근거</dt><dd>김해시는 2026~2030 원도심 관광개발사업(120억 원, 봉황대길 명소화 포함)에 선정됐다(보도 3곳 일치, 시 공식 자료 확인 필요). 봉황동 유적은 금관가야 유적이라 「가야사 문화권」과 이어진다. 로컬메모리즈의 첫 무대가 이미 봉황동이다.</dd>
+      <dt>결과물</dt><dd>코스, QR 인증, 월간 리포트(스캔·완주·연결 클릭), 선정지 홍보용 짧은 영상·카드</dd>
+      <dt>돈의 길</dt><dd>시·재단이 이용권을 사서 방문객에게 무료로 푸는 방식 + 연계 프로그램 용역. 참가자 결제는 그대로 둔다.</dd>
+    </dl>
+  </article>
+
+  <article class="prop">
+    <header><h3>B. 경남 로컬100 13곳 「방문 인증 + 그날의 무대」 도 단위 패키지</h3><span class="pill p-hi">규모 있는 다음 단계</span></header>
+    <dl class="kv">
+      <dt>대상</dt><dd>경상남도(문화·관광 부서), 경남관광재단</dd>
+      <dt>무엇을</dt><dd>13곳에 같은 방식의 웹 QR 인증과 선정지마다 이야기 한 편(로컬메모리즈), 인증 화면에서 근처 공연·전시 안내(피카). 13곳 완주 이벤트는 도가 경품을 맡는다.</dd>
+      <dt>근거</dt><dd>경남이 전국 최다 선정이라 도 차원의 활용 계획이 필요하다. 1기 스탬프투어는 편의점 결제 인증이라 문화 체험과 이어지지 않았다. 도는 이미 「경남 예술집」으로 도 전체 공연·전시 달력을 운영하므로, 피카 대신 그 달력을 연결하는 선택지도 열어 둔다.</dd>
+      <dt>결과물</dt><dd>13곳 QR·이야기·인증 화면, 선정지별 월간 리포트, 연말 성과 보고</dd>
+      <dt>먼저</dt><dd>A를 김해에서 먼저 돌려 숫자(스캔·완주·연결 클릭)를 만든 뒤 제안</dd>
+    </dl>
+  </article>
+
+  <article class="prop">
+    <header><h3>C. 축제형 로컬100 기간 운영 — 밀양 공연예술축제, 진주 남강유등축제, 함안 낙화놀이</h3><span class="pill p-mid">축제 일정에 맞춰</span></header>
+    <dl class="kv">
+      <dt>대상</dt><dd>각 축제 추진위원회·시군</dd>
+      <dt>무엇을</dt><dd>축제 기간 「축제장 → 근처 작은 무대·가게」 동선. 축제 오디오 가이드(로컬메모리즈)와 축제 주간의 주변 공연·전시·버스킹 안내(피카).</dd>
+      <dt>근거</dt><dd>밀양은 시 관광 포털에 지역 전체 행사 달력을 운영하고 있어 일정 연결이 쉽다. 진주도 시민·단체가 등록하는 「우리 지역 행사·축제」가 있다(355건, 최신).</dd>
+      <dt>결과물</dt><dd>축제 기간 코스, 축제 외 공연·전시로 이어진 방문 수 리포트</dd>
+    </dl>
+  </article>
+
+  <article class="prop">
+    <header><h3>D. 한국관광 100선 명소의 「근처 오늘 무대」 레이어</h3><span class="pill p-lo">덧붙임 제안</span></header>
+    <dl class="kv">
+      <dt>대상</dt><dd>부산관광공사·한국관광공사 지사, 명소를 가진 구·군(사하구 감천문화마을, 통영 디피랑 등)</dd>
+      <dt>무엇을</dt><dd>100선 명소 방문객에게 근처의 오늘·이번 주 공연·전시를 보여 주는 안내 조각(피카 위젯). 감천문화마을처럼 이야기가 있는 곳은 로컬메모리즈 코스로 확장.</dd>
+      <dt>한계</dt><dd>스탬프투어 운영 자체는 전국 단위 입찰이라 단독 수주는 어렵다. 맡는다면 운영사의 하도급이나 협력.</dd>
+    </dl>
+  </article>
+</section>
+
+<section>
+  <h2>시군 문화 캘린더 조사 (34곳 + 도)</h2>
+  <p class="lead">각 시군·구 누리집과 재단·회관 사이트를 직접 열어 확인했다. 예외로 통영U투어는 첫 쪽만 확인했고, 부산시 행사 캘린더는 검색 결과로만 봤다. 「지역 전체」는 자기 공연장만이 아니라 지역의 여러 행사를 모은 달력이다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>상태</th><th>부산 16개 구·군</th><th>경남 18개 시군</th></tr></thead>
+    <tbody>
+      <tr><th><span class="tagok">지역 전체·최신</span></th><td>수영구(구 주최 행사 월 달력)</td><td>진주(시민·단체 등록, 355건), 밀양(관광 포털 달력, 12-24까지), 남해(658건), 거제·양산(관광 달력), 통영(관광 사이트, 12월분 미확인)</td></tr>
+      <tr><th>재단·회관 자기 일정</th><td>부산진문화재단(월 달력, 축제·버스킹 포함), 동구·동래·북구·사하(을숙도문화회관)·금정(금정문화회관)</td><td>사천문화재단, 거창문화재단, 의령·함안·창녕·함양 문화예술회관, 산청(게시판)</td></tr>
+      <tr><th>행정 행사와 섞임</th><td>—</td><td>창원(행사·모집 공지 섞인 시청 달력), 김해(기탁식·체육행사 위주)</td></tr>
+      <tr><th>연간표·소개만</th><td>중구, 서구, 해운대(올해 연간 행사표), 강서, 연제, 기장</td><td>고성(축제 소개)</td></tr>
+      <tr><th><span class="tagno">비었거나 멈춤</span></th><td>남구(재단 달력 11월 빈칸), 사상(2025-12 이후 멈춤)</td><td>하동(11월 1건), 합천(행정 행사 PDF뿐)</td></tr>
+      <tr><th>열람 실패</th><td>영도구청·영도문화예술회관</td><td>창원문화재단, 김해문화의전당(사이트 접속 오류)</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>도 단위:</b> 경상남도 「경남 예술집」(gyeongnam.go.kr/culture)이 도 전역 공연·전시 달력을 운영한다. 「오늘의 문화행사」가 있고 2027년 2월 전시까지 들어 있다. 경남축제다모아는 축제만 다루고, 경남문화예술진흥원은 행사 달력이 없다.</p>
+  <ul>
+    <li><b>제안에 주는 뜻:</b> 「시군 문화 캘린더 구축」은 부산 구·군에서 빈자리가 크다. 16곳 중 지역 행사를 모으는 최신 달력은 수영구 하나다. 경남은 도의 「경남 예술집」과 겹치므로, 새 캘린더보다 「군 지역 작은 무대 채우기」(하동·합천·고성처럼 비어 있는 곳)를 내세운다.</li>
+    <li><b>피카 수집에 주는 뜻:</b> 진주 「우리 지역 행사·축제」, 밀양·남해·거제·양산 달력, 수영구 「행사안내」, 「경남 예술집」은 지역 전체를 모으는 출처 후보다. 지금 피카 출처 목록에 들어 있는지는 확인하지 않았다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>확인하지 못한 것</h2>
+  <ul>
+    <li>한국관광 100선 스탬프투어 입찰의 금액·과업·사업 기간(붙임 제안요청서에만 있음)</li>
+    <li>로컬100 2기 선정지에 대한 문체부 지원 항목, 부산 전체 선정 목록, 민간 협업 공모가 따로 있는지</li>
+    <li>김해 원도심 관광개발사업의 공식 사업명과 2026년 단계(기본계획 용역인지)</li>
+    <li>시군 캘린더 중 열람 실패 4곳과, 통영의 12월 일정</li>
+    <li>A~D 모두 예산 규모. 비슷한 공고를 찾아 붙여야 한다.</li>
+  </ul>
+</section>
+
+<section class="green">
+  <h2>골라 주실 것</h2>
+  <ol>
+    <li>첫 제안: A(김해 가야 문화권 × 원도심 코스)를 김해시·김해문화관광재단에 먼저 낼지 정해 주세요. 정하시면 제안서 한 장과 코스 초안을 만들겠습니다.</li>
+    <li>B를 도에 낼 때 공연·전시 일정을 피카로 붙일지, 도가 운영하는 「경남 예술집」과 연결할지 정해 주세요.</li>
+    <li>시군 캘린더 조사에서 나온 지역 전체 달력 7곳과 「경남 예술집」을 피카 수집 출처로 검토할지 정해 주세요. 하신다면 문화정보 수집 세션에 넘기겠습니다.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>출처</h2>
+  <div class="src"><ul>
+    <li>로컬100 2기: <a href="https://www.newspim.com/news/view/20260205000878">뉴스핌(경남 13곳)</a>, <a href="https://www.gnnews.co.kr/news/articleView.html?idxno=630008">경남일보</a>, <a href="https://www.gukjenews.com/news/articleView.html?idxno=3509919">국제뉴스(해운대)</a>, <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148945250">정책브리핑(2기 후보 접수)</a></li>
+    <li>로컬100 스탬프투어: <a href="https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=21651">문체부 보도자료(2025.2.17)</a>, <a href="https://www.korea.kr/news/reporterView.do?newsId=148942022">정책브리핑 기자단</a></li>
+    <li>한국관광 100선: <a href="https://www.sukbakmagazine.com/news/articleView.html?idxno=63360">2025~2026 발표</a>, <a href="https://www.busan.go.kr/news/totalnews01/view?dataNo=71068&gugun=Prev">부산 6곳</a>, <a href="https://idsn.co.kr/news/view/1065577578464682">스탬프투어</a>, <a href="https://www.mcst.go.kr/site/s_notice/notice/bidView.jsp?pSeq=20137">스탬프투어 운영 입찰</a></li>
+    <li>김해: <a href="https://www.heraldk.com/article/2026052522544767004">헤럴드경제(원도심 관광개발)</a>, <a href="https://www.newspim.com/news/view/20260526000829">뉴스핌</a></li>
+    <li>캘린더: <a href="https://www.gyeongnam.go.kr/culture/index.do?siteCd=001">경남 예술집</a>, <a href="https://www.jinju.go.kr/00130/00139/00140.web">진주 우리 지역 행사·축제</a>, <a href="https://www.miryang.go.kr/tur/sim/EgovSchdulList.do?mnNo=40100000000">밀양 행사·공연 일정</a>, <a href="https://www.namhae.go.kr/modules/publicschedule/list.do?pageCd=SM010107000&siteGubun=socialm">남해 행사일정</a>, <a href="https://tour.geoje.go.kr/board/list.geoje?boardId=FESTIVAL&menuCd=DOM_000008504014001000">거제</a>, <a href="https://www.yangsan.go.kr/tour/event/calendar.do?mid=0101040000">양산</a>, <a href="https://www.suyeong.go.kr/board/list.suyeong?boardId=BBS_0000287&type=calendar">수영구</a>, <a href="https://www.bsjincf.or.kr/02_new/new08.asp">부산진문화재단</a></li>
+    <li>로컬메모리즈 구조: 「로컬 메모리즈 확장 구상 조사」(2026-11-26)</li>
+  </ul></div>
+</section>
+
+</div>
