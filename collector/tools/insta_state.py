@@ -201,7 +201,8 @@ def _approved(dm):
 
 
 def cmd_approved(a):
-    keep = ["date", "account", "name", "post_url", "event", "reply", "channel"]
+    # post_note: 다른 세션·운영자가 게시 회차에 넘기는 메모(카드 완성 여부·주의점). 2026-11-28 «4건 내일 올려»
+    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note"]
     out({"rows": [{k: r.get(k) for k in keep} for r in _approved(load("dm"))]})
 
 
