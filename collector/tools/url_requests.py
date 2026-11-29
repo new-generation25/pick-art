@@ -83,7 +83,7 @@ class Store:
         return r[0] if r else None
 
     def set(self, rid, expect, fields) -> bool:
-        r = self.sb.table("event_url_requests").update(fields).eq("id", rid).eq("status", expect).select("id").execute().data
+        r = self.sb.table("event_url_requests").update(fields).eq("id", rid).eq("status", expect).execute().data   # supabase-py 는 바꾼 줄을 돌려준다
         return bool(r)
 
     def published_by_url(self, url):
