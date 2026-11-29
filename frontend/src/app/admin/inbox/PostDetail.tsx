@@ -12,8 +12,8 @@
 //     창 내용에 pica-portal 을 붙여 색 값을 준다.
 
 import { useState } from "react";
-import { Modal } from "@mantine/core";
-import { Check, ExternalLink, MessageSquarePlus, RotateCcw, X } from "lucide-react";
+import { Button, Modal } from "@mantine/core";
+import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
@@ -102,14 +102,14 @@ export function PostDetailModal({ post, actor, onClose, ...handlers }: Props) {
     return (
         <Modal opened={!!post} onClose={onClose} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">판단 대기 글 자세히 보기</span>}
             classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
-            {post && <Detail key={post.id} post={post} actor={actor} {...handlers} />}
+            {post && <Detail key={post.id} post={post} actor={actor} onClose={onClose} {...handlers} />}
         </Modal>
     );
 }
 
 type Handlers = Pick<Props, "onSaved" | "onReview" | "onCollected" | "onRestore">;
 
-function Detail({ post, actor, onSaved, onReview, onCollected, onRestore }: { post: ReviewPost; actor: string } & Handlers) {
+function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestore }: { post: ReviewPost; actor: string; onClose: () => void } & Handlers) {
     const c = post.content || {};
     const a = c.ai_suggestion || {};
     const today = todayKST();
@@ -206,7 +206,8 @@ function Detail({ post, actor, onSaved, onReview, onCollected, onRestore }: { po
         setBusy(false);
         if (error || !data?.length) { setActMsg(`처리하지 못했습니다: ${error?.message || "관리자 권한 또는 상태 변경을 확인해 주세요"}`); return; }
         onReview([{ id: post.id, status, content: next }]);
-        setActMsg(kind === "approve" ? "공개 승인했습니다. 다음 정기 실행이 확인한 뒤 공개합니다." : kind === "consent" ? "동의 필요로 옮겼습니다." : "반영하지 않기로 했습니다.");
+        // 처리가 끝나면 창을 닫는다(운영자 2026-11-29, 문화정보 수집 세션이 전달). 목록은 onReview 로 이미 바뀌었다. 실패하면 위에서 닫지 않고 오류를 보인다
+        onClose();
     };
     const collectedReject = async () => {
         if (!window.confirm(`«${c.title || "제목 없음"}»을(를) 반영하지 않을까요?\n\n«반영 안 한 것»으로 갑니다. 거기서 되돌릴 수 있습니다.`)) return;
@@ -215,25 +216,28 @@ function Detail({ post, actor, onSaved, onReview, onCollected, onRestore }: { po
         setBusy(false);
         if (error || !data?.length) { setActMsg(`처리하지 못했습니다: ${error?.message || "이미 처리된 글입니다"}`); return; }
         onCollected(post.id, null);
-        setActMsg("반영하지 않기로 했습니다.");
+        onClose();
     };
     const restore = async () => { setBusy(true); setActMsg(""); await onRestore(post); setBusy(false); setActMsg("판단 대기로 되돌렸습니다."); };
 
-    const btn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-5 text-[14.5px] font-bold no-underline disabled:opacity-50";
-    const primary = `${btn} bg-accent text-on-accent`;
-    const ghost = `${btn} bg-card text-ink shadow-[inset_0_0_0_1.5px_var(--pk-ink)]`;
+    // 단추는 목록 카드(ReviewQueue)와 같은 순서·모양·오른쪽 정렬: 반영 안 함 · 동의 필요로 옮기기 → · ✓ 공개 승인(맨 오른쪽)
+    // (운영자 2026-11-29, 문화정보 수집 세션이 전달)
     const actions = post.status === "REVIEW" ? (
         <>
-            {(bucket === "candidate" || bucket === "human" || bucket === "consent") && !approved && <button type="button" disabled={busy || (needDates && !typedOk)}
-                title={needDates && !typedOk ? "시작일·끝나는 날을 넣어야 승인할 수 있습니다" : undefined}
-                onClick={() => reviewAct("approve")} className={primary}><Check size={16} aria-hidden />공개 승인</button>}
-            {bucket === "human" && !approved && <button type="button" disabled={busy} onClick={() => reviewAct("consent")} className={ghost}>동의 필요로 옮기기</button>}
-            <button type="button" disabled={busy} onClick={() => reviewAct("reject")} className={ghost}><X size={16} aria-hidden />반영 안 함</button>
+            <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => reviewAct("reject")} leftSection={<XCircle size={14} />}>반영 안 함</Button>
+            {bucket === "human" && !approved && (
+                <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => reviewAct("consent")} rightSection={<ArrowRight size={14} />}>동의 필요로 옮기기</Button>
+            )}
+            {(bucket === "candidate" || bucket === "human" || bucket === "consent") && !approved && (
+                <Button color="teal" size="xs" radius="xl" disabled={busy || (needDates && !typedOk)}
+                    title={needDates && !typedOk ? "시작일·끝나는 날을 넣어야 승인할 수 있습니다" : undefined}
+                    onClick={() => reviewAct("approve")} leftSection={<CheckCircle size={14} />}>공개 승인</Button>
+            )}
         </>
     ) : post.status === "COLLECTED" || post.status === "PENDING" ? (
-        <button type="button" disabled={busy} onClick={collectedReject} className={ghost}><X size={16} aria-hidden />반영 안 함</button>
+        <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={collectedReject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
     ) : post.status === "REJECTED" ? (
-        <button type="button" disabled={busy} onClick={restore} className={primary}><RotateCcw size={16} aria-hidden />판단 대기로 되돌리기</button>
+        <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>판단 대기로 되돌리기</Button>
     ) : null;
 
     const label = "text-[12px] font-semibold text-ink-soft";
@@ -271,7 +275,7 @@ function Detail({ post, actor, onSaved, onReview, onCollected, onRestore }: { po
                 </section>
 
                 {(actions || actMsg) && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="이 글 처리하기">
+                    <div className="mt-3 flex flex-wrap items-center justify-end gap-2" aria-label="이 글 처리하기">
                         {post.status === "REVIEW" && needDates && !approved && (
                             <div className="flex basis-full flex-wrap items-center gap-2 text-[13px] text-ink-soft">
                                 <span className="font-semibold text-[#9a4b12]">날짜가 없습니다. 원문에서 확인해 넣으면 승인할 수 있습니다:</span>
