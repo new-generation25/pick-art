@@ -99,3 +99,24 @@ def test_scrape_busan_skips_known_and_saves_new(monkeypatch):
     r = asyncio.run(s.scrape_busan(None, TODAY))
     assert r["new"] == 1 and r["dup"] == 1 and db.saved[0]["source_id"] == "dabom_new"
     assert db.saved[0]["content"]["ai_suggestion"]["time"] == "10:00"
+
+
+def test_cultureinfo_xml_and_post():
+    """문화포털(한국문화정보원) XML → 다봄 모양 행: 원문 주소·그림·지역(시군)·관람료, 휴대전화 제외, 주소 없으면 no_page"""
+    xml = ("<response><body><items><item><serviceName>공연</serviceName><seq>406613</seq>"
+           "<title>[거제] 두시 음악 살롱 &amp; 콰르텟</title><startDate>20261203</startDate><endDate>20261203</endDate>"
+           "<place>거제문화예술회관 소극장</place><realmName>음악/콘서트</realmName><area>경남</area><sigungu>거제시</sigungu>"
+           "<thumbnail>http://www.culture.go.kr/upload/a.jpg</thumbnail></item></items></body></response>")
+    it = pda._xml_items(xml)[0]
+    assert it["title"] == "[거제] 두시 음악 살롱 & 콰르텟" and pda._ymd(it["startDate"]) == "2026-12-03"
+    det = {"url": "https://www.geojeart.or.kr/program/program_view.asp?group_id=2002485", "price": "전석 10,000원",
+           "imgUrl": "http://www.culture.go.kr/upload/b.jpg", "phone": "거제시문화예술재단 055-680-1051",
+           "placeAddr": "경상남도 거제시 장승로 145"}
+    p = pda.ci_post(it, det)
+    a = p["content"]["ai_suggestion"]
+    assert p["source_id"] == "cultureinfo_406613" and p["source_url"].startswith("https://www.geojeart.or.kr/")
+    assert a["region"] == "거제" and a["category"] == "공연" and a["price"] == "전석 10,000원" and "no_page" not in a
+    assert p["image_urls"] == ["http://www.culture.go.kr/upload/b.jpg"] and a["phone"].endswith("055-680-1051")
+    bare = pda.ci_post(dict(it, area="부산"), {"phone": "010-1234-5678"})
+    assert bare["content"]["ai_suggestion"]["no_page"] and bare["content"]["ai_suggestion"]["region"] == "부산"
+    assert bare["content"]["ai_suggestion"]["phone"] == ""

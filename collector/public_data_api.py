@@ -60,6 +60,56 @@ def busan_detail_url(g):
 GN_LIST_URL = f"{BASE}/6480000/gyeongnamculture/gyeongnamcultureList"
 GN_ENABLED = False  # 2026-11-29: 경남 문화행사 API 자료가 2022-12-31 에서 멈춤. 정기 실행에서 읽지 않는다
 
+# 한국문화정보원_한눈에보는문화정보(문화포털, 전국). 2026-11-29 확인: 경남·부산 공연·전시가 최신이고 원문 주소(url)·그림(imgUrl,
+# culture.go.kr)·관람료·주소를 준다. 지역별 목록(area2)은 XML 로만 온다. from~to 는 시작일 기준이라 넓게 잡고 끝나는 날로 거른다
+CI_SOURCE = "문화포털(한국문화정보원)"
+CI_AREA_URL = f"{BASE}/B553457/cultureinfo/area2"
+CI_DETAIL_URL = f"{BASE}/B553457/cultureinfo/detail2"
+CI_SIDO = ("경남", "부산")
+CI_CATEGORY = {"공연": "공연", "전시": "전시", "행사/축제": "행사", "교육/체험": "체험"}
+
+
+def _xml_items(text):
+    """문화포털 XML → [{태그: 값}]"""
+    import html as _h
+    out = []
+    for block in re.findall(r"<item>(.*?)</item>", text or "", re.S):
+        out.append({k: _h.unescape(v).strip() for k, v in re.findall(r"<(\w+)>(.*?)</\1>", block, re.S)})
+    return out
+
+
+def _ymd(s):
+    s = (s or "").strip()
+    return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if re.match(r"^\d{8}$", s) else ""
+
+
+def ci_post(item, det):
+    """문화포털 목록 한 줄 + 상세 → raw_posts 한 줄. 원문 주소가 없으면 no_page(자동 공개하지 않음)"""
+    d = det or {}
+    sido = (item.get("area") or d.get("area") or "").strip()
+    region = "부산" if sido.startswith("부산") else gn_region(item.get("sigungu") or d.get("sigungu"))
+    url = (d.get("url") or "").strip() or (d.get("placeUrl") or "").strip()
+    img = (d.get("imgUrl") or item.get("thumbnail") or "").strip()
+    phone = (d.get("phone") or "").strip()
+    a = {
+        "category": CI_CATEGORY.get(item.get("serviceName") or "", "행사"), "genre": (item.get("realmName") or "").strip(),
+        "region": region, "venue": (item.get("place") or d.get("place") or "").strip()[:80],
+        "address": (d.get("placeAddr") or "").strip(),
+        "date_start": _ymd(item.get("startDate")), "date_end": _ymd(item.get("endDate")) or _ymd(item.get("startDate")),
+        "price": (d.get("price") or "").strip(), "poster_url": img, "homepage": (d.get("placeUrl") or "").strip(),
+        "phone": "" if re.search(r"01[016789]-?\d{3,4}-?\d{4}", phone) else phone,
+        "extracted_by": "cultureinfo_api",
+    }
+    if not url:
+        a["no_page"] = True
+        url = f"https://www.culture.go.kr/#cultureinfo={item.get('seq')}"
+    return {
+        "source": CI_SOURCE, "source_id": f"cultureinfo_{item.get('seq')}", "source_url": url,
+        "content": {"title": (item.get("title") or "").strip(), "description": (d.get("contents1") or "").strip()[:2000],
+                    "ai_suggestion": a},
+        "image_urls": [img] if img.startswith("http") else [], "status": "COLLECTED",
+    }
+
 
 def in_window(start, end, today, window_days=WINDOW_DAYS) -> bool:
     """진행 중이거나 window_days 안에 시작하는 행사. 날짜 형식이 아니면(0000-00-00 상설 등) False"""
@@ -229,7 +279,59 @@ class PublicDataScraper:
                 fail += 1; failures.append(f"{(it.get('title') or '')[:20]}: DB 저장 실패")
         return {"found": len(items), "new": new, "dup": dup, "fail": fail, "failures": failures}
 
-    async def scrape(self, busan=True, gyeongnam=None):
+    async def _get_text(self, session, url, **params):
+        if self.calls:
+            await asyncio.sleep(GAP)
+        self.calls += 1
+        q = {"serviceKey": api_key(), **params}
+        async with session.get(url, params=q, timeout=aiohttp.ClientTimeout(total=120)) as r:
+            t = await r.text()
+            if r.status != 200 or "<resultCode>00</resultCode>" not in t:
+                raise RuntimeError(f"HTTP {r.status} {re.sub(r'<[^>]+>', ' ', t)[:120].strip()}")
+            return t
+
+    async def scrape_cultureinfo(self, session, today):
+        """문화포털(한국문화정보원) 지역별 목록 → 진행·예정만 → 새 것만 상세(원문 주소·그림·관람료·주소)"""
+        new = dup = fail = found = 0
+        failures = []
+        frm = (datetime.fromisoformat(today) - timedelta(days=365)).strftime("%Y%m%d")
+        to = (datetime.fromisoformat(today) + timedelta(days=WINDOW_DAYS)).strftime("%Y%m%d")
+        for sido in CI_SIDO:
+            items = []
+            try:
+                for page in range(1, 11):  # 한 쪽 1,000건 — 1년 치가 넘치면 다음 쪽(최대 10쪽)
+                    got = _xml_items(await self._get_text(session, CI_AREA_URL, PageNo=page, numOfrows=1000, sido=sido,
+                                                          **{"from": frm, "to": to}))
+                    items += got
+                    if len(got) < 1000:
+                        break
+            except Exception as e:
+                fail += 1; failures.append(f"{sido} 목록: {e}")
+                if not items:
+                    continue
+            items = [i for i in items if in_window(_ymd(i.get("startDate")), _ymd(i.get("endDate")) or _ymd(i.get("startDate")), today)]
+            found += len(items)
+            for it in items:
+                sid = f"cultureinfo_{it.get('seq')}"
+                if self.db and self.db.check_duplicate_source(CI_SOURCE, sid):
+                    dup += 1; continue
+                if new >= MAX_NEW:
+                    continue
+                try:
+                    det = (_xml_items(await self._get_text(session, CI_DETAIL_URL, seq=it.get("seq"))) or [{}])[0]
+                except Exception as e:
+                    det = {}
+                    failures.append(f"{(it.get('title') or '')[:20]}: 상세 {e} — 목록 값으로 저장")
+                post = ci_post(it, det)
+                if self.dry:
+                    new += 1; continue
+                if self.db.save_raw_post(post):
+                    new += 1
+                else:
+                    fail += 1; failures.append(f"{post['content']['title'][:20]}: DB 저장 실패")
+        return {"found": found, "new": new, "dup": dup, "fail": fail, "failures": failures}
+
+    async def scrape(self, busan=True, gyeongnam=None, cultureinfo=True):
         """정기 실행용. 결과 두 줄 [{name, status, summary}]"""
         today = datetime.now(KST).date().isoformat()
         gyeongnam = GN_ENABLED if gyeongnam is None else gyeongnam
@@ -245,6 +347,12 @@ class PublicDataScraper:
                 out.append({"name": "부산 문화 API", "status": "SUCCESS" if ok else "FAIL", "failures": r["failures"],
                             "summary": (f"{mark} 부산 문화 API 수집 완료: 발견 {r['found']}건 (신규 {r['new']}, 중복 {r['dup']}, 실패 {r['fail']})"
                                         f" · KOPIS 포스터 {r['kopis_posters']}" + (f" · 다음 회차로 {r['deferred']}" if r["deferred"] else ""))})
+            if cultureinfo:
+                r = await self.scrape_cultureinfo(session, today)
+                ok = r["new"] or r["dup"] or (r["found"] == 0 and not r["fail"])
+                mark = "❌" if not ok else ("⚠️" if r["fail"] else "✅")
+                out.append({"name": "문화포털 API(경남·부산)", "status": "SUCCESS" if ok else "FAIL", "failures": r["failures"],
+                            "summary": f"{mark} 문화포털 API(경남·부산) 수집 완료: 발견 {r['found']}건 (신규 {r['new']}, 중복 {r['dup']}, 실패 {r['fail']})"})
             if gyeongnam:
                 r = await self.scrape_gyeongnam(session, today)
                 ok = r["new"] or r["dup"] or (r["found"] == 0 and not r["fail"])
@@ -268,8 +376,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="저장하지 않고 센다(이미 받은 것 확인은 DB 를 읽는다)")
     ap.add_argument("--busan", action="store_true")
-    ap.add_argument("--gyeongnam", action="store_true")
+    ap.add_argument("--gyeongnam", action="store_true", help="경상남도_문화행사 API(2022년에서 멈춤)도 읽는다")
+    ap.add_argument("--cultureinfo", action="store_true", help="문화포털 API(경남·부산)만")
     a = ap.parse_args()
     from database import Database
-    both = not (a.busan or a.gyeongnam)
-    asyncio.run(PublicDataScraper(Database(), dry=a.dry_run).scrape(busan=both or a.busan, gyeongnam=a.gyeongnam or None))
+    every = not (a.busan or a.gyeongnam or a.cultureinfo)
+    asyncio.run(PublicDataScraper(Database(), dry=a.dry_run).scrape(
+        busan=every or a.busan, gyeongnam=a.gyeongnam or None, cultureinfo=every or a.cultureinfo))
