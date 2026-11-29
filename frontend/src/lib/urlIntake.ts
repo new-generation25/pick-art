@@ -64,8 +64,13 @@ export function imageCandidates(html: string, base: string, max = 25): string[] 
     return out.sort((a, b) => iconish(a) - iconish(b)).slice(0, max);
 }
 
-/** 주소만 보고 아이콘·로고·빈 그림으로 보이면 참(수집기 2b10bf2 와 같은 단서) */
-export const looksLikeIcon = (u: string) => /favicon|logo|icon|ic\d*_|noimg|no_img|blank|spacer|btn_|button|banner_top|sns_|kakao|naver_|facebook|instagram|youtube/i.test(u);
+/** 주소의 파일 이름·경로 조각만 보고 아이콘·로고·단추·빈 그림으로 보이면 참.
+ *  낱말 단위로만 본다 — «KakaoTalk_2026….jpg»(카톡으로 받은 포스터)처럼 이름에 서비스 이름이 들어간 진짜 포스터를 거르지 않게(2026-11-29 창원문화재단 시험에서 확인) */
+export const looksLikeIcon = (u: string) => {
+    let path = u;
+    try { path = new URL(u).pathname; } catch { /* 그대로 */ }
+    return /(^|[/_.-])(favicon|logo|icons?|ic\d*|btns?|button|noimg|no_img|noimage|blank|spacer|sns|bullet|arrow)(?=[/_.-]|\d|$)/i.test(path.toLowerCase());
+};
 
 export type Extract = {
     decision: "event" | "not_covered" | "hold";
@@ -91,13 +96,27 @@ export function checkExtract(e: Extract, today: string): string | null {
 /** 제목 비교용: 괄호·기호·띄어쓰기를 빼고 소문자로 */
 export const normTitle = (s: string) => decodeEntities(s).toLowerCase().replace(/[<>《》〈〉‹›「」『』【】〔〕()[\]{}"'“”‘’«»\s·.,:;!?~\-_/—–]/g, "");
 
-/** 공개 행사와 같은 행사인가: 시작일이 같고 제목이 서로 포함, 또는 같은 제목이고 기간이 겹침(수집기 triage 규칙과 같은 뜻) */
+/** 글자 두 개씩 묶어 비교한 닮음 정도(0~1). 한 글자 오타(«콜랙숀»·«콜렉숀»)를 같은 제목으로 보기 위함 */
+export function titleSimilarity(a: string, b: string): number {
+    const x = normTitle(a), y = normTitle(b);
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+    const grams = (s: string) => { const m = new Map<string, number>(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+    const gx = grams(x), gy = grams(y);
+    let both = 0;
+    for (const [g, n] of gx) both += Math.min(n, gy.get(g) || 0);
+    const total = Math.max(1, x.length - 1) + Math.max(1, y.length - 1);
+    return (2 * both) / total;
+}
+
+/** 공개 행사와 같은 행사인가: 시작일이 같고 제목이 서로 포함되거나 거의 같음(0.8 이상), 또는 제목이 거의 같고(0.9 이상) 기간이 겹침 */
 export function sameEvent(a: { title: string; start: string; end: string }, b: { title: string; event_date_start: string | null; event_date_end: string | null }): boolean {
     const x = normTitle(a.title), y = normTitle(b.title || "");
     if (!x || !y) return false;
     const bs = b.event_date_start || "", be = b.event_date_end || bs;
-    if (bs === a.start && (x.includes(y) || y.includes(x))) return true;
-    return x === y && a.start <= be && bs <= a.end;
+    const sim = titleSimilarity(a.title, b.title || "");
+    if (bs === a.start && (x.includes(y) || y.includes(x) || sim >= 0.8)) return true;
+    return (x === y || sim >= 0.9) && a.start <= be && bs <= a.end;
 }
 
 /** 그림 크기(가로·세로)를 머리 바이트에서 읽는다: PNG·JPEG·GIF·WebP. 모르면 null */

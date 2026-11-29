@@ -2,7 +2,7 @@
 // «새 행사는 주소만» 바로 처리의 판단 규칙(specs/026)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkExtract, htmlToText, imageCandidates, imageSize, isHeld, isPrivateUrl, isSns, sameEvent, normTitle, looksLikeIcon } from "../urlIntake.ts";
+import { checkExtract, htmlToText, imageCandidates, imageSize, isHeld, isPrivateUrl, isSns, sameEvent, normTitle, looksLikeIcon, titleSimilarity } from "../urlIntake.ts";
 
 test("주소 거르기: SNS·쉬는 사이트·내부 주소", () => {
     assert.equal(isSns("https://www.instagram.com/p/abc/"), true);
@@ -50,4 +50,16 @@ test("그림 크기 읽기: PNG·GIF", () => {
     assert.deepEqual(imageSize(png), { w: 16, h: 16 });
     const gif = new Uint8Array(12); gif.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x20, 0x03, 0x58, 0x02]);
     assert.deepEqual(imageSize(gif), { w: 800, h: 600 });
+});
+
+test("운영 시험에서 찾은 것(11/29): 카톡 파일 이름 포스터·한 글자 오타 제목", () => {
+    assert.equal(looksLikeIcon("https://ticketnew.cwcf.or.kr/rev/upload/play/KakaoTalk_20260421_151723807_02.jpg"), false);
+    assert.equal(looksLikeIcon("https://www.cwcf.or.kr/images/icon_facebook_artlink.gif"), true);
+    assert.equal(looksLikeIcon("https://www.cwcf.or.kr/images/renew2024/common/logo.png"), true);
+    assert.equal(looksLikeIcon("https://www.cwcf.or.kr/images/btn_artinfo_print.gif"), true);
+    assert.equal(looksLikeIcon("https://x.kr/music/poster.jpg"), false);
+    assert.ok(titleSimilarity("2026 창원역사민속관 명작영화콜렉숀", "2026 창원역사민속관 명작영화콜랙숀") >= 0.8);
+    assert.equal(sameEvent({ title: "2026 창원역사민속관 명작영화콜렉숀", start: "2026-01-01", end: "2026-12-23" },
+        { title: "2026 창원역사민속관 명작영화콜랙숀", event_date_start: "2026-01-01", event_date_end: "2026-12-23" }), true);
+    assert.equal(sameEvent({ title: "송년음악회", start: "2026-12-20", end: "2026-12-20" }, { title: "신년음악회", event_date_start: "2026-12-20", event_date_end: "2026-12-20" }), false);
 });

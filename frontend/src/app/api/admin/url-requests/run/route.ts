@@ -47,7 +47,13 @@ type Req = { id: string; url: string; note: string | null; report_id: string | n
 type Outcome = { status: "done" | "held"; result: Record<string, unknown> };
 
 async function fetchText(url: string): Promise<{ ok: boolean; status: number; html: string; finalUrl: string }> {
-    const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+    // 기관 누리집이 서버(해외·데이터센터 회선)에서 가끔 늦게 열린다 — 25초씩 두 번까지(2026-11-29 창원문화재단 시험에서 첫 번은 시간 초과, 둘째는 열림)
+    let r: Response | null = null, last: unknown = null;
+    for (let i = 0; i < 2 && !r; i++) {
+        try { r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(25000) }); }
+        catch (e) { last = e; }
+    }
+    if (!r) throw last;
     if (!r.ok) return { ok: false, status: r.status, html: "", finalUrl: r.url };
     const buf = new Uint8Array(await r.arrayBuffer()).slice(0, 3_000_000);
     const ct = r.headers.get("content-type") || "";
