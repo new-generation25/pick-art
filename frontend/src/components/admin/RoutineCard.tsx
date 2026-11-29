@@ -7,7 +7,7 @@ import type { RoutineLine } from "@/lib/adminCounts";
 // 정기 실행 한 줄 (예전 «오늘 할 일» 맨 위 → 2026-11-29 5개 메뉴 개편으로 «현황 › 운영 현황» 맨 위로 옮김).
 // 마지막 정기 실행 시각·출처 수·실패 수·켜진 경고와 다음 실행 시각.
 
-const RUN_TIMES: [number, number][] = [[8, 20], [15, 0]];   // 정기 실행 시각(한국 시각). 이 PC의 예약 실행과 같아야 한다
+const RUN_TIMES: [number, number][] = [[10, 0], [16, 0]];   // 정기 실행 시각(한국 시각). 이 PC의 예약 실행과 같아야 한다(2026-11-29 08:20·15:00 → 10:00·16:00)
 const kst = (iso: string | Date) => new Date((typeof iso === "string" ? new Date(iso) : iso).getTime() + 9 * 3600 * 1000);
 const pad = (n: number) => String(n).padStart(2, "0");
 

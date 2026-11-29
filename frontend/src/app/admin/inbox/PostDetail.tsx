@@ -52,10 +52,10 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
         const approved = c.publish_approved_at ? Date.parse(c.publish_approved_at) : NaN;
         const failed = c.publish_failed_at ? Date.parse(c.publish_failed_at) : NaN;
         if (!Number.isNaN(approved) && !Number.isNaN(failed) && failed >= approved) {
-            return { head: "승인했지만 공개 검증에 걸림", lines: [reasonText(reason) || "검증 실패", "승인은 그대로 남아 있어 다음 정기 실행(08:20·15:00)이 다시 확인합니다. 날짜·원문 링크를 확인해 주세요."] };
+            return { head: "승인했지만 공개 검증에 걸림", lines: [reasonText(reason) || "검증 실패", "승인은 그대로 남아 있어 다음 정기 실행(10:00·16:00)이 다시 확인합니다. 날짜·원문 링크를 확인해 주세요."] };
         }
         if (!Number.isNaN(approved)) {
-            return { head: "승인됨 — 다음 정기 실행 대기", lines: [`${fmt(c.publish_approved_at)}에 승인했습니다. 다음 정기 실행(08:20·15:00)이 날짜·원문 링크·중복을 확인한 뒤 공개합니다.`] };
+            return { head: "승인됨 — 다음 정기 실행 대기", lines: [`${fmt(c.publish_approved_at)}에 승인했습니다. 다음 정기 실행(10:00·16:00)이 날짜·원문 링크·중복을 확인한 뒤 공개합니다.`] };
         }
         const b = c.review_bucket as ReviewBucket | undefined;
         const detail = reason.startsWith("admin_moved") ? (b === "consent" ? "운영자가 사람 판단에서 동의 필요로 옮겼습니다." : "운영자가 직접 공개 후보로 옮겼습니다.") : REASON_DETAIL[reason] || (reason ? reasonText(reason) : "");

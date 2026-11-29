@@ -1,6 +1,6 @@
 "use client";
 
-// 출처·단체 › 출처 (specs/019 A0·A5). 정기 실행(매일 08:20·15:00)이 읽는 곳의 목록.
+// 출처·단체 › 출처 (specs/019 A0·A5). 정기 실행(매일 10:00·16:00)이 읽는 곳의 목록. 출처마다 수집 주기(whitelist.schedule)가 있어 그날 차례인 곳만 읽는다.
 //   건강 상태: 마지막 회차 결과, 발견 0건이 이어진 횟수, 정의 만료 의심, 켜진 경고 → «살펴볼 것»에 모은다
 //   동의 단계(인스타 계정): 없음·임시·상시·철회 — 소규모 단체·예술인 게시물을 싣는 조건
 //   쉬게 함(웹·블로그): 이유를 적으면 정기 실행이 건너뛰고 경고를 켜지 않는다
@@ -19,7 +19,7 @@ import { runStatusTone, splitCollectorAlerts, type CollectorAlert, type Collecto
 import { todayKST } from "@/lib/utils";
 import { CONSENT_HINT, CONSENT_LABEL, type Consent } from "../inbox/ConsentGroups";
 import { consentRank, fetchSiteConsents, instaHandle, SITE_CONSENT_HINT, SITE_CONSENT_LABEL, type SiteConsent } from "@/lib/siteConsent";
-import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel } from "@/lib/sourceStats";
+import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel, scheduleLabel } from "@/lib/sourceStats";
 import SourceStatsView, { type SourcePick } from "./SourceStatsView";
 
 interface SourceItem {
@@ -38,6 +38,7 @@ interface SourceItem {
     field?: string | null;         // 분야(연극·전시…). 통계·거르기는 lib/sourceStats.ts 규칙으로 읽는다
     region?: string | null;        // 부산 / 경남 시·군 / «경남»(시군 미상) — collector/tools/fill_source_region.py
     district?: string | null;      // 부산 구·군
+    schedule?: string | null;      // 수집 주기(collector/schedule_due.py): daily · mon,thu · monthly · off
 }
 
 const ROLE_LABEL: Record<string, { label: string; color: string }> = {
@@ -123,7 +124,7 @@ export default function SourcesPage() {
 
     const fetchItems = useCallback(async () => {
         const [w, snap] = await Promise.all([
-            supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district").order("created_at", { ascending: false }).limit(3000),
+            supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district,schedule").order("created_at", { ascending: false }).limit(3000),
             supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs", "collector_alerts"]),
         ]);
         setError(w.error ? `출처를 읽지 못했습니다: ${w.error.message}` : "");
@@ -231,7 +232,7 @@ export default function SourcesPage() {
                 <Group justify="space-between" mb="lg" wrap="wrap">
                     <Stack gap={0}>
                         <Title order={2} fw={900}>출처</Title>
-                        <Text c="dimmed" size="sm">정기 실행(매일 08:20·15:00)이 읽는 곳입니다. «살펴볼 것»은 마지막 회차에서 실패했거나 발견 0건이 2회 이어진 곳입니다.</Text>
+                        <Text c="dimmed" size="sm">정기 실행(매일 10:00·16:00)이 읽는 곳입니다. 웹 출처는 1회차(10:00), 인스타 계정은 2회차(16:00)에 수집 주기가 그날 차례인 곳만 읽습니다. «살펴볼 것»은 마지막 회차에서 실패했거나 발견 0건이 2회 이어진 곳입니다.</Text>
                     </Stack>
                     {tab === "list" && <Button leftSection={<Plus size={16} />} onClick={() => openModal()}>출처 추가</Button>}
                 </Group>
@@ -316,7 +317,7 @@ export default function SourcesPage() {
                                             </Group>
                                         </Group>
                                         <Text fw={700} lineClamp={1}>{item.name || item.value}</Text>
-                                        <Text size="xs" lineClamp={1}>{[regionLabel(item), fieldOf(item) ? fieldLabel(fieldOf(item)) : ""].filter(Boolean).join(" · ")}</Text>
+                                        <Text size="xs" lineClamp={1}>{[regionLabel(item), fieldOf(item) ? fieldLabel(fieldOf(item)) : ""].filter(Boolean).join(" · ")}<span className="text-ink-soft"> · 수집 {scheduleLabel(item.schedule)}</span></Text>
                                         <Text size="xs" c="dimmed" lineClamp={1} style={{ wordBreak: "break-all" }}>{item.value}</Text>
                                         {item.score_detail && (
                                             <Tooltip label={item.score_detail} multiline w={280}>

@@ -126,7 +126,7 @@ export const ALERT_RULES = {
     officialQuietDays: 3,     // 기관 게시판 28곳 합쳐 사흘 넘게 0건이면 의심
     snapshotStaleHours: 30,   // 인스타 숫자는 정기 실행(하루 2번)마다 올라온다
     rawQuietHours: 24,        // 마지막 새 수집분이 이보다 오래되면 정기 실행을 의심
-    collectorRunMissHours: 14, // 정기 실행(08:20·15:00) 기록이 이보다 오래되면 「실행 누락」. specs/003-ops-automation/contracts/alert-rules.md
+    collectorRunMissHours: 20, // 정기 실행(10:00·16:00) 기록이 이보다 오래되면 「실행 누락」. 16시 다음은 이튿날 10시라 간격이 18시간(11/29 회차 변경, 14→20). specs/003-ops-automation/contracts/alert-rules.md
 };
 
 // ── 수집기 실행 기록(ops_snapshots.collector_runs / collector_alerts) ──

@@ -151,7 +151,7 @@ function buildAlerts(ops: Ops, supply: ReturnType<typeof computeSupply>, lastNew
         a.push({ level: "bad", text: `기관 공식 게시판 새 행사가 ${oq ?? "?"}일째 0건입니다` });
     }
     if (ops.lastRawAt && hoursSince(ops.lastRawAt) > ALERT_RULES.rawQuietHours) {
-        a.push({ level: "warn", text: `마지막 새 수집분이 ${Math.round(hoursSince(ops.lastRawAt))}시간 전입니다 (정기 실행 08:20·15:00)` });
+        a.push({ level: "warn", text: `마지막 새 수집분이 ${Math.round(hoursSince(ops.lastRawAt))}시간 전입니다 (정기 실행 10:00·16:00)` });
     }
     if (supply.emptyRegions.length) {
         a.push({ level: "warn", text: `활성 행사가 없는 시군: ${supply.emptyRegions.join(", ")}` });
@@ -182,7 +182,7 @@ function snapshotRows<T>(snap: Snapshot | undefined): T[] {
 function collectorAlertLines(missed: ReturnType<typeof checkMissedRun>, open: CollectorAlert[]): Alert[] {
     const a: Alert[] = [];
     if (missed.state === "missed") {
-        a.push({ level: "bad", text: `수집기 실행 누락: 마지막 실행 ${fmtTime(missed.lastRunAt)} (${Math.round(missed.hours)}시간 전, 기준 ${ALERT_RULES.collectorRunMissHours}시간 · 정기 실행 08:20·15:00)`, ackKey: missedRunKey(missed) });
+        a.push({ level: "bad", text: `수집기 실행 누락: 마지막 실행 ${fmtTime(missed.lastRunAt)} (${Math.round(missed.hours)}시간 전, 기준 ${ALERT_RULES.collectorRunMissHours}시간 · 정기 실행 10:00·16:00)`, ackKey: missedRunKey(missed) });
     }
     for (const c of open) a.push({ level: c.level === "bad" ? "bad" : "warn", text: c.since ? `${c.text} (${fmtTime(c.since)} 회차부터)` : c.text, ackKey: collectorAlertKey(c) });
     return a;

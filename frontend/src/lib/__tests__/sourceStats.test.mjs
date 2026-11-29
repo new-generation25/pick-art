@@ -2,7 +2,7 @@
 // 관리자 «출처» 통계가 예전 등록단체 DB 페이지(build_sources_page.py)와 같은 규칙으로 세는지
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildSourceStats, fieldOf, roleOf, regionLabel, matchRegion, matchField, kstDay, regionFieldTable } from "../sourceStats.ts";
+import { buildSourceStats, fieldOf, roleOf, regionLabel, matchRegion, matchField, kstDay, regionFieldTable, scheduleLabel } from "../sourceStats.ts";
 
 const R = (o) => ({ type: "instagram", role: "group", field: "연극", score_detail: "", created_at: "2026-11-20T03:00:00Z", consent: "none", region: "부산", district: "해운대구", ...o });
 
@@ -60,4 +60,14 @@ test("숫자 묶음: 소규모·동의·지역·분야", () => {
     assert.equal(t.lines.at(-1).total, 5);
     assert.deepEqual(t.lines.map(l => l.label), ["부산 소계", "해운대구", "경남 소계", "창원", "시군 미상", "지역 미상", "합계"]);
     assert.equal(regionFieldTable(rows, true).lines.at(-1).total, 3);
+});
+
+test("수집 주기 이름(collector/schedule_due.py 와 같은 뜻)", () => {
+    assert.equal(scheduleLabel("daily"), "매일");
+    assert.equal(scheduleLabel(null), "매일");
+    assert.equal(scheduleLabel("mon,thu"), "월·목");
+    assert.equal(scheduleLabel("sun"), "일");
+    assert.equal(scheduleLabel("monthly"), "매월 첫 수요일");
+    assert.equal(scheduleLabel("off"), "읽지 않음");
+    assert.equal(scheduleLabel("abc"), "매일(모르는 값 «abc»)");
 });
