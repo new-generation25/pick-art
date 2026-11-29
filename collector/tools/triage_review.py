@@ -5,6 +5,10 @@
   1. 끝나는 날(없으면 시작일) < 오늘(KST)             → status EXPIRED      review_reason ended
   2. 공개된 행사와 같음(시작일 같고 제목 한쪽이 다른 쪽을 포함,
      review_instagram.py --export 와 같은 판정)        → status DUPLICATE    review_reason published_same
+     (+ 같은 인스타 게시물 · 같은 장소·기간 · 같은 제목이고 시작일이 공개 행사 기간 안)
+  2-1. 피카가 다루지 않는 글(NOT_EVENT: 행사 모음 · 모집·공모 · 홍보·기념 이벤트 · 도서관 책·독서 이벤트)
+                                                        → status REJECTED     review_reason roundup·recruit·promo·library_book
+     (2026-11-29 운영자 코멘트. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용)
   3. role artist·group                                 → bucket consent      small_needs_consent
      단, 출처 계정이 상시 동의(whitelist.score_detail 「상시동의:」 꼬리, 철회 계정 제외)이고 날짜가 있으면
                                                         → bucket candidate    standing_consent (review_note «상시 동의 @계정»)
@@ -37,7 +41,43 @@ LOG_DIR = os.path.join(HERE, "logs", "triage")
 PAGE = 1000
 # 장소 칸에 장소 대신 들어간 빈 이름표(추출이 칸 이름만 가져온 것)는 장소 없음으로 본다
 VENUE_PLACEHOLDERS = {"공연장소", "장소", "행사장소", "전시장소", "미정", "장소미정", "추후공지", "추후안내"}
-LABEL = {"EXPIRED": "만료", "DUPLICATE": "중복", "consent": "동의 필요", "candidate": "공개 후보", "human": "사람 판단"}
+LABEL = {"EXPIRED": "만료", "DUPLICATE": "중복", "REJECTED": "다루지 않음", "consent": "동의 필요", "candidate": "공개 후보",
+         "human": "사람 판단"}
+
+# 피카가 다루지 않는 글 (2026-11-29 운영자가 «공개 후보»에 남긴 코멘트: «모집홍보 제외» «책소개는 제외»
+# «(도서관 퀴즈·챌린지) 행사는 제외» «이런 홍보성 게시물 왜 들어온거야» «행사모음은 우리가 다루지 않음»).
+# 운영자가 이미 공개 승인(publish_approved_at)한 글에는 쓰지 않는다. 걸리면 REJECTED + review_reason(규칙 이름).
+NOT_EVENT = [
+    ("roundup", "행사 모음", re.compile(
+        r"(행사|축제|공연|전시|문화예술|문화)\s*(·\s*\S+\s*)?모음|한눈에\s*보는|이달의\s*(행사|공연|전시|문화)"
+        r"|\d{1,2}\s*월\s*(의\s*)?(문화|축제)?\s*행사\s*(안내|모음|일정|소식)")),
+    ("recruit", "모집·공모", re.compile(
+        r"(입주|레지던시|작가|예술인|단원|강사|직원|자원\s*봉사|봉사자|서포터즈|기자단|도슨트|출연진|배우)\S{0,6}\s*(모집|공모)"
+        r"|공모전|공모\s*(안내|요강|공고)|모집\s*(공고|요강)")),
+    ("promo", "홍보·기념 이벤트", re.compile(
+        r"달성\s*기념|이용자\s*\d+\s*만|(댓글|팔로우|인증|경품|공유|리그램)\s*이벤트")),
+]
+LIBRARY = re.compile(r"도서관|자료실|책마루|북카페|lib(rary)?\b|_lib|lib_", re.I)
+LIBRARY_BOOK = re.compile(r"독서\s*(퀴즈|챌린지|마라톤|릴레이|진흥)|퀴즈|챌린지|필사|북\s*큐레이션|대출|추천\s*도서"
+                          r"|이달의\s*(책|도서)|(책|도서|그림책)\s*소개|한\s*장의\s*행복")
+
+
+def not_event(c, a):
+    """다루지 않는 글이면 (규칙 이름, 설명), 아니면 None"""
+    # 제목과 본문 첫 3줄만 본다: 공연 글 끝에 붙은 «단원 모집 중» 한 줄로 공연을 빼지 않게(11/29 쇼스타코비치 송년음악회)
+    body = str(c.get("text") or c.get("description") or a.get("description") or "")
+    head = " ".join([l.strip() for l in body.splitlines() if l.strip()][:3])
+    text = f"{c.get('title') or ''} {head}"
+    for rule, label, rx in NOT_EVENT:
+        m = rx.search(text)
+        if m:
+            return rule, f"{label}: «{m.group(0).strip()}»"
+    where = " ".join(str(x or "") for x in (a.get("account"), a.get("venue"), a.get("name"), c.get("title")))
+    if LIBRARY.search(where):
+        m = LIBRARY_BOOK.search(text)
+        if m:
+            return "library_book", f"도서관 책·독서 이벤트: «{m.group(0).strip()}»"
+    return None
 
 
 # ---------- DB 읽기·쓰기 (테스트에서는 같은 메서드를 가진 가짜로 바꾼다) ----------
@@ -133,7 +173,7 @@ def _core(title):
 def published_extra(events):
     """제목이 달라도 같은 행사를 잡는 색인 (2026-11-29 운영자 «데이터 가져올때 중복 검사 안해?»):
     ① 공개 행사가 가리키는 인스타 게시물 코드  ② (장소 앞 6글자, 시작일, 끝나는 날)"""
-    posts, places = {}, {}
+    posts, places, titles = {}, {}, {}
     for ev in events:
         for u in (ev.get("original_url"), ev.get("insta_post_url")):
             code = _post_code(u)
@@ -142,7 +182,10 @@ def published_extra(events):
         pl, s, e = _place(ev.get("venue")), ev.get("event_date_start"), ev.get("event_date_end") or ev.get("event_date_start")
         if len(pl) >= 3 and s:
             places.setdefault((pl, s, e), []).append(ev.get("title") or "")
-    return {"posts": posts, "places": places}
+        # ③ 같은 제목이고 이 글의 시작일이 공개 행사 기간 안 (2026-11-29 «차트»: 글은 12/21 «공연 없음»을 시작일로 읽었다)
+        if s and _norm(ev.get("title")):
+            titles.setdefault(_norm(ev.get("title")), []).append((s, e, ev.get("title") or ""))
+    return {"posts": posts, "places": places, "titles": titles}
 
 
 def same_as_published(title, start, by_day):
@@ -175,6 +218,8 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
     dup = same_as_published(c.get("title"), start, by_day)
     if not dup and extra:
         dup = extra["posts"].get(_post_code(row.get("source_url")), "")
+        if not dup and start:
+            dup = next((t for s, e, t in extra.get("titles", {}).get(_norm(c.get("title")), ()) if s <= start <= (e or s)), "")
         pl = _place(a.get("venue"))
         if not dup and len(pl) >= 3 and start:
             same = extra["places"].get((pl, start, end or start), [])
@@ -186,6 +231,9 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
                         "dup_of": same[0], "note": f"같은 장소·같은 기간 공개 행사: {same[0]} — 같은 행사면 «반영 안 함»"}
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
+    skip = not_event(c, a) if not c.get("publish_approved_at") else None
+    if skip:
+        return {"rule": skip[0], "result": "REJECTED", "status": "REJECTED", "bucket": None, "note": skip[1]}
     account = acc_key(a.get("account"))
     moved_by_rule = c.get("review_bucket") == "consent" and c.get("review_reason") == "small_needs_consent"
     if c.get("review_bucket") and not (moved_by_rule and account in standing and start):
@@ -233,13 +281,13 @@ def summary(decisions):
     n = {k: 0 for k in LABEL}
     left = 0
     for d in decisions:
-        if d["status"] in ("EXPIRED", "DUPLICATE"):
+        if d["status"] in ("EXPIRED", "DUPLICATE", "REJECTED"):
             n[d["status"]] += 1
         else:
             left += 1
             if d["bucket"] in n:
                 n[d["bucket"]] += 1
-    return (f"✅ REVIEW 정리: 만료 {n['EXPIRED']} · 중복 {n['DUPLICATE']} · 동의 필요 {n['consent']} · "
+    return (f"✅ REVIEW 정리: 만료 {n['EXPIRED']} · 중복 {n['DUPLICATE']} · 다루지 않음 {n['REJECTED']} · 동의 필요 {n['consent']} · "
             f"공개 후보 {n['candidate']} · 사람 판단 {n['human']} (남은 REVIEW {left})")
 
 
