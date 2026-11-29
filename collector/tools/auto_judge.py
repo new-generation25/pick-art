@@ -278,6 +278,9 @@ def apply_one(d, cur, req_id, now):
         decision, note = "hold", "동의 필요 글은 허락 없이 공개하지 않음 — 공개 판단을 보류로 바꿈"
     elif decision == "publish" and not (ISO.match(start) and ISO.match(end)):
         decision, note = "hold", "공개하려면 시작일·끝나는 날이 필요 — 보류로 바꿈"
+    elif decision == "publish" and not str(a.get("region") or "").strip():
+        # 공개 단계(publish_verified)는 지역이 비면 «경남»으로 채운다 — 부산 행사가 경남으로 들어가지 않게 사람에게 넘긴다
+        decision, note = "hold", "지역 칸이 비어 공개하면 «경남»으로 들어감 — 지역·장소를 넣은 뒤 승인 필요, 보류로 바꿈"
     elif decision == "publish" and end < today_kst():
         decision, note = "reject", "끝나는 날이 지남 — 제외로 바꿈"
     judge = {"decision": decision, "reason": reason, "at": now, "request_id": req_id, "by": "claude"}
@@ -328,6 +331,11 @@ def cmd_save(store, req_id, decisions):
         else:
             counts["skipped"] += 1
             log.append({"id": d["id"], "result": "skipped", "note": "쓰는 사이 상태가 바뀜"})
+    for d in decisions:   # 판단에 쓴 포스터 사본은 지운다(원본은 저장소에 그대로)
+        try:
+            os.remove(os.path.join(CACHE_DIR, f"{d['id']}.jpg"))
+        except OSError:
+            pass
     remaining = len(targets(store.review_rows()))
     os.makedirs(LOG_DIR, exist_ok=True)
     path = os.path.join(LOG_DIR, f"applied_{datetime.now(KST).strftime('%Y%m%d_%H%M%S')}.json")

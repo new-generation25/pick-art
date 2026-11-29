@@ -60,7 +60,7 @@ def row(n, bucket, start=FUTURE, end=FUTURE2, status="REVIEW", **c):
     return {"id": uid(n), "status": status, "source": "instagram", "source_url": f"https://www.instagram.com/p/{n}/",
             "image_urls": [f"https://x/{n}.webp"], "collected_at": f"2026-11-2{n % 10}",
             "content": {"title": f"행사 {n}", "review_bucket": bucket, "description": "본문",
-                        "ai_suggestion": {"date_start": start, "date_end": end}, **c}}
+                        "ai_suggestion": {"date_start": start, "date_end": end, "region": "창원"}, **c}}
 
 
 REQ = {"id": "11111111-1111-1111-1111-111111111111", "status": "queued", "requested_at": "2026-11-29T00:00:00+00:00"}
@@ -173,3 +173,12 @@ def test_undo(tmp_path, monkeypatch):
     assert ok and "되돌림 2" in line
     assert s.rows[uid(1)]["status"] == "REVIEW" and "auto_judge" not in s.rows[uid(1)]["content"]
     assert "auto_judge" not in s.rows[uid(2)]["content"]
+
+
+def test_publish_without_region_holds(tmp_path, monkeypatch):
+    monkeypatch.setattr(aj, "LOG_DIR", str(tmp_path))
+    r = row(1, "candidate")
+    r["content"]["ai_suggestion"].pop("region")
+    s, ok, _ = run_save([r], [{"id": uid(1), "decision": "publish", "reason": "r"}])
+    c = s.rows[uid(1)]["content"]
+    assert ok and c["auto_judge"]["decision"] == "hold" and "경남" in c["auto_judge"]["note"] and "publish_approved_at" not in c
