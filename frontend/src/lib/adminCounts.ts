@@ -118,11 +118,14 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     return { loadedAt: new Date().toISOString(), items, routine, errors };
 }
 
-/** 메뉴 숫자: «할 일»에는 사람이 보내고 기다리는 것(받은 것)만, 현황에는 켜진 경고 수 */
-export function menuBadges(c: AdminCounts | null): { queue: number; status: number } {
-    if (!c) return { queue: 0, status: 0 };
+/** 메뉴 숫자 (운영자 2026-11-29 5개 메뉴): 공개 판단 = 공개 후보·사람 판단·동의 필요·자동 공개 대기, 받은 것 = 리플렛·신고·제보·협약 신청,
+ *  행사 = 세부 갈래·장소 확인·안내 그림 후보, 현황 = 켜진 경고 수 */
+export type MenuBadges = { publish: number; received: number; events: number; status: number };
+export function menuBadges(c: AdminCounts | null): MenuBadges {
+    if (!c) return { publish: 0, received: 0, events: 0, status: 0 };
+    const sum = (g: QueueGroup) => c.items.filter(i => i.group === g).reduce((n, i) => n + i.count, 0);
     return {
-        queue: c.items.filter(i => i.group === "received").reduce((n, i) => n + i.count, 0),
+        publish: sum("publish"), received: sum("received"), events: sum("refine"),
         status: c.routine.openAlerts.length + (c.routine.missed.state === "missed" ? 1 : 0),
     };
 }

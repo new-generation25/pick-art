@@ -18,6 +18,7 @@ import {
 } from "@/lib/opsStats";
 import { ackAlert, collectorAlertKey, fetchAlertAcks, missedRunKey, unackAlert } from "@/lib/alertAcks";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { RoutineCard } from "@/components/admin/RoutineCard";
 
 // 운영 대시보드: 지금 DB(행사·수집분·장소·회원)와 수집기가 올린 인스타 리포트 숫자(ops_snapshots)를 한 화면에.
 // 숫자는 모두 이 화면을 연 관리자의 권한(RLS)으로 바로 읽는다. 쓰는 것은 수집기 경고 «확인»(ops_alert_acks) 하나뿐이다
@@ -300,7 +301,7 @@ export default function AdminDashboard() {
     const [period, setPeriod] = useState(30);   // 추이 기간(일)
     const [acks, setAcks] = useState<Set<string>>(new Set());   // «확인»한 경고 열쇠
     const [ackErr, setAckErr] = useState("");
-    const { reload: reloadCounts } = useAdmin();
+    const { reload: reloadCounts, counts: adminCounts } = useAdmin();
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -403,6 +404,8 @@ export default function AdminDashboard() {
 
                 <Paper withBorder radius="md" p="md" id="alerts">
                     <Text fw={700} mb="xs">살펴볼 것</Text>
+                    {/* 정기 실행 한 줄: 예전 «오늘 할 일» 맨 위에 있던 것(2026-11-29 5개 메뉴 개편으로 여기로) */}
+                    {adminCounts && <div className="mb-2.5"><RoutineCard r={adminCounts.routine} /></div>}
                     {alerts.length === 0 ? <p className="pica-info">지금 이상 없음</p> : (
                         <Stack gap={6}>
                             {alerts.map((a, i) => (
@@ -508,7 +511,7 @@ export default function AdminDashboard() {
                     <Paper withBorder radius="md" p="md" id="queues">
                         <Group justify="space-between" mb="sm">
                             <Text fw={700}>수집분·허락</Text>
-                            <Anchor component={Link} href="/admin" size="sm">사람 몫은 «오늘 할 일»에서</Anchor>
+                            <Anchor component={Link} href="/admin/inbox" size="sm">판단은 «공개 판단»에서</Anchor>
                         </Group>
                         <SimpleGrid cols={2} spacing="sm">
                             <Tile label="자동 공개 대기" value={ops.inbox} sub="날짜 없음·60일 밖" href="/admin/inbox?tab=pending" />
