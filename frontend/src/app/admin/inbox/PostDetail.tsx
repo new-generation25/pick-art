@@ -44,6 +44,7 @@ const REASON_DETAIL: Record<string, string> = {
     image_only: "글 본문이 거의 없고 포스터 그림에만 정보가 있습니다.",
     no_venue: "기관 계정이고 날짜는 있지만 장소를 읽지 못했습니다.",
     no_role: "이 계정이 기관인지 작가·단체인지 정해져 있지 않습니다.",
+    venue_unclear: "장소 이름을 검색했지만 부산·경남인지 정하지 못했습니다. 아래 검색 결과 주소를 보고 지역을 정해 주세요.",
 };
 
 /** 이 글이 왜 지금 이 자리에 있는지: 제목 한 줄 + 설명 줄들 */
@@ -287,6 +288,21 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     <p className="text-[15px] font-bold text-ink">{why.head}</p>
                     {why.lines.map((l, i) => <p key={i} className="mt-1 text-[13.5px] leading-relaxed text-ink">{l}</p>)}
                     {(() => { const ask = consentAskLabel(c); return ask ? <p className="mt-1 text-[13.5px] font-bold text-ink">허락 DM: {ask.text}</p> : null; })()}
+                    {/* 장소 검색 결과(collector/tools/venue_region.py → content.venue_check) — 운영자가 주소를 보고 지역을 고른다 */}
+                    {(() => {
+                        const vc = (c as Record<string, unknown>).venue_check as { verdict?: string; region?: string; hint?: string; evidence?: { name?: string; address?: string; region?: string }[] } | undefined;
+                        const ev = Array.isArray(vc?.evidence) ? vc!.evidence! : [];
+                        if (!vc || (!ev.length && !vc.hint)) return null;
+                        return (
+                            <div className="mt-2 rounded-[10px] bg-card px-3 py-2">
+                                <p className="text-[12px] font-bold text-ink-soft">장소 검색 결과{vc.region ? ` · 추정 ${vc.region}` : ""}</p>
+                                {ev.length > 0 && <ul className="mt-1 list-none space-y-1 p-0">{ev.slice(0, 6).map((e, i) => (
+                                    <li key={i} className="text-[13px] leading-relaxed text-ink"><b>{e.name || "이름 없음"}</b>{e.address ? ` — ${e.address}` : ""}{e.region ? <span className="text-ink-soft"> ({e.region})</span> : null}</li>
+                                ))}</ul>}
+                                {vc.hint && <p className="mt-1 text-[12.5px] text-ink-soft">{vc.hint}</p>}
+                            </div>
+                        );
+                    })()}
                     {c.review_reason && <p className="mt-1 text-[11.5px] text-ink-soft">분류 기록: {String(c.review_bucket ? BUCKET_LABEL[c.review_bucket as ReviewBucket] || c.review_bucket : post.status)} · {String(c.review_reason)}</p>}
                 </section>
 
