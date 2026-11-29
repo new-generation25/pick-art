@@ -9,6 +9,8 @@
   python tools/insta_state.py candidates --n 12           안 쓴 ok 후보(오늘 다른 에이전트가 맡은 계정 제외)
   python tools/insta_state.py recent-texts --days 7       지난 n일 피카가 쓴 댓글·답글 문장(되풀이 방지)
   python tools/insta_state.py approved                    허락(yes)받고 아직 안 올린 행사
+  python tools/insta_state.py consent-queue [--n 40]      대기함 «동의 필요»에서 허락 DM 보낼 차례(계정별, 안 물어본 계정 먼저)
+  python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 공개 승인(다음 정기 실행이 검증 뒤 공개)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
@@ -629,6 +631,82 @@ def cmd_update(a):
     out({"ok": True, "file": a.file, "row": hit[0]})
 
 
+# ---------- 대기함 «동의 필요» (2026-11-29 운영자 «dm목록을 먼저 읽어야지») ----------
+def _sb():
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+    from database import Database
+    return Database().supabase
+
+
+def _code(url):
+    m = re.search(r"/(?:p|reel)/([^/?#]+)", url or "")
+    return m.group(1) if m else None
+
+
+def cmd_consent_queue(a):
+    """대기함 «동의 필요»에서 허락 DM 을 보낼 차례인 글을 계정별로 묶어 꺼낸다.
+    빼는 것: 이미 그 글로 물은 것(dm.json 게시물 주소), 승인한 것, 끝났거나 3일 안에 끝나는 것, 날짜 없는 것,
+    철회한 계정, 오늘 이미 DM·댓글을 했거나 다른 에이전트가 맡은 계정.
+    순서: 한 번도 묻지 않은 계정 먼저(asked_before=false), 그다음 다른 글로 물어 답을 기다리는 계정. 같은 안에서는 시작일 순."""
+    sb = _sb()
+    rows = sb.table("raw_posts").select(
+        "id,source_url,title:content->>title,bucket:content->>review_bucket,"
+        "appr:content->>publish_approved_at,ai:content->ai_suggestion").eq("status", "REVIEW").limit(2000).execute().data or []
+    dm = load("dm")
+    asked_codes = {_code(r.get("post_url")) for r in dm} - {None}
+    asked_acc = {norm(r.get("account")) for r in dm}
+    gone = _withdrawn_accounts(dm)
+    taken = {norm(c["key"]) for c in claims_today() if c.get("kind") == "account"} | accounts_acted_today()
+    soon = (date.today() + timedelta(days=3)).isoformat()
+    skipped = {"이미 물음": 0, "날짜 없음": 0, "끝났거나 곧 끝남": 0, "철회·오늘 처리": 0}
+    by_acc = {}
+    for r in rows:
+        if r.get("bucket") != "consent" or r.get("appr"):
+            continue
+        ai = r.get("ai") or {}
+        acc = norm(str(ai.get("account") or "").rstrip("/").split("/")[-1])
+        s, e = ai.get("date_start") or "", ai.get("date_end") or ai.get("date_start") or ""
+        if _code(r["source_url"]) in asked_codes:
+            skipped["이미 물음"] += 1; continue
+        if not re.match(r"^20\d\d-\d\d-\d\d$", s):
+            skipped["날짜 없음"] += 1; continue
+        if e < soon:
+            skipped["끝났거나 곧 끝남"] += 1; continue
+        if not acc or acc in gone or acc in taken:
+            skipped["철회·오늘 처리"] += 1; continue
+        g = by_acc.setdefault(acc, {"account": acc, "asked_before": acc in asked_acc, "posts": []})
+        g["posts"].append({"raw_id": r["id"], "post_url": r["source_url"], "title": r.get("title"),
+                           "start": s, "end": e, "venue": ai.get("venue"), "region": ai.get("region")})
+    groups = sorted(by_acc.values(), key=lambda g: (g["asked_before"], min(p["start"] for p in g["posts"])))
+    for g in groups:
+        g["posts"].sort(key=lambda p: p["start"])
+    out({"accounts": len(groups), "posts": sum(len(g["posts"]) for g in groups), "skipped": skipped,
+         "rows": groups[:a.n]})
+
+
+def cmd_approve_review(a):
+    """허락을 받은 «동의 필요» 글을 대기함에서 «공개 승인»한 것과 같게 만든다(content.publish_approved_at).
+    공개는 다음 정기 실행(publish_verified)이 날짜·원문 링크·중복·포스터를 확인한 뒤 한다."""
+    code = _code(a.post_url)
+    if not code:
+        fail("인스타 게시물 주소가 아니다: " + a.post_url)
+    sb = _sb()
+    rows = sb.table("raw_posts").select("id,status,source_url,content").eq("status", "REVIEW")         .ilike("source_url", f"%{code}%").execute().data or []
+    if len(rows) != 1:
+        fail(f"대기함(REVIEW)에서 맞는 글이 {len(rows)}개다(1개여야 승인한다)")
+    r = rows[0]
+    c = dict(r.get("content") or {})
+    if c.get("publish_approved_at"):
+        out({"ok": True, "already": True, "raw_id": r["id"], "approved_at": c["publish_approved_at"]})
+    c["publish_approved_at"] = datetime.now().astimezone().isoformat()
+    c["publish_approved_by"] = a.by
+    sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+    out({"ok": True, "raw_id": r["id"], "title": c.get("title"), "bucket": c.get("review_bucket"),
+         "approved_at": c["publish_approved_at"]})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -662,6 +740,9 @@ def main():
     p.set_defaults(f=cmd_withdraw)
     p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted"])
     p.add_argument("--match", required=True); p.add_argument("--set", required=True); p.set_defaults(f=cmd_update)
+    p = sub.add_parser("consent-queue"); p.add_argument("--n", type=int, default=40); p.set_defaults(f=cmd_consent_queue)
+    p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
+    p.set_defaults(f=cmd_approve_review)
     a = ap.parse_args()
     if not os.path.isdir(BASE):
         fail("데이터 폴더 없음: " + BASE)
