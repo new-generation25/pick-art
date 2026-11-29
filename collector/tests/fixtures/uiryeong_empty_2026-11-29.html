@@ -1,0 +1,418 @@
+
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="/js/jquery-1.12.4.min.js"></script>
+<script src="/js/site.js"></script>
+<script src="/js/jquery.flexslider.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/flexslider.css">
+<link rel="stylesheet" type="text/css" href="/css/common.css?1795932987">
+<script src="/js/jquery-ui.js"></script><!--달력-->
+<link rel="stylesheet" type="text/css" href="/css/sub.css">
+<link rel="stylesheet" type="text/css" href="/css/board.css">
+<link rel="stylesheet" type="text/css" href="/css/jquery-ui.css" />
+<script type="text/javascript" src="/smart_editor/js/service/HuskyEZCreator.js" charset="utf-8"></script>
+<script language="JavaScript" type="text/javascript" src="https://ticket.uiryeong.go.kr/cmn/js/default.js"></script>
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+			document.domain="uiryeong.go.kr";
+	</script>
+<!--[if lt IE 9]>
+<script src="/js/selectivizr-min.js"></script>
+<link rel="stylesheet" type="text/css" href="/css/ie8.css">
+<script src="/js/html5.js"></script>
+<![endif]-->
+<title>의령군민문화회관</title>
+<meta name="Keywords" content="경상남도 의령군 의령읍 위치, 회관소개, 시설현황, 공연 일정 및 이용 안내">
+<meta name="Description" content="경상남도 의령군 의령읍 위치, 회관소개, 시설현황, 공연 일정 및 이용 안내">
+<meta property="og:type" content="website">
+<meta property="og:title" content="의령군민문화회관">
+<meta property="og:description" content="경상남도 의령군 의령읍 위치, 회관소개, 시설현황, 공연 일정 및 이용 안내">
+<meta property="og:url" content="https://culture.uiryeong.go.kr">
+<script>
+		//예매창
+		function wRsv(p_idx,q,nowHomyPy)
+		{
+							if(confirm("로그인이 필요한 메뉴입니다.\n\n로그인페이지로 이동하시겠습니까?"))
+				{
+					//레퍼러 전달을 위해 form을 사용
+					document.ref.action="/member/login.html";
+					document.ref.submit();
+				}
+					}
+		//mypage
+		function wMypage(q)
+		{
+			window.open("https://ticket.uiryeong.go.kr/rsvc/mypage.html?useAuthCode=0&q="+q,"mypage","status=no,resizeable=no, scrollbars=yes, width=1100, height=1280");
+		}
+		//유료회원가입
+		//2023-08-08 : [20230808113200] 유료회원 가입 시 q값 보내도록 파라미터 추가 : moon2
+		function wPaid(q)
+		{
+							if(confirm("로그인이 필요한 메뉴입니다.\n\n로그인페이지로 이동하시겠습니까?"))
+				{
+					//레퍼러 전달을 위해 form을 사용
+					document.ref.action="/login.html";
+					document.ref.submit();
+				}
+					}
+		//로그인페이지로 이동
+		function goLogin(url)
+		{
+			//파라메터가 잘리지 않도록 치환
+			url=url.replace(/\?/g,"~").replace(/\&/g,"^");
+
+							if(confirm("로그인이 필요한 서비스입니다.\n\n로그인페이지로 이동하시겠습니까?"))
+				{
+					location.href="/member/login.html?goUrl="+url;
+				}
+				else
+				{
+					return;
+				}
+					}
+
+		//공연검색
+		function srChk(frm)
+		{
+			var frm=frm;
+			var str=eval(frm+".s_keyword");
+
+			if(str.value.trim().length<1)
+			{
+				alert("검색어를 입력해주세요.");
+				str.value="";
+				str.focus();
+				return;
+			}
+			if(str.value.match(/[^(가-힣a-zA-Z0-9 )]/))
+			{
+				alert('한글,영문,숫자만 입력가능합니다.');
+				str.value='';
+				str.focus();
+				return;
+			}
+			eval(frm).action="/designer/skin/play/search.html";
+			eval(frm).submit();
+		}
+	</script>
+	<form name="ref" action="">
+		<input type="hidden" name="moonToken" value="bbcce4f60c3f1afbe83125a927f4ec1b" />
+		<input type="hidden" name="goUrl" value="https://culture.uiryeong.go.kr/performance/performance.html">
+	</form>
+	<!--구글 애널리틱스 (외부 GA4 모니터링용)-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FX3J9TB8N9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FX3J9TB8N9');
+</script>
+<!--@구글 애널리틱스 (외부 GA4 모니터링용)-->
+
+<!--네이버 애널리틱스 (문화인용)-->
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script> <script type="text/javascript"> if(!wcs_add) var wcs_add = {}; wcs_add["wa"] = "5baad320829c3c"; wcs_do(); </script>
+<!--@네이버 애널리틱스 (문화인용)--></head>
+<body>
+<div id="gnb">
+	<!--리본메뉴-->
+	<div class="ribbon">
+		<div class="center_wrap">
+			<ul class="menu">
+				<li><a href="http://www.mois.go.kr/frt/sub/popup/p_taegugki_banner/screen.do" target="_blank"><img src="/img/common/ribbon1.gif" alt="">국가상징</a></li>
+				<li><a href="http://www.uiryeong.go.kr/index.uiryeong" target="_blank"><img src="/img/common/ribbon2.gif" alt="">의령군청</a></li>
+				<li><a href="http://www.uiryeong.go.kr/tour/index.uiryeong" target="_blank"><img src="/img/common/ribbon3.gif" alt="">문화관광</a></li>
+				<li><a href="https://www.uiryeong.go.kr/council/index.uiryeong" target="_blank"><img src="/img/common/ribbon4.gif" alt="">의령군의회</a></li>
+				<li class="active"><a href="#"><img src="/img/common/ribbon5.gif" alt="">의령군민문화회관</a></li>
+			</ul>
+			<ul class="sns">
+				<!--li><a href="https://twitter.com/uiryeonggun" target="_blank"><img src="/img/common/sns1.gif" alt="트위터"></a></li-->
+				<li><a href="https://www.facebook.com/uiryeong" target="_blank"><img src="/img/common/sns2.gif" alt="페이스북"></a></li>
+				<li><a href="http://blog.naver.com/uiryeonginfo" target="_blank"><img src="/img/common/sns3.gif" alt="블로그"></a></li>
+			</ul>
+		</div>
+	</div>
+	<!--//리본메뉴-->
+	<!--상단영역-->
+	<div class="top">
+		<div class="center_wrap">
+			<div class="logo"><h1><a href="/"><img src="/img/common/logo.gif" alt="의령군군민문화회관 로고"></a></h1></div>
+			<!--검색-->
+			<div class="search_area">
+				<!--검색-->
+				<script>
+					function searchG()
+					{
+						if(!document.search.s_keyword.value)
+						{
+							alert("검색어을 입력해주세요.");
+							document.search.s_keyword.focus();
+							return;
+						}
+						document.search.submit();
+					}
+				</script>
+				<form id="search" name="search" action="/performance/performance.html">
+					<input type="hidden" name="moonToken" value="bbcce4f60c3f1afbe83125a927f4ec1b" />
+					<div class="tit">검색하기</div>
+					<input type="text" name="s_keyword">
+					<a href="javascript:searchG();" class="btn_search"><img src="/img/common/icon_search.gif"  alt="검색"></a>
+				</form>
+			</div>
+			<!--//검색-->
+			<div class="menu">
+				<ul>
+					<!--//2025-10-24 : 계정정보 유출 관련하여 빠른예매 메뉴 없애달라고 하셔서 주석처리함 : moon2 -->
+					<!--li><a href="javascript:wRsv('','','');">빠른예매</a></li-->
+
+
+					
+						<li><a href="/member/login.html">로그인</a></li>
+						<li><a href="/member/join.html">회원가입</a></li>
+
+									</ul>
+			</div>
+		</div>
+	</div>
+	<!--//상단영역-->
+	<div class="gnb hover">
+		<div class="center_wrap">
+			<a href="#" class="btn_bar" title="전체메뉴 열기"></a>
+			<a href="#" class="btn_close" title="전체메뉴 닫기"></a>
+			<ul class="depth1">
+				<li class=""><a href="/overview/ceo.html"><span>소개</span></a>
+					<ul class="depth2">
+						<li><a href="/overview/ceo.html" class="">인사말</a></li>
+						<li><a href="/overview/history.html" class="">연혁 및 시설현황</a></li>
+						<li><a href="/overview/staff.html" class="">직원안내</a></li>
+						<li><a href="/overview/map.html" class="">찾아오시는 길</a></li>
+					</ul>
+				</li>
+				<li class=""><a href="/join/">문화예술회원</a>
+					<ul class="depth2">
+						<li><a href="/join/" class="">가입안내</a></li>
+					</ul>
+				</li>
+				<li class=" active"><a href="/performance/performance.html">공연예매</a>
+					<ul class="depth2">
+						<li><a href="/performance/performance.html" class=" active">공연/영화안내</a></li>
+						<li><a href="/performance/schedule_month.html" class="">월간일정</a></li>
+						<li><a href="/performance/schedule_year.html" class="">연간공연일정</a></li>
+						<li><a href="/performance/event.html?b_code=event" class="">행사안내</a></li>
+					</ul>
+				</li>
+				<li class=""><a href="/reserve/info.html">공연예매안내</a>
+					<ul class="depth2">
+						<li><a href="/reserve/info.html" class="">예매안내</a></li>
+						<!--2025-04-10: 반응형으로 변경하면서 없앰 : moon0 li><a href="/reserve/ticket.html" class="">티켓예매</a></li-->
+						<li>
+															<a href="javascript:goLogin('/reserve/list.html')">예매확인 및 취소</a>
+													</li>
+						<li><a href="/reserve/seating.html" class="">좌석배치도</a></li>
+						<li><a href="/reserve/manner.html" class="">관람예절안내</a></li>
+					</ul>
+				</li>
+				<li class="menu5 "><a href="/rent/schedule_month.html">대관서비스</a>
+					<ul class="depth2">
+						<li><a href="/rent/schedule_month.html" class="">대관현황</a></li>
+						<li><a href="/rent/info.html" class="">대관신청안내</a></li>
+						<li>
+															<a href="javascript:goLogin('/rent/list.html')">신청내역확인</a>
+													</li>
+						<li><a href="/rent/price.html" class="">대관사용료</a></li>
+						<li><a href="/rent/rule.html" class="">대관규정</a></li>
+					</ul>
+				</li>
+				<li class=""><a href="/facility/theater.html">시설안내</a>
+					<ul class="depth2">
+						<li><a href="/facility/theater.html" class="">공연장</a></li>
+						<li><a href="/facility/meeting.html" class="">소회의실</a></li>
+						<li><a href="/facility/practice.html" class="">연습실</a></li>
+					</ul>
+				</li>
+				<li class="menu7 "><a href="/board/list.html?b_code=noti">열린마당</a>
+					<ul class="depth2">
+						<li><a href="/board/list.html?b_code=noti" class="">공지사항</a></li>
+						<li><a href="/board/list.html?b_code=after" class="">관람후기</a></li>
+						<li><a href="/board/list.html?b_code=rq" class="">고객의 소리</a></li>
+						<li><a href="/board/list.html?b_code=loss" class="">분실물</a></li>
+						<li><a href="/board/photo.html?b_code=photo" class="">포토게시판</a></li>
+						<li><a href="/board/list.html?b_code=lecRq" class="">수강신청</a></li>
+					</ul>
+				</li>
+				<li class="blind "><a href="/member/login.html">회원안내</a>
+					<ul class="depth2">
+
+						
+							<li><a href="/member/login.html" class=""> 로그인</a></li>
+							<li><a href="/member/join.html" class="">회원가입</a></li>
+							<li><a href="/member/idpw.html" class="">아이디/비밀번호찾기</a></li>
+
+						
+						<li><a href="/member/privacy.html" class="">개인정보처리방침</a></li>
+						<li><a href="/member/access.html" class="">이용약관</a></li>
+						<li><a href="/member/email.html" class="">이메일 무단수집거부</a></li>
+						<!--<li><a href="/member/privacy2.html" class="">부조리·개인정보침해신고</a></li>-->
+					</ul>
+				</li>
+				<li class="blind "><a href="#">검색결과</a>
+					<ul class="depth2">
+						<li><a href="#" class="">검색결과</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>
+<div class="sub_wrap">
+	<div id="lnb">
+		<h2><!--스크립트로 복사--></h2>
+		<ul class="menu">
+			<!--스크립트로 복사-->
+		</ul>
+		<ul class="banner1">
+			<li class="type1"><a href="/rent/schedule_month.html">대관서비스</a></li>
+			<li class="type2"><a href="/overview/map.html">오시는 길</a></li>
+			<li class="type3">
+									<a href="javascript:goLogin('/reserve/list.html')">예매확인 <br>및 취소</a>
+							</li>
+		</ul>
+		<ul class="banner2">
+			<li>
+				<a href="/reserve/seating.html">
+					<i><img src="../img/sub/lnb_banner3.png" alt=""></i>
+					<strong>좌석배치도</strong>
+				</a>
+			</li>
+			<li>
+				<a href="/reserve/info.html">
+					<i><img src="../img/sub/lnb_banner4.png" alt=""></i>
+					<strong>예매안내</strong>
+				</a>
+			</li>
+		</ul>
+	</div>
+<script type="text/javascript">
+	function srChk(frm)
+	{
+		var frm=frm;
+		var str=eval(frm+".s_keyword");
+
+		if(str.value.trim().length<1)
+		{
+			alert("검색어를 입력해주세요.");
+			str.value="";
+			str.focus();
+			return;
+		}
+		if(str.value.match(/[^(가-힣a-zA-Z0-9 )]/))
+		{
+			alert('한글,영문,숫자만 입력가능합니다.');
+			str.value='';
+			str.focus();
+			return;
+		}
+		eval(frm).action="performance.html";
+		eval(frm).submit();
+	}
+</script>
+<div id="contents">
+	<div class="sub_tit_wrap">
+	<div class="tit"><h3><!--스크립트로복사--></h3></div>
+	<div class="path">
+		<a href="/">HOME</a>
+		<!--스크립트로복사-->
+	</div>
+</div>	<div class="post_wrap">
+
+		<ul class="per_info">
+			<li><i class="per_icon type1">공연</i>기획공연</li>
+			<li><i class="per_icon type2">대관</i>대관공연</li>
+			<li><i class="per_icon type3">영화</i>영화</li>
+		</ul>
+
+		<ul class="post_list">
+							<li style="height:100px;"><strong>공연/전시가 없습니다.</strong></li>
+				<li style="height:100px;"></li>
+
+			
+		</ul>
+		<div id="paging">
+	</div>
+		<div class="board_search">
+
+			<form name="search_form2" method="post">
+			<input type="hidden" name="mode" value="" />
+			<input type="text" name="s_keyword" value="">
+			<a href="javascript:srChk('document.search_form2');" class="btn btn_dark_gray">검색</a>
+			</form>
+
+		</div>
+
+	</div>
+</div>
+
+</div>
+
+<div id="footer">
+	<div class="center_wrap">
+
+		<div class="menu">
+			<ul>
+				<li><a href="/member/privacy.html">개인정보처리방침</a></li>
+				<li><a href="/member/access.html">홈페이지 이용약관</a></li>
+				<li><a href="/member/email.html">이메일무단수집거부</a></li>
+				<!--<li><a href="/member/privacy2.html">부조리·개인정보침해신고</a></li>-->
+			</ul>
+		</div>
+		<div class="con">
+			<div class="family_site">
+				<a href="#"class="button">유사기관 홈페이지</a>
+				<ul>
+
+					<li><a href="http://www.uiryeong.go.kr/index.uiryeong" target="_blank">의령군청</a></li>
+					<li><a href="http://www.uiryeong.go.kr/tour/index.uiryeong" target="_blank">의령문화관광</a></li>
+					<li><a href="http://council.uiryeong.go.kr/index.uiryeong" target="_blank">의령군의회</a></li>
+
+				</ul>
+			</div>
+			<div class="btn_top"><a href="#">TOP</a></div>
+		</div>
+		<div class="logo"><img src="/img/common/logo_b.gif" alt="의령군군민문화회관" /></div>
+		<div class="address">
+			<span>경상남도 의령군 의령읍 의병로 24길 31-1</span><span>tel 055-570-4920</span><br />
+			<span>Copyright ⓒ 2017 의령군군민문화회관. All rights reserved.</span> <br />
+			<span>[본 사이트에 게시된 이메일주소는 자동수집을 거부하며, 이를 위반시 정보통신망법에 의해 처벌될 수 있습니다.]</span>
+		</div>
+	</div>
+</div>
+<div id="quick">
+	<ul class="menu">
+		<!--//2025-10-24 : 계정정보 유출 관련하여 빠른예매 메뉴 없애달라고 하셔서 주석처리함 : moon2 -->
+		<!--li><a href="javascript:wRsv('','','');">빠른예매</a></li-->
+		<li><a href="/rent/schedule_month.html">대관서비스</a></li>
+		<li><a href="/reserve/seating.html">좌석배치도</a></li>
+		<li><a href="/member/join.html">회원가입</a></li>
+		<!--2025-04-10: 반응형으로 변경하면서 없앰 : moon0 li><a href="/reserve/ticket.html">티켓안내</a></li-->
+		<li><a href="/reserve/info.html">예매안내</a></li>
+		<li><a href="/overview/map.html">오시는길</a></li>
+		<li><a href="/board/list.html?b_code=loss">분실물</a></li>
+	</ul>
+	<div class="cscenter">
+		<p class="tit">고객센터</p>
+		<p class="tel">055-570-4920</p>
+		<p class="time">운영시간<br />평일 9~18시</p>
+	</div>
+	<div class="sns">
+		<ul>
+			<li><a href="https://www.facebook.com/uiryeong" target="_blank"><img src="../img/common/quick_sns1.gif" alt="페이스북" /></a></li>
+			<li><a href="https://www.instagram.com/uiryeonginfo/" target="_blank"><img src="../img/common/quick_sns2.gif" alt="인스타그램" /></a></li>
+		</ul>
+	</div>
+	<a href="#" class="btn_top">TOP<img src="../img/common/icon_top.png" alt="" /></a>
+</div>
+
+
+</body>
+</html>

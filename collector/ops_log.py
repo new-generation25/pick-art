@@ -25,6 +25,8 @@ KEEP_RUNS = 60
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES_PATH = os.path.join(HERE, "rules", "alerts.json")
 PUBLISH_SOURCE = "자동 공개"
+# 누리집이 「공연/전시가 없습니다」를 직접 보여 준 회차(public_scraper 의 empty_text). 0건이 정상이라 「발견 0건」 경고에서 뺀다
+EMPTY_MARK = "행사 없음 안내 확인"
 
 COUNT_RE = re.compile(r"발견 (\d+)건 \(신규 (\d+), 중복 (\d+), 실패 (\d+)")
 KOPIS_RE = re.compile(r"경남 (\d+) · 부산 (\d+)건 \(신규 (\d+), 중복 (\d+), 실패 (\d+)")
@@ -72,6 +74,8 @@ def to_rows(results, run_at, blog_names=(), publish_line=None):
         row = {"run_at": run_at, "source": r["name"], "kind": kind_of(r["name"], blog_names),
                "status": r.get("status") or "FAIL", **parse_counts(summary),
                "expired_def": "정의 만료 의심" in summary, "note": summary[:200]}
+        if EMPTY_MARK in summary:
+            row["empty_ok"] = True
         rows.append(row)
     if publish_line is not None:
         m = PUBLISH_RE.search(publish_line)
@@ -154,7 +158,7 @@ def judge(rows, rules, quiet=None):
                 need = rules["kopis_override"].get("zero_found_runs", need)
                 level = rules["kopis_override"].get("level", level)
             need = quiet.get(source, need)
-            n = streak(hist, lambda r: r.get("found") == 0)
+            n = streak(hist, lambda r: r.get("found") == 0 and not r.get("empty_ok"))
             if n >= need:
                 since = hist[n - 1]["run_at"]
                 alerts.append({"rule": "zero_found", "target": source, "level": level,

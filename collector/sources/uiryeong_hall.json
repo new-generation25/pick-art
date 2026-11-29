@@ -12,6 +12,7 @@
     {
       "url": "https://culture.uiryeong.go.kr/performance/performance.html",
       "category": "공연",
+      "empty_text": "공연/전시가 없습니다",
       "link_template": "https://culture.uiryeong.go.kr/performance/performance_view.html?p_idx={m}"
     }
   ],
@@ -31,8 +32,8 @@
     "image": "img@src"
   },
   "expect": {
-    "min_rows": 0,
-    "_min_rows_note": "2026-11-29 목록에 «공연/전시가 없습니다.» 한 줄만 있음(페이지 200, 선택자 정상). 공연 없는 기간이 있어 0건을 만료로 보지 않는다. min_rows 0이라 quiet_runs 6회(사흘) 연속 0건이면 '발견 0건' 경고",
+    "min_rows": 1,
+    "_min_rows_note": "2026-11-29 공연이 없으면 목록에 «공연/전시가 없습니다.» 한 줄만 나온다(페이지 200, 선택자 정상). 이 안내(empty_text)가 보이면 0건이 정상이라 경고하지 않는다. 안내도 행도 없으면 정의 만료 의심",
     "required": [
       "title",
       "link",

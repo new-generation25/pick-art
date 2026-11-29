@@ -99,6 +99,7 @@ class PublicScraper:
         """collector/sources/<slug>.json 정의를 그대로 실행한다. 사이트별 분기 없음."""
         new = dup = fail = updated = refilled = 0
         found = 0
+        confirmed_empty = 0  # 빈 목록 안내(empty_text)를 확인한 게시판 수
         expired = []
         print(f"[Scraper] 📐 Definition: {d['slug']} (verified_at {d.get('verified_at')})", flush=True)
         # 정의에 paused 가 있으면 그 누리집에 접속하지 않는다(예: 방화벽 차단 중). 지우면 다시 돈다
@@ -109,6 +110,10 @@ class PublicScraper:
                 await asyncio.sleep(d["board_delay"])
             items = await self._list_items(session, d, board)
             print(f"[Scraper] 📊 {board['category']} {board.get('api') and 'API' or board['url']} → {len(items)} items", flush=True)
+            # 누리집이 «없습니다» 안내를 냈으면 행사가 없는 것이다: 만료로 보지 않고 「발견 0건」 경고에서도 뺀다(ops_log EMPTY_MARK)
+            if not items and getattr(self, "empty_notice", False):
+                confirmed_empty += 1
+                continue
             # 게시판마다 min_rows 를 따로 둘 수 있다(예: 전시가 없는 달이 잦은 전시 게시판은 0). 없으면 정의 전체 값
             if len(items) < board.get("min_rows", d["expect"]["min_rows"]):
                 expired.append(board["url"])
@@ -192,6 +197,8 @@ class PublicScraper:
         mark = "❌" if status == "FAIL" else ("⚠️" if fail or expired else "✅")
         extra = (f", 날짜보완 {updated}" if updated else "") + (f", 포스터 새로 찾음 {refilled}" if refilled else "")
         warn = f" / 정의 만료 의심 게시판 {len(expired)}" if expired else ""
+        if found == 0 and confirmed_empty and not expired:
+            warn += " (행사 없음 안내 확인)"
         return {"name": target_name, "status": status,
                 "summary": f"{mark} 수집 완료: 발견 {found}건 (신규 {new}, 중복 {dup}, 실패 {fail}{extra}){warn}"}
 
@@ -288,6 +295,7 @@ class PublicScraper:
         board.api 가 있으면 JSON(월별 또는 기간 조회), 없으면 목록 HTML. 게시판마다 list 를 따로 둘 수 있다."""
         items = []
         now = datetime.now()
+        self.empty_notice = False  # 이 게시판에서 빈 목록 안내(empty_text)를 봤는지
 
         def fill(template, values):
             return re.sub(r"\{([\w-]+)\}", lambda m: str(values.get(m.group(1)) or ""), template)
@@ -377,9 +385,13 @@ class PublicScraper:
                         followed.append(nxt)
             pages = followed
         rows = []
+        # 「공연/전시가 없습니다」처럼 누리집이 직접 내는 빈 목록 안내(정의의 empty_text). 보이면 0건이 정상이다
+        empty_text = board.get("empty_text") or d.get("empty_text")
         for page_url in pages:
             soup = BeautifulSoup(await self._fetch_text(session, page_url, d, board), "html.parser")
             rows += [(page_url, r) for r in soup.select(lst["rows"])]
+            if empty_text and empty_text in soup.get_text(" ", strip=True):
+                self.empty_notice = True
             if lst.get("follow"):
                 await asyncio.sleep(0.3)
         # 행정·체육 일정이 섞인 목록: include 에 맞는 제목만 남기고, 그중 exclude 에 맞는 것은 뺀다
