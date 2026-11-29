@@ -1,0 +1,1621 @@
+{
+ "date": "2026-11-29",
+ "by": "Claude(@picka.news 브라우저 확인, pica Chrome 03e1d81e)",
+ "inserted_count": 100,
+ "note": "whitelist type=instagram 에 넣은 계정. score_detail 은 '2026-11-29 Claude 판단(@picka.news 브라우저 확인)'으로 시작. region·district 는 fill_source_region.py 로 채움.",
+ "by_path": {
+  "비슷한 계정(거점 계정 팔로우·팔로워 목록)": 40,
+  "해시태그": 29,
+  "이름 검색": 19,
+  "게시물 태그·소개 링크": 12
+ },
+ "by_field": {
+  "무용": 2,
+  "문학": 12,
+  "음악": 10,
+  "복합": 26,
+  "뮤지컬": 2,
+  "전통": 9,
+  "전시": 19,
+  "영화": 13,
+  "축제": 4,
+  "연극": 2,
+  "공예": 1
+ },
+ "excluded_count": 64,
+ "excluded_by_kind": {
+  "부산·경남 활동 아님": 9,
+  "보류(지역 불명 등)": 14,
+  "기타(개인 계정·비공개·없는 계정 등)": 13,
+  "판매·교육·영업 위주": 10,
+  "최근 6개월 행사 글 없음": 18
+ },
+ "accounts": [
+  {
+   "account": "@dancesunny_yr",
+   "url": "https://www.instagram.com/dancesunny_yr/",
+   "name": "남선희(무용가·푸른버들예악원 대표)",
+   "role": "artist",
+   "field": "무용",
+   "region": "경남 진주시",
+   "evidence": "「빛, 반세기를 잇다」 LED 퓨전 전통공연 11.27 경상국립대 GNU컨벤션센터 출연",
+   "evidence_url": "https://www.instagram.com/reel/DgKwCwzSICn/",
+   "found_via": "비슷한 계정(@bluewillow1978 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@mh_dance__company",
+   "url": "https://www.instagram.com/mh_dance__company/",
+   "name": "매화춤컴퍼니(매화무용단)",
+   "role": "group",
+   "field": "무용",
+   "region": "경남 김해시",
+   "evidence": "2026 가야문화축제 개막식 주제공연, 김해 대성동고분군 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/Dd_szGkykvo/",
+   "found_via": "비슷한 계정(@bluewillow1978 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@indigoseowon",
+   "url": "https://www.instagram.com/indigoseowon/",
+   "name": "인디고 서원",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 수영구",
+   "evidence": "청소년 인문학 서점, 제2회 광안리 해변 친환경 어린이 축제 11.13~15, 11.24 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgHiuw4meka/",
+   "found_via": "해시태그(#부산독립서점)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@lordbook04",
+   "url": "https://www.instagram.com/lordbook04/",
+   "name": "주책공사",
+   "role": "group",
+   "field": "문학",
+   "region": "부산",
+   "evidence": "부산 독립서점, 11.24 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgJmvvgk3gK/",
+   "found_via": "해시태그(#부산독립서점)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@narakbookshop",
+   "url": "https://www.instagram.com/narakbookshop/",
+   "name": "나락서점",
+   "role": "group",
+   "field": "문학",
+   "region": "부산",
+   "evidence": "부산 독립서점, 11.19 작가 태그 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df6yt-pm1_b/",
+   "found_via": "해시태그(#부산독립서점)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@bam_sanchaek_bang",
+   "url": "https://www.instagram.com/bam_sanchaek_bang/",
+   "name": "밤산책방",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 수영구",
+   "evidence": "광안리 무인 책방, 11.26 행사 포스터(작가 태그)",
+   "evidence_url": "https://www.instagram.com/p/DgOsbxzE_co/",
+   "found_via": "해시태그(#부산독립서점)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@bookspace.crete",
+   "url": "https://www.instagram.com/bookspace.crete/",
+   "name": "서점 크레타",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 부산진구",
+   "evidence": "전포동 독립서점(독서모임·북토크), 11.21 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgBygPqGOsO/",
+   "found_via": "해시태그(#부산독립서점)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@titisae_tree",
+   "url": "https://www.instagram.com/titisae_tree/",
+   "name": "티티새와 나무(동네그림책방)",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 수영구",
+   "evidence": "광안동 그림책방·복합문화공간, 하반기 화요역사클래스(최태성·박광일, 11.3 9회차) 강연",
+   "evidence_url": "https://www.instagram.com/reel/DfbkxSKzrTw/",
+   "found_via": "해시태그(#부산독립서점 게시물 태그)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@casualbookshop",
+   "url": "https://www.instagram.com/casualbookshop/",
+   "name": "우연한 서점",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 수영구",
+   "evidence": "민락동 서점, 10.31 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfJ8V5Pk34h/",
+   "found_via": "해시태그(#부산독립서점 게시물 태그)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@yauchulchaek",
+   "url": "https://www.instagram.com/yauchulchaek/",
+   "name": "야우출책(夜友出冊)",
+   "role": "group",
+   "field": "문학",
+   "region": "부산",
+   "evidence": "독립서점·문학놀이터, 북토크·제1회 부산 산새 북페어 주최, 11.12 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfpR-Z1E1Rp/",
+   "found_via": "해시태그(#부산독립서점 게시물 태그)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@rooted_sounds__",
+   "url": "https://www.instagram.com/rooted_sounds__/",
+   "name": "루티드 사운즈",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "evidence": "퓨전재즈·국악 그룹(부산문화재단 영상·청춘마이크), 11.4 공연 게시물",
+   "evidence_url": "https://www.instagram.com/p/DfWiA9xmeZ1/",
+   "found_via": "해시태그(#부산국악)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@bukgu_culture_arts_center",
+   "url": "https://www.instagram.com/bukgu_culture_arts_center/",
+   "name": "부산 북구문화예술회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 북구",
+   "evidence": "덕천동 공연장, 뮤지컬 〈늙은 떡갈나무의 마지막 꿈〉 등 11.25 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgMfAhTpD5M/",
+   "found_via": "해시태그(#부산뮤지컬)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@knntheater.official",
+   "url": "https://www.instagram.com/knntheater.official/",
+   "name": "KNN시어터(극단지우)",
+   "role": "group",
+   "field": "뮤지컬",
+   "region": "부산",
+   "evidence": "부산 뮤지컬·연극 공연장, 〈불편한 편의점2〉 공연 중, 11.24 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgJd_bVE7aV/",
+   "found_via": "해시태그(#부산뮤지컬)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@cw_kayageum12",
+   "url": "https://www.instagram.com/cw_kayageum12/",
+   "name": "춤추는 가야금(가야금 연주자)",
+   "role": "artist",
+   "field": "전통",
+   "region": "경남 창원시",
+   "evidence": "가야금 연주·레슨, 창원역사민속관&창원의집 공연 게시물(11월), 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgPJexBOzlC/",
+   "found_via": "해시태그(#경남국악)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@dosirak__ing",
+   "url": "https://www.instagram.com/dosirak__ing/",
+   "name": "국악그룹도시락",
+   "role": "group",
+   "field": "전통",
+   "region": "부산",
+   "evidence": "부산 국악 공연팀(부산바다축제 등), 부산 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfBq7qMytzU/",
+   "found_via": "해시태그(#경남국악)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@sha_ra_rak",
+   "url": "https://www.instagram.com/sha_ra_rak/",
+   "name": "퓨전클래식앙상블 샤라락",
+   "role": "group",
+   "field": "음악",
+   "region": "경남 창원시",
+   "evidence": "퓨전 클래식 앙상블, 창원 나비아트홀 공연, 2026.6.10 공연 게시물",
+   "evidence_url": "https://www.instagram.com/p/DZZ6GyQk_9I/",
+   "found_via": "이름 검색(국악그룹 뜨락 검색 결과)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@myarirang",
+   "url": "https://www.instagram.com/myarirang/",
+   "name": "(재)밀양문화관광재단",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 밀양시",
+   "evidence": "밀양아리랑아트센터 운영, 11.19 공연·전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df8fyLgvkOE/",
+   "found_via": "해시태그(#밀양공연)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@book_cheong",
+   "url": "https://www.instagram.com/book_cheong/",
+   "name": "북청화첩",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대구",
+   "evidence": "청사포 전시 공간, 김혜숙 아트퀼트전 〈심상을 누비다〉·알렉산드라 파살리 초대전, 11.17 전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df1fC-OE0rH/",
+   "found_via": "이름 검색(라라북천 검색 결과)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@dureraum",
+   "url": "https://www.instagram.com/dureraum/",
+   "name": "영화의전당",
+   "role": "official",
+   "field": "영화",
+   "region": "부산 해운대구",
+   "evidence": "부산 영화관·공연장, 《춤이 말하다: 문소리×리아킴》 등 11월 상영·공연 안내",
+   "evidence_url": "https://www.instagram.com/reel/DgO5ljlsjSL/",
+   "found_via": "해시태그(#부산독립영화)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@wbcc_media",
+   "url": "https://www.instagram.com/wbcc_media/",
+   "name": "서부산영상미디어센터",
+   "role": "official",
+   "field": "영화",
+   "region": "부산 강서구",
+   "evidence": "모두극장 상영·영화 교육, 11.28 상영 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgRxuvBoM3n/",
+   "found_via": "해시태그(#부산독립영화)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@pado_cine",
+   "url": "https://www.instagram.com/pado_cine/",
+   "name": "영화문화집단 파도씨네",
+   "role": "group",
+   "field": "영화",
+   "region": "부산 동구",
+   "evidence": "커뮤니티시네마, 12.12 파도인디·12.16/19 padocu 상영(부산 중앙역 ㅎ:곶)",
+   "evidence_url": "https://www.instagram.com/p/DgSMatTpL8C/",
+   "found_via": "해시태그(#부산독립영화)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@kinebusan",
+   "url": "https://www.instagram.com/kinebusan/",
+   "name": "키네 kine busan",
+   "role": "group",
+   "field": "영화",
+   "region": "부산 부산진구",
+   "evidence": "예술 서점·상영 공간, KINE SELECTS 11.21~29, 11.28 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgUPm-ck5wk/",
+   "found_via": "이름 검색(#부산독립영화 게시자)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@tomorrow.or.kr",
+   "url": "https://www.instagram.com/tomorrow.or.kr/",
+   "name": "미디어센터내일",
+   "role": "group",
+   "field": "영화",
+   "region": "경남 진주시",
+   "evidence": "진주 영화 문화 단체(상영·교육·접근성), 11.18 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df6E2OrknN0/",
+   "found_via": "해시태그(#부산독립영화 게시자)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@sangsangmadang__busan",
+   "url": "https://www.instagram.com/sangsangmadang__busan/",
+   "name": "KT&G 상상마당부산",
+   "role": "group",
+   "field": "복합",
+   "region": "부산 부산진구",
+   "evidence": "서면 복합문화공간(공연·전시), 11.28 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgSQsqXk6na/",
+   "found_via": "이름 검색",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@byul.il",
+   "url": "https://www.instagram.com/byul.il/",
+   "name": "스페이스 별일",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 부산진구",
+   "evidence": "전포 전시·팝업 공간, 부산대생 전시 〈개화〉 등, 전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df9criVyDki/",
+   "found_via": "이름 검색(미디어센터내일 검색 결과)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@hgot.35n.129e",
+   "url": "https://www.instagram.com/hgot.35n.129e/",
+   "name": "ㅎ:곶",
+   "role": "group",
+   "field": "영화",
+   "region": "부산 중구",
+   "evidence": "대청로 상영·문화 공간(파도씨네 운영), 12월 상영 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgElpe_oygA/",
+   "found_via": "@pado_cine 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@jakdangso_busan",
+   "url": "https://www.instagram.com/jakdangso_busan/",
+   "name": "부산청년문화교류공간 청년작당소",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 중구",
+   "evidence": "부산시 청년문화공간, 11.27 프로그램 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgRpkYukg9s/",
+   "found_via": "이름 검색(라라북천 검색 결과)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@spacebroken0",
+   "url": "https://www.instagram.com/spacebroken0/",
+   "name": "공간브로큰",
+   "role": "group",
+   "field": "전시",
+   "region": "경남 사천시",
+   "evidence": "대포항 복합문화창작공간(갤러리·도예 스튜디오), 배길효 사진전 《문 없는 문》 11.28~30",
+   "evidence_url": "https://www.instagram.com/reel/DgQBB6uSwv3/",
+   "found_via": "이름 검색(공간 브로큰)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@ujumuseum",
+   "url": "https://www.instagram.com/ujumuseum/",
+   "name": "우주미술관",
+   "role": "group",
+   "field": "전시",
+   "region": "경남 사천시",
+   "evidence": "정동면 미술관(전시·대관), 10.6 전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/DeJ2r4WyaW0/",
+   "found_via": "해시태그(#사천전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@millakindie",
+   "url": "https://www.instagram.com/millakindie/",
+   "name": "민락인디트레이닝센터",
+   "role": "official",
+   "field": "음악",
+   "region": "부산 수영구",
+   "evidence": "인디음악 창작공간, ONE HOUR 글로벌 쇼케이스 11.20",
+   "evidence_url": "https://www.instagram.com/reel/Df4PfPezwLT/",
+   "found_via": "@9mongstore_mag 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@minrockfesta",
+   "url": "https://www.instagram.com/minrockfesta/",
+   "name": "민락페스타",
+   "role": "group",
+   "field": "축제",
+   "region": "부산 수영구",
+   "evidence": "광안리 부산 인디 음악 축제(2026.10.18 광안리 만남의 광장)",
+   "evidence_url": "https://www.instagram.com/p/Dejf64hH7eB/",
+   "found_via": "@millakindie 소개 링크",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@yajasuband",
+   "url": "https://www.instagram.com/yajasuband/",
+   "name": "야자수(Yajasu)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "evidence": "부산 밴드, 새 EP 발매 공연 12.6 부산 오방가르드, 11.25 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgL8sohGSBs/",
+   "found_via": "@9mongstore_mag 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@ddbbyay",
+   "url": "https://www.instagram.com/ddbbyay/",
+   "name": "ddbb",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "evidence": "부산 밴드(을숙도 AoB, KT&G 상상마당부산 공연), 11.10 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfjjT3mzc9w/",
+   "found_via": "@9mongstore_mag 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@busan_indie",
+   "url": "https://www.instagram.com/busan_indie/",
+   "name": "부산인디",
+   "role": "informant",
+   "field": "음악",
+   "region": "부산",
+   "evidence": "부산 인디 아티스트 공연·앨범 안내 비영리 계정, 11.28 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgSk3DTvDnE/",
+   "found_via": "이름 검색(모여라 인디)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@busanopensalon",
+   "url": "https://www.instagram.com/busanopensalon/",
+   "name": "부산오픈살롱",
+   "role": "group",
+   "field": "전통",
+   "region": "부산",
+   "evidence": "부산 명소 전통예술 팝업 공연(11.17~18 공연 게시물)",
+   "evidence_url": "https://www.instagram.com/p/Df4SPEwkrdK/",
+   "found_via": "@9mongstore_mag 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@songam.eunmi",
+   "url": "https://www.instagram.com/songam.eunmi/",
+   "name": "송암 강은미(판소리 소리꾼)",
+   "role": "artist",
+   "field": "전통",
+   "region": "부산",
+   "evidence": "판소리 이수자·부산 무형유산 동래학춤 구음 이수자, 11.10 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/Dfjthb3ExD6/",
+   "found_via": "@busanopensalon 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@ogwangdae",
+   "url": "https://www.instagram.com/ogwangdae/",
+   "name": "고성오광대보존회",
+   "role": "group",
+   "field": "전통",
+   "region": "경남 고성군",
+   "evidence": "국가무형유산 고성오광대, 11.23 공연 포스터·남해안별신굿 합동 공연",
+   "evidence_url": "https://www.instagram.com/p/DgHNYyVCaWU/",
+   "found_via": "해시태그(#오광대)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@jinjujazz_official",
+   "url": "https://www.instagram.com/jinjujazz_official/",
+   "name": "진주국제재즈페스티벌 조직위원회",
+   "role": "group",
+   "field": "축제",
+   "region": "경남 진주시",
+   "evidence": "2026 진주국제재즈페스티벌, 11.10 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfjcKo4mU2I/",
+   "found_via": "해시태그(#진주공연)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@modernmusicianclub",
+   "url": "https://www.instagram.com/modernmusicianclub/",
+   "name": "모던뮤지션클럽",
+   "role": "group",
+   "field": "음악",
+   "region": "경남 진주시",
+   "evidence": "제4회 정기공연 〈Re:playlist〉 12.5 소극장 날개(진양호로531번길 3)",
+   "evidence_url": "https://www.instagram.com/p/Df_UX1RH8IK/",
+   "found_via": "해시태그(#진주공연)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@dolchanggo_project",
+   "url": "https://www.instagram.com/dolchanggo_project/",
+   "name": "남해돌창고 프로젝트",
+   "role": "group",
+   "field": "전시",
+   "region": "경남 남해군",
+   "evidence": "남해 돌창고를 고친 지역작가 전시공간·도자기 작업실(서면 스포츠로 487), 2026.7.17 게시물",
+   "evidence_url": "https://www.instagram.com/p/Da6vx6Ut4X3/",
+   "found_via": "해시태그(#남해전시 게시물 태그)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@janggudole",
+   "url": "https://www.instagram.com/janggudole/",
+   "name": "황희준(전통연희 바투)",
+   "role": "artist",
+   "field": "전통",
+   "region": "경남 함안군",
+   "evidence": "전통연희 바투, #함안공연 11.16 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/Dfy5tntj7b8/",
+   "found_via": "@bluewillow1978 팔로우 목록·해시태그(#함안공연)",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@haman.urc",
+   "url": "https://www.instagram.com/haman.urc/",
+   "name": "함안군 도시재생지원센터",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 함안군",
+   "evidence": "아라별 장날 행사(함안화천농악보존회 공연 등) 11월 게시물",
+   "evidence_url": "https://www.instagram.com/reel/DfwvpYVzvR4/",
+   "found_via": "해시태그(#함안공연)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@artrang_inc",
+   "url": "https://www.instagram.com/artrang_inc/",
+   "name": "창원발달장애인예술단 아트랑",
+   "role": "group",
+   "field": "음악",
+   "region": "경남 창원시",
+   "evidence": "발달장애인 오케스트라(사회적기업), 제9회 정기연주회·11.21 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgCNTKbk-WH/",
+   "found_via": "비슷한 계정(@gcaf19 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bgdms1952",
+   "url": "https://www.instagram.com/bgdms1952/",
+   "name": "구덕민속예술관((사)부산구덕민속예술보존협회)",
+   "role": "group",
+   "field": "전통",
+   "region": "부산 서구",
+   "evidence": "구덕민속예술 보존·공연, 11.21 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgBsoSInyxq/",
+   "found_via": "비슷한 계정(@gcaf19 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@hcmuseum",
+   "url": "https://www.instagram.com/hcmuseum/",
+   "name": "합천박물관",
+   "role": "official",
+   "field": "전시",
+   "region": "경남 합천군",
+   "evidence": "옥전고분군 박물관(쌍책면), 11.26 전시·행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgPAU6TkxEH/",
+   "found_via": "비슷한 계정(@busanminsok 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@suyeongminsok",
+   "url": "https://www.instagram.com/suyeongminsok/",
+   "name": "수영민속보존회((사)수영고적민속예술보존협회)",
+   "role": "group",
+   "field": "전통",
+   "region": "부산 수영구",
+   "evidence": "수영야류·좌수영어방놀이 보존회, 10.22 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/De0YvyuT6K4/",
+   "found_via": "비슷한 계정(@busanminsok 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bsjincf",
+   "url": "https://www.instagram.com/bsjincf/",
+   "name": "부산진문화재단",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 부산진구",
+   "evidence": "백양문화예술회관 운영, 우수 버스커 공연 등 11.28 공연 포스터",
+   "evidence_url": "https://www.instagram.com/reel/DfRN5rWTWHd/",
+   "found_via": "비슷한 계정(@busanminsok 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@busan_folk_arts_festival",
+   "url": "https://www.instagram.com/busan_folk_arts_festival/",
+   "name": "부산종합민속예술제",
+   "role": "group",
+   "field": "축제",
+   "region": "부산",
+   "evidence": "2026 부산종합민속예술제 11.15 부산시민공원(매년), 10.25 포스터",
+   "evidence_url": "https://www.instagram.com/p/De8NAcbTnYN/",
+   "found_via": "비슷한 계정(@busanminsok 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@gimhae_folk_museum",
+   "url": "https://www.instagram.com/gimhae_folk_museum/",
+   "name": "김해민속박물관",
+   "role": "official",
+   "field": "전시",
+   "region": "경남 김해시",
+   "evidence": "김해민속박물관 전시·행사, 11월 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgUItD6PxTR/",
+   "found_via": "비슷한 계정(@busanminsok 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@busancityart",
+   "url": "https://www.instagram.com/busancityart/",
+   "name": "부산시립예술단",
+   "role": "official",
+   "field": "복합",
+   "region": "부산",
+   "evidence": "시립교향악단·합창단·무용단·국악관현악단·극단, 부산시립극단 〈인형의 집〉 12.4~, 11.15 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfyR8tan9gW/",
+   "found_via": "비슷한 계정(@bsdance_official 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bsdg_culture_station",
+   "url": "https://www.instagram.com/bsdg_culture_station/",
+   "name": "동구문화플랫폼",
+   "role": "official",
+   "field": "전시",
+   "region": "부산 동구",
+   "evidence": "옛 부산진역사 복합문화공간, 블루아트 특별전 11.25~12.6, 11.24 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgJgCRWlK6Q/",
+   "found_via": "비슷한 계정(@bsdance_official 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@theatresejin",
+   "url": "https://www.instagram.com/theatresejin/",
+   "name": "극단 세진",
+   "role": "group",
+   "field": "연극",
+   "region": "부산",
+   "evidence": "연극·마임·다원예술 단체, 보수동 책방골목 행사·한국마임2026, 11.26 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgNOzeoGpda/",
+   "found_via": "비슷한 계정(@bsdance_official 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@busan_artspace",
+   "url": "https://www.instagram.com/busan_artspace/",
+   "name": "문화벌레",
+   "role": "informant",
+   "field": "전시",
+   "region": "부산",
+   "evidence": "부산 예술 공간·전시 기록 계정, 《해시계》 부산근현대역사관 전시 등 11월 게시물",
+   "evidence_url": "https://www.instagram.com/reel/DgMbYiOBlzd/",
+   "found_via": "비슷한 계정(@bsdance_official 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@artbusan_monthly",
+   "url": "https://www.instagram.com/artbusan_monthly/",
+   "name": "월간 예술부산",
+   "role": "informant",
+   "field": "복합",
+   "region": "부산",
+   "evidence": "부산예총 종합 예술 잡지, 축제·공연 포스터(11.12)",
+   "evidence_url": "https://www.instagram.com/p/Dfq1HXJATQN/",
+   "found_via": "비슷한 계정(@bsdance_official 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@cinematic_jinju",
+   "url": "https://www.instagram.com/cinematic_jinju/",
+   "name": "영화로운",
+   "role": "group",
+   "field": "영화",
+   "region": "경남 진주시",
+   "evidence": "제3회 영화로운 음악 영화제 〈CMFF〉 11.1, 영화 〈귀한 줄 알아야한다〉 상영, 11.21 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgAmnHUkhQa/",
+   "found_via": "비슷한 계정(@culture_jinju 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@gnptc2020",
+   "url": "https://www.instagram.com/gnptc2020/",
+   "name": "경상남도 도립예술단",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 진주시",
+   "evidence": "도립극단·무용단 등, 〈크리스마스 in 아프리카〉 등 11.22 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgEUm0Enbfg/",
+   "found_via": "비슷한 계정(@culture_jinju 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bottlebooks_archive",
+   "url": "https://www.instagram.com/bottlebooks_archive/",
+   "name": "보틀북스",
+   "role": "group",
+   "field": "문학",
+   "region": "경남 진주시",
+   "evidence": "진주 범골로 서점(청년올리움), 11.26 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgOt1FrGd_Z/",
+   "found_via": "비슷한 계정(@culture_jinju 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@jinju_symphony_orchestra",
+   "url": "https://www.instagram.com/jinju_symphony_orchestra/",
+   "name": "진주시립교향악단",
+   "role": "official",
+   "field": "음악",
+   "region": "경남 진주시",
+   "evidence": "2026 송년음악회 콘서트 오페라 〈마술피리〉 12월, 11.23 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgGz1vEoDh7/",
+   "found_via": "비슷한 계정(@culture_jinju 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@w_o_o_j_o_o_",
+   "url": "https://www.instagram.com/w_o_o_j_o_o_/",
+   "name": "우주협동조합 배건네공작소",
+   "role": "group",
+   "field": "복합",
+   "region": "경남 진주시",
+   "evidence": "망경동 배건네마을 골목길 문화축제·진주빛마루 유등 프로그램, 11.26 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgOQZ7OiG01/",
+   "found_via": "비슷한 계정(@culture_jinju 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@mousai.official",
+   "url": "https://www.instagram.com/mousai.official/",
+   "name": "무사이(독립영화관·독립책방)",
+   "role": "group",
+   "field": "영화",
+   "region": "부산 북구",
+   "evidence": "독립영화관·책방·공연 카페(산성로), 11.24 상영 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgJ6zv1jfN-/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@budocfest",
+   "url": "https://www.instagram.com/budocfest/",
+   "name": "부산다큐필름페스티발",
+   "role": "group",
+   "field": "영화",
+   "region": "부산",
+   "evidence": "2026 부산다큐필름페스티발(9.3~6 무사이극장·모두극장), 11.9 상영 게시물",
+   "evidence_url": "https://www.instagram.com/p/Dfi3a8ctws3/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@gimhae_mediacenter",
+   "url": "https://www.instagram.com/gimhae_mediacenter/",
+   "name": "김해영상미디어센터",
+   "role": "official",
+   "field": "영화",
+   "region": "경남 김해시",
+   "evidence": "영화 상영·미디어 교육, 11.23 상영 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgHYsSzoX7Z/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@greenfilmcommune",
+   "url": "https://www.instagram.com/greenfilmcommune/",
+   "name": "초록영화제",
+   "role": "group",
+   "field": "영화",
+   "region": "부산",
+   "evidence": "2007년부터 부산 환경영화 상영회, 11.28 보수동책방골목 문화관 상영+GV",
+   "evidence_url": "https://www.instagram.com/p/DgFCjunI49C/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@petitcinefest",
+   "url": "https://www.instagram.com/petitcinefest/",
+   "name": "작은영화영화제",
+   "role": "group",
+   "field": "영화",
+   "region": "부산",
+   "evidence": "짝수 달 단편영화 상영회, 12.2 제104회 작영제, 영화의전당 상영 게시물",
+   "evidence_url": "https://www.instagram.com/p/DfzlcEXvO1o/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@hansung1918",
+   "url": "https://www.instagram.com/hansung1918/",
+   "name": "한성1918 B-Culture PLAZA",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 중구",
+   "evidence": "부산예술인지원센터·창작스튜디오, 《Table Node》 11.23~12.11 등 11.23 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgFONNRE8xq/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bfca_1958",
+   "url": "https://www.instagram.com/bfca_1958/",
+   "name": "부산영화평론가협회",
+   "role": "group",
+   "field": "영화",
+   "region": "부산",
+   "evidence": "부산영평상·평론지 〈크리틱b〉, 영화의전당·무사이 상영 행사(11.21 게시물)",
+   "evidence_url": "https://www.instagram.com/p/DgCDVaxNTIn/",
+   "found_via": "비슷한 계정(@indiebusan 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@tumyeongbooks",
+   "url": "https://www.instagram.com/tumyeongbooks/",
+   "name": "투명북스",
+   "role": "group",
+   "field": "문학",
+   "region": "경남 거창군",
+   "evidence": "거창 로컬출판사, 11.19 작가 태그 책 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df88SNxkyNQ/",
+   "found_via": "비슷한 계정(@gccf_official 팔로워 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@315_arthall",
+   "url": "https://www.instagram.com/315_arthall/",
+   "name": "창원문화재단 3·15아트홀",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 창원시",
+   "evidence": "유니버설발레단 〈호두까기인형〉 11.27~28 등, 11.23 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgHFNlOj4cN/",
+   "found_via": "비슷한 계정(@changwonculture 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@sungsanarthall",
+   "url": "https://www.instagram.com/sungsanarthall/",
+   "name": "창원문화재단 성산아트홀",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 창원시",
+   "evidence": "성산구 중앙대로 181 공연장·전시실, 11.10 공연 게시물",
+   "evidence_url": "https://www.instagram.com/p/DfjbUYwmugp/",
+   "found_via": "비슷한 계정(@changwonculture 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@changwonhouse",
+   "url": "https://www.instagram.com/changwonhouse/",
+   "name": "창원역사민속관&창원의집",
+   "role": "official",
+   "field": "전통",
+   "region": "경남 창원시",
+   "evidence": "전통문화 공연·전시·체험, 11.17 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df3W4c_Ei2c/",
+   "found_via": "비슷한 계정(@changwonculture 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@gallery_bongsunwha",
+   "url": "https://www.instagram.com/gallery_bongsunwha/",
+   "name": "갤러리봉선화",
+   "role": "group",
+   "field": "전시",
+   "region": "경남 통영시",
+   "evidence": "봉수돌샘길 50 화랑, 김희숙 자수 개인전 ~12.5",
+   "evidence_url": "https://www.instagram.com/p/DgOqjZ9k6tZ/",
+   "found_via": "해시태그(#통영전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@gallery_taeeun_official",
+   "url": "https://www.instagram.com/gallery_taeeun_official/",
+   "name": "태은갤러리",
+   "role": "group",
+   "field": "전시",
+   "region": "경남 거제시",
+   "evidence": "고현항로 갤러리·관포 레지던시, 10.29 전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfEj9p1kycb/",
+   "found_via": "해시태그(#거제전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@sonheesu.official_",
+   "url": "https://www.instagram.com/sonheesu.official_/",
+   "name": "손희수(조각가)",
+   "role": "artist",
+   "field": "전시",
+   "region": "경남 통영시",
+   "evidence": "조각가, #통영전시 11.28 전시 게시물(@art_gyeongnam 태그)",
+   "evidence_url": "https://www.instagram.com/p/DgSU5ovHQsL/",
+   "found_via": "해시태그(#통영전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@art_gyeongnam",
+   "url": "https://www.instagram.com/art_gyeongnam/",
+   "name": "아트경남(ART GYEONGNAM)",
+   "role": "group",
+   "field": "전시",
+   "region": "경남",
+   "evidence": "전국 공모 작가 전시 플랫폼 '머물고 싶은 예술경남', 11.26 전시 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgNSH2Mn6Th/",
+   "found_via": "@sonheesu.official_ 게시물 태그",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@gimhaehangeul_m",
+   "url": "https://www.instagram.com/gimhaehangeul_m/",
+   "name": "김해한글박물관",
+   "role": "official",
+   "field": "전시",
+   "region": "경남 김해시",
+   "evidence": "전국 최초 공립 한글박물관, 11.26 전시·행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgPDU0kNo5H/",
+   "found_via": "해시태그(#김해전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@gimhae_culture_center",
+   "url": "https://www.instagram.com/gimhae_culture_center/",
+   "name": "김해문화원",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 김해시",
+   "evidence": "연희예술단 닻별 정기공연 「가야 판을 열다」·가야무용단 정기공연 「삶」(11월)",
+   "evidence_url": "https://www.instagram.com/reel/DgEZ7XFzcwh/",
+   "found_via": "해시태그(#김해전시)",
+   "path": "해시태그"
+  },
+  {
+   "account": "@culturecity_tongyeong",
+   "url": "https://www.instagram.com/culturecity_tongyeong/",
+   "name": "문화도시통영",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 통영시",
+   "evidence": "통영문화도시센터 운영, 2026 모두의 오케스트라 페스티벌 등 11.26 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgO0NFVD-ok/",
+   "found_via": "@tongyeongcf 소개·팔로우 목록",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@ty_night_on",
+   "url": "https://www.instagram.com/ty_night_on/",
+   "name": "통영 국가유산 야행",
+   "role": "official",
+   "field": "축제",
+   "region": "경남 통영시",
+   "evidence": "2026 통영 국가유산 야행(10.3~4 통제영거리·근대역사길)",
+   "evidence_url": "https://www.instagram.com/p/DeEqbokBJ_z/",
+   "found_via": "@tongyeongcf 소개 링크",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@bncf_2025",
+   "url": "https://www.instagram.com/bncf_2025/",
+   "name": "부산남구문화재단",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 남구",
+   "evidence": "남구 문화예술 행사(골목채집 등), 11.23 행사 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgE9kk4GfzJ/",
+   "found_via": "비슷한 계정(@yangsanart 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@bscf_f1963",
+   "url": "https://www.instagram.com/bscf_f1963/",
+   "name": "부산문화재단 F1963",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 수영구",
+   "evidence": "부산문화재단 기획 F1963 공연·전시(B-STAGE 등), 11.6 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfZO8jXifzd/",
+   "found_via": "비슷한 계정(@yangsanart 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@joseon_tongsinsa",
+   "url": "https://www.instagram.com/joseon_tongsinsa/",
+   "name": "조선통신사 역사관",
+   "role": "official",
+   "field": "전시",
+   "region": "부산 동구",
+   "evidence": "조선통신사 역사관 전시·무료 클래스(11월)",
+   "evidence_url": "https://www.instagram.com/reel/Df_szS3gDmA/",
+   "found_via": "비슷한 계정(@yangsanart 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@eulsukdosaha_culture",
+   "url": "https://www.instagram.com/eulsukdosaha_culture/",
+   "name": "을숙도문화회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 사하구",
+   "evidence": "사하구 공연장, 11.17 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/Df18jQ-Eq8o/",
+   "found_via": "이름 검색(을숙도문화회관)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@haeundae_cultural_center",
+   "url": "https://www.instagram.com/haeundae_cultural_center/",
+   "name": "해운대문화회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 해운대구",
+   "evidence": "해운대구 공연장, 11.11 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DfoNLXADwr1/",
+   "found_via": "이름 검색(해운대문화회관)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@yd_artcenter",
+   "url": "https://www.instagram.com/yd_artcenter/",
+   "name": "영도문화예술회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 영도구",
+   "evidence": "영도구 공연장, 11.23 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgGu8k6uGra/",
+   "found_via": "이름 검색(영도문화예술회관)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@busan_art_center",
+   "url": "https://www.instagram.com/busan_art_center/",
+   "name": "부산예술회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산",
+   "evidence": "문화가 있는 날 '예감'·점심버스킹 등, 11.24 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgJ2meFE7w4/",
+   "found_via": "이름 검색(부산예술회관)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@cwcf_jinhae_",
+   "url": "https://www.instagram.com/cwcf_jinhae_/",
+   "name": "창원문화재단 진해문화센터",
+   "role": "official",
+   "field": "복합",
+   "region": "경남 창원시",
+   "evidence": "진해 공연장·전시(앤디 워홀 특별전·진해예술여행 인문강좌 등), 10.12 창원문화재단 공동 게시물",
+   "evidence_url": "https://www.instagram.com/p/Dea8EACj4UI/",
+   "found_via": "이름 검색(진해문화센터)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@dreamtheatre_busan",
+   "url": "https://www.instagram.com/dreamtheatre_busan/",
+   "name": "드림씨어터",
+   "role": "group",
+   "field": "뮤지컬",
+   "region": "부산",
+   "evidence": "부산 대형 뮤지컬 전용 공연장, 11.25 공연 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgL4A3borx4/",
+   "found_via": "이름 검색(행사 DB 공연장명)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@gaonarthall",
+   "url": "https://www.instagram.com/gaonarthall/",
+   "name": "가온아트홀",
+   "role": "group",
+   "field": "연극",
+   "region": "부산",
+   "evidence": "부산 연극·뮤지컬 소극장, 9.22 공연 포스터·11월 릴스",
+   "evidence_url": "https://www.instagram.com/p/Ddl0vSRkig7/",
+   "found_via": "이름 검색(행사 DB 공연장명)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@lord_arts_center",
+   "url": "https://www.instagram.com/lord_arts_center/",
+   "name": "로드아트센터",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "evidence": "소규모 연주홀, 12.5 함수연 피아노 리사이틀, 11.23 공연 포스터",
+   "evidence_url": "https://www.instagram.com/p/DgG_t61HUom/",
+   "found_via": "이름 검색(행사 DB 공연장명)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@kumsarock",
+   "url": "https://www.instagram.com/kumsarock/",
+   "name": "금사락",
+   "role": "group",
+   "field": "복합",
+   "region": "부산 금정구",
+   "evidence": "금정구 개좌로 문화공간(행사 DB 공연장), 11.18 행사 게시물",
+   "evidence_url": "https://www.instagram.com/p/Df5yhHSSWTO/",
+   "found_via": "이름 검색(행사 DB 공연장명)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@brick_hall_",
+   "url": "https://www.instagram.com/brick_hall_/",
+   "name": "브릭홀",
+   "role": "group",
+   "field": "복합",
+   "region": "부산 남구",
+   "evidence": "용소로 공연장(정식인가 200석), 11.23 공연 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgFBAfnowYl/",
+   "found_via": "이름 검색(행사 DB 공연장명)",
+   "path": "이름 검색"
+  },
+  {
+   "account": "@santafair18_1",
+   "url": "https://www.instagram.com/santafair18_1/",
+   "name": "18-1갤러리",
+   "role": "group",
+   "field": "전시",
+   "region": "부산",
+   "evidence": "2026 산타페어18_1(12.10~25) 전시, 11월 릴스",
+   "evidence_url": "https://www.instagram.com/reel/DgQuoFBSGI4/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@busanartguide",
+   "url": "https://www.instagram.com/busanartguide/",
+   "name": "부산아트가이드",
+   "role": "informant",
+   "field": "복합",
+   "region": "부산",
+   "evidence": "부산·경남 전시·공연 소개 계정, 11.26 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgPGkJ3E39s/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@raumccc",
+   "url": "https://www.instagram.com/raumccc/",
+   "name": "문화공간 CCC",
+   "role": "group",
+   "field": "복합",
+   "region": "부산 남구",
+   "evidence": "백운포로 복합문화공간(살롱음악회·전시), 10.21 행사 게시물",
+   "evidence_url": "https://www.instagram.com/p/Dev-YNClGJd/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@arise_artspace",
+   "url": "https://www.instagram.com/arise_artspace/",
+   "name": "Arise Artspace",
+   "role": "group",
+   "field": "전시",
+   "region": "부산",
+   "evidence": "부산 국제 커뮤니티 예술공간, 11.25 전시 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgMhgcvkjiB/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@artist_hyesook",
+   "url": "https://www.instagram.com/artist_hyesook/",
+   "name": "김혜숙(한국화)",
+   "role": "artist",
+   "field": "전시",
+   "region": "부산",
+   "evidence": "개인전 2026.11.18~24(프로필 하이라이트 〈소중한 시선〉, 11/26 보류 목록의 부산 김혜숙 개인전 기사와 날짜·선묘 작업 일치), 11.12 작품 게시물",
+   "evidence_url": "https://www.instagram.com/p/DfpP1ARk9V_/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@gallery___h",
+   "url": "https://www.instagram.com/gallery___h/",
+   "name": "갤러리H",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 중구",
+   "evidence": "흑교로56 화랑(초대전), 11.28 전시 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgT9Ce6CbFp/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@grew1213",
+   "url": "https://www.instagram.com/grew1213/",
+   "name": "그루1213(유리·도자 공예가)",
+   "role": "artist",
+   "field": "공예",
+   "region": "부산",
+   "evidence": "유리·도자기 작가, 〈2026 부산미술을 조망하다〉 등 전시 이력, 10월 작품 게시물",
+   "evidence_url": "https://www.instagram.com/reel/DewbWL7TB9s/",
+   "found_via": "비슷한 계정(@sine_art34 팔로우 목록)",
+   "path": "비슷한 계정(거점 계정 팔로우·팔로워 목록)"
+  },
+  {
+   "account": "@sansae.bookfair",
+   "url": "https://www.instagram.com/sansae.bookfair/",
+   "name": "부산 산새북페어",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 동구",
+   "evidence": "제1회 부산 산새북페어 2026.9.19~20 초량 금수사(야우출책 주최), 9.15 행사 게시물",
+   "evidence_url": "https://www.instagram.com/p/DdVF20Gk37G/",
+   "found_via": "@yauchulchaek 소개 링크",
+   "path": "게시물 태그·소개 링크"
+  },
+  {
+   "account": "@dream_jang",
+   "url": "https://www.instagram.com/dream_jang/",
+   "name": "책방기억의숲(책방지기 장성남)",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 기장군",
+   "evidence": "기장읍 독립서점, 북토크·낭독·시낭송 모임·책방행사, 11.28 게시물",
+   "evidence_url": "https://www.instagram.com/p/DgSE8AeIY3A/",
+   "found_via": "이름 검색(부산 책방)",
+   "path": "이름 검색"
+  }
+ ],
+ "excluded": [
+  {
+   "account": "@you_heung_",
+   "name": "전통예술원 유흥",
+   "reason": "지역 불명(공연 광양 등)",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@kysdance",
+   "name": "권영심",
+   "reason": "소개 없음·지역 불명",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@owolbooks",
+   "name": "책방오월×더 타로",
+   "reason": "책 입고·타로 상담 위주, 행사 글 없음",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@crystalbooks_official",
+   "name": "크리스탈북스",
+   "reason": "코칭·부동산 위주",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@solip_bookstore",
+   "name": "솔잎책방",
+   "reason": "대연동 이전 중(12월 재오픈), 최근 행사 글 없음",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@hill.of.naksu",
+   "name": "낙수의 언덕",
+   "reason": "지역·성격 불명(마켓 위주)",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@gugak__gil",
+   "name": "국악그룹 길",
+   "reason": "보류: 경주 공연 위주, 부산 활동 불분명",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@gugak.ullimchae",
+   "name": "부산 국악사랑방 울림채",
+   "reason": "최근 6개월 게시물 없음(마지막 2025)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@dandco_musical",
+   "name": "영어뮤지컬 극단 디앤코",
+   "reason": "어린이 영어뮤지컬 교육(학원)",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@heunggil_madang",
+   "name": "흥길마당",
+   "reason": "전국 국악 소식 매체, 부산·경남 활동 아님",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@miryang_dream",
+   "name": "밀양 꿈꾸는예술터",
+   "reason": "보류: 예술교육 시설(교육 프로그램 위주)",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@leekangplay",
+   "name": "이강PLAY",
+   "reason": "보류: 활동 지역이 프로필에 없음(#밀양공연 태그만)",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@gyongnam_play",
+   "name": "경남연극제",
+   "reason": "마지막 게시 2024-08",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@lala_picnic",
+   "name": "라라북천",
+   "reason": "식당(하동)",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@play_meetingroom",
+   "name": "연극 회의실 플레이노드",
+   "reason": "서울 대학로 공연",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@dan_chuu_art",
+   "name": "극단 단추",
+   "reason": "최근 게시물 확인 안 됨(보이는 글 2024~2025.1)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@jdream210401",
+   "name": "J드림홀",
+   "reason": "마지막 게시 2024",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@studio_deulm",
+   "name": "스튜디오 듦",
+   "reason": "실크스크린 클래스·주문제작 판매",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@yaman_joint_official",
+   "name": "YAMAN",
+   "reason": "클럽 파티 위주",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@tetrapod_band",
+   "name": "테트라포드",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@allot_2",
+   "name": "인디밴드 올옷",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@saptalthedog",
+   "name": "삽탈이",
+   "reason": "캐릭터 홍보 계정",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@bgcf.official",
+   "name": "부산글로벌도시재단",
+   "reason": "국제교류 기관(문화예술 행사 위주 아님)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@production.domo",
+   "name": "(사)문화프로덕션 도모",
+   "reason": "보류: 공연장 아트팩토리봄 위치 미확인",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@ti_school_of_arts_and_content",
+   "name": "보물섬예술콘텐츠학교",
+   "reason": "교육 위주(남해)",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@hadongateugaelreori",
+   "name": "하동아트갤러리",
+   "reason": "마지막 게시 2018",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@hojunggeo_hadong",
+   "name": "호중거 하동",
+   "reason": "차 판매·체험 위주",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@k_museum_ieum",
+   "name": "뮤지엄 이음",
+   "reason": "전국 순회 사업 계정(지역 특정 아님)",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@official__jaina",
+   "name": "제이나(싱어송라이터)",
+   "reason": "활동 지역 불명(서울 공연)",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@theatre_yeobaek",
+   "name": "극단 여백",
+   "reason": "최근 6개월 게시물 없음(마지막 2026-01)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@eunhalab",
+   "name": "은하",
+   "reason": "서울 중심 활동",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@gohwaye",
+   "name": "고와예",
+   "reason": "문화유산 상품 브랜드(판매)",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@philho_dance",
+   "name": "이필호",
+   "reason": "게시물 2개, 행사 글 없음",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@bprintmakers",
+   "name": "부산판화가협회",
+   "reason": "최근 6개월 게시물 없음(마지막 2026-01)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@casabusano",
+   "name": "까사부사노",
+   "reason": "카페",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@youngarts_company",
+   "name": "영아츠컴퍼니",
+   "reason": "서울 공연제작사",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@space_na.ra",
+   "name": "(링크트리 이름)",
+   "reason": "인스타 계정 없음(「페이지를 사용할 수 없습니다」, 바로 뒤 다른 계정은 정상)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@_curtaincall",
+   "name": "커튼콜 영화제",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@s.brother___book",
+   "name": "형제의 책방",
+   "reason": "개인 독서 기록 계정",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@ceramic.an",
+   "name": "안 도자기 작업실",
+   "reason": "보류: 프로필 읽기 실패(도구 차단), 다음에 다시 확인",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@busancitizenshall_",
+   "name": "부산시민회관",
+   "reason": "계정 이전(@bsculturalcenter_official로 통합, 마지막 2021)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@eulsukdo_gallery",
+   "name": "갤러리을숙도",
+   "reason": "최근 6개월 게시물 없음(마지막 2024-11)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@haman_art_",
+   "name": "함안문화예술회관",
+   "reason": "최근 6개월 게시물 없음(2025 초가 마지막)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@hcac_official",
+   "name": "함안문화예술회관",
+   "reason": "게시물 0개",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@hamanartcenter",
+   "name": "함안문화예술회관",
+   "reason": "게시물 4개, 마지막 2026-02",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@kimyeo_un",
+   "name": "국립부산국악원 무용단원",
+   "reason": "게시물을 읽지 못함(비공개 추정)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@arte_fortuna",
+   "name": "아르떼 포르투나",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@appatutum",
+   "name": "appatutum",
+   "reason": "비공개 계정",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@sohyangtheatre",
+   "name": "소향씨어터 우리은행홀",
+   "reason": "최근 6개월 게시물 없음(마지막 2026-01)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@sohyangtheater_shinhancardhall",
+   "name": "소향씨어터 신한카드홀",
+   "reason": "최근 게시물 없음(마지막 2022)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@arcadia__hall",
+   "name": "아카디아 홀",
+   "reason": "최근 게시물 없음(마지막 2024)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@ming__curation",
+   "name": "부산시밍 큐레이션",
+   "reason": "개인 릴스 크리에이터(관람 기록)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@nomad.curator",
+   "name": "노마드 큐레이터",
+   "reason": "활동 지역이 프로필에 없음(전국 미술 정보)",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@ultrabluecoffee",
+   "name": "울트라블루 갤러리카페",
+   "reason": "최근 게시물 없음(2023), 커피 콘텐츠",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@rizzmin_gallery",
+   "name": "갤러리 리즈민",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@changdong_artcenter",
+   "name": "창동예술촌 아트센터",
+   "reason": "이미 whitelist에 있음(11/25 등록, 대조 누락 → SQL 중복 방지 조건이 막음)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@theweave_official",
+   "name": "더위브",
+   "reason": "작품 판매·큐레이션 회사, 지역 불명",
+   "kind": "판매·교육·영업 위주"
+  },
+  {
+   "account": "@kang_atelier",
+   "name": "강아뜨리에",
+   "reason": "개인 일상 그림 계정, 지역 불명",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@ktf_busan2026",
+   "name": "대한민국연극제 부산",
+   "reason": "2026.7월 끝난 일회성 개최 계정",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  },
+  {
+   "account": "@production.domo",
+   "name": "(사)문화프로덕션 도모",
+   "reason": "춘천 아트팩토리봄 운영 단체(강원)",
+   "kind": "부산·경남 활동 아님"
+  },
+  {
+   "account": "@goodday_vocal_ensemble",
+   "name": "굿데이 남성중창단",
+   "reason": "보류: 활동 지역이 프로필에 없음",
+   "kind": "보류(지역 불명 등)"
+  },
+  {
+   "account": "@switch_on_jinju",
+   "name": "스위치온",
+   "reason": "최근 6개월 게시물 없음(마지막 2026-02)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@sfz_jinju",
+   "name": "스포르잔도",
+   "reason": "최근 게시물 없음(2025)",
+   "kind": "최근 6개월 행사 글 없음"
+  },
+  {
+   "account": "@jin_artplay",
+   "name": "진형길",
+   "reason": "개인 계정(행사 글 아님)",
+   "kind": "기타(개인 계정·비공개·없는 계정 등)"
+  }
+ ]
+}
