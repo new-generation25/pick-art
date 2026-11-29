@@ -216,3 +216,16 @@ export function regionFieldTable(rows: SourceRow[], onlySmall = false) {
     }
     return { cols, groups, lines };
 }
+
+// ── 수집 주기(whitelist.schedule) 읽기 — 값의 뜻은 collector/schedule_due.py 와 같다(2026-11-29 회차 변경) ──
+const DAY_KO: Record<string, string> = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" };
+/** daily=매일, mon,thu=월·목, monthly=매월 첫 수요일, off=읽지 않음, 빈칸=매일(수집기도 빈칸은 매일 읽는다) */
+export function scheduleLabel(v?: string | null): string {
+    const s = (v || "").trim().toLowerCase();
+    if (!s || s === "daily") return "매일";
+    if (s === "off") return "읽지 않음";
+    if (s === "monthly") return "매월 첫 수요일";
+    const days = s.split(",").map(x => x.trim()).filter(Boolean);
+    if (days.length && days.every(d => DAY_KO[d])) return days.map(d => DAY_KO[d]).join("·");
+    return `매일(모르는 값 «${v}»)`;
+}

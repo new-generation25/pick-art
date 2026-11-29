@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
-import { LIMITS, addDay, dayLabel, dayView, hhmm, igLink, type Activity, type ActKind, type DailyRow, type RunRow, type StatRow } from "@/lib/instaActivity";
+import { limitsOn, addDay, dayLabel, dayView, hhmm, igLink, type Activity, type ActKind, type DailyRow, type RunRow, type StatRow } from "@/lib/instaActivity";
 
 const STATUS_LABEL: Record<string, string> = { done: "끝남", running: "기록 때 진행 중", failed: "실패", stopped: "멈춤" };
 const nf = (v: number | null | undefined) => (typeof v === "number" ? v.toLocaleString("ko-KR") : "—");
@@ -69,6 +69,7 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
     }, [acts, today]);
     const [date, setDate] = useState(today);
     const v = useMemo(() => dayView(date, acts, daily, stats, runs), [date, acts, daily, stats, runs]);
+    const lim = limitsOn(date);
     const t = v.tiles;
     const at = updatedAt ? new Date(Date.parse(updatedAt) + 9 * 3600 * 1000).toISOString() : "";
     const atLabel = at ? `${at.slice(5, 7).replace(/^0/, "")}/${at.slice(8, 10).replace(/^0/, "")} ${at.slice(11, 16)} 기준` : "";
@@ -94,11 +95,11 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
             ) : (
                 <>
                     <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-4">
-                        <Tile label="게시" value={t.posts} limit={LIMITS.posts} sub={t.postsSmall != null || t.postsPublic != null ? `소규모 ${nf(t.postsSmall)} · 공공 ${nf(t.postsPublic)}` : undefined} />
+                        <Tile label="게시" value={t.posts} limit={lim.posts} sub={t.postsSmall != null || t.postsPublic != null ? `소규모 ${nf(t.postsSmall)} · 공공 ${nf(t.postsPublic)}` : undefined} />
                         <Tile label="스토리" value={t.stories} />
-                        <Tile label="팔로우" value={t.follows} limit={LIMITS.follows} />
-                        <Tile label="댓글" value={t.comments} limit={LIMITS.comments} />
-                        <Tile label="허락 DM" value={t.dms} limit={LIMITS.dms} />
+                        <Tile label="팔로우" value={t.follows} limit={lim.follows} />
+                        <Tile label="일반 댓글" value={t.comments} limit={lim.comments} sub={lim.comments === 0 ? "11/29부터 하지 않음 · 좋아요 → 허락 DM" : undefined} />
+                        <Tile label="허락 DM" value={t.dms} limit={lim.dms} />
                         <Tile label="새 허락" value={t.newPermits} sub={t.permitsTotal != null ? `누적 ${nf(t.permitsTotal)}` : undefined} />
                         <Tile label="받은 반응" value={t.feedback} sub={`답례 좋아요 ${t.thanksLike} · 답글 ${t.thanksReply}`} />
                         <Tile label="팔로워" value={t.followers} sub={t.followersDate ? `${t.followersDate.slice(5).replace("-", "/")} 숫자 · 7일 조회 ${nf(t.views7d)}` : "숫자 없음"} />
@@ -133,7 +134,7 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
                 </>
             )}
             <p className="mt-4 px-1 text-[12.5px] text-ink-soft">
-                타일의 «n / 한도»는 운영 규칙(피드 5 · 팔로우 12 · 댓글 20 · 허락 DM 40)입니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
+                타일의 «n / 한도»는 운영 규칙(피드 5 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40)입니다. 일반 댓글 한도는 11/28까지 20이었습니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
             </p>
         </div>
     );

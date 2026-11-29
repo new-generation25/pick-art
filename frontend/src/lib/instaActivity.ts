@@ -9,8 +9,13 @@ export type DailyRow = { date: string; posts?: number | null; posts_small?: numb
 export type StatRow = { date: string; followers?: number | null; views_7d?: number | null };
 export type RunRow = { date: string; round?: string; start?: string; end?: string; minutes?: number | null; status?: string; cache_read_m?: number | null };
 
-/** 운영 규칙의 하루 한도(docs/INSTA_ENGAGE.md): 피드 5 · 팔로우 12 · 댓글 20 · 허락 DM 40 */
-export const LIMITS = { posts: 5, follows: 12, comments: 20, dms: 40 } as const;
+/** 운영 규칙의 하루 한도(docs/INSTA_ENGAGE.md): 피드 5 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40.
+ *  일반 댓글은 2026-11-29부터 0(대상 게시물은 좋아요 → 허락 DM). 그 전 날짜는 20이었다 — 지난 기록을 볼 때 «한도 넘음»이 잘못 뜨지 않게 날짜로 고른다 */
+export const LIMITS = { posts: 5, follows: 12, comments: 0, dms: 40 } as const;
+export const COMMENTS_ZERO_FROM = "2026-11-29";
+export function limitsOn(date: string): { posts: number; follows: number; comments: number; dms: number } {
+    return date < COMMENTS_ZERO_FROM ? { ...LIMITS, comments: 20 } : { ...LIMITS };
+}
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 

@@ -99,16 +99,17 @@ test("출처별 최근 10회 found: 오래된 것이 앞, 마지막 실행 출�
     assert.deepEqual(foundSeries([run({ found: null })])[0].points[0].found, 0);
 });
 
-test("실행 누락: 14시간 넘으면 missed, 기록 없으면 none", () => {
-    assert.equal(ALERT_RULES.collectorRunMissHours, 14);
+test("실행 누락: 20시간 넘으면 missed, 기록 없으면 none", () => {
+    assert.equal(ALERT_RULES.collectorRunMissHours, 20);   // 16:00 → 이튿날 10:00 = 18시간 간격에 울리지 않게
     const at = Date.parse(R2);
     assert.deepEqual(checkMissedRun(undefined, at), { state: "none" });
     assert.deepEqual(checkMissedRun([], at), { state: "none" });
-    assert.equal(checkMissedRun(runs, at + 14 * 3600000).state, "ok");
-    const m = checkMissedRun(runs, at + 14 * 3600000 + 60000);
+    assert.equal(checkMissedRun(runs, at + 18 * 3600000).state, "ok");
+    assert.equal(checkMissedRun(runs, at + 20 * 3600000).state, "ok");
+    const m = checkMissedRun(runs, at + 20 * 3600000 + 60000);
     assert.equal(m.state, "missed");
     assert.equal(m.lastRunAt, R2);
-    assert.ok(m.hours > 14 && m.hours < 14.1);
+    assert.ok(m.hours > 20 && m.hours < 20.1);
 });
 
 test("수집기 경고: 켜진 것(bad 먼저)과 7일 안에 풀린 것", () => {

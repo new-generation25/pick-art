@@ -36,7 +36,7 @@ export function RoutineSteps() {
     return (
         <Paper withBorder radius="md" p="md" id="routine-steps">
             <Title order={4}>회차 요약 — 자동화가 한 일</Title>
-            <Text size="xs" c="dimmed" mb="sm">정기 실행(매일 08:20·15:00)이 끝날 때 단계마다 한 줄씩 남깁니다. 최근 14회.</Text>
+            <Text size="xs" c="dimmed" mb="sm">정기 실행(매일 10:00·16:00)이 끝날 때 단계마다 한 줄씩 남깁니다. 최근 14회.</Text>
             {error && <Text size="sm" className="pica-err">읽지 못했습니다: {error}</Text>}
             {runs && runs.length === 0 && !error && <Text size="sm" c="dimmed">아직 남긴 회차가 없습니다. 다음 정기 실행부터 쌓입니다.</Text>}
             {(runs || []).map((r, i) => (

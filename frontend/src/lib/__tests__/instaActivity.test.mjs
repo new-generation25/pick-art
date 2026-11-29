@@ -2,7 +2,7 @@
 // «그날 활동» 타일이 목록과 같은 숫자를 내고, 7일 비교가 날짜 경계를 바르게 자르는지
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayView, weekCompare, hhmm, igLink, dayLabel, addDay } from "../instaActivity.ts";
+import { dayView, weekCompare, hhmm, igLink, dayLabel, addDay, limitsOn } from "../instaActivity.ts";
 
 const A = (id, date, kind, o = {}) => ({ id, date, kind, at: `${date}T10:0${id.length % 10}:00+09:00`, account: "@abc.def", ...o });
 
@@ -42,4 +42,9 @@ test("최근 7일 vs 그 전 7일", () => {
     assert.equal(w.find(r => r.key === "followers").recent, 20);
     // 활동 자료가 그 전 7일을 다 덮지 못하면 «그 전» 숫자를 내지 않는다
     assert.equal(weekCompare("2026-11-29", [A("1", "2026-11-20", "게시")], []).find(r => r.key === "posts").prev, null);
+});
+
+test("일반 댓글 한도: 11/28까지 20, 11/29부터 0 (나머지는 같다)", () => {
+    assert.deepEqual(limitsOn("2026-11-28"), { posts: 5, follows: 12, comments: 20, dms: 40 });
+    assert.deepEqual(limitsOn("2026-11-29"), { posts: 5, follows: 12, comments: 0, dms: 40 });
 });

@@ -50,7 +50,7 @@ export function CriteriaModal({ opened, onClose }: { opened: boolean; onClose: (
     return (
         <Modal opened={opened} onClose={onClose} size="xl" centered title={<span className="text-[16px] font-bold text-ink">판단 대기 기준</span>}>
             <p className="text-[13.5px] leading-relaxed text-ink">
-                정기 실행(매일 08:20·15:00)이 수집한 글을 아래 순서로 나눕니다. 위에서부터 처음 맞는 규칙 하나만 적용합니다.
+                정기 실행(매일 10:00·16:00)이 수집한 글을 아래 순서로 나눕니다. 위에서부터 처음 맞는 규칙 하나만 적용합니다.
             </p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13.5px] leading-relaxed text-ink">
                 <li>끝나는 날(없으면 시작일)이 오늘보다 앞이면 <b>만료</b> — 판단 대기에 오지 않습니다.</li>
