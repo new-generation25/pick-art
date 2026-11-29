@@ -82,6 +82,7 @@ const REASON_LABEL: Record<string, string> = {
     image_only: "포스터만 있음",
     no_venue: "장소 없음",
     no_role: "계정 역할 모름",
+    venue_unclear: "장소 확인 필요",
 };
 
 const ISO = /^20\d\d-\d\d-\d\d$/;
