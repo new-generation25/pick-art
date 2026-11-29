@@ -39,7 +39,7 @@ from utils import LINK_HEADERS, check_link, process_and_upload_image  # noqa: E4
 from genre import is_theater_film, normalize_category  # noqa: E402
 from dedupe import loose, norm, similar  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
-from blocked_sites import host_of, paused_hosts  # noqa: E402
+from blocked_sites import held_hosts, host_of, paused_hosts  # noqa: E402
 from privacy import mask_event  # noqa: E402
 
 ISO = re.compile(r"^20\d\d-\d\d-\d\d$")
@@ -140,35 +140,87 @@ def _is_poster(body, url, placeholder_shas) -> bool:
     return min(w, h) >= MIN_POSTER_SIDE
 
 
-async def find_poster(session, row, placeholder_shas):
+async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
     """공개 전에 포스터를 찾는다(운영자 2026-11-29 «공개전에 포스터 찾는 과정을 추가하고»). 찾은 그림 주소, 못 찾으면 None.
     순서: 수집한 그림들(image_urls) → ai_suggestion.poster_url → 원문 페이지의 대표 그림(og:image).
-    안내 그림(placeholder_images 지문)·아이콘·로고·짧은 변 200px 미만은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단)."""
+    안내 그림(placeholder_images 지문)·아이콘·로고·짧은 변 200px 미만은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단).
+    skip_hosts(막혔거나 쉬게 한 누리집)의 그림·페이지는 요청하지 않는다(2026-11-29 다봄 그림 61장을 회차마다 다시 받으려 했다).
+    못 찾으면 그 이유를 row["_poster_hold"] = (reason, detail) 에 남긴다:
+    no_poster(그림 주소 후보 없음) · poster_unreachable(주소는 있으나 받지 못함) · placeholder_only(받은 그림이 모두 안내 그림·아이콘·작은 그림)"""
     a = (row.get("content") or {}).get("ai_suggestion") or {}
     tried = []
     for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
         if u and str(u).startswith("http") and u not in tried:
             tried.append(u)
+    got = skipped = 0
+
+    async def try_one(u):
+        nonlocal got, skipped
+        if host_of(u) in skip_hosts:
+            skipped += 1
+            return False
+        body = await _poster_body(session, u)
+        if body:
+            got += 1
+        return _is_poster(body, u, placeholder_shas)
+
     for u in tried:
-        if _is_poster(await _poster_body(session, u), u, placeholder_shas):
+        if await try_one(u):
             return u
     page = row.get("source_url")
-    if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄"             and "instagram.com" not in page:
+    if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄" \
+            and "instagram.com" not in page and host_of(page) not in skip_hosts:
         u = await _page_poster(session, page)
         if u and u not in tried:
-            if _is_poster(await _poster_body(session, u), u, placeholder_shas):
+            tried.append(u)
+            if await try_one(u):
                 return u
+    n = len(tried)
+    if not n:
+        row["_poster_hold"] = ("no_poster", "그림 주소 없음(수집한 그림·poster_url·원문 대표 그림 모두 없음)")
+    elif got:
+        row["_poster_hold"] = ("placeholder_only", f"받은 그림 {got}/{n}장이 모두 안내 그림·아이콘·작은 그림")
+    else:
+        row["_poster_hold"] = ("poster_unreachable", f"그림 {n}장을 받지 못함"
+                               + (f"(막힌 누리집이라 {skipped}장은 요청하지 않음)" if skipped else ""))
     return None
 
 
-async def no_poster(session, row, placeholder_shas) -> bool:
+async def no_poster(session, row, placeholder_shas, skip_hosts=frozenset()) -> bool:
     """포스터를 찾지 못하면 True(없음·받을 수 없음·안내 그림뿐). 찾았으면 row["_poster"] 에 그 주소를 남긴다.
     포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27 「포스터가 없는건 기본적으로 올리지 않는걸로」,
     예: 통영 「그리매 정기전」·「어린이집 학부모 참여 영유아예술제」). 인스타 승인 후보는 포스터 주소가 poster_url 에 있다"""
-    found = await find_poster(session, row, placeholder_shas)
+    found = await find_poster(session, row, placeholder_shas, skip_hosts)
     if found:
         row["_poster"] = found
     return not found
+
+
+def _latest_content(db, rid):
+    """jsonb content 는 다른 단계(판단·포스터 저장)도 고치므로, 쓰기 직전에 최신 값을 다시 읽는다"""
+    rows = db.supabase.table("raw_posts").select("id,content").eq("id", rid).execute().data or []
+    return json.loads(json.dumps((rows[0].get("content") if rows else None) or {}))
+
+
+def set_hold(db, rid, reason, detail, now):
+    """공개하지 않은 이유를 content.publish_hold 에 남긴다(관리자 «자동 공개 대기» 화면이 읽는다, 2026-11-29).
+    같은 이유가 이미 있으면 처음 기록한 시각(at)을 지킨다"""
+    c = _latest_content(db, rid)
+    old = c.get("publish_hold") or {}
+    if old.get("reason") == reason and old.get("detail") == detail:
+        return
+    c["publish_hold"] = {"reason": reason, "detail": detail,
+                         "at": old.get("at") if old.get("reason") == reason and old.get("at") else now}
+    db.supabase.table("raw_posts").update({"content": c}).eq("id", rid).execute()
+
+
+def clear_hold(db, rid):
+    """공개됐거나 검증을 통과하면 publish_hold 를 지운다. 바꾼 content 를 돌려준다(없으면 None)"""
+    c = _latest_content(db, rid)
+    if "publish_hold" not in c:
+        return None
+    c.pop("publish_hold")
+    return c
 
 
 async def main(date_from, date_to, dry, ids=None):
@@ -193,6 +245,8 @@ async def main(date_from, date_to, dry, ids=None):
         risky = paused_hosts(db)
     except Exception:
         risky = set()
+    # 그림도 요청하지 않을 누리집: 쉬는 출처 + 막힌 기록이 남은 곳(3회째에 «위험 사이트»가 되며 횟수가 0으로 돌아간 다봄 포함)
+    no_fetch = set(risky) | held_hosts()
     # 오늘(한국 시간) 이전에 끝난 수집분은 '기간 지남'(EXPIRED)으로 돌려 인박스 검토 대기에서 뺀다.
     # 지우지 않으므로 같은 글을 다시 수집하지 않고 중복 판정에도 쓰인다. date_from 이 아니라 오늘 기준이다.
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
@@ -204,6 +258,14 @@ async def main(date_from, date_to, dry, ids=None):
         review_failed.append({"id": r["id"], "title": (r.get("content") or {}).get("title") or "", "reason": reason})
         if not dry:
             mark_review_failed(db, r, reason, now_iso)
+
+    holds = {}  # 이유별 건수(결과 JSON «holds»)
+
+    def hold(r, reason, detail=""):
+        """공개하지 않은 이유를 남긴다(content.publish_hold). 날짜 없음·공개 범위 밖은 화면이 날짜로 가르므로 쓰지 않는다"""
+        holds[reason] = holds.get(reason, 0) + 1
+        if not dry:
+            set_hold(db, r["id"], reason, detail, now_iso)
 
     for r in rows:
         a = (r.get("content") or {}).get("ai_suggestion") or {}
@@ -219,11 +281,13 @@ async def main(date_from, date_to, dry, ids=None):
         if is_theater_film({"title": (r.get("content") or {}).get("title"), "venue": a.get("venue"),
                             "description": (r.get("content") or {}).get("description")}):
             skipped["극장영화"] += 1
+            hold(r, "movie", "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             if r["status"] == "REVIEW":
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
         if host_of(r.get("source_url")) in risky:
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
+            hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
             continue
         if s > date_to or e < date_from:
             skipped["기간밖"] += 1
@@ -285,22 +349,31 @@ async def main(date_from, date_to, dry, ids=None):
                 link_bad.append((r, status))
             if not chosen:
                 for r, status in link_bad:  # 같은 행사의 다른 출처가 공개되면 그 줄은 아래에서 DUPLICATE 가 된다
+                    hold(r, "link_failed", f"원본 링크 열리지 않음(상태 {status})")
                     if r["status"] == "REVIEW":
                         fail_review(r, f"원본 링크 열리지 않음({status})")
                 continue
             # 포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27). 같은 행사의 다른 출처에 포스터가 있으면 그것을 쓴다.
             # 수집분은 그대로 두므로 원문에 포스터가 올라오면 다음 실행에서 다시 본다
-            if await no_poster(session, chosen, placeholder_shas):
+            if await no_poster(session, chosen, placeholder_shas, no_fetch):
                 alt = None
                 for r in grp:
-                    if r is not chosen and not await no_poster(session, r, placeholder_shas):
+                    if r is not chosen and not await no_poster(session, r, placeholder_shas, no_fetch):
                         ok, _, _ = await check_link(session, r["source_url"])
                         if ok:
                             alt = r; break
                 if not alt:
                     skipped["포스터없음"] += 1
+                    reason, detail = chosen.get("_poster_hold") or ("no_poster", "")
                     report.setdefault("no_poster", []).append({"title": chosen["content"]["title"], "source": chosen["source"],
-                                                               "url": chosen["source_url"]})
+                                                               "url": chosen["source_url"], "reason": reason, "detail": detail})
+                    for r in grp:  # 같은 행사의 다른 출처도 각자 이유로(링크가 죽었으면 link_failed)
+                        if r is chosen:
+                            hold(r, reason, detail)
+                        elif any(r is b for b, _ in link_bad):
+                            hold(r, "link_failed", f"원본 링크 열리지 않음(상태 {next(s for b, s in link_bad if b is r)})")
+                        elif r.get("_poster_hold"):
+                            hold(r, *r["_poster_hold"])
                     if chosen["status"] == "REVIEW":
                         fail_review(chosen, "포스터 없음(없음·받을 수 없음·안내 그림)")
                     continue
@@ -357,6 +430,9 @@ async def main(date_from, date_to, dry, ids=None):
                 upd = {"status": "PUBLISHED"}
                 if new_images:
                     upd["image_urls"] = new_images
+                cleared = clear_hold(db, chosen["id"])  # 공개됐으니 공개 보류 이유를 지운다
+                if cleared is not None:
+                    upd["content"] = cleared
                 db.supabase.table("raw_posts").update(upd).eq("id", chosen["id"]).execute()
             report["published"].append({"title": event["title"], "category": event["category"], "region": event["region"],
                                         "start": event["event_date_start"], "end": event["event_date_end"],
@@ -365,7 +441,9 @@ async def main(date_from, date_to, dry, ids=None):
 
     if review_failed:
         report["review_failed"] = review_failed
-    tag = "_approved" if ids else ""
+    if holds:
+        report["holds"] = holds
+    tag ="_approved" if ids else ""
     out = os.path.join(OUT_DIR, f"publish_{date_from}_{date_to}{tag}{'_dryrun' if dry else ''}.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=1)

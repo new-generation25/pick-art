@@ -92,7 +92,9 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     db.tables["placeholder_images"] = []
     uploads = []
 
-    async def fake_no_poster(_session, row, _shas):  # 포스터를 실제로 받지 않는다: no_poster_ids 에 든 수집분만 «포스터 없음»
+    async def fake_no_poster(_session, row, _shas, _skip=frozenset()):  # 포스터를 실제로 받지 않는다: no_poster_ids 에 든 수집분만 «포스터 없음»
+        if row["id"] in no_poster_ids:
+            row["_poster_hold"] = ("no_poster", "시험")
         return row["id"] in no_poster_ids
 
     async def fake_link(_session, url):
@@ -106,6 +108,7 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     monkeypatch.setattr(pv, "check_link", fake_link)
     monkeypatch.setattr(pv, "process_and_upload_image", fake_upload)
     monkeypatch.setattr(pv, "no_poster", fake_no_poster)
+    monkeypatch.setattr(pv, "held_hosts", lambda: set())  # 시험이 이 PC의 .cache/blocked_sites.json 을 읽지 않게
     monkeypatch.setattr(pv, "OUT_DIR", str(tmp_path))
     summary = asyncio.run(pv.main(RANGE[0], RANGE[1], False, ids=ids))
     return db, summary, uploads
@@ -265,3 +268,56 @@ def test_find_poster_tries_next_image_then_page_og_image():
     # 사이트 아이콘(og:image 가 favicon)·16px 깨진 그림은 포스터가 아니다(2026-11-29 부산문화회관·진주 여중유진)
     r4 = {"image_urls": ["https://x/tiny.jpg"], "source_url": "https://bscc/ev", "source": "기관", "content": {"ai_suggestion": {}}}
     assert asyncio.run(pv.no_poster(Sess(), r4, set())) is True
+
+
+def test_find_poster_hold_reasons_and_skip_blocked_hosts():
+    """포스터를 못 찾은 이유(content.publish_hold, 2026-11-29): 주소 없음·받지 못함·안내 그림뿐을 가르고,
+    막힌 누리집(다봄 등)의 그림은 요청하지 않는다"""
+    import hashlib
+    asked = []
+
+    class Resp:
+        def __init__(self, status, body): self.status, self.body = status, body
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def read(self): return self.body
+
+    class Sess:
+        def get(self, url, timeout=None, headers=None):
+            asked.append(url)
+            return Resp(*{"https://x/ph.jpg": (200, _png("ph")), "https://x/dead.jpg": (404, b"")}.get(url, (404, b"")))
+
+    ph = {hashlib.sha256(_png("ph")).hexdigest()}
+    row = lambda *u: {"image_urls": list(u), "source": "부산문화포털 다봄", "content": {"ai_suggestion": {}}}  # noqa: E731
+    r = row()
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "no_poster"
+    r = row("https://x/dead.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "poster_unreachable"
+    r = row("https://x/ph.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "placeholder_only"
+    asked.clear()
+    r = row("https://busandabom.net/images/contents/play_img_1.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph, {"busandabom.net"}))
+    assert r["_poster_hold"][0] == "poster_unreachable" and "요청하지 않음" in r["_poster_hold"][1] and asked == []
+
+
+def test_publish_hold_written_for_collected_and_cleared_when_published(monkeypatch, tmp_path):
+    """COLLECTED 도 공개하지 않은 이유를 content.publish_hold 에 남기고, 공개되면 지운다(다른 content 키는 그대로)"""
+    np_row = raw("np", "포스터 없는 공연", status="COLLECTED", approved=False, url="https://a.example/np")
+    ok_row = raw("ok", "포스터 있는 공연", status="COLLECTED", approved=False, url="https://a.example/ok",
+                 publish_hold={"reason": "no_poster", "detail": "예전 회차", "at": "2026-11-28T00:00:00+00:00"})
+    db, summary, _ = run(monkeypatch, tmp_path, [np_row, ok_row], ids=["np", "ok"], no_poster_ids={"np"})
+    h = by_id(db, "np")["content"]["publish_hold"]
+    assert h["reason"] == "no_poster" and h["at"] and by_id(db, "np")["content"]["ai_suggestion"]["venue"] == "문화회관"
+    assert by_id(db, "ok")["status"] == "PUBLISHED" and "publish_hold" not in by_id(db, "ok")["content"]
+    # 같은 이유로 다시 돌면 처음 시각을 지킨다
+    at = h["at"]
+    db2, _, _ = run(monkeypatch, tmp_path, db.tables["raw_posts"], ids=["np"], no_poster_ids={"np"})
+    assert by_id(db2, "np")["content"]["publish_hold"]["at"] == at
+
+
+def test_link_failed_collected_gets_hold(monkeypatch, tmp_path):
+    row = raw("lf", "링크 죽은 기관 공연", status="COLLECTED", approved=False, url="https://a.example/dead")
+    db, _, _ = run(monkeypatch, tmp_path, [row], ids=["lf"], bad_links={"https://a.example/dead"})
+    h = by_id(db, "lf")["content"]["publish_hold"]
+    assert h["reason"] == "link_failed" and "404" in h["detail"] and by_id(db, "lf")["status"] == "COLLECTED"

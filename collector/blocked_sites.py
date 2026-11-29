@@ -101,6 +101,12 @@ def record(db, url: str, blocked: bool, reason: str = "") -> str:
     return note
 
 
+def held_hosts() -> set:
+    """막힌 기록이 남은 host(연속 차단 중이거나 «위험 사이트»로 쉬는 중). 그림·링크도 요청하지 않는다.
+    3회째에 위험 사이트가 되면 횟수가 0으로 돌아가므로(record) risky_since 도 본다 — 2026-11-29 다봄 그림 61장을 회차마다 다시 받으려 했다"""
+    return {h for h, s in _load().items() if int(s.get("fails") or 0) > 0 or s.get("risky_since")}
+
+
 def paused_hosts(db) -> set:
     """쉬게 한 출처(인스타 제외)의 host 들 — 이 host 의 링크는 확인하지 않는다"""
     rows = db.supabase.table("whitelist").select("value,type,paused_reason").not_.is_("paused_reason", "null").execute().data or []
