@@ -9,6 +9,7 @@
 **Input**: 운영자 원문(2026-11-29) «공개판단 메뉴 아래쪽으로 '자동판단' 버튼을 만들어서. '수동으로 claude가 판단할 수 있도록' 해.»
 운영자가 고른 것(2026-11-29, 이 세션의 선택 창):
 - 판단 방식 «A. 요청→이 PC 예약작업» — 버튼은 DB에 판단 요청만 남기고, 이 PC의 Claude 예약작업(30분마다 확인, 요청이 없으면 바로 끝)이 판단한다. API 키를 서버에 두지 않는다.
+- **바뀜(2026-11-29 운영자 «api만 작동하도록해»)**: 판단 방식을 «서버 API»로 바꾼다. 버튼을 누르면 그 화면에서 `/api/admin/auto-judge`(start → judge 글마다 → finish)가 Claude API(ANTHROPIC_API_KEY, Vercel 환경 변수)로 바로 판단한다. PC 예약작업 `pick-art-auto-judge` 는 꺼 둠. 판단 기준은 그대로(`collector/prompts/auto_judge.md`), 저장 검사는 `frontend/src/lib/autoJudge.ts`(= `auto_judge.py`). 웹 검색은 정식 공연만, 글마다 2번까지(부산 공공 누리집·다봄은 검색에서 뺌). 운영자 코멘트 읽음 표시(`review/notes_read.json`)는 서버에서 하지 않는다 — 다른 글의 최근 운영자 코멘트 40개를 기준으로 함께 넘긴다.
 - 버튼 자리 «공개 판단 화면 안» — 제목 아래, 갈래 탭 위.
 - 판단 대상 «공개 후보·사람 판단 + 동의 필요는 제외만».
 
