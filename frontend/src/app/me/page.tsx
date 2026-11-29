@@ -7,6 +7,7 @@ import { PushButton } from "@/components/ui/PushButton";
 import { InstallGuide, useInstallKind } from "@/components/ui/InstallApp";
 import { supabase } from "@/lib/supabase";
 import { logoutAndReload } from "@/lib/logout";
+import { rememberMyRegion } from "@/lib/myRegionCookie";
 import { GN_REGIONS } from "@/lib/regions";
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_URL } from "@/lib/site";
@@ -103,6 +104,7 @@ export default function MePage() {
         const next = { ...p, ...patch };
         setP(next);
         const { error } = await supabase.from("profiles").upsert({ id: user.id, ...next, updated_at: new Date().toISOString() }, { onConflict: "id" });
+        if (!error) rememberMyRegion(next.auto_region !== false && GN_REGIONS.includes(next.region || "") ? next.region : null);   // 홈이 처음부터 이 설정대로 열리게
         setMsg(error ? `저장하지 못했습니다: ${error.message}` : "저장했습니다");
         setTimeout(() => setMsg(""), 2500);
     };

@@ -8,6 +8,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { ChevronDown, LocateFixed, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { rememberMyRegion } from "@/lib/myRegionCookie";
 import { BUSAN_DISTRICTS, GN_REGIONS, guList, regionFromPath, regionList, regionPath, splitList } from "@/lib/regions";
 import { CATEGORIES as FEED_CATEGORIES, normalizeCategory } from "@/lib/categories";
 
@@ -88,13 +89,17 @@ export function FilterBar({ subs = [], total }: { subs?: { name: string; n: numb
         let cancelled = false;
         (async () => {
             const { data: { session } } = await supabase.auth.getSession();
-            if (!session?.user) return;
-            const { data: profile } = await supabase
+            if (!session?.user) { rememberMyRegion(null); return; }
+            const { data: profile, error } = await supabase
                 .from("profiles")
                 .select("region, auto_region")
                 .eq("id", session.user.id)
                 .single();
-            if (cancelled || !profile || profile.auto_region === false || !GN_REGIONS.includes(profile.region)) return;
+            if (cancelled || error) return;
+            const on = !!profile && profile.auto_region !== false && GN_REGIONS.includes(profile.region);
+            // 서버가 다음부터 처음부터 지역 주소로 보내도록 쿠키를 설정과 맞춘다(lib/myRegionCookie.ts)
+            rememberMyRegion(on ? profile.region : null);
+            if (!on) return;
             setMyRegion(profile.region);
             // 홈에서 지역을 고르지 않았을 때만 (지역 주소에 들어온 사람은 그 지역을 그대로 본다)
             if (pathname === "/" && !searchParams.get("region")) {
