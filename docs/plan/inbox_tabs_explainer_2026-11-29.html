@@ -1,0 +1,250 @@
+<title>피카 대기함 다섯 칸</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 배치: 위에서 아래로 흐르는 한 줄기(수집 → 나누기 → 운영자 → 정기 실행 → 결과) + 칸별 설명 + 인스타 갈래 */
+:root{
+  --paper:#f6f1e7; --card:#fffdf8; --ink:#1f2a24; --soft:#5d675f; --line:#d9d2c3;
+  --green:#1f4d3a; --green-soft:#e3ece5; --amber:#9a5b12; --amber-soft:#f6ead8;
+  --blue:#2f5579; --blue-soft:#e3eaf2; --grey-soft:#ece8df;
+  --ok-bg:#e6f2e6; --ok-line:#4f8a55;
+  --f-head:"Gowun Batang",serif; --f-body:"Pretendard","Noto Sans KR",system-ui,sans-serif; --f-num:"Space Grotesk","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#161b18; --card:#1e2521; --ink:#e9ece6; --soft:#a5ada6; --line:#34403a;
+  --green:#8cc7a6; --green-soft:#21352b; --amber:#e2a560; --amber-soft:#3a2c1b;
+  --blue:#9cbfe0; --blue-soft:#1f2c39; --grey-soft:#272d29; --ok-bg:#1d3320; --ok-line:#6fb377; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#161b18; --card:#1e2521; --ink:#e9ece6; --soft:#a5ada6; --line:#34403a;
+  --green:#8cc7a6; --green-soft:#21352b; --amber:#e2a560; --amber-soft:#3a2c1b;
+  --blue:#9cbfe0; --blue-soft:#1f2c39; --grey-soft:#272d29; --ok-bg:#1d3320; --ok-line:#6fb377; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.65}
+.wrap{max-width:880px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+h1{font-size:30px;line-height:1.3}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:18px}
+p{margin:0}
+.eyebrow{font-size:12.5px;letter-spacing:.06em;color:var(--soft);font-weight:700}
+.answer{display:grid;gap:10px;margin-top:12px}
+.answer p{max-width:68ch}
+.answer b{color:var(--green)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+/* 흐름 */
+.flow{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}
+.step .when{font-size:12.5px;font-weight:700;color:var(--soft);padding-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;flex:1 1 180px}
+.box small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5}
+.box.t-cand{border-color:var(--green);background:var(--green-soft)}
+.box.t-cons{border-color:var(--amber);background:var(--amber-soft)}
+.box.t-human{border-color:var(--blue);background:var(--blue-soft)}
+.box.t-pend{background:var(--grey-soft)}
+.box.t-drop{background:transparent;border-style:dashed}
+.arrow{grid-column:2;color:var(--soft);font-size:13px;padding-left:4px}
+@media (max-width:560px){.step{grid-template-columns:1fr}.step .when{padding-top:0}.arrow{grid-column:1}}
+
+/* 칸 설명 */
+.tabs{display:grid;gap:14px}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;border-left-width:6px}
+.tab.c1{border-left-color:var(--green)} .tab.c2{border-left-color:var(--blue)} .tab.c3{border-left-color:var(--amber)} .tab.c4{border-left-color:var(--soft)} .tab.c5{border-left-color:var(--ink)}
+.tab header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.count{font-family:var(--f-num);font-size:14px;color:var(--soft)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:14.5px}
+.kv dt{color:var(--soft);font-weight:700}
+.kv dd{margin:0;min-width:0}
+@media (max-width:560px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--paper)}
+
+/* 인스타 */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.split{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:8px;min-width:0}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.note{font-size:13.5px;color:var(--soft)}
+
+/* 예시 */
+.trail{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.trail li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:12px;position:relative}
+.trail li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);margin:7px 0 0 6px}
+.trail li:not(:last-child)::after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+
+.okbox{background:var(--ok-bg);border:2px solid var(--ok-line);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.okbox h2{margin:0;font-size:19px}
+.okbox ol{margin:0;padding-left:20px;display:grid;gap:6px}
+code{font-size:13px;background:var(--grey-soft);padding:1px 5px;border-radius:4px;word-break:break-all}
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">관리자 › 대기함(공개 판단) · 2026-11-29</p>
+  <h1>대기함 다섯 칸은 무엇이고, 어떻게 이어지나</h1>
+  <div class="answer">
+    <p>다섯 칸은 <b>수집한 글이 피카 앱에 공개되기까지 지금 어디서 멈춰 있는지</b>를 나눈 것입니다. 앞의 세 칸(공개 후보 · 사람 판단 · 동의 필요)은 <b>인스타그램 글</b>이 운영자 승인을 기다리는 곳이고, 자동 공개 대기는 <b>웹·블로그·KOPIS 글</b>이 자동 검증에서 멈춘 곳, 최근 결과는 <b>승인한 뒤 정기 실행이 처리한 결과</b>입니다.</p>
+    <p>여기서 말하는 「공개」는 모두 <b>피카 앱(picka.news 행사 목록)</b>에 올라가는 것입니다. 인스타그램·페이스북 게시물은 대기함이 다루지 않고, 기준도 따로 있습니다(아래 「인스타그램은 따로」).</p>
+  </div>
+</header>
+
+<section>
+  <h2>한눈에 보는 흐름</h2>
+  <div class="flow">
+    <div class="step"><span class="when">수집</span>
+      <div class="row">
+        <div class="box">인스타그램 글<small>기관·작가·단체 계정, 제보</small></div>
+        <div class="box">웹·블로그·KOPIS<small>극장·미술관 누리집, 공연 DB</small></div>
+      </div>
+    </div>
+    <p class="arrow">↓ 정기 실행(매일 08:20 · 15:00)이 위에서부터 처음 맞는 규칙 하나로 나눔</p>
+    <div class="step"><span class="when">먼저 거름</span>
+      <div class="row">
+        <div class="box t-drop">이미 끝난 행사 → 만료<small>대기함에 안 들어감</small></div>
+        <div class="box t-drop">이미 공개된 행사와 같음 → 중복<small>대기함에 안 들어감</small></div>
+      </div>
+    </div>
+    <p class="arrow">↓ 남은 글을 출처별로 나눔</p>
+    <div class="step"><span class="when">인스타 글</span>
+      <div class="row">
+        <div class="box t-cons"><b>동의 필요</b><small>작가·단체 계정 글. 소개 허락이 먼저</small></div>
+        <div class="box t-cand"><b>공개 후보</b><small>기관 계정 + 날짜 + 장소, 또는 상시 동의 계정의 날짜 있는 글</small></div>
+        <div class="box t-human"><b>사람 판단</b><small>제보·날짜 없음·그림만 있음·장소 없음·계정 성격 모름</small></div>
+      </div>
+    </div>
+    <div class="step"><span class="when">웹·KOPIS 글</span>
+      <div class="row">
+        <div class="box">검증 통과 → <b>바로 공개</b><small>날짜(오늘~60일 안)·원문 링크·중복 확인</small></div>
+        <div class="box t-pend"><b>자동 공개 대기</b><small>날짜 없음 · 60일 뒤 행사 · 검증에서 멈춤</small></div>
+      </div>
+    </div>
+    <p class="arrow">↓ 운영자가 대기함에서 판단(이 화면은 바로 공개하지 않음)</p>
+    <div class="step"><span class="when">운영자</span>
+      <div class="row">
+        <div class="box">«공개 승인»<small>사람 판단 글은 날짜를 넣고 승인할 수 있음</small></div>
+        <div class="box">«동의 필요로 옮기기»<small>사람 판단 → 동의 필요</small></div>
+        <div class="box">날짜 채우기<small>자동 공개 대기의 날짜 없음</small></div>
+        <div class="box t-drop">«반영 안 함»<small>→ 반영 안 한 것(되돌리기 가능)</small></div>
+      </div>
+    </div>
+    <p class="arrow">↓ 다음 정기 실행이 날짜·원문 링크·중복을 다시 확인</p>
+    <div class="step"><span class="when">결과</span>
+      <div class="row">
+        <div class="box"><b>최근 결과</b><small>공개됨 · 검증에 걸림 · 다음 정기 실행 대기 · 이미 공개된 행사와 같음 · 기간이 지나 만료 · 반영 안 함</small></div>
+      </div>
+    </div>
+    <p class="arrow">↓ 공개됨</p>
+    <div class="step"><span class="when">피카 앱</span>
+      <div class="row"><div class="box t-cand">picka.news 행사 목록에 노출</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>칸마다</h2>
+  <div class="tabs">
+
+    <article class="tab c1">
+      <header><h3>공개 후보</h3><span class="count">11/29 낮 <span class="num">12</span>건 (+ 승인해 정기 실행을 기다리는 <span class="num">1</span>건)</span></header>
+      <dl class="kv">
+        <dt>무엇이</dt><dd>공립 극장·미술관 같은 <b>기관 계정</b>이 날짜와 장소를 적어 올린 글, 그리고 <b>상시 동의</b>(앱 협약)한 계정의 날짜 있는 글</dd>
+        <dt>운영자가</dt><dd>원문을 열어 보고 골라서 «공개 승인»</dd>
+        <dt>그다음</dt><dd>목록에서 빠지고 «최근 결과»로 감 → 다음 정기 실행이 확인한 뒤 공개</dd>
+      </dl>
+    </article>
+
+    <article class="tab c2">
+      <header><h3>사람 판단</h3><span class="count">11/29 낮 <span class="num">20</span>건</span></header>
+      <dl class="kv">
+        <dt>무엇이</dt><dd>규칙으로 정하지 못한 인스타 글</dd>
+        <dt>까닭</dt><dd><div class="pills"><span class="pill">제보 글</span><span class="pill">날짜 없음</span><span class="pill">그림만 있음</span><span class="pill">장소 없음</span><span class="pill">계정 성격 모름</span></div></dd>
+        <dt>운영자가</dt><dd>셋 중 하나: 공개할 만하면 «공개 승인»(날짜가 없으면 시작일·끝나는 날을 넣고) / 작가·단체 글이라 허락이 필요하면 «동의 필요로 옮기기» / 아니면 «반영 안 함»</dd>
+        <dt>그다음</dt><dd>승인한 글은 «최근 결과»로. 옮긴 갈래는 정기 실행이 다시 바꾸지 않음</dd>
+      </dl>
+    </article>
+
+    <article class="tab c3">
+      <header><h3>동의 필요</h3><span class="count">11/29 낮 <span class="num">95</span>건</span></header>
+      <dl class="kv">
+        <dt>무엇이</dt><dd><b>작가·단체 계정</b>의 글. 소개해도 된다는 허락 없이는 올리지 않음</dd>
+        <dt>운영자가</dt><dd>허락(DM)을 받으면 그 글을 «공개 승인». 앞으로의 소식까지 허락받으면(앱 협약) 그 계정을 «상시 동의»로</dd>
+        <dt>그다음</dt><dd>승인한 글은 «최근 결과»로. 상시 동의 계정은 다음부터 날짜 있는 글이 «공개 후보»로 들어옴</dd>
+      </dl>
+    </article>
+
+    <article class="tab c4">
+      <header><h3>자동 공개 대기</h3><span class="count">11/29 낮 <span class="num">142</span>건</span></header>
+      <dl class="kv">
+        <dt>무엇이</dt><dd>웹·블로그·KOPIS 글 중 <b>자동 공개에서 빠진 것</b>. 인스타 글은 여기 오지 않음</dd>
+        <dt>까닭</dt><dd><div class="pills"><span class="pill">날짜 없음</span><span class="pill">60일 뒤 행사</span><span class="pill">검증에서 멈춤(원문 링크 안 열림 등)</span></div></dd>
+        <dt>운영자가</dt><dd>날짜 없음: 원문에서 날짜를 확인해 적음 / 60일 뒤 행사: 할 일 없음(때가 되면 자동 공개) / 검증에서 멈춤: 원문이 열리는지 확인</dd>
+        <dt>그다음</dt><dd>다음 정기 실행이 다시 검증해 통과하면 공개. 승인 단계가 없음</dd>
+      </dl>
+    </article>
+
+    <article class="tab c5">
+      <header><h3>최근 결과</h3><span class="count">승인한 글의 결과</span></header>
+      <dl class="kv">
+        <dt>무엇이</dt><dd>위 세 인스타 칸에서 «공개 승인»한 글. 승인하면 원래 칸에서 빠지고 여기로 옴</dd>
+        <dt>상태</dt><dd><div class="pills"><span class="pill">다음 정기 실행 대기</span><span class="pill">공개됨</span><span class="pill">검증에 걸림</span><span class="pill">이미 공개된 행사와 같음</span><span class="pill">기간이 지나 만료</span><span class="pill">반영 안 함</span></div></dd>
+        <dt>운영자가</dt><dd>«검증에 걸림»만 봄. 승인은 남아 있어 다음 실행이 다시 확인하므로, 날짜·원문 링크를 고쳐 둠</dd>
+      </dl>
+    </article>
+
+  </div>
+  <p class="note" style="margin-top:12px">여섯째 칸 «반영 안 한 것»(11/29 낮 <span class="num">1,020</span>건)은 거절 목록입니다. 되돌리면 인스타 글은 원래 칸으로, 그 밖의 글은 자동 공개 대기로 돌아가 다음 정기 실행이 다시 봅니다.</p>
+</section>
+
+<section>
+  <h2>인스타그램은 따로</h2>
+  <div class="split">
+    <div class="panel">
+      <h3>대기함 기준 = 피카 앱</h3>
+      <ul>
+        <li>공개 승인 → 정기 실행 검증 → picka.news 행사 목록</li>
+        <li>기관 글은 허락 없이 공개 후보가 됨</li>
+        <li>작가·단체 글만 허락이 필요함</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>인스타·페이스북 게시 기준</h3>
+      <ul>
+        <li><b>허락받은 것만</b> 게시물을 만들어 올림(11/28 운영자)</li>
+        <li>공공 극장 공연·공립 미술관/박물관 전시는 바로 올리지 않고 <b>업로드 제안 리포트</b>로 올려 운영자가 고른 것만 만듦</li>
+        <li>단체가 DM으로 문구·포스터를 보냈으면 그대로 씀</li>
+        <li>페이스북은 인스타와 같은 내용, Threads는 자동 공유</li>
+      </ul>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>두 줄기가 만나는 곳: DM 허락 한 번</h3>
+    <p>작가·단체에 보내는 허락 DM은 앱 소개와 인스타 게시를 한 번에 묻습니다. 그래서 «예»를 받으면 두 가지가 함께 일어납니다.</p>
+    <ul>
+      <li>대기함 «동의 필요»의 그 글 → «공개 승인» → 피카 앱 공개</li>
+      <li>인스타 제작 차례에 들어감 → 게시물 이미지 7장·캡션 만들기 → 인스타·페이스북 게시</li>
+    </ul>
+    <p class="note">두 번째 줄의 «인스타 제작 차례»는 지금 앱 화면에 없습니다. 이 PC의 DM 기록(<code>collector/tools/insta_state.py approved</code>: 허락 «예»이고 아직 안 올린 것)에만 있고, 관리자 «현황 › 인스타그램»은 이미 올린 게시물과 활동만 읽습니다. 11/29 기준 남은 것은 1건, 김지원 제11회 개인전(작가가 포스터 시안을 보내면 게시)입니다. 업로드 제안 리포트도 아티팩트로만 나가고 앱에는 없습니다.</p>
+  </div>
+</section>
+
+<section>
+  <h2>예: BIAF 부산국제아트페어(11/29)</h2>
+  <ol class="trail">
+    <li><span>Kart 부산국제교류전 인스타 글을 수집 → 단체 계정이라 <b>동의 필요</b>에 들어감</span></li>
+    <li><span>허락 DM에 «홍보해주시면 감사드리겠습니다»(11/29 12:56) → 허락 받음</span></li>
+    <li><span>대기함에서 «공개 승인» → 칸에서 빠지고 <b>최근 결과</b> «다음 정기 실행 대기»</span></li>
+    <li><span>공개 검증 통과 → 최근 결과 <b>공개됨</b>, 피카 앱 행사 목록에 노출</span></li>
+    <li><span>같은 허락으로 게시물 이미지 7장을 만들어 인스타·페이스북에 게시</span></li>
+  </ol>
+</section>
+
+<section class="okbox">
+  <h2>골라 주실 것</h2>
+  <ol>
+    <li><b>인스타 제작 대기목록을 앱에 둘지.</b> 둔다면 들어갈 것: 허락 «예»를 받고 아직 안 올린 것(무엇이 모자라 멈췄는지, 예: 포스터 대기), 업로드 제안 리포트에서 운영자가 고른 공공 행사, 올린 뒤 게시물 주소. 자리는 대기함의 새 칸이나 «현황 › 인스타그램»의 새 탭 가운데 하나입니다. 앱 화면 작업이라 배포는 «피카 앱 개선» 세션이 맡습니다.</li>
+  </ol>
+</section>
+
+</div>
