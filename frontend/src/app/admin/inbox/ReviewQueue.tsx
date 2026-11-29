@@ -66,7 +66,13 @@ const BUCKET_NOTE: Record<ReviewBucket, string> = {
     human: "제보 계정·날짜 없음·장소 없음 글입니다. 원본을 보고 공개할 만하면 바로 «공개 승인»을 누르세요. 날짜가 없는 글은 시작일·끝나는 날을 넣어야 승인됩니다. 작가·단체 글이라 허락이 필요하면 «동의 필요로 옮기기»를 누르세요.",
 };
 
+// 피카가 다루지 않는 글(collector/tools/triage_review.py 규칙 2-1, 운영자 코멘트 11/29) — 상태 REJECTED 로 간다
+export const NOT_COVERED: Record<string, string> = {
+    roundup: "행사 모음", recruit: "모집·공모", promo: "홍보·기념 이벤트", library_book: "도서관 책·독서 이벤트",
+};
+
 const REASON_LABEL: Record<string, string> = {
+    ...Object.fromEntries(Object.entries(NOT_COVERED).map(([k, v]) => [k, `다루지 않음: ${v}`])),
     official_complete: "기관 계정 · 날짜·장소 있음",
     small_needs_consent: "작가·단체 계정 — 게시 동의 필요",
     standing_consent: "작가·단체 계정 — 상시 동의(앞으로의 정보 게시)",

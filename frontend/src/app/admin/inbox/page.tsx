@@ -14,7 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { waited } from "@/components/admin/RoutineCard";
-import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
+import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost, NOT_COVERED } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
 import { CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
@@ -259,7 +259,9 @@ function AdminInbox() {
                                     <div className="mt-3 grid gap-4">
                                         {rejected.map(p => (
                                             <JudgeCard key={p.id} post={p} onOpen={() => open(p)}
-                                                reason={p.content?.rejected_reason ? { text: `반영 안 함 — ${String(p.content.rejected_reason)}` } : undefined}
+                                                reason={NOT_COVERED[String(p.content?.review_reason || "")]
+                                                    ? { text: `다루지 않음: ${NOT_COVERED[String(p.content?.review_reason)]} — 정기 실행이 자동으로 뺌${p.content?.review_note ? ` (${String(p.content.review_note)})` : ""}`, label: "뺀 이유" }
+                                                    : p.content?.rejected_reason ? { text: `반영 안 함 — ${String(p.content.rejected_reason)}` } : undefined}
                                                 actions={<Button variant="default" size="xs" radius="xl" onClick={() => restore(p)} leftSection={<Undo2 size={14} />}>되돌리기</Button>}
                                             />
                                         ))}
