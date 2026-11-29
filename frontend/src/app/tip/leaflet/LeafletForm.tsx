@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Check, ImagePlus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { loginHref } from "@/lib/reports";
 import {
@@ -94,80 +95,106 @@ export function LeafletForm() {
     };
 
     if (userId === undefined) return null;
+    // 모양은 /tip 제보 양식·/partners 양식과 같게 (운영자 2026-11-29 «접수 페이지 디자인을 약간 수정해야 겠어, 버튼도 입력칸도»):
+    //   흰 카드(모서리 14px·옅은 그림자), 입력칸 흰 바탕·1px 선·모서리 10px·높이 44px·글자 16px(아이폰이 화면을 확대하지 않게),
+    //   먹색 테두리 없음. 주 버튼은 짙은 초록 꽉 찬 알약(폭 100%·높이 52px), 보조 버튼은 흰 알약 + 1.5px 선
+    const card = "rounded-[14px] bg-card p-5 text-[15px] shadow-[0_1px_4px_rgba(30,26,21,.08)]";
+    const primary = "flex h-[52px] w-full items-center justify-center rounded-full bg-accent px-6 text-[17px] font-bold text-on-accent no-underline disabled:opacity-50";
+    const secondary = "flex h-12 items-center justify-center rounded-full bg-card px-5 text-[15px] font-semibold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4]";
     if (userId === null) {
         return (
-            <div className="pica-box p-5 text-[15px]">
-                <p className="text-ink">리플렛은 로그인한 뒤 올릴 수 있어요. 누가 보냈는지 알아야 확인할 때 다시 여쭐 수 있습니다.</p>
-                <Link href={loginHref("/tip/leaflet")} className="mt-4 inline-flex h-12 items-center rounded-full border-[1.5px] border-ink bg-accent px-6 font-bold text-on-accent">로그인하고 올리기</Link>
+            <div className={card}>
+                <p className="leading-relaxed text-ink">리플렛은 로그인한 뒤 올릴 수 있어요. 누가 보냈는지 알아야 확인할 때 다시 여쭐 수 있습니다. 로그인하면 이 화면으로 돌아와요.</p>
+                <Link href={loginHref("/tip/leaflet")} className={`${primary} mt-4`}>로그인하고 올리기</Link>
             </div>
         );
     }
 
-    const field = "w-full border-[1.5px] border-line bg-paper px-3 py-2.5 text-[15px] text-ink";
+    const field = "w-full rounded-[10px] border border-line bg-card px-3 py-2.5 text-[16px] text-ink";
+    const line = `${field} h-11`;   // 한 줄 입력칸
+    const label = "mb-1 block text-[15px] font-bold text-ink";
+    const hint = "mt-1 text-[13px] leading-relaxed text-ink-soft";
+    const kindHint = IMAGE_KINDS.find(k => k.value === form.image_kind)?.hint;
     return (
         <div className="flex flex-col gap-10">
             {state === "sent" ? (
-                <div className="pica-box p-5 text-[15px]">
-                    <p className="font-bold text-ink">고맙습니다. 리플렛을 받았어요.</p>
-                    <p className="mt-2 text-ink-soft">글자를 읽어 행사 칸을 채운 뒤 운영자가 확인하고 올립니다. 진행 상황은 아래 «내가 보낸 리플렛»에서 볼 수 있어요.</p>
-                    <button type="button" onClick={() => setState("idle")} className="mt-4 rounded-full border-[1.5px] border-ink px-5 py-2 font-bold">하나 더 올리기</button>
+                <div className={card} role="status">
+                    <p className="pica-display text-[22px] text-ink">고맙습니다. 리플렛을 받았어요.</p>
+                    <p className="mt-2 leading-relaxed text-ink-soft">글자를 읽어 행사 칸을 채운 뒤 운영자가 확인하고 올립니다. 진행 상황은 아래 «내가 보낸 리플렛»에서 볼 수 있어요.</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => setState("idle")} className={secondary}>하나 더 올리기</button>
+                    </div>
                 </div>
             ) : (
-                <form onSubmit={send} className="flex flex-col gap-5" noValidate>
-                    <fieldset className="flex flex-col gap-2">
-                        <legend className="mb-1 text-[15px] font-bold text-ink">이미지 종류</legend>
-                        {IMAGE_KINDS.map(k => (
-                            <label key={k.value} className="flex cursor-pointer items-start gap-2.5 border-[1.5px] border-line bg-paper p-3">
-                                <input type="radio" name="image_kind" value={k.value} checked={form.image_kind === k.value}
-                                    onChange={() => setForm(f => ({ ...f, image_kind: k.value }))} className="mt-1" />
-                                <span><span className="font-bold text-ink">{k.label}</span><br /><span className="text-[13px] text-ink-soft">{k.hint}</span></span>
-                            </label>
-                        ))}
+                <form onSubmit={send} className="flex flex-col gap-3" noValidate>
+                    <fieldset>
+                        <legend className={label}>이미지 종류</legend>
+                        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="이미지 종류">
+                            {IMAGE_KINDS.map(k => {
+                                const on = form.image_kind === k.value;
+                                return (
+                                    <button key={k.value} type="button" role="radio" aria-checked={on} onClick={() => setForm(f => ({ ...f, image_kind: k.value }))}
+                                        className={`h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold ${on ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#CFC5B4]"}`}>
+                                        {k.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <p className={hint}>{kindHint || "어떤 이미지인지 골라 주세요. 파일은 포스터로도 쓰고, 찍은 사진은 글자만 읽습니다."}</p>
                     </fieldset>
 
-                    <label className="flex flex-col gap-1.5">
-                        <span className="text-[15px] font-bold text-ink">리플렛·포스터 이미지</span>
-                        <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={pick} className="text-[14px]" />
-                        {preview && <img src={preview} alt="올릴 이미지 미리보기" className="mt-2 max-h-72 w-auto self-start border-[1.5px] border-line" />}
-                    </label>
+                    <div>
+                        <span className={label}>리플렛·포스터 이미지</span>
+                        {/* 기본 파일 버튼은 숨기고 알약으로 연다. sr-only 라 아이폰 사진 고르기는 그대로 동작한다(/tip 과 같은 방식) */}
+                        <input id="leaflet-photo" type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={pick} className="peer sr-only" />
+                        <label htmlFor="leaflet-photo" className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-card px-4 text-[15px] font-semibold text-ink shadow-[inset_0_0_0_1.5px_#CFC5B4] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--pk-accent)]">
+                            <ImagePlus size={18} aria-hidden />{file ? "다른 사진으로 바꾸기" : "포스터·리플렛 사진 고르기"}
+                        </label>
+                        {preview && <img src={preview} alt="올릴 이미지 미리보기" className="mt-2 max-h-72 w-auto rounded-[8px] border border-line" />}
+                    </div>
 
-                    <label className="flex flex-col gap-1.5">
-                        <span className="text-[15px] font-bold text-ink">단체 이름</span>
-                        <input value={form.group_name} onChange={set("group_name")} maxLength={80} className={field} placeholder="예) 극단 ○○, ○○ 갤러리" />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                        <span className="text-[15px] font-bold text-ink">공식 안내 주소 <span className="font-normal text-ink-soft">(있으면)</span></span>
-                        <input value={form.official_url} onChange={set("official_url")} inputMode="url" className={field} placeholder="단체 누리집·인스타그램 게시물·예매 페이지 주소" />
-                        <span className="text-[13px] text-ink-soft">적어 주시면 행사 화면의 «원본 안내»가 이 주소로 이어집니다. 없으면 «단체 제공»으로 표시합니다.</span>
-                    </label>
+                    <div>
+                        <label htmlFor="leaflet-group" className={label}>단체 이름</label>
+                        <input id="leaflet-group" value={form.group_name} onChange={set("group_name")} maxLength={80} className={line} placeholder="예) 극단 ○○, ○○ 갤러리" />
+                    </div>
+                    <div>
+                        <label htmlFor="leaflet-url" className={label}>공식 안내 주소 <span className="font-normal text-ink-soft">(있으면)</span></label>
+                        <input id="leaflet-url" value={form.official_url} onChange={set("official_url")} inputMode="url" autoCapitalize="none" autoCorrect="off" className={line} placeholder="누리집·인스타그램 게시물·예매 페이지 주소" />
+                        <p className={hint}>적어 주시면 행사 화면의 «원본 안내»가 이 주소로 이어집니다. 없으면 «단체 제공»으로 표시합니다.</p>
+                    </div>
 
-                    <details className="border-[1.5px] border-dashed border-line px-3 py-2">
-                        <summary className="cursor-pointer text-[14px] font-semibold text-ink">아는 내용 먼저 적기 (선택 — 비우면 이미지에서 읽습니다)</summary>
-                        <div className="mt-3 flex flex-col gap-3">
-                            <input value={form.title} onChange={set("title")} maxLength={200} className={field} placeholder="행사 이름" />
-                            <input value={form.date_text} onChange={set("date_text")} maxLength={200} className={field} placeholder="날짜·시간 (예: 2026.12.5(토) 19:30)" />
-                            <input value={form.venue} onChange={set("venue")} maxLength={200} className={field} placeholder="장소" />
-                            <textarea value={form.note} onChange={set("note")} maxLength={1000} rows={3} className={field} placeholder="더 알려 줄 것 (예매 방법, 바뀐 내용 등)" />
+                    <details className="rounded-[12px] border border-line bg-card px-3.5 py-2.5">
+                        <summary className="cursor-pointer text-[15px] font-bold text-ink">아는 내용 먼저 적기 <span className="font-normal text-ink-soft">(선택 — 비우면 이미지에서 읽습니다)</span></summary>
+                        <div className="mt-2.5 flex flex-col gap-2.5">
+                            <input value={form.title} onChange={set("title")} maxLength={200} className={line} placeholder="행사 이름" aria-label="행사 이름" />
+                            <input value={form.date_text} onChange={set("date_text")} maxLength={200} className={line} placeholder="날짜·시간 (예: 2026.12.5(토) 19:30)" aria-label="날짜·시간" />
+                            <input value={form.venue} onChange={set("venue")} maxLength={200} className={line} placeholder="장소" aria-label="장소" />
+                            <textarea value={form.note} onChange={set("note")} maxLength={1000} rows={2} className={field} placeholder="더 알려 줄 것 (예매 방법, 바뀐 내용 등)" aria-label="더 알려 줄 것" />
                         </div>
                     </details>
 
-                    <fieldset className="flex flex-col gap-2 border-[1.5px] border-ink p-3">
-                        <legend className="px-1 text-[15px] font-bold text-ink">권리 확인</legend>
-                        <label className="flex cursor-pointer items-start gap-2.5 text-[15px] font-semibold leading-relaxed text-ink">
-                            <input type="checkbox" checked={form.rights[0]} className="mt-1 h-5 w-5 flex-none"
+                    {/* 권리 확인: /partners 동의 상자처럼 흰 카드 + 맨 위 «모두 동의해요» 하나 + 항목 한 줄씩. 저장 값(rights_version)은 그대로 */}
+                    <fieldset className={`${card} !p-4`}>
+                        <legend className="sr-only">권리 확인</legend>
+                        <label className="flex cursor-pointer items-start gap-2.5 text-[15.5px] font-bold leading-relaxed text-ink">
+                            <input type="checkbox" checked={form.rights[0]} className="mt-1 h-5 w-5 flex-none accent-[var(--pk-accent)]"
                                 onChange={e => { const v = e.currentTarget.checked; setForm(f => ({ ...f, rights: [v] })); }} />
-                            <span>{RIGHTS_ONE}</span>
+                            <span>모두 동의해요 <span className="block text-[13.5px] font-semibold text-ink-soft">{RIGHTS_ONE}</span></span>
                         </label>
-                        <ul className="list-disc space-y-1 pl-9 text-[13px] leading-relaxed text-ink-soft">
-                            {RIGHTS_CHECKS.map(text => <li key={text}>{text}</li>)}
+                        <ul className="mt-2.5 flex list-none flex-col gap-1.5 border-t border-line p-0 pt-2.5 text-[13.5px] leading-relaxed text-ink">
+                            {RIGHTS_CHECKS.map(text => (
+                                <li key={text} className="flex items-start gap-2"><Check size={15} className="mt-[3px] flex-none text-accent" aria-hidden /><span>{text}</span></li>
+                            ))}
                         </ul>
-                        <p className="text-[13px] text-ink-soft">{PRIVACY_NOTE} 이미지는 1년 동안 보관한 뒤 지웁니다.</p>
+                        <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">{PRIVACY_NOTE} 이미지는 1년 동안 보관한 뒤 지웁니다.</p>
                     </fieldset>
 
                     {errors.length > 0 && (
-                        <ul className="text-[14px] font-semibold text-accent" role="alert">{errors.map(e => <li key={e}>{e}</li>)}</ul>
+                        <ul className="list-disc rounded-[10px] bg-[var(--pk-accent-soft)] py-3 pl-8 pr-4 text-[14.5px] font-semibold leading-relaxed text-ink" role="alert">
+                            {errors.map(e => <li key={e}>{e}</li>)}
+                        </ul>
                     )}
-                    <button type="submit" disabled={state === "sending"} className="inline-flex h-12 items-center justify-center self-start rounded-full border-[1.5px] border-ink bg-accent px-6 font-bold text-on-accent disabled:opacity-50">
+                    <button type="submit" disabled={state === "sending"} className={primary}>
                         {state === "sending" ? "올리는 중…" : "리플렛 올리기"}
                     </button>
                 </form>
