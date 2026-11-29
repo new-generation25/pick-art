@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { rememberMyRegion } from "@/lib/myRegionCookie";
 import { GN_REGIONS } from "@/lib/regions";
 import { CATEGORIES } from "@/lib/categories";
 import { LegalLinks } from "@/components/ui/LegalLinks";
@@ -58,6 +59,7 @@ export default function WelcomePage() {
             setSaving(false);
             return;
         }
+        rememberMyRegion(autoRegion && GN_REGIONS.includes(region) ? region : null);   // 홈이 처음부터 이 설정대로 열리게
         // 로그인 전에 하던 곳(?next=, 같은 사이트 경로만)으로 돌아간다 — 협약 신청 양식(/partners#join) 등
         const next = new URLSearchParams(window.location.search).get("next");
         router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");

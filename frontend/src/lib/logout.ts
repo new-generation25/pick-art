@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { rememberMyRegion } from "@/lib/myRegionCookie";
 
 let leaving = false;
 /** 로그아웃 버튼을 눌러 홈으로 가는 중인가 (관리자 화면이 같은 신호를 듣고 로그인 화면으로 보내지 않게) */
@@ -20,5 +21,6 @@ export async function logoutAndReload(): Promise<void> {
             Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k)).forEach(k => localStorage.removeItem(k));
         } catch { /* 저장소를 못 쓰면 지울 것도 없다 */ }
     }
+    rememberMyRegion(null);   // 로그아웃하면 홈은 다시 전체로 열린다
     window.location.assign("/");
 }
