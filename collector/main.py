@@ -266,6 +266,10 @@ async def run_crawlers(specific_target=None):
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
 
+            # 출처의 지역·구·군 칸(whitelist.region·district)을 채운다: 관리자 «출처» 통계가 읽는다(운영자 2026-11-29)
+            region = await run_tool("fill_source_region.py", timeout_min=5)
+            backup_line += f"\n• 출처 지역: {region['summary']}"
+
             # 등록단체 DB 페이지(docs/plan/sources_db.html)를 지금 출처 목록으로 다시 만든다(운영자 2026-11-29). 실패해도 루틴은 계속한다
             srcpage = await run_tool("build_sources_page.py", timeout_min=5)
             backup_line += f"\n• 등록단체 DB 페이지: {srcpage['summary']}"
