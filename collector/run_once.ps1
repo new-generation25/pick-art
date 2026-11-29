@@ -1,4 +1,4 @@
-# 정기 수집 1회 실행 (Windows 작업 스케줄러 "pick-art 정기 수집"이 매일 08:20·15:00에 부른다)
+# 정기 수집 1회 실행 (Windows 작업 스케줄러 "pick-art 정기 수집"이 매일 10:00·16:00에 부른다(2026-11-29 운영자 «10시 16시», 전에는 08:20·15:00))
 # 로그: collector\logs\scheduled_YYYYMMDD_HHmm.log
 $ErrorActionPreference = "Continue"
 Set-Location -Path $PSScriptRoot

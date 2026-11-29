@@ -67,15 +67,19 @@ def _kst_now():
 
 
 def instagram_due(now=None, mark_path=INSTAGRAM_MARK):
-    """오전 회차면 늘 돈다. 오후 회차는 그날(KST) 인스타 수집이 아직 성공하지 않았을 때만 돈다."""
+    """인스타 계정 읽기(최대 80분)는 오후(16시) 회차에서 한다. 오전(10시) 회차는 바로 뒤에 인스타 오전 회차가
+    @picka.news 로 인스타를 열므로 같은 회선에서 겹치지 않게 건너뛴다(2026-11-29 운영자 «10시 16시»).
+    오후: 그날(KST) 아직 성공하지 않았으면 돈다. 오전: 어제도 오늘도 성공 기록이 없을 때만(오후를 놓친 날의 보충) 돈다."""
     now = now or _kst_now()
-    if now.hour < 12:
-        return True
     try:
         with open(mark_path, encoding="utf-8") as f:
-            return f.read().strip() != now.date().isoformat()
+            last = f.read().strip()
     except OSError:
-        return True
+        last = ""
+    today = now.date().isoformat()
+    if now.hour < 12:
+        return last not in (today, (now.date() - timedelta(days=1)).isoformat())
+    return last != today
 
 
 def mark_instagram_done(now=None, mark_path=INSTAGRAM_MARK):
