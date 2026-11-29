@@ -30,6 +30,16 @@ export default function AdminOrgsPage() {
     const [form, setForm] = useState({ kind: "단체", insta_handle: "", partner_since: "", note: "" });
     const [savedNote, setSavedNote] = useState("");
     const [formMsg, setFormMsg] = useState("");
+    // 피카가 읽는 인스타 계정(출처) — 단체 줄에 «출처 있음»을 붙인다
+    const [sourceHandles, setSourceHandles] = useState<Set<string>>(new Set());
+    useEffect(() => {
+        let off = false;
+        (async () => {
+            const { data } = await supabase.from("whitelist").select("value").eq("type", "instagram").limit(3000);
+            if (!off) setSourceHandles(new Set((data || []).map(r => String(r.value).replace(/\/+$/, "").split("/").pop()!.replace(/^@/, "").toLowerCase())));
+        })();
+        return () => { off = true; };
+    }, []);
 
     const fetchRows = useCallback(async (from: number) => {
         let qy = supabase.from("orgs").select(COLS, { count: "exact" });
@@ -95,6 +105,7 @@ export default function AdminOrgsPage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">단체</h1>
             <p className="mt-0.5 text-[13px] text-ink-soft">행사의 주최·주관으로 이어진 기관·단체·계정입니다. 새 단체는 정기 실행이 행사와 함께 만들고, 협약 신청을 확인할 때도 만들어집니다.</p>
+            <p className="mt-1 text-[13px] text-ink-soft"><b className="text-ink">출처</b> = 피카가 읽는 계정·누리집 · <b className="text-ink">단체</b> = 행사 주최로 이름이 오른 곳. «출처 있음»은 그 단체의 인스타 계정을 피카가 읽고 있다는 뜻입니다. 출처 숫자·그래프는 <Link href="/admin/sources#stats" className="font-semibold text-accent">출처 › 통계</Link>에 있습니다.</p>
 
             <form className="mt-3 flex flex-wrap items-center gap-1.5" onSubmit={e => { e.preventDefault(); setLoading(true); setQ(typed); }}>
                 <label className="flex h-9 min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-full bg-card px-3 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
@@ -125,6 +136,7 @@ export default function AdminOrgsPage() {
                                 {o.kind}{o.small ? " · 소규모" : ""}{o.insta_handle ? ` · @${o.insta_handle}` : ""}
                             </span>
                         </span>
+                        {o.insta_handle && sourceHandles.has(o.insta_handle.toLowerCase()) && <span className="shrink-0 rounded-md border border-[color-mix(in_srgb,var(--pk-accent)_45%,transparent)] px-2 py-0.5 text-[12px] font-bold text-accent" title="이 단체의 인스타 계정을 피카가 출처로 읽고 있습니다">출처 있음</span>}
                         {o.partner_since && <span className="shrink-0 rounded-md bg-[var(--pk-accent-soft)] px-2 py-0.5 text-[12px] font-bold text-accent">협약 {o.partner_since}부터</span>}
                         <span className="flex shrink-0 items-center gap-1.5">
                             <Link href={`/orgs/${o.id}`} target="_blank" className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-accent no-underline">보기 <ExternalLink size={12} aria-hidden /></Link>

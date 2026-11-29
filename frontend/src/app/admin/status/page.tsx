@@ -500,7 +500,10 @@ export default function AdminDashboard() {
                 <Box id="collect"><RoutineSteps /></Box>
 
                 <Paper withBorder radius="md" p="md" id="collector-runs">
-                    <Text fw={700}>출처별 최근 실행</Text>
+                    <Group justify="space-between" wrap="wrap" gap={4}>
+                        <Text fw={700}>출처별 최근 실행</Text>
+                        <Anchor component={Link} href="/admin/sources#stats" size="sm" fw={700}>출처 통계(등록 수·지역·분야) →</Anchor>
+                    </Group>
                     <Text size="xs" c="dimmed" mb="sm">
                         {latestRuns.length
                             ? `${fmtTime(latestRuns[0].run_at)} 정기 실행 · 수집기가 올린 기록 · 막대는 출처별 최근 10회 발견 수(왼쪽이 오래된 것, 빨간 바닥선은 0건)`
