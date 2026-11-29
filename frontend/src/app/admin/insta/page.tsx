@@ -6,12 +6,17 @@
 //   insta_daily   날짜별 게시·팔로우·댓글·허락 댓글·받은 반응·새 허락
 //   insta_metrics 운영 지표(kind=summary)와 날짜별 줄(kind=day: 소규모·공공 게시 수)
 //   insta_runs    회차 기록(예약 작업이 걸린 시간·상태)
+//   insta_activity 활동 한 줄씩(최근 30일) — 탭 «그날 활동»(2026-11-29 운영자 «활동리포트도 피카앱으로»)
 // 이 화면은 읽기만 한다. 원본은 이 PC의 docs/insta/report/*.json.
+// 탭: «그날 활동»(처음 열면 이것) · «추이·지표»(#trend, 맨 위에 최근 7일 vs 그 전 7일)
 
 import { useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { TrendChart, type TrendPoint } from "@/components/admin/TrendCharts";
+import { todayKST } from "@/lib/utils";
+import { weekCompare, type Activity, type RunRow } from "@/lib/instaActivity";
+import InstaDayView from "./InstaDayView";
 
 const INSTA_ARTIFACT = "https://claude.ai/artifact/EnT4xJRMQW8159WjmqEZrX";
 
@@ -40,11 +45,22 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 export default function AdminInstaPage() {
     const [snaps, setSnaps] = useState<Record<string, Snap> | null>(null);
     const [error, setError] = useState("");
+    const [tab, setTab] = useState<"day" | "trend">("day");
+    useEffect(() => {
+        const sync = () => setTab(window.location.hash === "#trend" ? "trend" : "day");
+        sync();
+        window.addEventListener("hashchange", sync);
+        return () => window.removeEventListener("hashchange", sync);
+    }, []);
+    const goTab = (t: "day" | "trend") => {
+        setTab(t);
+        try { history.replaceState(null, "", t === "trend" ? "#trend" : window.location.pathname + window.location.search); } catch { /* 주소만 못 바꿈 */ }
+    };
 
     useEffect(() => {
         let cancelled = false;
         (async () => {
-            const { data, error: err } = await supabase.from("ops_snapshots").select("name,data,updated_at").in("name", ["insta_stats", "insta_daily", "insta_metrics", "insta_runs"]);
+            const { data, error: err } = await supabase.from("ops_snapshots").select("name,data,updated_at").in("name", ["insta_stats", "insta_daily", "insta_metrics", "insta_runs", "insta_activity"]);
             if (cancelled) return;
             if (err) setError(`읽지 못했습니다: ${err.message}`);
             setSnaps(Object.fromEntries(((data || []) as Snap[]).map(s => [s.name, s])));
@@ -64,11 +80,13 @@ export default function AdminInstaPage() {
         const last = stats[stats.length - 1];
         // 7일 전(그날이 없으면 그보다 앞선 가장 가까운 날)의 줄과 견준다
         const weekAgo = last ? [...stats].reverse().find(s => s.date <= new Date(Date.parse(`${last.date}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10)) : undefined;
-        return { stats, daily, summary, days, runs, last, weekAgo, groups: [...new Set(summary.map(m => m.group || ""))] };
+        const acts = rowsOf<Activity>(snaps.insta_activity).filter(a => a && a.date && a.kind);
+        const allRuns = rowsOf<RunRow>(snaps.insta_runs);
+        return { stats, daily, summary, days, runs, last, weekAgo, groups: [...new Set(summary.map(m => m.group || ""))], acts, allRuns, week: weekCompare(todayKST(), acts, stats) };
     }, [snaps]);
 
     if (!snaps || !v) return <div className="pt-4"><p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p></div>;
-    const { stats, daily, summary, days, runs, last, weekAgo, groups } = v;
+    const { stats, daily, summary, days, runs, last, weekAgo, groups, acts, allRuns, week } = v;
     const updated = snaps.insta_daily?.updated_at || snaps.insta_stats?.updated_at;
     const cmp = (key: keyof Stat) => {
         const a = num(last?.[key]), b = num(weekAgo?.[key]);
@@ -93,7 +111,33 @@ export default function AdminInstaPage() {
             </div>
             {error && <p className="pica-err mt-3" role="alert">{error}</p>}
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-3">
+            <div className="mt-3 mb-4 inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="tablist" aria-label="인스타그램 보기">
+                {([["day", "그날 활동"], ["trend", "추이·지표"]] as const).map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => goTab(k)}
+                        className={`h-10 px-5 text-[14.5px] font-bold ${tab === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                ))}
+            </div>
+
+            {tab === "day" && <InstaDayView acts={acts} daily={daily} stats={stats} runs={allRuns} today={todayKST()} updatedAt={snaps.insta_activity?.updated_at || updated} />}
+            {tab === "trend" && <>
+            <h2 className="mb-2 px-1 text-[15px] font-bold text-ink">최근 7일 vs 그 전 7일 <span className="text-[12.5px] font-medium text-ink-soft">오늘 포함 7일과 그 앞 7일 · 활동 기록을 센 값</span></h2>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+                {week.map(w => {
+                    const d = w.recent != null && w.prev != null ? w.recent - w.prev : null;
+                    return (
+                        <div key={w.key} className="rounded-[14px] bg-card px-3 py-2.5 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
+                            <p className="text-[12px] font-semibold text-ink-soft">{w.label}</p>
+                            <p className="pica-num text-[20px] font-bold leading-tight text-ink">{w.recent == null ? "—" : `${w.key === "followers" && w.recent > 0 ? "+" : ""}${w.recent.toLocaleString("ko-KR")}`}</p>
+                            <p className="pica-num text-[12px] text-ink-soft">
+                                그 전 {w.prev == null ? "—" : w.prev.toLocaleString("ko-KR")}
+                                {d != null && d !== 0 && <span className="ml-1 font-bold text-ink">{d > 0 ? "▲" : "▼"}{Math.abs(d).toLocaleString("ko-KR")}</span>}
+                            </p>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-3">
                 <Tile label="팔로워" value={show(last?.followers)} sub={cmp("followers")} />
                 <Tile label="팔로잉" value={show(last?.following)} sub={cmp("following")} />
                 <Tile label="누적 게시물" value={show(last?.posts)} sub={cmp("posts")} />
@@ -183,6 +227,7 @@ export default function AdminInstaPage() {
             <p className="mt-5 px-1 text-[12.5px] text-ink-soft">
                 계정 숫자(팔로워·조회·도달)는 예약 작업이 인스타그램 화면에서 읽어 적은 값이라, 작업이 돌지 않은 날은 비어 있습니다. 숫자가 며칠째 멈춰 있으면 계정 접속부터 확인해 주세요.
             </p>
+            </>}
         </div>
     );
 }

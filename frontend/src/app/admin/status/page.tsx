@@ -354,13 +354,27 @@ export default function AdminDashboard() {
         const missed = checkMissedRun(runRows, nowMs);
         const collector = splitCollectorAlerts(snapshotRows<CollectorAlert>(ops.snapshots["collector_alerts"]), nowMs, 7);
         const alerts = [...collectorAlertLines(missed, collector.open), ...buildAlerts(ops, supply, lastNew, summary)];
-        return { supply, days, lastNew, summary, instaDays, alerts, latestRuns, series, missed, resolvedCollector: collector.resolved, trend, byBusan, instaLast };
+        // 피카 앱 날짜별(수집기 app_daily, 2026-11-29 운영자 «활동리포트도 피카앱으로»): 제보·리플렛·협약·카카오 친구·출처
+        type AppDay = { date: string; tips_new?: number | null; leaflets_new?: number | null; partners_new?: number | null; partners_total?: number | null; kakao_friends?: number | null; sources_total?: number | null; sources_new?: number | null };
+        const appDays = snapshotRows<AppDay>(ops.snapshots["app_daily"]).filter(r => r?.date).sort((a, b) => a.date.localeCompare(b.date)).slice(-period);
+        const nv = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+        const sumOf = (k: keyof AppDay) => appDays.reduce((t, r) => t + (nv(r[k]) || 0), 0);
+        const app = {
+            intake: appDays.map(r => ({ day: r.date, v: nv(r.tips_new) == null && nv(r.leaflets_new) == null ? null : (nv(r.tips_new) || 0) + (nv(r.leaflets_new) || 0) })),
+            partners: appDays.map(r => ({ day: r.date, v: nv(r.partners_total) })),
+            kakao: appDays.map(r => ({ day: r.date, v: nv(r.kakao_friends) })),
+            tips: sumOf("tips_new"), leaflets: sumOf("leaflets_new"), partnersNew: sumOf("partners_new"),
+            sourcesTotal: nv(appDays[appDays.length - 1]?.sources_total),
+            sources7: appDays.slice(-7).reduce((t, r) => t + (nv(r.sources_new) || 0), 0),
+            updated: ops.snapshots["app_daily"]?.updated_at,
+        };
+        return { supply, days, lastNew, summary, instaDays, alerts, latestRuns, series, missed, resolvedCollector: collector.resolved, trend, byBusan, instaLast, app };
     }, [ops, period]);
 
     if (!ops || !view) {
         return <Container fluid px={0} py={60}><Group><Loader size="sm" /><Text c="dimmed">운영 숫자를 읽는 중…</Text></Group></Container>;
     }
-    const { supply, days, lastNew, summary, instaDays, alerts: allAlerts, latestRuns, series, missed, resolvedCollector, trend, byBusan, instaLast } = view;
+    const { supply, days, lastNew, summary, instaDays, alerts: allAlerts, latestRuns, series, missed, resolvedCollector, trend, byBusan, instaLast, app } = view;
     const alerts = allAlerts.filter(a => !a.ackKey || !acks.has(a.ackKey));
     const ackedAlerts = allAlerts.filter(a => a.ackKey && acks.has(a.ackKey));
     const gyeongnam = supply.byRegion.filter(r => r.label !== "부산");
@@ -458,6 +472,18 @@ export default function AdminDashboard() {
                         <TrendChart kind="bar" headline="sum" title="사이트 방문자" unit="명" points={trend.visits.map(d => ({ day: d.date, v: d.visitors }))}
                             sub="Vercel Web Analytics 합계(UTC 날짜). 최근 30일까지만 올라옵니다" />
                         <TrendChart title="가입 회원" unit="명" points={trend.members} sub="그날까지 가입한 회원 수(누적)" />
+                    </div>
+                </Box>
+
+                <Box id="app-daily">
+                    <Text fw={800} fz={18}>피카 앱 날짜별</Text>
+                    <Text size="xs" c="dimmed" mb="sm">수집기가 올린 날짜별 숫자(app_daily){app.updated ? ` · ${fmtTime(app.updated)} 기준` : " · 아직 올라온 숫자가 없습니다"}</Text>
+                    <div className="grid gap-2.5 md:grid-cols-2">
+                        <Tile label="출처" value={app.sourcesTotal == null ? "—" : app.sourcesTotal.toLocaleString()} sub={`최근 7일 추가 ${app.sources7.toLocaleString()}곳 · 지역·분야는 출처 › 통계`} href="/admin/sources#stats" />
+                        <TrendChart kind="bar" headline="sum" title="행사 제보·리플렛 접수" unit="건" points={app.intake}
+                            sub={`하루 접수 수(제보+리플렛) · 기간 합계 제보 ${app.tips}건 · 리플렛 ${app.leaflets}건`} />
+                        <TrendChart title="협약 신청(누적)" unit="곳" points={app.partners} sub={`그날까지 들어온 협약 신청 · 기간 안 새 신청 ${app.partnersNew}곳`} />
+                        <TrendChart title="카카오채널 친구" unit="명" points={app.kakao} sub="카카오 관리자센터 숫자라 다음 날 집계됩니다(오늘은 비어 있음)" />
                     </div>
                 </Box>
 
