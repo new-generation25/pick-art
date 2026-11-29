@@ -10,6 +10,8 @@
   python tools/insta_state.py recent-texts --days 7       지난 n일 피카가 쓴 댓글·답글 문장(되풀이 방지)
   python tools/insta_state.py approved                    허락(yes)받고 아직 안 올린 행사
   python tools/insta_state.py consent-queue [--n 40]      대기함 «동의 필요»에서 허락 DM 보낼 차례(계정별, 안 물어본 계정 먼저)
+  python tools/insta_state.py add-consent <게시물 주소> --account @x --title .. --start YYYY-MM-DD --end YYYY-MM-DD [--venue --region --category --role group|artist --text 본문]
+                                                          인스타에서 찾은 DM 대상을 대기함 «동의 필요»에 넣기(DM 보내기 전에)
   python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 공개 승인(다음 정기 실행이 검증 뒤 공개)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
@@ -707,6 +709,58 @@ def cmd_approve_review(a):
          "approved_at": c["publish_approved_at"]})
 
 
+def cmd_add_consent(a):
+    """인스타에서 찾은 허락 DM 대상 글을 대기함 «동의 필요»에 넣는다(운영자 2026-11-29 «dm 보낼 대상은 동의필요로 가는 거잖아» → «바꿔»).
+    DM 을 보내기 전에 부른다. 그래야 모든 DM 대상이 한 목록(동의 필요)에 모이고, 허락을 받으면 approve-review 로 같은 길을 간다.
+    이미 raw_posts 에 있으면 새로 넣지 않는다: REVIEW 의 사람 판단·미분류는 동의 필요로 옮기고, 그 밖(공개 후보·공개됨·중복·거절·만료)은 그대로 두고 알린다."""
+    code = _code(a.post_url)
+    if not code:
+        fail("인스타 게시물 주소가 아니다: " + a.post_url)
+    for d in (a.start, a.end):
+        if not re.match(r"^20\d\d-\d\d-\d\d$", d or ""):
+            fail("날짜는 YYYY-MM-DD 로: " + str(d))
+    if a.end < a.start:
+        fail("끝나는 날이 시작일보다 앞이다")
+    acc = norm(a.account).lstrip("@")
+    url = f"https://www.instagram.com/p/{code}/"
+    now = datetime.now().astimezone().isoformat()
+    sb = _sb()
+    have = sb.table("raw_posts").select("id,status,content").ilike("source_url", f"%{code}%").execute().data or []
+    if have:
+        r = have[0]
+        c = dict(r.get("content") or {})
+        bucket = c.get("review_bucket")
+        if r["status"] == "REVIEW" and bucket in (None, "", "human"):
+            c.update({"review_bucket": "consent", "review_reason": "small_needs_consent", "review_bucket_at": now,
+                      "review_note": "허락 DM 대상(인스타 작업이 옮김)"})
+            sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+            out({"ok": True, "raw_id": r["id"], "moved": f"{bucket or '미분류'} → consent"})
+        out({"ok": True, "raw_id": r["id"], "exists": True, "status": r["status"], "bucket": bucket,
+             "note": {"consent": "이미 동의 필요에 있음", "candidate": "공개 후보(허락 없이 앱 공개 가능)"}.get(bucket)
+             or ("이미 앱에 공개됨" if r["status"] == "PUBLISHED" else "대기함 밖(" + r["status"] + ") — 바꾸지 않음")})
+    row = {
+        "source": "인스타그램", "source_id": f"ig_{code}_0", "source_url": url, "image_urls": [], "status": "REVIEW",
+        "content": {
+            "title": a.title, "description": a.text or "",
+            "ai_suggestion": {"role": a.role, "account": acc, "author": acc, "category": a.category, "venue": a.venue or "",
+                              "region": a.region or "", "date_start": a.start, "date_end": a.end, "date_parsed": True,
+                              "image_only": False, "poster_url": f"https://www.instagram.com/p/{code}/media/?size=l",
+                              "extracted_by": "insta_dm_target"},
+            "review_bucket": "consent", "review_reason": "small_needs_consent", "review_bucket_at": now,
+            "review_note": "허락 DM 대상(인스타 작업이 넣음)"},
+    }
+    res = sb.table("raw_posts").insert(row).execute()
+    rid = res.data[0]["id"]
+    # 관리자 카드에 포스터가 보이게 바로 저장소로 옮긴다(store_review_posters 첫머리: 손으로 넣은 직후 --ids 로)
+    import subprocess
+    here = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    p = subprocess.run([sys.executable, os.path.join(here, "tools", "store_review_posters.py"), "--apply", "--ids", rid],
+                       cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    last = (p.stdout.strip().splitlines() or [""])[-1]
+    out({"ok": True, "raw_id": rid, "added": True, "poster": last})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -741,6 +795,11 @@ def main():
     p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted"])
     p.add_argument("--match", required=True); p.add_argument("--set", required=True); p.set_defaults(f=cmd_update)
     p = sub.add_parser("consent-queue"); p.add_argument("--n", type=int, default=40); p.set_defaults(f=cmd_consent_queue)
+    p = sub.add_parser("add-consent"); p.add_argument("post_url"); p.add_argument("--account", required=True)
+    p.add_argument("--title", required=True); p.add_argument("--start", required=True); p.add_argument("--end", required=True)
+    p.add_argument("--venue", default=""); p.add_argument("--region", default=""); p.add_argument("--category", default="행사")
+    p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
+    p.set_defaults(f=cmd_add_consent)
     p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
     p.set_defaults(f=cmd_approve_review)
     a = ap.parse_args()
