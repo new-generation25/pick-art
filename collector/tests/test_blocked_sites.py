@@ -71,3 +71,10 @@ def test_paused_hosts():
              {"value": "https://www.instagram.com/x/", "type": "instagram", "paused_reason": "쉼"},
              {"value": "https://ok.example/", "type": "webpage", "paused_reason": "  "}])
     assert bs.paused_hosts(db) == {"bscf.or.kr"}
+
+
+def test_is_held_matches_subdomains():
+    import blocked_sites as bs
+    held = {"busan.go.kr", "busandabom.net"}
+    assert bs.is_held("classicbusan.busan.go.kr", held) and bs.is_held("busandabom.net", held)
+    assert not bs.is_held("notbusan.go.kr", held) and not bs.is_held("", held)

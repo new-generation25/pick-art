@@ -39,7 +39,7 @@ from utils import LINK_HEADERS, check_link, process_and_upload_image  # noqa: E4
 from genre import is_theater_film, normalize_category  # noqa: E402
 from dedupe import loose, norm, similar  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
-from blocked_sites import held_hosts, host_of, paused_hosts  # noqa: E402
+from blocked_sites import held_hosts, host_of, is_held, paused_hosts  # noqa: E402
 from privacy import mask_event  # noqa: E402
 
 ISO = re.compile(r"^20\d\d-\d\d-\d\d$")
@@ -159,7 +159,7 @@ async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
 
     async def try_one(u):
         nonlocal got, skipped
-        if host_of(u) in skip_hosts:
+        if is_held(host_of(u), skip_hosts):
             skipped += 1
             return False
         body = await _poster_body(session, u)
@@ -172,7 +172,7 @@ async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
             return u
     page = row.get("source_url")
     if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄" \
-            and "instagram.com" not in page and host_of(page) not in skip_hosts:
+            and "instagram.com" not in page and not is_held(host_of(page), skip_hosts):
         u = await _page_poster(session, page)
         if u and u not in tried:
             tried.append(u)
@@ -307,7 +307,8 @@ async def main(date_from, date_to, dry, ids=None):
             if r["status"] == "REVIEW":
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
-        if host_of(r.get("source_url")) in risky:
+        # 쉬는 출처·막힌 누리집(하위 주소 포함, 예: classicbusan.busan.go.kr)의 원문은 링크도 열지 않는다(운영자 11/29 «부산 접속 금지»)
+        if is_held(host_of(r.get("source_url")), no_fetch):
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
             hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
             continue

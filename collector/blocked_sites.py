@@ -107,6 +107,12 @@ def held_hosts() -> set:
     return {h for h, s in _load().items() if int(s.get("fails") or 0) > 0 or s.get("risky_since")}
 
 
+def is_held(host: str, held) -> bool:
+    """host 가 held 에 있거나 그 하위 주소면 True (classicbusan.busan.go.kr → busan.go.kr). host 는 host_of 값"""
+    h = (host or "").lower()
+    return bool(h) and any(h == x or h.endswith("." + x) for x in held)
+
+
 def paused_hosts(db) -> set:
     """쉬게 한 출처(인스타 제외)의 host 들 — 이 host 의 링크는 확인하지 않는다"""
     rows = db.supabase.table("whitelist").select("value,type,paused_reason").not_.is_("paused_reason", "null").execute().data or []

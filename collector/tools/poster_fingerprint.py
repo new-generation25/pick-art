@@ -28,7 +28,7 @@ os.chdir(HERE)
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(".env.local")
 from database import Database  # noqa: E402
-from blocked_sites import held_hosts, host_of, paused_hosts  # noqa: E402
+from blocked_sites import held_hosts, host_of, is_held, paused_hosts  # noqa: E402
 
 def rows_without_hash(sb):
     out, off = [], 0
@@ -94,8 +94,8 @@ def main():
         no_fetch |= paused_hosts(db)
     except Exception:
         pass
-    held = [r for r in ours if host_of(r["poster_image_url"]) in no_fetch]
-    ours = [r for r in ours if host_of(r["poster_image_url"]) not in no_fetch]
+    held = [r for r in ours if is_held(host_of(r["poster_image_url"]), no_fetch)]
+    ours = [r for r in ours if not is_held(host_of(r["poster_image_url"]), no_fetch)]
     if not a.apply:
         print(f"미리보기: 지문 채울 행사 {len(ours)}건 (주소가 아니라 건너뜀 {skipped}건, 막힌 누리집이라 건너뜀 {len(held)}건). --apply 로 적는다")
         return
