@@ -266,6 +266,10 @@ async def run_crawlers(specific_target=None):
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
 
+            # 등록단체 DB 페이지(docs/plan/sources_db.html)를 지금 출처 목록으로 다시 만든다(운영자 2026-11-29). 실패해도 루틴은 계속한다
+            srcpage = await run_tool("build_sources_page.py", timeout_min=5)
+            backup_line += f"\n• 등록단체 DB 페이지: {srcpage['summary']}"
+
             # 새로 공개된 행사에 주최·주관 기관·단체를 잇는다(specs/012, orgs·event_orgs). 실패해도 루틴은 계속한다
             orgs = await run_tool("link_orgs.py", timeout_min=20, args=["--apply"])
             backup_line += f"\n• 단체 연결: {orgs['summary']}"
