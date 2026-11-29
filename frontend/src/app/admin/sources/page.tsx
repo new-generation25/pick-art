@@ -19,7 +19,8 @@ import { runStatusTone, splitCollectorAlerts, type CollectorAlert, type Collecto
 import { todayKST } from "@/lib/utils";
 import { CONSENT_HINT, CONSENT_LABEL, type Consent } from "../inbox/ConsentGroups";
 import { consentRank, fetchSiteConsents, instaHandle, SITE_CONSENT_HINT, SITE_CONSENT_LABEL, type SiteConsent } from "@/lib/siteConsent";
-import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel, scheduleLabel } from "@/lib/sourceStats";
+import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel, roleOf, scheduleLabel } from "@/lib/sourceStats";
+import { normName, sourceSpace } from "@/lib/orgClass";
 import SourceStatsView, { type SourcePick } from "./SourceStatsView";
 
 interface SourceItem {
@@ -55,6 +56,10 @@ const TYPE_OPTIONS = [
     { value: "instagram", label: "인스타그램" },
 ];
 type Filter = "watch" | "webpage" | "naver_blog" | "instagram" | "all";
+// 보기(운영자 2026-11-29 «출처를 공연장, 전시장, 단체, 개인 그리고 분야별로 볼수 있도록»): 구분(whitelist.role)과 공간(이름·장소 목록, lib/orgClass sourceSpace)
+type KindView = "" | "공연장" | "전시장" | "기관" | "단체" | "작가" | "제보" | "field";
+const KIND_ORDER: Exclude<KindView, "" | "field">[] = ["공연장", "전시장", "기관", "단체", "작가", "제보"];
+const KIND_LABEL: Record<string, string> = { 작가: "개인(작가)", 제보: "제보 계정" };
 type Health = { last?: CollectorRun; zeroStreak: number; alert?: string };
 
 function runTime(iso: string): string {
@@ -98,6 +103,8 @@ export default function SourcesPage() {
     const [roleFilter, setRoleFilter] = useState("");
     const [regionFilter, setRegionFilter] = useState("");
     const [fieldFilter, setFieldFilter] = useState("");
+    const [kindView, setKindView] = useState<KindView>("");
+    const [venueNames, setVenueNames] = useState<Set<string>>(new Set());
     useEffect(() => {
         const sync = () => setTab(window.location.hash === "#stats" ? "stats" : "list");
         sync();
@@ -123,14 +130,16 @@ export default function SourcesPage() {
     const [saveError, setSaveError] = useState("");
 
     const fetchItems = useCallback(async () => {
-        const [w, snap] = await Promise.all([
+        const [w, snap, vn] = await Promise.all([
             supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district,schedule").order("created_at", { ascending: false }).limit(3000),
             supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs", "collector_alerts"]),
+            supabase.from("venues").select("name,aliases").limit(3000),
         ]);
         setError(w.error ? `출처를 읽지 못했습니다: ${w.error.message}` : "");
         setItems((w.data || []) as SourceItem[]);
         const rowsOf = (name: string) => ((snap.data || []).find(r => r.name === name)?.data as { rows?: unknown[] } | undefined)?.rows || [];
         setHealth(healthBySource(rowsOf("collector_runs") as CollectorRun[], rowsOf("collector_alerts") as CollectorAlert[]));
+        setVenueNames(new Set(((vn.data || []) as { name: string; aliases: string[] | null }[]).flatMap(v => [v.name, ...(v.aliases || [])]).filter(Boolean).map(normName)));
         setIsLoading(false);
     }, []);
 
@@ -174,6 +183,28 @@ export default function SourcesPage() {
         fetchItems();
     };
 
+    /** 출처마다 공간·구분: 공간은 이름과 장소 목록으로(lib/orgClass), 구분은 whitelist.role(lib/sourceStats roleOf: 단체·작가·기관·제보·휴면·미분류) */
+    const kindOf = useMemo(() => {
+        const m = new Map<string, { space: "공연장" | "전시장" | null; role: string }>();
+        for (const i of items) m.set(i.id, { space: sourceSpace(i.name || "", i.role, venueNames, bigOf(fieldOf(i)) === "전시"), role: roleOf(i) });
+        return m;
+    }, [items, venueNames]);
+    const matchKind = useCallback((i: SourceItem) => {
+        if (!kindView || kindView === "field") return true;
+        const k = kindOf.get(i.id);
+        return kindView === "공연장" || kindView === "전시장" ? k?.space === kindView : k?.role === kindView;
+    }, [kindView, kindOf]);
+    const kindCounts = useMemo(() => {
+        const c: Record<string, number> = {};
+        for (const i of items) {
+            const k = kindOf.get(i.id);
+            if (!k) continue;
+            if (k.space) c[k.space] = (c[k.space] || 0) + 1;
+            c[k.role] = (c[k.role] || 0) + 1;
+        }
+        return c;
+    }, [items, kindOf]);
+
     const counts = useMemo(() => {
         const c: Record<string, number> = { watch: 0 };
         for (const i of items) {
@@ -189,13 +220,22 @@ export default function SourcesPage() {
             .filter(i => filter === "all" || (filter === "watch" ? needsLook(healthOf(health, i), !!i.paused_reason) : i.type === filter))
             .filter(i => !consentFilter || (i.type === "instagram" && i.consent === consentFilter))
             .filter(i => !roleFilter || i.role === roleFilter || (roleFilter === "official" && !i.role && i.type !== "instagram"))
-            .filter(i => matchRegion(i, regionFilter) && matchField(i, fieldFilter))
+            .filter(i => matchRegion(i, regionFilter) && matchField(i, fieldFilter) && matchKind(i))
             .filter(i => !s || i.name?.toLowerCase().includes(s) || i.value?.toLowerCase().includes(s));
         if (!consentFirst) return out;
         // 동의 받은 계정 먼저: 확정 동의 → 상시 → 임시 → 사이트 신청 → 없음 → 철회 (인스타가 아닌 출처는 그 뒤, 원래 순서 유지)
         const rank = (i: typeof out[number]) => i.type === "instagram" ? consentRank(i.consent, site[instaHandle(i.value)]) : 9;
         return out.map((i, n) => ({ i, n })).sort((a, b) => rank(a.i) - rank(b.i) || a.n - b.n).map(x => x.i);
-    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site, roleFilter, regionFilter, fieldFilter]);
+    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site, roleFilter, regionFilter, fieldFilter, matchKind]);
+
+    /** 분야별 보기: 출처 분야(lib/sourceStats FIELDS 순서) → 복합 → 분야 미기록 */
+    const byField = useMemo(() => {
+        if (kindView !== "field") return [];
+        const g = new Map<string, SourceItem[]>();
+        for (const i of list) { const f = fieldOf(i); g.set(f, [...(g.get(f) || []), i]); }
+        const order = [...FIELDS.filter(f => f !== "복합"), "복합", ""];
+        return order.filter(f => g.has(f)).map(f => ({ key: f || "-", label: f ? (f === "복합" ? "복합(여러 분야)" : `${bigOf(f) ? `${bigOf(f)} · ` : ""}${fieldLabel(f)}`) : "분야 미기록", rows: g.get(f)! }));
+    }, [kindView, list]);
 
     // 거르기 칸의 고를 거리: 지금 목록에 있는 지역·분야만
     const regionOptions = useMemo(() => {
@@ -226,64 +266,7 @@ export default function SourcesPage() {
         { key: "all", label: `전체 ${items.length}` },
     ];
 
-    return (
-        <Box py={24}>
-            <Container fluid px={0}>
-                <Group justify="space-between" mb="lg" wrap="wrap">
-                    <Stack gap={0}>
-                        <Title order={2} fw={900}>출처</Title>
-                        <Text c="dimmed" size="sm">정기 실행(매일 10:00·16:00)이 읽는 곳입니다. 웹 출처는 1회차(10:00), 인스타 계정은 2회차(16:00)에 수집 주기가 그날 차례인 곳만 읽습니다. «살펴볼 것»은 마지막 회차에서 실패했거나 발견 0건이 2회 이어진 곳입니다.</Text>
-                    </Stack>
-                    {tab === "list" && <Button leftSection={<Plus size={16} />} onClick={() => openModal()}>출처 추가</Button>}
-                </Group>
-
-                <div className="mb-4 inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="tablist" aria-label="출처 보기">
-                    {([["list", `목록 ${items.length}`], ["stats", "통계"]] as const).map(([k, label]) => (
-                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => goTab(k)}
-                            className={`h-10 px-5 text-[14.5px] font-bold ${tab === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
-                    ))}
-                </div>
-
-                {tab === "stats" && (isLoading ? <Text c="dimmed" py="xl" ta="center">읽는 중…</Text> : <SourceStatsView rows={items} onPick={pick} />)}
-                {tab === "list" && <>
-
-                <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                    {chips.map(c => (
-                        <button key={c.key} type="button" aria-pressed={filter === c.key} onClick={() => { setFilter(c.key); setShown(60); if (c.key !== "instagram" && c.key !== "all") setConsentFilter(""); }}
-                            className={`h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold ${filter === c.key ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                            {c.label}
-                        </button>
-                    ))}
-                </div>
-                <Group mb="lg" wrap="wrap" gap="sm">
-                    <Select aria-label="구분으로 거르기" placeholder="구분 전체" clearable radius="xl" w={130}
-                        data={[{ value: "group", label: "단체" }, { value: "artist", label: "작가" }, { value: "official", label: "기관" }, { value: "informant", label: "제보" }]}
-                        value={roleFilter || null} onChange={v => { setRoleFilter(v || ""); setShown(60); }} />
-                    <Select aria-label="지역으로 거르기" placeholder="지역 전체" clearable searchable radius="xl" w={170} data={regionOptions}
-                        value={regionFilter || null} onChange={v => { setRegionFilter(v || ""); setShown(60); }} />
-                    <Select aria-label="분야로 거르기" placeholder="분야 전체" clearable searchable radius="xl" w={160} data={fieldOptions}
-                        value={fieldFilter || null} onChange={v => { setFieldFilter(v || ""); setShown(60); }} />
-                    <TextInput placeholder="이름·주소로 찾기" leftSection={<Search size={16} />} value={searchTerm} onChange={(e) => { setSearchTerm(e.currentTarget.value); setShown(60); }} radius="xl" style={{ flex: "1 1 220px", maxWidth: 320 }} />
-                    {(filter === "instagram" || filter === "all") && (
-                        <Select aria-label="동의 단계로 거르기" placeholder="동의 단계 전체" clearable radius="xl" w={170}
-                            data={(Object.keys(CONSENT_LABEL) as Consent[]).map(c => ({ value: c, label: CONSENT_LABEL[c] }))}
-                            value={consentFilter || null} onChange={v => { setConsentFilter((v as Consent) || ""); setShown(60); }} />
-                    )}
-                    {(filter === "instagram" || filter === "all") && (
-                        <button type="button" aria-pressed={consentFirst} onClick={() => { setConsentFirst(v => !v); setShown(60); }}
-                            className={`h-9 rounded-full px-3.5 text-[13.5px] font-semibold ${consentFirst ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                            동의 받은 계정 먼저
-                        </button>
-                    )}
-                </Group>
-
-                {error && <Text className="pica-err" size="sm" mb="md" role="alert">{error}</Text>}
-
-                <Box pos="relative" mih={120}>
-                    <LoadingOverlay visible={isLoading} />
-                    {!isLoading && list.length === 0 && <Text c="dimmed" ta="center" py="xl">{filter === "watch" ? "살펴볼 출처가 없습니다." : "조건에 맞는 출처가 없습니다."}</Text>}
-                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
-                        {list.slice(0, shown).map((item) => {
+    const card = (item: SourceItem) => {
                             const h = healthOf(health, item);
                             const run = h?.last;
                             const tone = run ? runStatusTone(run.status) : null;
@@ -335,9 +318,93 @@ export default function SourcesPage() {
                                     </Stack>
                                 </Paper>
                             );
-                        })}
+    };
+
+    return (
+        <Box py={24}>
+            <Container fluid px={0}>
+                <Group justify="space-between" mb="lg" wrap="wrap">
+                    <Stack gap={0}>
+                        <Title order={2} fw={900}>출처</Title>
+                        <Text c="dimmed" size="sm">정기 실행(매일 10:00·16:00)이 읽는 곳입니다. 웹 출처는 1회차(10:00), 인스타 계정은 2회차(16:00)에 수집 주기가 그날 차례인 곳만 읽습니다. «살펴볼 것»은 마지막 회차에서 실패했거나 발견 0건이 2회 이어진 곳입니다.</Text>
+                    </Stack>
+                    {tab === "list" && <Button leftSection={<Plus size={16} />} onClick={() => openModal()}>출처 추가</Button>}
+                </Group>
+
+                <div className="mb-4 inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="tablist" aria-label="출처 보기">
+                    {([["list", `목록 ${items.length}`], ["stats", "통계"]] as const).map(([k, label]) => (
+                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => goTab(k)}
+                            className={`h-10 px-5 text-[14.5px] font-bold ${tab === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                    ))}
+                </div>
+
+                {tab === "stats" && (isLoading ? <Text c="dimmed" py="xl" ta="center">읽는 중…</Text> : <SourceStatsView rows={items} onPick={pick} />)}
+                {tab === "list" && <>
+
+                <div className="mb-3 flex flex-wrap items-center gap-1.5">
+                    {chips.map(c => (
+                        <button key={c.key} type="button" aria-pressed={filter === c.key} onClick={() => { setFilter(c.key); setShown(60); if (c.key !== "instagram" && c.key !== "all") setConsentFilter(""); }}
+                            className={`h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold ${filter === c.key ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
+                            {c.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="mb-3 flex flex-wrap items-center gap-1.5" aria-label="보기">
+                    <span className="mr-1 text-[12.5px] font-semibold text-ink-soft">보기</span>
+                    {([["", `전체 ${items.length}`], ...KIND_ORDER.map(k => [k, `${KIND_LABEL[k] || k} ${kindCounts[k] || 0}`]), ["field", "분야별"]] as [KindView, string][]).map(([k, label]) => (
+                        <button key={k || "all"} type="button" aria-pressed={kindView === k}
+                            onClick={() => { setKindView(k); setShown(60); if (k) { setFilter("all"); setRoleFilter(""); } }}
+                            className={`h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold ${kindView === k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                <Text size="xs" c="dimmed" mb="sm">
+                    출처는 피카가 읽는 계정·누리집이고, «단체»·«개인» 화면은 행사 주최로 이름이 오른 곳이라 서로 다른 목록입니다(겹치는 곳은 일부). 여기 구분(기관·단체·개인·제보)은 출처마다 매긴 구분이고, 공연장·전시장은 이름(극장·홀·갤러리·미술관 등)이나 장소 목록으로 가른 것이라 구분과 겹칩니다. 재단·개인·제보 계정은 공간으로 보지 않습니다.
+                </Text>
+                <Group mb="lg" wrap="wrap" gap="sm">
+                    <Select aria-label="구분으로 거르기" placeholder="구분 전체" clearable radius="xl" w={130}
+                        data={[{ value: "group", label: "단체" }, { value: "artist", label: "작가" }, { value: "official", label: "기관" }, { value: "informant", label: "제보" }]}
+                        value={roleFilter || null} onChange={v => { setRoleFilter(v || ""); setShown(60); }} />
+                    <Select aria-label="지역으로 거르기" placeholder="지역 전체" clearable searchable radius="xl" w={170} data={regionOptions}
+                        value={regionFilter || null} onChange={v => { setRegionFilter(v || ""); setShown(60); }} />
+                    <Select aria-label="분야로 거르기" placeholder="분야 전체" clearable searchable radius="xl" w={160} data={fieldOptions}
+                        value={fieldFilter || null} onChange={v => { setFieldFilter(v || ""); setShown(60); }} />
+                    <TextInput placeholder="이름·주소로 찾기" leftSection={<Search size={16} />} value={searchTerm} onChange={(e) => { setSearchTerm(e.currentTarget.value); setShown(60); }} radius="xl" style={{ flex: "1 1 220px", maxWidth: 320 }} />
+                    {(filter === "instagram" || filter === "all") && (
+                        <Select aria-label="동의 단계로 거르기" placeholder="동의 단계 전체" clearable radius="xl" w={170}
+                            data={(Object.keys(CONSENT_LABEL) as Consent[]).map(c => ({ value: c, label: CONSENT_LABEL[c] }))}
+                            value={consentFilter || null} onChange={v => { setConsentFilter((v as Consent) || ""); setShown(60); }} />
+                    )}
+                    {(filter === "instagram" || filter === "all") && (
+                        <button type="button" aria-pressed={consentFirst} onClick={() => { setConsentFirst(v => !v); setShown(60); }}
+                            className={`h-9 rounded-full px-3.5 text-[13.5px] font-semibold ${consentFirst ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
+                            동의 받은 계정 먼저
+                        </button>
+                    )}
+                </Group>
+
+                {error && <Text className="pica-err" size="sm" mb="md" role="alert">{error}</Text>}
+
+                <Box pos="relative" mih={120}>
+                    <LoadingOverlay visible={isLoading} />
+                    {!isLoading && list.length === 0 && <Text c="dimmed" ta="center" py="xl">{filter === "watch" ? "살펴볼 출처가 없습니다." : "조건에 맞는 출처가 없습니다."}</Text>}
+                    {kindView === "field" ? (
+                        <Stack gap="xl">
+                            {byField.map(g => (
+                                <Box key={g.key}>
+                                    <Text fw={800} mb="sm">{g.label} <Text span c="dimmed" fw={600}>{g.rows.length}</Text></Text>
+                                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">{g.rows.slice(0, 120).map(card)}</SimpleGrid>
+                                    {g.rows.length > 120 && <Text size="xs" c="dimmed" mt="xs">앞의 120곳만 보입니다. 위 «분야로 거르기»로 그 분야만 열면 모두 볼 수 있습니다.</Text>}
+                                </Box>
+                            ))}
+                        </Stack>
+                    ) : (
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
+                        {list.slice(0, shown).map(card)}
                     </SimpleGrid>
-                    {list.length > shown && (
+                    )}
+                    {kindView !== "field" && list.length > shown && (
                         <Group justify="center" mt="lg">
                             <Button variant="default" radius="xl" onClick={() => setShown(n => n + 60)}>더 보기 ({shown}/{list.length})</Button>
                         </Group>

@@ -93,3 +93,17 @@ export function classifyOrg(o: OrgInput, f: OrgFacts, venueNames: Set<string>): 
     const field = pTop || eTop || sTop || UNCLASSIFIED;
     return { person, space, field, fieldBasis: pTop ? "협약 신청" : eTop ? "행사" : sTop ? "출처" : null, spaceBasis };
 }
+
+/** 출처(whitelist)의 공간(공연장·전시장) — 관리자 «출처» 보기 칩(운영자 2026-11-29 «출처를 공연장, 전시장, 단체, 개인 그리고 분야별로»).
+ *  단체·개인 화면(classifyOrg)과 같은 규칙: 이름(괄호 안 빼고)의 공간 말 → 장소 목록과 이름이 같으면 출처 분야(전시면 전시장).
+ *  작가(개인)·제보 계정은 공간으로 보지 않고, 재단은 장소 목록과 이름이 같을 때만 공간이다. */
+export function sourceSpace(name: string, role: string | null | undefined, venueNames: Set<string>, exhibitField = false): "공연장" | "전시장" | null {
+    if (!name || role === "artist" || role === "informant") return null;
+    const isVenue = venueNames.has(normName(name));
+    if (FOUNDATION.test(name) && !isVenue) return null;
+    const bare = name.replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]/g, " ");
+    if (EXHIBIT_NAME.test(bare)) return "전시장";
+    if (STAGE_NAME.test(bare)) return "공연장";
+    if (isVenue) return exhibitField ? "전시장" : "공연장";
+    return null;
+}
