@@ -121,7 +121,7 @@ a{color:var(--ac2)}
 
 <section><h2>2. 하루 시간표 — 하루 두 회차</h2>
 <figure><div class=fig>
-<svg viewBox="0 0 1100 250" role="img" aria-label="하루는 두 회차다. 1회차 10시: 정기 수집 스크립트가 먼저 돌고, 끝나면 인스타 @picka.news 와 웹 줄 작업이 이어진다. 2회차 16시: 정기 수집 스크립트와 인스타 계정 611곳 읽기. 회차 밖으로 리플렛 읽기가 2시간마다, 23시 30분에 작업 기록 점검이 돈다.">
+<svg viewBox="0 0 1100 250" role="img" aria-label="하루는 두 회차다. 1회차 10시: 정기 수집 스크립트가 먼저 돌고, 끝나면 인스타 @picka.news 와 웹 줄 작업이 이어진다. 2회차 16시: 정기 수집 스크립트와 인스타 계정 읽기. 회차 밖으로 리플렛 읽기가 2시간마다, 23시 30분에 작업 기록 점검이 돈다.">
 <g stroke="currentColor" fill="none" stroke-width="1.3"><line x1="40" y1="130" x2="1060" y2="130"/></g>
 <g fill="currentColor" font-size="11.5" fill-opacity=".7" text-anchor="middle">
  <text x="40" y="152">0시</text><text x="210" y="152">4시</text><text x="380" y="152">8시</text><text x="550" y="152">12시</text><text x="720" y="152">16시</text><text x="890" y="152">20시</text><text x="1060" y="152">24시</text>
@@ -139,18 +139,18 @@ a{color:var(--ac2)}
  <text x="465" y="70">끝나면 <tspan fill="var(--ig)" font-weight="700">인스타 @picka.news</tspan> + 웹 줄 (5절)</text>
  <text x="465" y="90" fill-opacity=".7" font-size="12">끝 약 13시 (지난 회차 2~3시간)</text>
  <text x="720" y="30" font-weight="700" font-size="14">2회차 16:00</text>
- <text x="720" y="50"><tspan fill="var(--py)" font-weight="700">정기 수집 py</tspan> + 인스타 계정 611곳 읽기</text>
- <text x="720" y="70" fill-opacity=".7" font-size="12">인스타 계정 읽기 최대 80분</text>
+ <text x="720" y="50"><tspan fill="var(--py)" font-weight="700">정기 수집 py</tspan> + 인스타 계정 읽기</text>
+ <text x="720" y="70" fill-opacity=".7" font-size="12">80분 · 오래 안 본 계정부터 190~410곳</text>
  <text x="677" y="206" text-anchor="middle" fill-opacity=".75" font-size="12">회차 밖: 리플렛 글자 읽기 Claude · 10·12·14·16·18·20시</text>
  <text x="1039" y="110" text-anchor="middle" fill-opacity=".75" font-size="12">23:30</text><text x="1039" y="176" text-anchor="end" fill-opacity=".75" font-size="12">작업 기록 점검</text>
 </g>
 </svg></div>
-<figcaption>보라 막대는 Windows 작업 스케줄러가 부르는 정기 수집 스크립트(py), 분홍 막대는 1회차의 인스타 @picka.news·웹 줄 작업(Claude 예약 작업)이다. 1회차는 정기 수집이 끝나기를 기다렸다가 인스타 일을 시작한다 — 새로 공개된 행사까지 게시 후보로 쓰고, 같은 회선에서 인스타 요청이 겹치지 않게 하려는 것이다. 그래서 인스타 계정 611곳 읽기는 2회차로 옮겼다. 인스타 오후 회차는 꺼 두었고, 오후 알림·DM 답은 다음 날 1회차 「반응」이 처리한다. PC가 10시에 꺼져 있으면 켤 때 돈다.</figcaption></figure></section>
+<figcaption>보라 막대는 Windows 작업 스케줄러가 부르는 정기 수집 스크립트(py), 분홍 막대는 1회차의 인스타 @picka.news·웹 줄 작업(Claude 예약 작업)이다. 1회차는 정기 수집이 끝나기를 기다렸다가 인스타 일을 시작한다 — 새로 공개된 행사까지 게시 후보로 쓰고, 같은 회선에서 인스타 요청이 겹치지 않게 하려는 것이다. 그래서 인스타 계정 읽기(80분 동안 오래 안 본 계정부터 190~410곳, 611곳 한 바퀴에 2~3일)는 2회차로 옮겼다. 인스타 오후 회차는 꺼 두었고, 오후 알림·DM 답은 다음 날 1회차 「반응」이 처리한다. PC가 10시에 꺼져 있으면 켤 때 돈다.</figcaption></figure></section>
 
 <section><h2>3. 단계별로 무엇이 바뀌나</h2><div class=tw><table>
 <tr><th>단계</th><th>방식</th><th>누가 · 언제</th><th>읽는 곳 → 쓰는 곳</th><th>바뀌는 것</th></tr>
 <tr><td>수집</td><td><span class="k py">py</span></td><td>정기 수집 1회차 10:00 · 2회차 16:00</td><td>누리집·KOPIS·다봄·블로그 → <code>raw_posts</code> COLLECTED</td><td>새 행사 줄 추가. 같은 출처 번호는 다시 넣지 않음. 다봄은 2초 간격·한 번에 60건, 막히면 멈춤</td></tr>
-<tr><td>인스타 계정 읽기</td><td><span class="k py">py</span></td><td>2회차(16:00) 정기 수집 안, 하루 1번, 80분 상한 (놓치면 다음 날 1회차)</td><td>출처 인스타 계정 611곳 → <code>raw_posts</code> REVIEW</td><td>새 게시물 중 행사 후보만. 계정마다 마지막으로 읽은 시각을 남김(주간 출처 확인이 씀)</td></tr>
+<tr><td>인스타 계정 읽기</td><td><span class="k py">py</span></td><td>2회차(16:00) 정기 수집 안, 하루 1번, 80분 상한 (놓치면 다음 날 1회차)</td><td>출처 인스타 계정 611곳 → <code>raw_posts</code> REVIEW</td><td>하루 한 번 80분 동안 오래 안 본 계정부터 190~410곳(611곳 한 바퀴에 2~3일). 새 게시물 중 행사 후보만. 계정마다 마지막으로 읽은 시각을 남김(주간 출처 확인이 씀)</td></tr>
 <tr><td>분류·포스터</td><td><span class="k py">py</span></td><td>정기 수집 안</td><td>REVIEW → 공개 후보·동의 필요·사람 판단 / 끝남·중복은 EXPIRED·DUPLICATE</td><td>같은 게시물·같은 장소와 기간이면 중복. 포스터를 피카 저장소로 옮김</td></tr>
 <tr><td>자동 공개</td><td><span class="k py">py</span></td><td>정기 수집 안 (오늘~60일)</td><td>COLLECTED → <code>events</code> PUBLISHED</td><td>날짜·기간·포스터·링크·중복 검증 통과분만</td></tr>
 <tr><td>승인 공개</td><td>운영자 → <span class="k py">py</span></td><td>관리자 «공개 판단»에서 승인 → 다음 정기 수집이 공개</td><td>REVIEW(승인) → <code>events</code></td><td>소규모는 허락(댓글·DM=임시, 협약=상시)이 있어야</td></tr>
@@ -257,7 +257,7 @@ a{color:var(--ac2)}
 <tr><td><b>수요일 (주 1회)</b></td><td>—</td><td>출처 확인: 정기 수집이 7일 넘게 못 읽은 계정 · 새로 넣은 계정 · 분야·지역 빈곳 → 해시태그 제안(그날 허락 요청이 후보 보충에 씀)</td></tr>
 <tr><td><b>매월 첫 수요일</b></td><td>수집에 협약 계정 프로필 확인 더함</td><td>출처 확인 월간: 30일 넘게 행사 후보가 없는 계정 → 정리 후보로 운영자에게 알림 · 협약 계정 상태</td></tr>
 <tr><td><b>조건이 될 때만</b></td><td>링크 이어 보내기(남은 계정이 있을 때) · 해시태그로 후보 보충(대상이 40에 못 미칠 때) · 공동 작업자 초대(협약 행사를 올릴 때)</td><td>—</td></tr>
-<tr><td><b>하지 않음</b></td><td>출처 계정 매일 순회 — 정기 수집(py)이 출처 인스타 611곳을 매일 읽는다</td><td>—</td></tr>
+<tr><td><b>하지 않음</b></td><td>출처 계정을 회차에서 따로 순회 — 정기 수집(py)이 2회차에 하루 한 번 80분 동안 오래 안 본 계정부터 190~410곳(611곳 한 바퀴에 2~3일) 읽는다</td><td>—</td></tr>
 <tr><td><b>절약 모드</b><br><span class=soft>주간 사용량 80%↑</span></td><td>반응 · 수집(새 책갈피만)</td><td>코멘트 처리 · 정리(카드 없이)</td></tr>
 </table></div>
 
@@ -296,6 +296,31 @@ a{color:var(--ac2)}
 <tr><td><span class="tag">낮음</span></td><td>늦은 시작 (11/29 2시간 42분)</td><td>PC가 꺼져 있으면 켠 뒤 돈다. 11/30부터는 1회차가 10:00 정기 수집 뒤에 시작하도록 묶음</td><td>남음</td></tr>
 </table></div>
 <p class=soft style="margin-top:10px">원본 분석: <a href="https://claude.ai/artifact/U8iphqFU6qz1mQW6X5Qw1F">피카 인스타 1회차 — 예약 작업 분석 (2026-11-29)</a> · 숫자는 <a href="https://picka.news/admin/insta">관리자 앱 «인스타»</a></p>
+</section>
+
+<section id="volume"><h2>6. 회차별 수집 출처와 양</h2>
+<p class=soft>DB 대기함(<code>raw_posts</code>)에 들어온 줄을 출처·날짜별로 센 실측(11/16~11/29)과, 계정 읽기 기록에서 계산했다. «공개»는 그 줄이 지금 공개 행사가 된 수다. 주간 = 하루 × 7, 월간 = 하루 × 30.</p>
+<div class=tw><table>
+<tr><th>회차</th><th>출처</th><th>방식</th><th>한 번에 읽는 범위</th><th>하루 새로 들어옴</th><th>하루 공개</th><th>주간 (새 / 공개)</th><th>월간 (새 / 공개)</th></tr>
+<tr><td rowspan=4><b>1회차 10:00</b><br><span class=soft>정기 수집</span></td><td>기관 누리집 36곳 (2곳 멈춤)</td><td><span class="k py">py</span></td><td>곳마다 행사 게시판</td><td>약 11</td><td>약 6</td><td>약 77 / 41</td><td>약 330 / 175</td></tr>
+<tr><td>KOPIS 공연 API</td><td><span class="k py">py</span></td><td>부산·경남 공연, 오늘~60일</td><td>약 7</td><td>약 6</td><td>약 50 / 42</td><td>약 220 / 190</td></tr>
+<tr><td>다봄 문화달력</td><td><span class="k py">py</span></td><td>60일, 한 번에 새 것 60건까지</td><td>지금 차단 · 풀리면 약 4 (추정)</td><td>0 (대기 61)</td><td>— (풀리면 약 28)</td><td>— (풀리면 약 120)</td></tr>
+<tr><td>지자체 블로그 10곳</td><td><span class="k py">py</span></td><td>곳마다 최근 글</td><td>거의 0 (7일 1건)</td><td>0</td><td>약 1 / 0</td><td>약 4 / 0</td></tr>
+<tr><td rowspan=2><b>1회차</b><br><span class=soft>인스타 줄 수집 → 정리</span></td><td>책갈피 (운영자 저장)</td><td><span class="k cic">CiC</span> → <span class="k cl">Claude</span></td><td>새 책갈피만 (이미 본 것·DB에 있는 것 거름)</td><td rowspan=2>약 4 (지난 7일 손으로 넣은 29건 기준)</td><td rowspan=2>약 4 (같은 기간 공개 26)</td><td rowspan=2>약 29 / 26</td><td rowspan=2>약 120 / 110</td></tr>
+<tr><td>홈 피드</td><td><span class="k cic">CiC</span> → <span class="k cl">Claude</span></td><td>위에서부터 30개</td></tr>
+<tr><td rowspan=2><b>2회차 16:00</b></td><td>위 웹 출처 다시 확인</td><td><span class="k py">py</span></td><td>1회차 뒤 낮 동안 올라온 것</td><td colspan=4 class=soft>1회차 숫자에 포함 (회차별로 나눠 센 기록이 없다)</td></tr>
+<tr><td>인스타 계정 611곳</td><td><span class="k py">py</span></td><td>80분 · 오래 안 본 계정부터 190~410곳 (611곳 한 바퀴 2~3일)</td><td>약 43 (행사 후보)</td><td>약 6 (운영자 승인·허락 거쳐)</td><td>약 300 / 45</td><td>약 1,300 / 190</td></tr>
+<tr><th colspan=4>합계 (다봄 빼고)</th><th>약 66</th><th>약 22</th><th>약 460 / 155</th><th>약 2,000 / 670</th></tr>
+</table></div>
+<h3>어떻게 셌나</h3>
+<ul>
+<li><b>평상시 값</b>: 처음 붙인 날의 한꺼번에 들어온 양은 뺐다 — 누리집 11/16(254건), KOPIS 11/16(197)·11/25(62, 요청 오류를 고친 뒤 밀린 것), 다봄 11/28(241, 첫 적재), 인스타 11/25·11/26·11/28(출처 계정을 크게 늘린 뒤 새 계정 첫 읽기 158·488·726).</li>
+<li>KOPIS 는 11/20~11/24 요청 오류로 0건이던 날을 빼고 정상 6일 평균을 썼다.</li>
+<li>인스타 계정 읽기 범위는 계정마다 남긴 마지막 읽은 시각에서 셌다: 11/28 회차 189곳(전체 606곳 중), 11/29 회차 412곳. 그 전 11/26~27 세 회차는 90분 안에 끝나지 않아 중단됐다.</li>
+<li>다봄은 첫 적재 241건이 60일 치라 하루 약 4건으로 추정했다. 접속이 막혀 공개 비율은 아직 모른다.</li>
+<li>11/30부터 인스타 계정 읽기는 2회차로만 옮기고, 1회차 인스타 줄에 책갈피·홈 피드 수집을 새로 넣었다. 그래서 1회차 인스타 줄 수집 값은 지금까지 손으로 넣은 양으로 잡은 출발점이다. 2주 뒤 실측으로 바꾼다.</li>
+<li>지금 공개 중인 행사(끝나지 않은 것)는 596건(11/29 15:30)이다(참고: 공개 수에서 끝난 행사가 빠진 값).
+</ul>
 </section>
 
 <div class=green><h2>꼭 확인할 것</h2><ol>
