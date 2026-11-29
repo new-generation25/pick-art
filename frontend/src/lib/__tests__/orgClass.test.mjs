@@ -24,6 +24,12 @@ test("공간: 이름 → 장소 목록 + 행사 대분류", () => {
     assert.equal(classifyOrg({ name: "스페이스167", kind: "단체" }, { eventGroups: {}, eventCats: {} }, v).space, "공연장");
     assert.equal(classifyOrg({ name: "극단 해연", kind: "단체" }, none, new Set()).space, null);
     assert.equal(classifyOrg({ name: "아무개 극장", kind: "개인" }, none, new Set()).space, null);   // 개인은 공간으로 보지 않는다
+    // 재단은 공간으로 가르지 않고(운영자 11/29 «재단은 빼»), 괄호 안 공간 이름도 쓰지 않는다
+    assert.equal(classifyOrg({ name: "창원문화재단(성산아트홀·3.15아트센터)", kind: "기관" }, { eventGroups: {}, eventCats: { 공연: 9 } }, new Set([normName("창원문화재단")])).space, null);
+    assert.equal(classifyOrg({ name: "(재)부산문화회관", kind: "기관" }, none, new Set()).space, null);
+    assert.equal(classifyOrg({ name: "부산광역시(부산시민회관 소극장)", kind: "기관" }, none, new Set()).space, null);
+    assert.equal(classifyOrg({ name: "거제문화예술회관", kind: "기관" }, none, new Set()).space, "공연장");
+    assert.equal(classifyOrg({ name: "재단 소속 연극팀", kind: "단체" }, { eventGroups: { 연극: 2 }, eventCats: { 공연: 2 } }, new Set()).field, "연극");   // 분야별에는 남는다
 });
 
 test("분야: 협약 신청 → 행사 → 출처 → 분류 안 됨", () => {
