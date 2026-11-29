@@ -39,11 +39,22 @@ async function reviewBucket(bucket: string): Promise<Counted> {
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
 }
 
+/** 사람 판단에 들어가는 웹·블로그·KOPIS 수집분: 공개일만 기다리는 것(ready_waiting_date)과 이미 끝난 것은 빼고 */
+async function collectedHuman(today: string): Promise<Counted> {
+    const { data, count, error } = await supabase.from("raw_posts").select("collected_at", { count: "exact" })
+        .in("status", ["COLLECTED", "PENDING"])
+        .or("content->publish_hold->>reason.is.null,content->publish_hold->>reason.neq.ready_waiting_date")
+        .or(`content->ai_suggestion->>date_end.is.null,content->ai_suggestion->>date_end.gte.${today}`)
+        .order("collected_at", { ascending: true }).limit(1);
+    if (error) throw new Error(error.message);
+    return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
+}
+
 async function collectedWaiting(): Promise<Counted> {
     const { data, count, error } = await supabase.from("raw_posts").select("collected_at", { count: "exact" })
         .in("status", ["COLLECTED", "PENDING"])
-        // 포스터 때문에 멈춘 수집분은 «포스터 없음» 탭으로 가므로 세지 않는다(운영자 2026-11-29) — 공개 판단 탭 숫자와 같은 기준
-        .or("content->publish_hold->>reason.is.null,content->publish_hold->>reason.not.in.(no_poster,poster_unreachable,placeholder_only)")
+        // «자동 공개 대기» = 검사(링크·중복·포스터)를 통과하고 공개일만 기다리는 글만(운영자 2026-11-29) — 공개 판단 탭 숫자와 같은 기준
+        .eq("content->publish_hold->>reason", "ready_waiting_date")
         .order("collected_at", { ascending: true }).limit(1);
     if (error) throw new Error(error.message);
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
@@ -72,7 +83,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
 
     const [candidate, human, consent, collected, leaflets, reports, partners, genre, venuesPending, venuesFailed, placeholders, snaps] = await Promise.all([
         safe("공개 후보", reviewBucket("candidate"), zero),
-        safe("사람 판단", reviewBucket("human"), zero),
+        safe("사람 판단", Promise.all([reviewBucket("human"), collectedHuman(today)]).then(([a, b]) => ({ count: a.count + b.count, oldest: [a.oldest, b.oldest].filter(Boolean).sort()[0] || null })), zero),
         safe("동의 필요", reviewBucket("consent"), zero),
         safe("자동 공개 대기", collectedWaiting(), zero),
         safe("리플렛", byCreated("leaflet_submissions", q => q.in("status", ["uploaded", "read"])), zero),
@@ -108,9 +119,9 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
 
     const items: QueueItem[] = [
         { key: "candidate", group: "publish", label: "공개 후보", hint: "인스타 · 기관 계정이고 날짜·장소가 있는 것", ...candidate, href: "/admin/inbox?tab=candidate" },
-        { key: "human", group: "publish", label: "사람 판단", hint: "날짜가 없거나 정보 계정이 올린 것", ...human, href: "/admin/inbox?tab=human" },
+        { key: "human", group: "publish", label: "사람 판단", hint: "인스타 글(날짜 없음·정보 계정)과 자동으로 공개되지 않는 누리집·블로그·KOPIS 수집분(날짜 없음·포스터 없음·검증에서 멈춤)", ...human, href: "/admin/inbox?tab=human" },
         { key: "consent", group: "publish", label: "동의 필요", hint: "소규모 단체·예술인 게시물 — 허락을 받아야 실림", ...consent, href: "/admin/inbox?tab=consent" },
-        { key: "collected", group: "publish", label: "자동 공개 대기", hint: "날짜가 없거나 60일 밖이라 자동 공개에서 빠진 것", ...collected, href: "/admin/inbox?tab=pending" },
+        { key: "collected", group: "publish", label: "자동 공개 대기", hint: "검사를 통과하고 공개일만 기다리는 것 — 할 일 없음", ...collected, href: "/admin/inbox?tab=pending" },
         { key: "leaflets", group: "received", label: "리플렛", hint: "사이트·카카오톡으로 받은 리플렛", ...leaflets, href: "/admin/leaflets" },
         { key: "reports", group: "received", label: "신고·제보", hint: "오류 신고와 행사 제보", ...reports, href: "/admin/reports" },
         { key: "partners", group: "received", label: "협약 신청", hint: "단체 동의 양식과 철회 요청", ...partners, href: "/admin/partners" },

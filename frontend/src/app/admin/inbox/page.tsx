@@ -16,20 +16,19 @@ import { useAdmin } from "@/components/admin/AdminShell";
 import { waited } from "@/components/admin/RoutineCard";
 import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
-import { CollectedQueue, reasonOf, type CollectedPost } from "./CollectedQueue";
+import { CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
 import { Badge, Button, Group, Text } from "@mantine/core";
 
-type Tab = "candidate" | "human" | "consent" | "pending" | "noposter" | "results" | "rejected";
+type Tab = "candidate" | "human" | "consent" | "pending" | "results" | "rejected";
 const TABS: { key: Tab; label: string }[] = [
     { key: "candidate", label: "공개 후보" },
     { key: "human", label: "사람 판단" },
     { key: "consent", label: "동의 필요" },
     { key: "pending", label: "자동 공개 대기" },
-    { key: "noposter", label: "포스터 없음" },
     { key: "results", label: "최근 결과" },
     { key: "rejected", label: "반영 안 한 것" },
 ];
@@ -151,11 +150,17 @@ function AdminInbox() {
     // (운영자 2026-11-28 «공개 승인되면 리스트에서 없어져야지». 승인 뒤 검증에 걸린 글은 다시 판단하도록 남긴다)
     const bucket = useCallback((b: string) => review.filter(p => p.content?.review_bucket === b && approvalState(p.content || {}) !== "waiting"), [review]);
     // 포스터 때문에 멈춘 수집분은 «자동 공개 대기»에서 빼 «포스터 없음»에 둔다(운영자 2026-11-29)
-    const posterHeld = useMemo(() => { const t = todayKST(); return (collected as unknown as CollectedPost[]).filter(p => reasonOf(p, t) === "poster").length; }, [collected]);
+    // 웹·블로그·KOPIS 수집분: 검사를 다 통과하고 공개일만 기다리는 것만 «자동 공개 대기», 나머지(끝난 것 빼고)는 «사람 판단» 아래쪽에
+    // (운영자 2026-11-29 «자동 공개 대기의 뜻은 자동으로 공개될 예정이라는 뜻», «그러면 사람판단으로 가야 하는거 아니야?»)
+    const split = useMemo(() => {
+        const t = todayKST(); let ready = 0, human = 0;
+        for (const p of collected as unknown as CollectedPost[]) { const k = kindOf(p, t); if (k === "ready") ready++; else if (needsHuman(k)) human++; }
+        return { ready, human };
+    }, [collected]);
     const counts = useMemo<Record<Tab, number | null>>(() => ({
-        candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length,
-        pending: collected.length - posterHeld, noposter: posterHeld, results: null, rejected: rejectedTotal,
-    }), [bucket, collected.length, posterHeld, rejectedTotal]);
+        candidate: bucket("candidate").length, human: bucket("human").length + split.human, consent: bucket("consent").length,
+        pending: split.ready, results: null, rejected: rejectedTotal,
+    }), [bucket, split, rejectedTotal]);
 
     const go = (t: Tab) => router.replace(`/admin/inbox?tab=${t}`, { scroll: false });
 
@@ -204,10 +209,12 @@ function AdminInbox() {
 
             <div className="mt-4">
                 {tab === "candidate" && <ReviewQueue bucket="candidate" posts={bucket("candidate")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
-                {tab === "human" && <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
+                {tab === "human" && <>
+                    <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />
+                    <CollectedQueue mode="human" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />
+                </>}
                 {tab === "consent" && <ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
-                {tab === "pending" && <CollectedQueue posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
-                {tab === "noposter" && <CollectedQueue mode="poster" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
+                {tab === "pending" && <CollectedQueue mode="ready" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
 
                 {tab === "results" && (
                     loading ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
