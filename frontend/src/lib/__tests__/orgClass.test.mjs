@@ -25,7 +25,9 @@ test("공간: 이름 → 장소 목록 + 행사 대분류", () => {
     assert.equal(classifyOrg({ name: "극단 해연", kind: "단체" }, none, new Set()).space, null);
     assert.equal(classifyOrg({ name: "아무개 극장", kind: "개인" }, none, new Set()).space, null);   // 개인은 공간으로 보지 않는다
     // 재단은 공간으로 가르지 않고(운영자 11/29 «재단은 빼»), 괄호 안 공간 이름도 쓰지 않는다
-    assert.equal(classifyOrg({ name: "창원문화재단(성산아트홀·3.15아트센터)", kind: "기관" }, { eventGroups: {}, eventCats: { 공연: 9 } }, new Set([normName("창원문화재단")])).space, null);
+    assert.equal(classifyOrg({ name: "창원문화재단(성산아트홀·3.15아트센터)", kind: "기관" }, { eventGroups: {}, eventCats: { 공연: 9 } }, new Set([normName("성산아트홀")])).space, null);
+    // 예외: 재단 이름표만 붙은 공간 그 자체(장소 목록과 이름이 같음)는 공연장(운영자 11/29 «영화의전당은 다시 넣어»)
+    assert.equal(classifyOrg({ name: "(재)영화의전당", kind: "기관" }, { eventGroups: {}, eventCats: { 공연: 5, 전시: 1 } }, new Set([normName("영화의전당")])).space, "공연장");
     assert.equal(classifyOrg({ name: "(재)부산문화회관", kind: "기관" }, none, new Set()).space, null);
     assert.equal(classifyOrg({ name: "부산광역시(부산시민회관 소극장)", kind: "기관" }, none, new Set()).space, null);
     assert.equal(classifyOrg({ name: "거제문화예술회관", kind: "기관" }, none, new Set()).space, "공연장");
