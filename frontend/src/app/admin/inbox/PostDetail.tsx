@@ -17,7 +17,7 @@ import { Check, ExternalLink, MessageSquarePlus, RotateCcw, X } from "lucide-rea
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
-import { BUCKET_LABEL, reasonText, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
+import { BUCKET_LABEL, NOT_COVERED, reasonText, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
 import { IgHandle, withIgLinks } from "./igLinks";
@@ -74,6 +74,9 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
         // 이유는 정기 실행이 남긴 content.publish_hold 를 그대로 보인다(없으면 «기록 없음» — 짐작한 이유를 쓰지 않는다)
         return { head: "사람 판단 — 검증에서 멈춤", lines: [holdText(holdOf(p)), "원문을 확인해 주세요. 다음 정기 실행이 다시 검사합니다."] };
     }
+    if (p.status === "REJECTED" && NOT_COVERED[String(c.review_reason || "")]) return { head: `다루지 않음: ${NOT_COVERED[String(c.review_reason)]}`, lines: [
+        "피카가 다루지 않는 글이라 정기 실행이 자동으로 뺐습니다(행사 모음·모집·공모·홍보·기념 이벤트·도서관 책·독서 이벤트, 제목과 본문 첫 3줄로 판정).",
+        c.review_note ? `근거: ${String(c.review_note)}` : "", "잘못 뺐으면 «되돌리기»로 판단 대기로 돌립니다."].filter(Boolean) };
     if (p.status === "REJECTED") return { head: "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 판단 대기로 돌아갑니다."] };
     if (p.status === "PUBLISHED") return { head: "공개됨", lines: ["정기 실행의 검증을 통과해 공개된 글입니다."] };
     if (p.status === "DUPLICATE") return { head: "이미 공개된 행사와 같음", lines: ["같은 행사가 이미 공개돼 있어 따로 올리지 않았습니다."] };
