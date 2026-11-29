@@ -19,6 +19,8 @@
   python tools/insta_state.py standing-visited @계정 --found n  상시 동의 계정을 다녀온 기록
   python tools/insta_state.py bookmarks-new <코드|주소> ...  책갈피 중 아직 확인 안 한 것(확인 기록·피카 DB 대조)
   python tools/insta_state.py post-done <게시물 주소>       이미 댓글·허락 댓글을 달았거나 소개한 게시물인지(댓글 전에 부른다)
+  python tools/insta_state.py ask-mark <게시물 주소> --account @계정 [--status sent|yes|no]  허락 물은 글 표시(관리자 «답장 받는 중»)
+  python tools/insta_state.py template permission_dm   인스타 문안 원본(관리자 앱 «인스타 › 문안», DB insta_templates). all 이면 전부
   python tools/insta_state.py standing                    상시 동의(앱 협약 확정) 계정 — DB whitelist.consent='standing'(협약은 앱에서만 받는다)
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
   python tools/insta_state.py liked-recently @계정         지난 7일 그 계정에 답례 좋아요를 했는지
@@ -231,6 +233,49 @@ def _db_standing():
     except Exception:
         return None
     return {norm(r["value"].rstrip("/").split("/")[-1]) for r in rows}
+
+
+def cmd_template(a):
+    """인스타 문안 원본(DB insta_templates, 관리자 앱 «인스타 › 문안»에서 고친다). 2026-11-29 운영자 «문안을 저장하고 … 수정 가능하도록».
+    〈행사명〉 자리는 보낼 때 그 행사의 실제 이름으로 바꾼다. DB 에 못 닿으면 실패(ok:false) — 문안을 지어 쓰지 말고 멈춘다."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        q = Database().supabase.table("insta_templates").select("key,title,body,note,updated_at,updated_by").order("sort")
+        rows = (q.eq("key", a.key) if a.key != "all" else q).execute().data or []
+    except Exception as e:
+        fail(f"문안을 DB 에서 읽지 못함: {e}")
+    if not rows:
+        fail(f"문안 없음: {a.key} (all 로 목록을 본다)")
+    out(rows[0] if a.key != "all" else {"templates": rows})
+
+
+def cmd_ask_mark(a):
+    """허락을 물은 글에 표시를 남긴다: raw_posts.content.consent_ask = {status, channel, at, account}
+    (2026-11-29 운영자 «DM보내도 답장없으면 리스트에서 답장 받는중 표시»). 관리자 «동의 필요»가 이 칸으로 «답장 받는 중»을 보인다.
+    status: sent(보냄·답 기다림) · yes(허락) · no(거절). 같은 게시물 코드의 REVIEW 글 모두에 쓴다."""
+    code = _short(a.url)
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        sb = Database().supabase
+        rows = sb.table("raw_posts").select("id,content,status").ilike("source_url", f"%{code}%").execute().data or []
+        n = 0
+        for r in rows:
+            c = r.get("content") or {}
+            prev = c.get("consent_ask") or {}
+            c["consent_ask"] = {"status": a.status, "channel": a.channel, "account": norm(a.account) if a.account else prev.get("account"),
+                                "first_at": prev.get("first_at") or datetime.now().astimezone().isoformat(timespec="seconds"),
+                                "at": datetime.now().astimezone().isoformat(timespec="seconds")}
+            sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+            n += 1
+    except Exception as e:
+        fail(f"DB 에 쓰지 못함: {e}")
+    out({"ok": True, "post": code, "rows": n, "status": a.status})
 
 
 def cmd_standing(a):
@@ -771,6 +816,9 @@ def main():
     sub.add_parser("posted-ids").set_defaults(f=cmd_posted_ids)
     sub.add_parser("threads-today").set_defaults(f=cmd_threads_today)
     sub.add_parser("standing").set_defaults(f=cmd_standing)
+    p = sub.add_parser("ask-mark"); p.add_argument("url"); p.add_argument("--status", choices=["sent", "yes", "no"], default="sent")
+    p.add_argument("--channel", default="DM"); p.add_argument("--account", default=""); p.set_defaults(f=cmd_ask_mark)
+    p = sub.add_parser("template"); p.add_argument("key", help="permission_dm | permission_thanks | partners_followup | all"); p.set_defaults(f=cmd_template)
     p = sub.add_parser("standing-due"); p.add_argument("--n", type=int, default=3); p.add_argument("--days", type=int, default=30)
     p.set_defaults(f=cmd_standing_due)
     p = sub.add_parser("standing-visited"); p.add_argument("account"); p.add_argument("--found", type=int, default=0)
