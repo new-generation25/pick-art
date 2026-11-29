@@ -28,6 +28,7 @@ os.chdir(HERE)
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(".env.local")
 from database import Database  # noqa: E402
+from blocked_sites import held_hosts, host_of, paused_hosts  # noqa: E402
 
 def rows_without_hash(sb):
     out, off = [], 0
@@ -54,7 +55,8 @@ def main():
     ap.add_argument("--mark")
     ap.add_argument("--note", default=None)
     a = ap.parse_args()
-    sb = Database().supabase
+    db = Database()
+    sb = db.supabase
 
     if a.mark:
         sha = a.mark.strip().lower()
@@ -85,8 +87,17 @@ def main():
     todo = rows_without_hash(sb)
     ours = [r for r in todo if (r["poster_image_url"] or "").startswith(("http://", "https://"))]
     skipped = len(todo) - len(ours)
+    # 막힌 누리집·쉬는 출처의 그림은 받지 않고 지문 없이 넘긴다(2026-11-29: 다봄 그림 54개를 6개씩 동시에 받으려 했다.
+    # 11/28 다봄 차단이 요청 몰림 때문이었고, 운영자 지시 «다봄·부산 공공 사이트에 접속하지 말 것»). 풀리면 다음 회차에 채운다
+    no_fetch = held_hosts()
+    try:
+        no_fetch |= paused_hosts(db)
+    except Exception:
+        pass
+    held = [r for r in ours if host_of(r["poster_image_url"]) in no_fetch]
+    ours = [r for r in ours if host_of(r["poster_image_url"]) not in no_fetch]
     if not a.apply:
-        print(f"미리보기: 지문 채울 행사 {len(ours)}건 (주소가 아니라 건너뜀 {skipped}건). --apply 로 적는다")
+        print(f"미리보기: 지문 채울 행사 {len(ours)}건 (주소가 아니라 건너뜀 {skipped}건, 막힌 누리집이라 건너뜀 {len(held)}건). --apply 로 적는다")
         return
 
     done = failed = 0
@@ -105,7 +116,7 @@ def main():
             done += ok
             failed += (not ok)
     n_ph = len(sb.table("events").select("id").eq("poster_placeholder", True).in_("status", ["PUBLISHED", "REVIEW"]).execute().data)
-    print(f"포스터 지문: 채움 {done}건, 실패 {failed}건, 주소 아님 {skipped}건 · 안내 그림 행사 {n_ph}건")
+    print(f"포스터 지문: 채움 {done}건, 실패 {failed}건, 주소 아님 {skipped}건, 막힌 누리집 건너뜀 {len(held)}건 · 안내 그림 행사 {n_ph}건")
 
 
 if __name__ == "__main__":
