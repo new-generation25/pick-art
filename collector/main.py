@@ -68,19 +68,16 @@ def _kst_now():
 
 
 def instagram_due(now=None, mark_path=INSTAGRAM_MARK):
-    """인스타 계정 읽기(최대 80분)는 오후(16시) 회차에서 한다. 오전(10시) 회차는 바로 뒤에 인스타 오전 회차가
-    @picka.news 로 인스타를 열므로 같은 회선에서 겹치지 않게 건너뛴다(2026-11-29 운영자 «10시 16시»).
-    오후: 그날(KST) 아직 성공하지 않았으면 돈다. 오전: 어제도 오늘도 성공 기록이 없을 때만(오후를 놓친 날의 보충) 돈다."""
+    """인스타 계정 읽기(최대 80분)는 1회차(10시)에서 한다(2026-11-29 운영자 «611개를 보는건 오전 1회차임», «2회차는 응대만 한다니까»).
+    1회차 인스타 @picka.news 작업은 이 정기 수집이 끝나길 기다렸다 시작하므로 같은 회선에서 겹치지 않는다.
+    2회차(16시)는 그날 아직 성공 기록이 없을 때만 돈다(1회차를 놓친 날의 보충). 오전·오후 모두 «오늘 성공했으면 건너뜀»."""
     now = now or _kst_now()
     try:
         with open(mark_path, encoding="utf-8") as f:
             last = f.read().strip()
     except OSError:
         last = ""
-    today = now.date().isoformat()
-    if now.hour < 12:
-        return last not in (today, (now.date() - timedelta(days=1)).isoformat())
-    return last != today
+    return last != now.date().isoformat()
 
 
 def mark_instagram_done(now=None, mark_path=INSTAGRAM_MARK):
@@ -222,7 +219,7 @@ async def run_crawlers(specific_target=None):
             # 인스타그램(하루 한 번, 오전 루틴): 새 게시물 → raw_posts REVIEW(주간 검토로만 공개), 계정 재채점·탐색.
             # 이 PC의 로그인 프로필(collector/.cache/ig_profile)이 필요하고 오래 걸리므로 별도 프로세스로 돌리고,
             # 실패하거나 시간을 넘겨도 루틴은 계속한다. INSTAGRAM_DAILY=off 면 건너뛴다.
-            # 오전 회차를 놓친 날(08:20에 PC가 꺼져 있던 날 등)은 오후 회차가 대신 돈다: 그날 수집이 성공했는지는 표시 파일로 안다
+            # 인스타 계정 읽기는 1회차(10시). 1회차를 놓친 날(PC가 꺼져 있던 날 등)만 2회차가 대신 돈다: 그날 성공했는지는 표시 파일로 안다
             if os.getenv("INSTAGRAM_DAILY", "on").lower() != "off" and instagram_due():
                 from schedule_due import DISCOVER_SCHEDULE
                 # 계정 읽기는 그날 차례인 계정만(collect_instagram 이 whitelist.schedule 을 본다). 새 계정 자동 발견·재채점은 주 1회
