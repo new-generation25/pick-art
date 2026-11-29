@@ -55,13 +55,19 @@ def arg(name):
 
 async def main(dry):
     db = Database()
-    rows = db.supabase.table("whitelist").select("value,name,role").eq("type", "instagram").execute().data
+    rows = db.supabase.table("whitelist").select("value,name,role,schedule").eq("type", "instagram").execute().data
     only = set((arg("only") or "").split(",")) - {""}
     role = arg("role")
-    accounts = []
+    # 수집 주기(2026-11-29, schedule_due.py): 그날 차례인 계정만 읽는다. --only·--all 이면 주기를 보지 않는다
+    from schedule_due import is_due
+    every = "--all" in sys.argv or bool(only)
+    accounts, resting = [], 0
     for w in rows:
         h = w["value"].rstrip("/").split("/")[-1]
         if (only and h not in only) or (role and w.get("role") != role) or w.get("role") == "dormant":
+            continue
+        if not every and not is_due(w.get("schedule")):
+            resting += 1
             continue
         accounts.append({"handle": h, "role": w.get("role"), "name": w.get("name") or h,
                          "region": next((r for r in REGIONS if r in (w.get("name") or "")), "")})
@@ -132,7 +138,7 @@ async def main(dry):
     if not dry:
         save_seen(seen)
         save_visits(visits)
-    print(f"\n계정 {done}/{len(accounts)}개 → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)")
+    print(f"\n계정 {done}/{len(accounts)}개(오늘 차례, 쉬는 계정 {resting}개) → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)")
     # 넣은 글의 포스터를 바로 저장소로 옮긴다: 인스타 그림 주소는 picka.news 에서 안 보여 관리자 카드가 «포스터 없음»이 된다
     # (운영자 2026-11-28 «수집할 때 바로 포스터도 옮기게» → «그렇게 해»). 실패해도 수집 결과는 그대로, 다음 회차가 다시 본다
     if not dry and total_found:

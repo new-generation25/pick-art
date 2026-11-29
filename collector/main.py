@@ -152,7 +152,8 @@ async def run_crawlers(specific_target=None):
                 configs.append({
                     'target_type': target_type,
                     'value': item['value'],
-                    'name': item.get('name', 'Whitelist Source')
+                    'name': item.get('name', 'Whitelist Source'),
+                    'schedule': item.get('schedule'),
                 })
 
         if not configs: return
@@ -162,16 +163,26 @@ async def run_crawlers(specific_target=None):
             public = PublicScraper(db)
             await public.scrape([specific_target])
         elif not specific_target:
-            # 루틴 실행 시: website만 수집한다. 나머지 유형은 건너뛴 것으로 센다
+            # 수집 주기(2026-11-29 운영자 «적용해», schedule_due.py): 웹(누리집·블로그·KOPIS·다봄)은 1회차(오전)에
+            # 그날 차례인 출처만 읽는다. 오전을 놓친 날만 2회차가 대신 읽는다. 차례가 아닌 출처는 열지 않는다
+            from schedule_due import is_due, web_run_due, mark_web_done, KOPIS_SCHEDULE, DABOM_SCHEDULE
+            web_now = web_run_due()
+            web_cfgs = [c for c in configs if c['target_type'] in ('website', 'naver_blog') and web_now and is_due(c.get('schedule'))]
+            resting = sum(1 for c in configs if c['target_type'] in ('website', 'naver_blog')) - len(web_cfgs)
             public = PublicScraper(db)
-            results = await public.scrape([c for c in configs if c['target_type'] == 'website'])
-            # KOPIS(공연 API)는 화이트리스트와 무관하게 정기 크롤마다 돈다
-            results.append(await KopisScraper(db).scrape())
-            # 부산문화포털 다봄 문화달력(부산 공연·전시·행사, 운영자 2026-11-28 「문화달력으로 붙여」)
-            results.append(await DabomScraper(db).scrape())
+            results = await public.scrape([c for c in web_cfgs if c['target_type'] == 'website']) if web_now else []
+            # KOPIS(공연 API)·다봄 문화달력도 정해진 요일에만(기관 일정은 시작 2~3주 전에 올라온다)
+            if web_now and is_due(KOPIS_SCHEDULE):
+                results.append(await KopisScraper(db).scrape())
+            if web_now and is_due(DABOM_SCHEDULE):
+                results.append(await DabomScraper(db).scrape())
+            results.append({"name": "수집 주기", "status": "SUCCESS", "summary":
+                            (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {'읽음' if is_due(KOPIS_SCHEDULE) else '쉼'}"
+                             f" · 다봄 {'읽음' if is_due(DABOM_SCHEDULE) else '쉼'}") if web_now
+                            else "📅 웹 출처는 오늘 1회차에 읽음 — 이번 회차는 인스타 계정과 공개 처리만"})
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
-            for c in configs:
+            for c in web_cfgs:
                 if c['target_type'] != 'naver_blog':
                     continue
                 try:
@@ -188,6 +199,8 @@ async def run_crawlers(specific_target=None):
                                     "summary": f"✅ 블로그 행사 {len(res['found'])}건 (신규 {res['new']}, 중복 {res['dup']})"})
                 except Exception as e:
                     results.append({"name": c['name'], "status": "FAIL", "summary": f"❌ 블로그 수집 실패: {e}"})
+            if web_now:
+                mark_web_done()
             skipped = {}
             for c in configs:
                 if c['target_type'] not in ('website', 'naver_blog'):
@@ -208,7 +221,9 @@ async def run_crawlers(specific_target=None):
             # 실패하거나 시간을 넘겨도 루틴은 계속한다. INSTAGRAM_DAILY=off 면 건너뛴다.
             # 오전 회차를 놓친 날(08:20에 PC가 꺼져 있던 날 등)은 오후 회차가 대신 돈다: 그날 수집이 성공했는지는 표시 파일로 안다
             if os.getenv("INSTAGRAM_DAILY", "on").lower() != "off" and instagram_due():
-                for script in ("collect_instagram.py", "discover_instagram.py"):
+                from schedule_due import DISCOVER_SCHEDULE
+                # 계정 읽기는 그날 차례인 계정만(collect_instagram 이 whitelist.schedule 을 본다). 새 계정 자동 발견·재채점은 주 1회
+                for script in ("collect_instagram.py",) + (("discover_instagram.py",) if is_due(DISCOVER_SCHEDULE) else ()):
                     r = await run_tool(script, timeout_min=90)
                     results.append(r)
                     if script == "collect_instagram.py" and r["status"] == "SUCCESS":

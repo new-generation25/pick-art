@@ -1,0 +1,67 @@
+"""출처 수집 주기 (2026-11-29 운영자 «필수적으로 매일 해야 될 것과 정기적으로 해야 할 수집을 구분» → «적용해»).
+
+whitelist.schedule 칸 값(tools/assign_schedule.py 가 매긴다):
+  daily          매일
+  mon,thu        적힌 요일만 (mon tue wed thu fri sat sun, 쉼표로 여러 개)
+  monthly        매월 첫 수요일(1~7일의 수요일)
+  off            읽지 않음(행사 게시판이 없는 첫 화면 주소 등)
+  빈칸·모르는 값  매일(안전하게 읽는다)
+
+하루 두 회차(10시·16시)와의 관계:
+  - 누리집·블로그·KOPIS·다봄(웹)은 1회차(오전)에 그날 차례인 것만 읽는다. 1회차를 놓친 날만 2회차가 대신 읽는다.
+  - 인스타 계정은 2회차(오후)에 그날 차례인 계정만 읽는다(main.instagram_due 가 회차를 가른다).
+"""
+import os
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+# 화이트리스트 밖에서 도는 웹 출처의 주기: 기관·KOPIS 는 시작 2~3주 전에 올라온다(11/29 실측 중간값 KOPIS 24일 전)
+KOPIS_SCHEDULE = "mon,thu"
+DABOM_SCHEDULE = "mon,thu"   # 자주 열수록 접속 차단을 부른다(11/28~)
+DISCOVER_SCHEDULE = "sun"    # 인스타 새 계정 자동 발견·재채점
+
+WEB_MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "web_last_run.txt")
+
+
+def now_kst():
+    return datetime.now(KST)
+
+
+def is_first_wednesday(d):
+    return d.weekday() == 2 and d.day <= 7
+
+
+def is_due(schedule, now=None):
+    """이 주기의 출처를 오늘 읽을 차례인가."""
+    now = now or now_kst()
+    s = (schedule or "").strip().lower()
+    if not s or s == "daily":
+        return True
+    if s == "off":
+        return False
+    if s == "monthly":
+        return is_first_wednesday(now.date())
+    days = [x.strip() for x in s.split(",") if x.strip()]
+    if not all(x in DAYS for x in days):
+        return True  # 모르는 값은 읽는다
+    return DAYS[now.weekday()] in days
+
+
+def web_run_due(now=None, mark_path=WEB_MARK):
+    """웹 출처를 이번 회차에 읽을까: 오전이면 늘, 오후면 그날 오전에 읽지 못했을 때만."""
+    now = now or now_kst()
+    if now.hour < 12:
+        return True
+    try:
+        with open(mark_path, encoding="utf-8") as f:
+            return f.read().strip() != now.date().isoformat()
+    except OSError:
+        return True
+
+
+def mark_web_done(now=None, mark_path=WEB_MARK):
+    os.makedirs(os.path.dirname(mark_path), exist_ok=True)
+    with open(mark_path, "w", encoding="utf-8") as f:
+        f.write((now or now_kst()).date().isoformat())
