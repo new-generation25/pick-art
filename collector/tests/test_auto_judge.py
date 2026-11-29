@@ -182,3 +182,14 @@ def test_publish_without_region_holds(tmp_path, monkeypatch):
     s, ok, _ = run_save([r], [{"id": uid(1), "decision": "publish", "reason": "r"}])
     c = s.rows[uid(1)]["content"]
     assert ok and c["auto_judge"]["decision"] == "hold" and "경남" in c["auto_judge"]["note"] and "publish_approved_at" not in c
+
+
+def test_item_carries_operator_comments_only():
+    """자동판단은 운영자 코멘트를 먼저 읽는다(2026-11-29) — 세션·자동판단 처리 기록은 빼고 넘긴다"""
+    notes = [{"at": "2026-11-29T08:45", "by": "pick.art.pica@gmail.com", "text": "행사모음은 우리가 다루지 않음"},
+             {"at": "2026-11-29T09:00", "by": "세션: 피카 데이터", "text": "[처리] 다루지 않음으로 뺌"},
+             {"at": "2026-11-29T09:10", "by": "claude:auto_judge", "text": "보류: 포스터 없음"},
+             {"at": "2026-11-29T09:20", "by": "pick.art.pica@gmail.com", "text": "  "}]
+    it = aj.item_of(row(1, "candidate", admin_notes=notes), [], set(), fetch=no_fetch)
+    assert it["operator_comments"] == [{"at": "2026-11-29T08:45", "text": "행사모음은 우리가 다루지 않음"}]
+    assert aj.item_of(row(2, "candidate"), [], set(), fetch=no_fetch)["operator_comments"] == []

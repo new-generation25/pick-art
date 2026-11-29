@@ -168,7 +168,13 @@ def item_of(r, events, placeholders, fetch=fetch_poster):
     path, sha = fetch(r["id"], poster_urls) if poster_urls else (None, None)
     last = end if ISO.match(end or "") else start
     prev = c.get("auto_judge")
+    # 운영자 코멘트(관리자 «자세히 · 코멘트»)를 먼저 읽고 판단한다(2026-11-29 운영자 «자동판단은 코멘트를 먼저 읽도록»).
+    # 세션·자동판단이 남긴 처리 기록([처리]·[조치]·[검토], by «세션»·claude)은 빼고 운영자가 쓴 것만 시간 순으로
+    notes = [n for n in (c.get("admin_notes") or []) if isinstance(n, dict) and (n.get("text") or "").strip()
+             and not (n.get("by") or "").startswith(("세션", "claude"))
+             and not (n.get("text") or "").lstrip().startswith(("[처리]", "[조치]", "[검토]"))]
     return {
+        "operator_comments": [{"at": n.get("at"), "text": n["text"].strip()} for n in notes],
         "id": r["id"],
         "bucket": c.get("review_bucket"),
         "title": c.get("title") or "",
