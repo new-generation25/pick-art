@@ -3,51 +3,51 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Building2, CalendarDays, ListChecks, type LucideIcon } from "lucide-react";
+import { Activity, Building2, CalendarDays, Inbox, ListChecks, type LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
-import { fetchAdminCounts, menuBadges, type AdminCounts } from "@/lib/adminCounts";
+import { fetchAdminCounts, menuBadges, type AdminCounts, type MenuBadges } from "@/lib/adminCounts";
 
 /**
- * 관리자 틀 (specs/019 A1). 메뉴 넷: 할 일 · 행사 · 출처·단체 · 현황.
- * «오늘 할 일»과 «대기함»은 같은 일을 가리켜 «할 일» 하나로 합쳤다(운영자 2026-11-28 «오늘할일과 대기함이 같은 역할 아니야?» → «A안: 하나로 합쳐»):
- *   첫 칩 «오늘 할 일»(/admin)은 모든 칸의 숫자를 모은 요약, 나머지 칩은 실제로 처리하는 화면이다.
+ * 관리자 틀 (specs/019 A1). 메뉴 다섯: 공개 판단 · 받은 것 · 행사 · 출처·단체 · 현황
+ * (운영자 2026-11-29 «5개 메뉴로 하고» «할일이 없어도 되지 않아?» — 비교 페이지 docs/design/admin_menu_2026-11-28 의 B안에서 «할 일»을 뺀 것).
+ *   «오늘 할 일» 요약 화면은 없앴다. 건수는 각 메뉴 숫자로, 정기 실행 한 줄과 경고는 «현황 › 운영 현황» 맨 위로 옮겼다. /admin 은 공개 판단으로 연다.
  * 맨 위 줄은 공개 화면 머리 줄과 같은 짜임이다(운영자 2026-11-28 «상단은 메인페이지 디자인을 따라가야»):
- *   왼쪽 까치 그림 + pica. + «관리» 꼬리표(누르면 사이트 홈 — 운영자 2026-11-28 «피카 로고 누르면 홈으로 가기»), 오른쪽 관리자 원 하나(누르면 /me — 로그아웃은 거기 있다). «사이트 보기» 알약은 뺐다(운영자 2026-11-28 «빼» — 로고가 사이트 홈으로 간다).
- * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
+ *   왼쪽 까치 그림 + pica. + «관리» 꼬리표(누르면 사이트 홈), 오른쪽 관리자 원 하나(누르면 /me — 로그아웃은 거기 있다).
+ * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭 5칸. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
  * 관리자 확인이 끝나기 전에는 화면(children)을 그리지 않는다 — 화면이 그려지지 않으면 그 화면의 조회도 나가지 않는다.
  * 데이터 보호 자체는 DB 정책(profiles.role='admin')이 맡는다.
  */
-// count: 메뉴 숫자를 이루는 건수가 이 화면의 것일 때, 둘째 줄 칩에도 같은 숫자를 보인다(운영자 11/27)
-//   할 일 숫자 = 리플렛 + 신고·제보 + 협약 신청(사람이 보내고 기다리는 것), 현황 숫자 = 켜진 경고(운영 현황 화면 맨 위)
-type Page = { href: string; label: string; count?: "leaflets" | "reports" | "partners" | "alerts" };
-type Section = { key: string; label: string; short: string; icon: LucideIcon; pages: Page[] };
+// count: 둘째 줄 칩에 붙이는 숫자 = 그 화면이 처리하는 건수(lib/adminCounts 의 항목 key), alerts = 켜진 경고
+type Page = { href: string; label: string; count?: string[] | "alerts" };
+type SectionKey = keyof MenuBadges | "sources";
+type Section = { key: SectionKey; label: string; short: string; icon: LucideIcon; pages: Page[] };
 
 export const ADMIN_SECTIONS: Section[] = [
+    // 하위 갈래(공개 후보·사람 판단·동의 필요·자동 공개 대기·최근 결과·반영 안 한 것)는 화면 안의 탭이다
+    { key: "publish", label: "공개 판단", short: "공개 판단", icon: ListChecks, pages: [{ href: "/admin/inbox", label: "공개 판단" }] },
     {
-        key: "queue", label: "할 일", short: "할 일", icon: ListChecks, pages: [
-            { href: "/admin", label: "오늘 할 일" },
-            { href: "/admin/inbox", label: "공개 판단" },
-            { href: "/admin/leaflets", label: "리플렛", count: "leaflets" },
-            { href: "/admin/reports", label: "신고·제보", count: "reports" },
-            { href: "/admin/partners", label: "협약 신청", count: "partners" },
+        key: "received", label: "받은 것", short: "받은 것", icon: Inbox, pages: [
+            { href: "/admin/leaflets", label: "리플렛", count: ["leaflets"] },
+            { href: "/admin/reports", label: "신고·제보", count: ["reports"] },
+            { href: "/admin/partners", label: "협약 신청", count: ["partners"] },
         ],
     },
-    // A안(운영자 2026-11-28 «a안으로 진행»): «할 일»에는 공개 전에 들어온 것(공개 판단·받은 것)만, 이미 공개된 행사의 정보를 다듬는 일
-    // (세부 갈래·안내 그림·장소 확인)은 «행사»로 모은다. 화면 주소와 화면 안 코드는 그대로 — 메뉴 자리만 옮겼다
+    // 이미 공개된 행사의 정보를 다듬는 일(세부 갈래·안내 그림·장소 확인)도 여기(운영자 2026-11-28 A안). 화면 주소와 화면 안 코드는 그대로
     {
         key: "events", label: "행사", short: "행사", icon: CalendarDays, pages: [
             { href: "/admin/events", label: "찾기·고치기" },
             { href: "/admin/events/new", label: "새 행사" },
-            { href: "/admin/refine", label: "세부 갈래·안내 그림" },
-            { href: "/admin/venues", label: "공간·장소 확인" },
+            { href: "/admin/refine", label: "세부 갈래·안내 그림", count: ["genre", "placeholders"] },
+            { href: "/admin/venues", label: "공간·장소 확인", count: ["venues"] },
         ],
     },
     {
-        key: "sources", label: "출처·단체", short: "출처", icon: Building2, pages: [
+        key: "sources", label: "출처·단체", short: "출처·단체", icon: Building2, pages: [
             { href: "/admin/sources", label: "출처" },
             { href: "/admin/orgs", label: "단체" },
+            { href: "/admin/people", label: "개인" },
         ],
     },
     {
@@ -63,7 +63,7 @@ export const ADMIN_SECTIONS: Section[] = [
 
 function sectionOf(pathname: string | null): Section {
     const p = pathname || "/admin";
-    return ADMIN_SECTIONS.find(s => s.pages.some(pg => pg.href !== "/admin" && (p === pg.href || p.startsWith(pg.href + "/")))) || ADMIN_SECTIONS[0];
+    return ADMIN_SECTIONS.find(s => s.pages.some(pg => p === pg.href || p.startsWith(pg.href + "/"))) || ADMIN_SECTIONS[0];
 }
 
 type Ctx = { counts: AdminCounts | null; reload: () => Promise<void>; email: string };
@@ -114,16 +114,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     const current = sectionOf(pathname);
     const badges = menuBadges(counts);
-    const badgeOf = (key: string) => key === "queue" ? badges.queue : key === "status" ? badges.status : 0;
-    // 메뉴 숫자에 붙는 글자와 풀이: 할 일은 건수, 현황은 «경고 n»(숫자만 있으면 뜻을 알 수 없다 — 운영자 11/27)
-    const badgeText = (key: string, n: number) => key === "status" ? `경고 ${n}` : String(n);
+    const badgeOf = (key: SectionKey) => key === "sources" ? 0 : badges[key];
+    // 메뉴 숫자에 붙는 글자와 풀이: 건수, 현황은 «경고 n»(숫자만 있으면 뜻을 알 수 없다 — 운영자 11/27)
+    const badgeText = (key: SectionKey, n: number) => key === "status" ? `경고 ${n}` : String(n);
     const firstAlert = counts?.routine.openAlerts[0]?.text || (counts?.routine.missed.state === "missed" ? "정기 실행이 제때 돌지 않았습니다" : "");
-    const badgeHint = (key: string, n: number) => key === "status"
+    const HINT: Record<string, string> = {
+        publish: "판단을 기다리는 것 (공개 후보·사람 판단·동의 필요·자동 공개 대기)",
+        received: "받고 기다리는 것 (리플렛·신고·제보·협약 신청)",
+        events: "다듬을 것 (세부 갈래 미정·장소 확인·안내 그림 후보)",
+    };
+    const badgeHint = (key: SectionKey, n: number) => key === "status"
         ? `켜진 경고 ${n}건${firstAlert ? ` — ${firstAlert}` : ""} (운영 현황 맨 위에서 확인)`
-        : `받고 기다리는 것 ${n}건 (리플렛·신고·제보·협약 신청)`;
-    const pageCount = (pg: Page) => !pg.count ? 0 : pg.count === "alerts" ? badges.status : (counts?.items.find(i => i.key === pg.count)?.count || 0);
+        : `${HINT[key] || ""} ${n}건`;
+    const pageCount = (pg: Page) => !pg.count ? 0 : pg.count === "alerts" ? badges.status
+        : pg.count.reduce((t, k) => t + (counts?.items.find(i => i.key === k)?.count || 0), 0);
     // 둘째 줄 칩은 주소가 가장 길게 맞는 하나만 켠다(/admin/events/new 에서 «찾기·고치기»까지 켜지지 않게)
-    const matches = (href: string) => href === "/admin" ? pathname === "/admin" : !!pathname && (pathname === href || pathname.startsWith(href + "/"));
+    const matches = (href: string) => !!pathname && (pathname === href || pathname.startsWith(href + "/"));
     const best = current.pages.filter(pg => matches(pg.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
     const isPage = (href: string) => href === best;
 
@@ -179,13 +185,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
                     </main>
 
-                    <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-4 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">
+                    <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">
                         {ADMIN_SECTIONS.map(s => {
                             const on = s.key === current.key;
                             const n = badgeOf(s.key);
                             return (
                                 <Link key={s.key} href={s.pages[0].href} aria-current={on ? "page" : undefined} aria-label={n > 0 ? `${s.label} — ${badgeHint(s.key, n)}` : undefined}
-                                    className={`relative flex h-[58px] flex-col items-center justify-center gap-0.5 text-[11.5px] no-underline ${on ? "font-bold text-accent" : "font-semibold text-ink-soft"}`}>
+                                    className={`relative flex h-[58px] min-w-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-[11px] no-underline ${on ? "font-bold text-accent" : "font-semibold text-ink-soft"}`}>
                                     <s.icon size={20} aria-hidden strokeWidth={on ? 2.4 : 1.9} />
                                     {s.short}
                                     {n > 0 && <span className="pica-num absolute right-[calc(50%-22px)] top-1.5 min-w-[17px] rounded-full bg-accent px-1 text-center text-[10.5px] font-bold leading-[17px] text-white">{n}</span>}

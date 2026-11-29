@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Info, RefreshCw, Undo2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { waited } from "@/components/admin/RoutineCard";
 import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
 import { CollectedQueue, type CollectedPost } from "./CollectedQueue";
@@ -57,7 +58,7 @@ function AdminInbox() {
     const router = useRouter();
     const wanted = useSearchParams().get("tab") as Tab | null;
     const tab: Tab = wanted && TABS.some(t => t.key === wanted) ? wanted : "candidate";
-    const { email, reload: reloadCounts } = useAdmin();
+    const { email, reload: reloadCounts, counts: adminCounts } = useAdmin();
 
     const [review, setReview] = useState<Row[]>([]);
     const [collected, setCollected] = useState<Row[]>([]);
@@ -175,6 +176,16 @@ function AdminInbox() {
                     </button>
                 ))}
             </div>
+
+            {/* 갈래마다 가장 오래 기다린 것(관리자 첫 화면이 이 화면이 되며 «오늘 할 일»의 «N일째»를 여기로 — 운영자 2026-11-29) */}
+            {(() => {
+                const key = tab === "pending" ? "collected" : tab;
+                const it = adminCounts?.items.find(i => i.key === key);
+                if (!it) return null;
+                return <p className="mt-1.5 px-1 text-[13px] text-ink-soft" role="status">
+                    {it.hint}{it.count > 0 && it.oldest ? <> · 가장 오래 기다린 것 <b className="text-ink">{waited(it.oldest)}</b></> : it.count === 0 ? " · 지금 기다리는 것 없음" : ""}
+                </p>;
+            })()}
 
             <button type="button" onClick={() => setCriteria(true)} className="mt-2 flex items-center gap-1 px-1 text-[13px] font-semibold text-accent underline underline-offset-4">
                 <Info size={14} aria-hidden />판단 기준 한눈에 보기 — 어떤 글이 어느 갈래로 오는지
