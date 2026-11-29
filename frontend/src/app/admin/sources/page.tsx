@@ -5,6 +5,7 @@
 //   동의 단계(인스타 계정): 없음·임시·상시·철회 — 소규모 단체·예술인 게시물을 싣는 조건
 //   쉬게 함(웹·블로그): 이유를 적으면 정기 실행이 건너뛰고 경고를 켜지 않는다
 // 운영 주소에서는 이 PC의 수집기를 직접 돌릴 수 없어 «지금 실행»은 두지 않는다.
+// 탭 «통계»(#stats): 예전 docs/plan/sources_db.html 의 숫자·그래프를 여기로 옮겼다(운영자 2026-11-29). 막대를 누르면 «목록»이 걸러진다.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -18,6 +19,8 @@ import { runStatusTone, splitCollectorAlerts, type CollectorAlert, type Collecto
 import { todayKST } from "@/lib/utils";
 import { CONSENT_HINT, CONSENT_LABEL, type Consent } from "../inbox/ConsentGroups";
 import { consentRank, fetchSiteConsents, instaHandle, SITE_CONSENT_HINT, SITE_CONSENT_LABEL, type SiteConsent } from "@/lib/siteConsent";
+import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel } from "@/lib/sourceStats";
+import SourceStatsView, { type SourcePick } from "./SourceStatsView";
 
 interface SourceItem {
     id: string;
@@ -32,6 +35,9 @@ interface SourceItem {
     consent_at: string | null;
     consent_evidence: string | null;
     paused_reason: string | null;
+    field?: string | null;         // 분야(연극·전시…). 통계·거르기는 lib/sourceStats.ts 규칙으로 읽는다
+    region?: string | null;        // 부산 / 경남 시·군 / «경남»(시군 미상) — collector/tools/fill_source_region.py
+    district?: string | null;      // 부산 구·군
 }
 
 const ROLE_LABEL: Record<string, { label: string; color: string }> = {
@@ -87,6 +93,27 @@ export default function SourcesPage() {
     const [site, setSite] = useState<Record<string, SiteConsent>>({});
     useEffect(() => { let off = false; (async () => { const m = await fetchSiteConsents(); if (!off) setSite(m); })(); return () => { off = true; }; }, []);
     const [shown, setShown] = useState(60);
+    const [tab, setTab] = useState<"list" | "stats">("list");
+    const [roleFilter, setRoleFilter] = useState("");
+    const [regionFilter, setRegionFilter] = useState("");
+    const [fieldFilter, setFieldFilter] = useState("");
+    useEffect(() => {
+        const sync = () => setTab(window.location.hash === "#stats" ? "stats" : "list");
+        sync();
+        window.addEventListener("hashchange", sync);
+        return () => window.removeEventListener("hashchange", sync);
+    }, []);
+    const goTab = (t: "list" | "stats") => {
+        setTab(t);
+        try { history.replaceState(null, "", t === "stats" ? "#stats" : window.location.pathname + window.location.search); } catch { /* 주소만 못 바꿈 */ }
+    };
+    /** 통계 막대를 누르면 목록을 그 조건으로 연다 */
+    const pick = (p: SourcePick) => {
+        setFilter("all"); setConsentFilter(""); setSearchTerm(""); setShown(60);
+        setRoleFilter(p.role || ""); setRegionFilter(p.region || ""); setFieldFilter(p.field || "");
+        goTab("list");
+        window.scrollTo({ top: 0 });
+    };
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<SourceItem | null>(null);
@@ -96,7 +123,7 @@ export default function SourcesPage() {
 
     const fetchItems = useCallback(async () => {
         const [w, snap] = await Promise.all([
-            supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason").order("created_at", { ascending: false }).limit(3000),
+            supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district").order("created_at", { ascending: false }).limit(3000),
             supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs", "collector_alerts"]),
         ]);
         setError(w.error ? `출처를 읽지 못했습니다: ${w.error.message}` : "");
@@ -160,12 +187,35 @@ export default function SourcesPage() {
         const out = items
             .filter(i => filter === "all" || (filter === "watch" ? needsLook(healthOf(health, i), !!i.paused_reason) : i.type === filter))
             .filter(i => !consentFilter || (i.type === "instagram" && i.consent === consentFilter))
+            .filter(i => !roleFilter || i.role === roleFilter || (roleFilter === "official" && !i.role && i.type !== "instagram"))
+            .filter(i => matchRegion(i, regionFilter) && matchField(i, fieldFilter))
             .filter(i => !s || i.name?.toLowerCase().includes(s) || i.value?.toLowerCase().includes(s));
         if (!consentFirst) return out;
         // 동의 받은 계정 먼저: 확정 동의 → 상시 → 임시 → 사이트 신청 → 없음 → 철회 (인스타가 아닌 출처는 그 뒤, 원래 순서 유지)
         const rank = (i: typeof out[number]) => i.type === "instagram" ? consentRank(i.consent, site[instaHandle(i.value)]) : 9;
         return out.map((i, n) => ({ i, n })).sort((a, b) => rank(a.i) - rank(b.i) || a.n - b.n).map(x => x.i);
-    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site]);
+    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site, roleFilter, regionFilter, fieldFilter]);
+
+    // 거르기 칸의 고를 거리: 지금 목록에 있는 지역·분야만
+    const regionOptions = useMemo(() => {
+        const gus = [...new Set(items.filter(i => i.region === "부산" && i.district).map(i => i.district!))].sort((a, b) => a.localeCompare(b, "ko"));
+        const cities = GN.filter(c => items.some(i => i.region === c));
+        return [
+            { group: "부산", items: [{ value: "b:", label: "부산 전체" }, ...gus.map(g => ({ value: `b:${g}`, label: `부산 ${g}` })), ...(items.some(i => i.region === "부산" && !i.district) ? [{ value: "b:-", label: "부산 구 미상" }] : [])] },
+            { group: "경남", items: [{ value: "g:", label: "경남 전체" }, ...cities.map(c => ({ value: `g:${c}`, label: c })), ...(items.some(i => i.region === "경남") ? [{ value: "g:-", label: "경남 시군 미상" }] : [])] },
+            ...(items.some(i => !i.region) ? [{ group: "그 밖", items: [{ value: "none", label: "지역 미상" }] }] : []),
+        ];
+    }, [items]);
+    const fieldOptions = useMemo(() => {
+        const have = new Set(items.map(fieldOf));
+        const rest = [...(have.has("복합") ? [{ value: "f:복합", label: "복합(여러 분야)" }] : []), ...(have.has("") ? [{ value: "f:", label: "분야 미기록" }] : [])];
+        return [
+            ...BIG_ORDER.filter(b => FIELDS.some(f => bigOf(f) === b && have.has(f))).map(b => ({
+                group: b, items: [{ value: `big:${b}`, label: `${b} 전체` }, ...FIELDS.filter(f => bigOf(f) === b && have.has(f)).map(f => ({ value: `f:${f}`, label: fieldLabel(f) }))],
+            })),
+            ...(rest.length ? [{ group: "그 밖", items: rest }] : []),
+        ];
+    }, [items]);
 
     const chips: { key: Filter; label: string }[] = [
         { key: "watch", label: `살펴볼 것 ${counts.watch || 0}` },
@@ -183,8 +233,18 @@ export default function SourcesPage() {
                         <Title order={2} fw={900}>출처</Title>
                         <Text c="dimmed" size="sm">정기 실행(매일 08:20·15:00)이 읽는 곳입니다. «살펴볼 것»은 마지막 회차에서 실패했거나 발견 0건이 2회 이어진 곳입니다.</Text>
                     </Stack>
-                    <Button leftSection={<Plus size={16} />} onClick={() => openModal()}>출처 추가</Button>
+                    {tab === "list" && <Button leftSection={<Plus size={16} />} onClick={() => openModal()}>출처 추가</Button>}
                 </Group>
+
+                <div className="mb-4 inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="tablist" aria-label="출처 보기">
+                    {([["list", `목록 ${items.length}`], ["stats", "통계"]] as const).map(([k, label]) => (
+                        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => goTab(k)}
+                            className={`h-10 px-5 text-[14.5px] font-bold ${tab === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                    ))}
+                </div>
+
+                {tab === "stats" && (isLoading ? <Text c="dimmed" py="xl" ta="center">읽는 중…</Text> : <SourceStatsView rows={items} onPick={pick} />)}
+                {tab === "list" && <>
 
                 <div className="mb-3 flex flex-wrap items-center gap-1.5">
                     {chips.map(c => (
@@ -195,6 +255,13 @@ export default function SourcesPage() {
                     ))}
                 </div>
                 <Group mb="lg" wrap="wrap" gap="sm">
+                    <Select aria-label="구분으로 거르기" placeholder="구분 전체" clearable radius="xl" w={130}
+                        data={[{ value: "group", label: "단체" }, { value: "artist", label: "작가" }, { value: "official", label: "기관" }, { value: "informant", label: "제보" }]}
+                        value={roleFilter || null} onChange={v => { setRoleFilter(v || ""); setShown(60); }} />
+                    <Select aria-label="지역으로 거르기" placeholder="지역 전체" clearable searchable radius="xl" w={170} data={regionOptions}
+                        value={regionFilter || null} onChange={v => { setRegionFilter(v || ""); setShown(60); }} />
+                    <Select aria-label="분야로 거르기" placeholder="분야 전체" clearable searchable radius="xl" w={160} data={fieldOptions}
+                        value={fieldFilter || null} onChange={v => { setFieldFilter(v || ""); setShown(60); }} />
                     <TextInput placeholder="이름·주소로 찾기" leftSection={<Search size={16} />} value={searchTerm} onChange={(e) => { setSearchTerm(e.currentTarget.value); setShown(60); }} radius="xl" style={{ flex: "1 1 220px", maxWidth: 320 }} />
                     {(filter === "instagram" || filter === "all") && (
                         <Select aria-label="동의 단계로 거르기" placeholder="동의 단계 전체" clearable radius="xl" w={170}
@@ -249,6 +316,7 @@ export default function SourcesPage() {
                                             </Group>
                                         </Group>
                                         <Text fw={700} lineClamp={1}>{item.name || item.value}</Text>
+                                        <Text size="xs" lineClamp={1}>{[regionLabel(item), fieldOf(item) ? fieldLabel(fieldOf(item)) : ""].filter(Boolean).join(" · ")}</Text>
                                         <Text size="xs" c="dimmed" lineClamp={1} style={{ wordBreak: "break-all" }}>{item.value}</Text>
                                         {item.score_detail && (
                                             <Tooltip label={item.score_detail} multiline w={280}>
@@ -274,6 +342,7 @@ export default function SourcesPage() {
                         </Group>
                     )}
                 </Box>
+                </>}
             </Container>
 
             <Modal opened={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingItem ? "출처 고치기" : "출처 추가"}>
