@@ -3,32 +3,26 @@
 // 행사 › 찾기·고치기·숨김 (specs/019 A4). 공개·숨김 행사 전체에서 찾아 한 양식으로 고치고, 내릴 때는 지우지 않고 숨긴다.
 // 자동화(중복 정리)가 숨긴 것도 «숨김»에 이유와 함께 보이고 되돌릴 수 있다. 되돌린 행사는 중복 정리가 다시 숨기지 않는다(keep_visible).
 // 찾기는 DB에서 하고 50건씩 읽는다(공개 행사가 1,000건을 넘는다).
+// 목록은 공개 판단과 같은 행사 카드 틀(specs/024)이고, 카드를 누르면 같은 화면 위에 자세히 보기 창이 열린다(새 탭을 열지 않는다)
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
-import { ExternalLink, EyeOff, Pencil, Plus, Search, Undo2 } from "lucide-react";
+import { EyeOff, Pencil, Plus, Search, Undo2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { GN_REGIONS } from "@/lib/regions";
 import { CATEGORIES } from "@/lib/categories";
 import { todayKST } from "@/lib/utils";
 import { EventFields, checkEvent, eventColumns, type EventDraft } from "@/components/admin/EventFields";
+import { AdminEventCard } from "@/components/admin/AdminEventCard";
+import { AdminEventDetail, eventCardFields, type AdminEvent } from "@/components/admin/AdminEventDetail";
 
-type Ev = {
-    id: string; title: string; category: string | null; subcategory: string | null; region: string | null; venue: string | null;
-    event_date_start: string | null; event_date_end: string | null; source: string | null; original_url: string | null;
-    poster_image_url: string | null; price_info: string | null; is_free: boolean | null; description: string | null;
-    insta_post_url: string | null; status: string; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
-};
+type Ev = AdminEvent;
 const COLS = "id,title,category,subcategory,region,venue,event_date_start,event_date_end,source,original_url,poster_image_url,price_info,is_free,description,insta_post_url,status,hidden_reason,hidden_by,hidden_at";
 const PAGE = 50;
 type When = "active" | "ended" | "all";
 const HIDE_REASONS = ["같은 행사가 따로 있음(중복)", "취소·연기됨", "날짜·장소 정보가 틀림", "단체가 내려 달라고 함", "부산·경남 행사가 아님"];
-
-const md = (d: string | null) => d ? `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}` : "";
-const period = (e: Ev) => e.event_date_end && e.event_date_end !== e.event_date_start ? `${md(e.event_date_start)}~${md(e.event_date_end)}` : md(e.event_date_start);
-const when = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" }) : "";
 
 function draftOf(e: Ev): EventDraft {
     return {
@@ -63,6 +57,7 @@ function AdminEvents() {
     const [reason, setReason] = useState(HIDE_REASONS[0]);
     const [note, setNote] = useState("");
     const [busy, setBusy] = useState(false);
+    const [detailId, setDetailId] = useState<string | null>(null);
 
     const fetchRows = useCallback(async (from: number) => {
         const today = todayKST();
@@ -97,7 +92,7 @@ function AdminEvents() {
         setRows(prev => [...prev, ...((data || []) as Ev[])]);
     };
 
-    const openEdit = (e: Ev) => { setEditing(e); setDraft(draftOf(e)); setPoster(e.poster_image_url || ""); setFormMsg(""); };
+    const openEdit = (e: Ev) => { setDetailId(null); setEditing(e); setDraft(draftOf(e)); setPoster(e.poster_image_url || ""); setFormMsg(""); };
 
     const saveEdit = async () => {
         if (!editing || !draft) return;
@@ -127,7 +122,7 @@ function AdminEvents() {
             .eq("id", e.id).eq("status", "PUBLISHED").select("id");
         setBusy(false);
         if (err || !data?.length) { setError(`숨기지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
-        setRows(prev => prev.filter(r => r.id !== e.id)); setTotal(n => Math.max(0, n - 1)); setHiding(null); setNote("");
+        setRows(prev => prev.filter(r => r.id !== e.id)); setTotal(n => Math.max(0, n - 1)); setHiding(null); setNote(""); setDetailId(null);
     };
 
     const restore = async (e: Ev) => {
@@ -137,8 +132,41 @@ function AdminEvents() {
             .eq("id", e.id).eq("status", "HIDDEN").select("id");
         setBusy(false);
         if (err || !data?.length) { setError(`되돌리지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
-        setRows(prev => prev.filter(r => r.id !== e.id)); setTotal(n => Math.max(0, n - 1));
+        setRows(prev => prev.filter(r => r.id !== e.id)); setTotal(n => Math.max(0, n - 1)); setDetailId(null);
     };
+
+    const btn = "flex h-8 items-center gap-1 rounded-full border border-line bg-card px-2.5 text-[13px] font-semibold text-ink disabled:opacity-50";
+    // 카드와 자세히 보기 창이 같은 단추를 쓴다(운영자 «버튼의 종류만 다르게»)
+    const buttons = (e: Ev) => tab === "published" ? (
+        <>
+            <button type="button" onClick={() => openEdit(e)} className={btn}><Pencil size={13} aria-hidden />고치기</button>
+            <button type="button" aria-expanded={hiding === e.id} onClick={() => { setHiding(hiding === e.id ? null : e.id); setReason(HIDE_REASONS[0]); setNote(""); }} className={btn}><EyeOff size={13} aria-hidden />숨김</button>
+        </>
+    ) : (
+        <button type="button" disabled={busy} onClick={() => restore(e)} className={btn}><Undo2 size={13} aria-hidden />되돌리기</button>
+    );
+    const hiddenLine = (e: Ev) => (
+        <span className="block text-[12.5px] text-ink">
+            <b>숨긴 이유</b> {e.hidden_reason || "기록 없음"}<span className="text-ink-soft"> · {e.hidden_by || "기록 없음"}{e.hidden_at ? ` · ${new Date(e.hidden_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" })}` : ""}</span>
+        </span>
+    );
+    const hideForm = (e: Ev) => (
+        <div className="mt-1 basis-full rounded-xl bg-paper px-3 py-2.5" onClick={ev => ev.stopPropagation()}>
+            <div className="flex flex-wrap items-center gap-2">
+                <select className="h-9 max-w-full rounded-lg border border-line bg-card px-2 text-[14px] text-ink" value={reason} onChange={ev => setReason(ev.currentTarget.value)} aria-label="숨기는 이유">
+                    {HIDE_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+                <input className="h-9 min-w-0 flex-1 basis-[180px] rounded-lg border border-line bg-card px-2 text-[14px] text-ink" placeholder="덧붙일 말(없어도 됨)" value={note} onChange={ev => setNote(ev.currentTarget.value)} maxLength={200} aria-label="덧붙일 말" />
+                <button type="button" disabled={busy} onClick={() => hide(e)} className="h-9 rounded-full bg-ink px-3.5 text-[13.5px] font-bold text-paper disabled:opacity-50">숨기기</button>
+                <button type="button" onClick={() => setHiding(null)} className="h-9 rounded-full px-2 text-[13.5px] font-semibold text-ink-soft">취소</button>
+            </div>
+            <p className="mt-1.5 text-[12.5px] text-ink-soft">
+                지우지 않고 숨깁니다. «숨김»에서 언제든 되돌릴 수 있습니다.
+                {e.insta_post_url && <b className="text-[#8f2218]"> 이 행사는 피카 인스타그램에 소개한 게시물이 있습니다 — 게시물은 따로 내려야 합니다.</b>}
+            </p>
+        </div>
+    );
+    const detail = rows.find(r => r.id === detailId) || null;
 
     const chip = (on: boolean) => `flex h-9 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-semibold ${on ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`;
     const sel = "h-9 max-w-full rounded-full border-0 bg-card px-3 text-[13.5px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]";
@@ -187,54 +215,11 @@ function AdminEvents() {
 
             {!loading && rows.length === 0 && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">조건에 맞는 행사가 없습니다.</p>}
 
-            <div className="mt-2 overflow-hidden rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                {rows.map((e, i) => (
-                    <div key={e.id} className={`px-4 py-3 ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
-                        <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                            <span className="pica-num w-[84px] shrink-0 pt-0.5 text-[13.5px] font-semibold text-accent">{period(e)}</span>
-                            <span className="min-w-0 flex-1 basis-[220px]">
-                                <span className="block text-[15px] font-semibold leading-snug text-ink">{e.title}</span>
-                                <span className="block text-[12.5px] text-ink-soft">
-                                    {[e.region, e.venue].filter(Boolean).join(" · ") || "장소 없음"} · {e.category}{e.subcategory ? ` › ${e.subcategory}` : ""} · {e.source || "출처 없음"}
-                                </span>
-                                {tab === "hidden" && (
-                                    <span className="mt-1 block text-[12.5px] text-ink">
-                                        <b>숨긴 이유</b> {e.hidden_reason || "기록 없음"}<span className="text-ink-soft"> · {e.hidden_by || "기록 없음"}{e.hidden_at ? ` · ${when(e.hidden_at)}` : ""}</span>
-                                    </span>
-                                )}
-                            </span>
-                            <span className="flex shrink-0 flex-wrap items-center gap-1.5">
-                                {tab === "published" ? (
-                                    <>
-                                        <a href={`/events/${e.id}`} target="_blank" rel="noopener noreferrer" className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-accent no-underline">보기 <ExternalLink size={12} aria-hidden /></a>
-                                        <button type="button" onClick={() => openEdit(e)} className="flex h-8 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] font-semibold text-ink"><Pencil size={13} aria-hidden />고치기</button>
-                                        <button type="button" onClick={() => { setHiding(hiding === e.id ? null : e.id); setReason(HIDE_REASONS[0]); setNote(""); }} className="flex h-8 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] font-semibold text-ink"><EyeOff size={13} aria-hidden />숨김</button>
-                                    </>
-                                ) : (
-                                    <>
-                                        {e.original_url && <a href={e.original_url} target="_blank" rel="noopener noreferrer" className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-accent no-underline">원본 <ExternalLink size={12} aria-hidden /></a>}
-                                        <button type="button" disabled={busy} onClick={() => restore(e)} className="flex h-8 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] font-semibold text-ink disabled:opacity-50"><Undo2 size={13} aria-hidden />되돌리기</button>
-                                    </>
-                                )}
-                            </span>
-                        </div>
-                        {hiding === e.id && (
-                            <div className="mt-2 rounded-xl bg-paper px-3 py-2.5">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <select className="h-9 max-w-full rounded-lg border border-line bg-card px-2 text-[14px] text-ink" value={reason} onChange={ev => setReason(ev.currentTarget.value)} aria-label="숨기는 이유">
-                                        {HIDE_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
-                                    </select>
-                                    <input className="h-9 min-w-0 flex-1 basis-[180px] rounded-lg border border-line bg-card px-2 text-[14px] text-ink" placeholder="덧붙일 말(없어도 됨)" value={note} onChange={ev => setNote(ev.currentTarget.value)} maxLength={200} aria-label="덧붙일 말" />
-                                    <button type="button" disabled={busy} onClick={() => hide(e)} className="h-9 rounded-full bg-ink px-3.5 text-[13.5px] font-bold text-paper disabled:opacity-50">숨기기</button>
-                                    <button type="button" onClick={() => setHiding(null)} className="h-9 rounded-full px-2 text-[13.5px] font-semibold text-ink-soft">취소</button>
-                                </div>
-                                <p className="mt-1.5 text-[12.5px] text-ink-soft">
-                                    지우지 않고 숨깁니다. «숨김»에서 언제든 되돌릴 수 있습니다.
-                                    {e.insta_post_url && <b className="text-[#8f2218]"> 이 행사는 피카 인스타그램에 소개한 게시물이 있습니다 — 게시물은 따로 내려야 합니다.</b>}
-                                </p>
-                            </div>
-                        )}
-                    </div>
+            <div className="mt-2 flex flex-col gap-3">
+                {rows.map(e => (
+                    <AdminEventCard key={e.id} {...eventCardFields(e)} onOpen={() => setDetailId(e.id)}
+                        status={tab === "hidden" ? hiddenLine(e) : undefined}
+                        actions={buttons(e)} note={hiding === e.id ? hideForm(e) : undefined} />
                 ))}
             </div>
 
@@ -243,6 +228,10 @@ function AdminEvents() {
                     <button type="button" disabled={busy} onClick={more} className="h-9 rounded-full border border-line bg-card px-4 text-[13.5px] font-semibold text-ink disabled:opacity-50">더 보기 ({rows.length}/{total})</button>
                 </div>
             )}
+
+            <AdminEventDetail ev={detail} onClose={() => { setDetailId(null); setHiding(null); }}>
+                {detail && <>{buttons(detail)}{hiding === detail.id && hideForm(detail)}</>}
+            </AdminEventDetail>
 
             <Modal opened={!!editing} onClose={() => setEditing(null)} title="행사 고치기" size="lg" centered>
                 {editing && draft && (
