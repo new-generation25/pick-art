@@ -2,7 +2,8 @@
 // «단체나 개인은 공연장, 전시장, 분야 로 다시 볼수 있게»). 화면이 읽기만 하고 DB 에 적지 않는다.
 //
 // 개인: orgs.kind = 개인, 또는 이 단체로 이어진 협약 신청이 «개인»(applicant_type=person)
-// 공간(공연장·전시장): 장소 목록(venues)의 이름·별칭과 이름이 같거나, 이름에 공간을 뜻하는 말이 있을 때
+// 공간(공연장·전시장): 장소 목록(venues)의 이름·별칭과 이름이 같거나, 이름(괄호 안 글자는 빼고)에 공간을 뜻하는 말이 있을 때.
+//   이름에 «재단»이 든 곳은 공간으로 가르지 않는다(운영자 2026-11-29 «재단은 빼») — «전체»·«분야별»에는 그대로 남는다
 //   - 이름에 갤러리·미술관·전시관·박물관 → 전시장 / 극장·소극장·아트홀·공연장·씨어터·아트센터·문화회관·예술회관 → 공연장
 //   - 이름으로 못 가르면 그 단체가 연 행사의 대분류가 더 많은 쪽(전시가 더 많으면 전시장, 아니면 공연장)
 // 분야(묶음 제목): 먼저 협약 신청에 적은 활동 분야 → 연결된 행사의 갈래 중 가장 많은 것 → 출처(인스타 계정)의 분야.
@@ -51,7 +52,8 @@ export function groupOfSourceField(f?: string | null): string | null {
 }
 
 const EXHIBIT_NAME = /갤러리|미술관|전시관|박물관|gallery|museum/i;
-const STAGE_NAME = /소극장|극장|아트홀|공연장|씨어터|시어터|theater|theatre|아트센터|문화회관|예술회관|콘서트홀/i;
+const FOUNDATION = /재단|\(재\)|（재）/;
+const STAGE_NAME =/소극장|극장|아트홀|공연장|씨어터|시어터|theater|theatre|아트센터|문화회관|예술회관|콘서트홀/i;
 
 export const normName = (s: string) => s.toLowerCase().replace(/\(.*?\)|㈜|주식회사|재단법인|사단법인/g, "").replace(/[\s·.,'"“”‘’!?~\-_/]/g, "");
 
@@ -69,10 +71,13 @@ const top = (m: Record<string, number>) => Object.entries(m).sort((a, b) => b[1]
 export function classifyOrg(o: OrgInput, f: OrgFacts, venueNames: Set<string>): OrgClass {
     const person = o.kind === "개인" || f.partner?.applicant_type === "person";
     let space: OrgClass["space"] = null, spaceBasis: string | null = null;
-    if (!person) {
+    // 재단(문화재단·문화관광재단, «(재)» 표기 포함)은 공간을 운영하는 기관이라 공연장·전시장으로 가르지 않는다(운영자 2026-11-29 «재단은 빼»).
+    // 이름의 괄호 안 글자도 쓰지 않는다: «창원문화재단(성산아트홀·…)»처럼 운영 기관 이름 뒤에 공간 이름이 붙는 경우가 많다
+    if (!person && !FOUNDATION.test(o.name)) {
         const isVenue = venueNames.has(normName(o.name));
-        if (EXHIBIT_NAME.test(o.name)) { space = "전시장"; spaceBasis = "이름"; }
-        else if (STAGE_NAME.test(o.name)) { space = "공연장"; spaceBasis = "이름"; }
+        const bare = o.name.replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]/g, " ");
+        if (EXHIBIT_NAME.test(bare)) { space = "전시장"; spaceBasis = "이름"; }
+        else if (STAGE_NAME.test(bare)) { space = "공연장"; spaceBasis = "이름"; }
         else if (isVenue) {
             space = (f.eventCats["전시"] || 0) > (f.eventCats["공연"] || 0) ? "전시장" : "공연장";
             spaceBasis = "장소 목록";
