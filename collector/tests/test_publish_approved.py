@@ -362,3 +362,12 @@ def test_no_page_row_is_held_not_link_failed(monkeypatch, tmp_path):
     db, summary, _ = run(monkeypatch, tmp_path, [row], ids=["gn"])
     assert by_id(db, "gn")["content"]["publish_hold"]["reason"] == "no_original_link"
     assert db.tables["events"] == [] and "링크실패 0" in summary
+
+
+def test_word_order_duplicate_of_published_is_caught(monkeypatch, tmp_path):
+    """낱말 순서만 다른 제목도 이미 공개된 행사와 같은 것으로 본다(2026-11-29 부산시립합창단 송년음악회)"""
+    ev = [{"id": "k1", "title": "부산시립합창단 송년음악회: A Child of Our Time 우리 시대의 아이", "event_date_start": D1, "region": "김해"}]
+    row = raw("cw", "2026 송년음악회 부산시립합창단 : A Child of Our Time 우리 시대의 아이", status="COLLECTED", approved=False,
+              url="https://a.example/cw")
+    db, _, _ = run(monkeypatch, tmp_path, [row], events=ev, ids=["cw"])
+    assert by_id(db, "cw")["status"] == "DUPLICATE" and len(db.tables["events"]) == 1

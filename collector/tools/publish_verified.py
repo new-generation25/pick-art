@@ -37,7 +37,7 @@ load_dotenv(".env.local")
 from database import Database  # noqa: E402
 from utils import LINK_HEADERS, check_link, process_and_upload_image  # noqa: E402
 from genre import is_theater_film, normalize_category  # noqa: E402
-from dedupe import loose, norm, similar  # noqa: E402,F401
+from dedupe import loose, norm, similar, words  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
 from blocked_sites import held_hosts, host_of, is_held, paused_hosts  # noqa: E402
 from privacy import mask_event  # noqa: E402
@@ -53,7 +53,12 @@ def same_as_published(title: str, start: str, region: str, by_day) -> bool:
     """느슨한 제목이 같거나 서로 포함 관계 + 시작일·지역 같음.
     포함은 짧은 쪽이 3글자 이상일 때만 본다(「쇼」 같은 한두 글자가 남의 제목에 들어가 걸리지 않게)."""
     a = loose(title)
-    return any(similar(a, b) for b in by_day.get((start, region), ()))
+    if any(similar(a, b) for b in by_day.get((start, region), ())):
+        return True
+    # 낱말 순서만 다른 제목(낱말 3개 이상이 모두 같음) — 공개 뒤 점검(dedupe_published, dedupe.same_event)과 같은 규칙.
+    # 2026-11-29 문화포털 «2026 송년음악회 부산시립합창단 : A Child of Our Time…» ↔ KOPIS «부산시립합창단 송년음악회: A Child…»
+    w = words(title)
+    return len(w) >= 3 and w in by_day.get(("words", start, region), ())
 
 
 def rank(row) -> int:
@@ -339,6 +344,7 @@ async def main(date_from, date_to, dry, ids=None):
     by_day = {}  # (시작일, 지역) → 느슨한 제목들 (2026-11-26: KOPIS 「제목 [지역]」 ↔ 기관 「연극 <제목>」 중복 15건)
     for e in ev_rows:
         by_day.setdefault((e["event_date_start"], e.get("region") or ""), []).append(loose(e["title"]))
+        by_day.setdefault(("words", e["event_date_start"], e.get("region") or ""), set()).add(words(e["title"]))
 
     if expired_ids and not dry:
         for i in range(0, len(expired_ids), 100):
