@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { consentRank, fetchSiteConsents, SITE_CONSENT_HINT, SITE_CONSENT_LABEL, type SiteConsent } from "@/lib/siteConsent";
 import { ReviewQueue, type ReviewChange, type ReviewPost } from "./ReviewQueue";
+import { consentAskLabel } from "./JudgeCard";
 
 export type Consent = "none" | "temporary" | "standing" | "withdrawn";
 export const CONSENT_LABEL: Record<Consent, string> = { none: "동의 없음", temporary: "임시 동의", standing: "상시 동의", withdrawn: "철회" };
@@ -167,6 +168,12 @@ export function ConsentGroups({ posts, loading, onChanged, actor, onOpen }: { po
                                 {src && src.consent !== "none" && (
                                     <span className={`shrink-0 rounded-md px-2 py-0.5 text-[12px] font-bold ${src.consent === "withdrawn" ? "bg-soft text-ink-soft" : "bg-[var(--pk-accent-soft)] text-accent"}`}>{CONSENT_LABEL[src.consent]}</span>
                                 )}
+                                {(() => {
+                                    // 허락 DM 진행(content.consent_ask) — 운영자 2026-11-29 «DM보내도 답장없으면 리스트에서 답장 받는중 표시». 답장 받는 중 → 허락받음 → 거절 순으로 하나만
+                                    const asks = g.list.map(p => consentAskLabel(p.content as Record<string, unknown>)).filter((x): x is NonNullable<typeof x> => !!x);
+                                    const ask = asks.find(x => x.color === "orange") || asks.find(x => x.color === "teal") || asks[0];
+                                    return ask ? <span className={`shrink-0 rounded-md px-2 py-0.5 text-[12px] font-bold ${ask.color === "orange" ? "bg-[#fbecd9] text-[#9a4b12]" : ask.color === "teal" ? "bg-[var(--pk-accent-soft)] text-accent" : "bg-soft text-[#8f2218]"}`}>{ask.text}</span> : null;
+                                })()}
                                 <span className="pica-num shrink-0 text-[17px] font-semibold text-accent">{g.list.length}</span>
                             </button>
                             {isOpen && (

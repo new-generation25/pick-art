@@ -20,6 +20,7 @@ import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { BUCKET_LABEL, NOT_COVERED, reasonText, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
+import { consentAskLabel } from "./JudgeCard";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 
@@ -271,6 +272,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     <p className={label}>왜 판단 대기에 있나</p>
                     <p className="text-[15px] font-bold text-ink">{why.head}</p>
                     {why.lines.map((l, i) => <p key={i} className="mt-1 text-[13.5px] leading-relaxed text-ink">{l}</p>)}
+                    {(() => { const ask = consentAskLabel(c); return ask ? <p className="mt-1 text-[13.5px] font-bold text-ink">허락 DM: {ask.text}</p> : null; })()}
                     {c.review_reason && <p className="mt-1 text-[11.5px] text-ink-soft">분류 기록: {String(c.review_bucket ? BUCKET_LABEL[c.review_bucket as ReviewBucket] || c.review_bucket : post.status)} · {String(c.review_reason)}</p>}
                 </section>
 
