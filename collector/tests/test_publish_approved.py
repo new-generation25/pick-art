@@ -129,6 +129,17 @@ def test_no_poster_falls_back_to_other_source_with_poster(monkeypatch, tmp_path)
     assert by_id(db, "p1")["status"] == "DUPLICATE"
 
 
+def _png(seed: str, size=(300, 420)) -> bytes:
+    """시험용 진짜 그림(주소마다 색이 달라 지문도 다르다)"""
+    import hashlib
+    import io
+    from PIL import Image
+    c = hashlib.md5(seed.encode()).digest()[:3]
+    buf = io.BytesIO()
+    Image.new("RGB", size, tuple(c)).save(buf, "PNG")
+    return buf.getvalue()
+
+
 def test_no_poster_detects_placeholder_by_fingerprint():
     """안내 그림(지문이 placeholder_images 에 있음)은 포스터 없음, 다른 그림은 포스터 있음, 주소 없음은 포스터 없음"""
     import hashlib
@@ -140,9 +151,9 @@ def test_no_poster_detects_placeholder_by_fingerprint():
         async def read(self): return self.body
 
     class Sess:
-        def get(self, url, timeout=None, headers=None): return Resp(url.encode())
+        def get(self, url, timeout=None, headers=None): return Resp(_png(url))
 
-    ph = {hashlib.sha256(b"https://x/placeholder.jpg").hexdigest()}
+    ph = {hashlib.sha256(_png("https://x/placeholder.jpg")).hexdigest()}
     row = lambda u: {"image_urls": [u] if u else [], "content": {"ai_suggestion": {}}}  # noqa: E731
     assert asyncio.run(pv.no_poster(Sess(), row("https://x/placeholder.jpg"), ph)) is True
     assert asyncio.run(pv.no_poster(Sess(), row("https://x/real.jpg"), ph)) is False
@@ -234,9 +245,12 @@ def test_find_poster_tries_next_image_then_page_og_image():
         async def read(self): return self.body
         async def text(self, errors=None): return self.body.decode()
 
-    pages = {"https://x/bad.jpg": (400, b""), "https://x/ok.jpg": (200, b"img"),
+    pages = {"https://x/bad.jpg": (400, b""), "https://x/ok.jpg": (200, _png("ok")),
+             "https://x/tiny.jpg": (200, _png("tiny", (16, 16))),
              "https://site/ev": (200, b'<html><meta property="og:image" content="https://site/poster.jpg"></html>'),
-             "https://site/poster.jpg": (200, b"poster")}
+             "https://site/poster.jpg": (200, _png("poster")),
+             "https://bscc/ev": (200, b'<meta property="og:image" content="https://bscc/img/favicon/favicon-310.png">'),
+             "https://bscc/img/favicon/favicon-310.png": (200, _png("fav", (310, 310)))}
 
     class Sess:
         def get(self, url, timeout=None, headers=None): return Resp(*pages.get(url, (404, b"")))
@@ -248,3 +262,6 @@ def test_find_poster_tries_next_image_then_page_og_image():
     r3 = dict(r2, source="부산문화포털 다봄")  # 다봄은 상세 페이지를 다시 열지 않는다
     r3.pop("_poster", None)
     assert asyncio.run(pv.no_poster(Sess(), r3, set())) is True
+    # 사이트 아이콘(og:image 가 favicon)·16px 깨진 그림은 포스터가 아니다(2026-11-29 부산문화회관·진주 여중유진)
+    r4 = {"image_urls": ["https://x/tiny.jpg"], "source_url": "https://bscc/ev", "source": "기관", "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r4, set())) is True

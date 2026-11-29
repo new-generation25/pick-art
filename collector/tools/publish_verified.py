@@ -15,7 +15,7 @@
      (대괄호 [지역]·연극/뮤지컬 접두·〈〉<> 기호·공백·연도 제거, ×→x)이 같거나 서로 포함 관계이고 시작일·지역이 같으면 중복으로 본다
      (예: KOPIS 「더 드레서 [진주]」 ↔ 기관 「연극 <더 드레서>」). 순회공연은 날짜·지역이 달라 걸리지 않는다.
   5. 포스터(2026-11-27 운영자 「포스터가 없는건 기본적으로 올리지 않는걸로」): 공개 전에 포스터를 찾는다(2026-11-29) —
-     수집한 그림들 → poster_url → 원문 페이지 대표 그림(og:image), 브라우저 User-Agent 로 두 번까지. 그래도 없거나 안내 그림
+     수집한 그림들 → poster_url → 원문 페이지 대표 그림(og:image), 브라우저 User-Agent 로 두 번까지. 아이콘·로고·짧은 변 200px 미만 그림은 포스터로 치지 않는다. 그래도 없거나 안내 그림
      (placeholder_images 지문)뿐이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다.
      수집분은 그대로 두어 원문에 포스터가 올라오면 다음 실행에서 다시 본다(결과 JSON 「no_poster」)
 발행한 raw_posts 는 status='PUBLISHED' 로 바꾼다. 결과 목록을 JSON으로 남긴다.
@@ -123,25 +123,40 @@ async def _page_poster(session, page_url):
     return None
 
 
+NOT_POSTER_URL = re.compile(r"favicon|logo|noimg|no_img|no-image|/icon|apple-touch", re.I)
+MIN_POSTER_SIDE = 200  # 짧은 변이 이보다 작으면 포스터가 아니다(사이트 아이콘·16px 깨진 그림, 2026-11-29 부산문화회관 favicon)
+
+
+def _is_poster(body, url, placeholder_shas) -> bool:
+    """받은 그림이 포스터로 쓸 만한지: 안내 그림 지문이 아니고, 주소가 아이콘·로고가 아니고, 짧은 변이 200px 이상"""
+    if not body or hashlib.sha256(body).hexdigest() in placeholder_shas or NOT_POSTER_URL.search(url or ""):
+        return False
+    try:
+        from PIL import Image
+        import io
+        w, h = Image.open(io.BytesIO(body)).size
+    except Exception:
+        return False
+    return min(w, h) >= MIN_POSTER_SIDE
+
+
 async def find_poster(session, row, placeholder_shas):
     """공개 전에 포스터를 찾는다(운영자 2026-11-29 «공개전에 포스터 찾는 과정을 추가하고»). 찾은 그림 주소, 못 찾으면 None.
     순서: 수집한 그림들(image_urls) → ai_suggestion.poster_url → 원문 페이지의 대표 그림(og:image).
-    안내 그림(placeholder_images 지문)은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단)."""
+    안내 그림(placeholder_images 지문)·아이콘·로고·짧은 변 200px 미만은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단)."""
     a = (row.get("content") or {}).get("ai_suggestion") or {}
     tried = []
     for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
         if u and str(u).startswith("http") and u not in tried:
             tried.append(u)
     for u in tried:
-        body = await _poster_body(session, u)
-        if body and hashlib.sha256(body).hexdigest() not in placeholder_shas:
+        if _is_poster(await _poster_body(session, u), u, placeholder_shas):
             return u
     page = row.get("source_url")
     if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄"             and "instagram.com" not in page:
         u = await _page_poster(session, page)
         if u and u not in tried:
-            body = await _poster_body(session, u)
-            if body and hashlib.sha256(body).hexdigest() not in placeholder_shas:
+            if _is_poster(await _poster_body(session, u), u, placeholder_shas):
                 return u
     return None
 
