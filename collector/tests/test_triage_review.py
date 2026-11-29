@@ -205,3 +205,36 @@ def _tmp_dir():
 
 def test_acc_key():
     assert tr.acc_key("Foo.Bar") == "@foo.bar" and tr.acc_key("@X") == "@x" and tr.acc_key(None) == ""
+
+
+# 제목이 달라도 같은 행사 (2026-11-29 운영자 «데이터 가져올때 중복 검사 안해?»)
+def _row(rid, title, start, end, venue, url, desc=""):
+    return {"id": rid, "status": "REVIEW", "source_url": url,
+            "content": {"title": title, "description": desc, "ai_suggestion": {"date_start": start, "date_end": end, "venue": venue, "account": "x", "role": "group"}}}
+
+
+EV2 = [{"id": "e1", "title": "정시네 개인전 〈시선이 머무는 곳〉", "event_date_start": "2026-11-26", "event_date_end": "2026-12-02",
+        "venue": "18-1갤러리", "original_url": "https://www.instagram.com/p/Dfn_pHpj9fI/"},
+       {"id": "e2", "title": "하우스 오픈", "event_date_start": "2026-12-26", "event_date_end": "2026-12-26",
+        "venue": "백양문화예술회관 (공연장)", "original_url": "https://booking.naver.com/x"}]
+
+
+def test_same_instagram_post_as_published_is_duplicate_even_without_dates():
+    d = tr.plan([_row("r1", "《남구 그리고 기억》 전시를 마치고", "", "", "", "https://www.instagram.com/p/Dfn_pHpj9fI/")], EV2, TODAY)[0]
+    assert d["result"] == "DUPLICATE" and d["dup_of"].startswith("정시네")
+
+
+def test_same_venue_and_dates_with_event_name_in_text_is_duplicate():
+    d = tr.plan([_row("r2", "부산의 빛! 우리 공연의 숨어 있는 존재!", "2026-12-26", "2026-12-26", "백양문화예술회관", "https://www.instagram.com/p/DgAdkHVt3aQ/",
+                      "다시 돌아온! 하우스 오픈! 12월 26일 오후5시 백양문화예술회관")], EV2, TODAY)[0]
+    assert d["result"] == "DUPLICATE" and d["dup_of"] == "하우스 오픈"
+
+
+def test_same_venue_and_dates_without_event_name_goes_to_human_with_note():
+    d = tr.plan([_row("r4", "바람이 전하는 말", "2026-12-26", "2026-12-26", "백양문화예술회관", "https://www.instagram.com/p/Yyy/")], EV2, TODAY)[0]
+    assert d["bucket"] == "human" and d["rule"] == "same_place_date" and "하우스 오픈" in d["note"]
+
+
+def test_same_venue_other_dates_is_not_duplicate():
+    d = tr.plan([_row("r3", "다른 공연", "2026-12-27", "2026-12-27", "백양문화예술회관", "https://www.instagram.com/p/Zzz/")], EV2, TODAY)[0]
+    assert d["result"] != "DUPLICATE"

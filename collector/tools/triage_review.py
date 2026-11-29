@@ -56,10 +56,10 @@ class Store:
             start += PAGE
 
     def review_rows(self):
-        return self._all(self.sb.table("raw_posts").select("id,status,content").eq("status", "REVIEW").order("id"))
+        return self._all(self.sb.table("raw_posts").select("id,status,source_url,content").eq("status", "REVIEW").order("id"))
 
     def events(self):
-        return self._all(self.sb.table("events").select("id,title,event_date_start").order("id"))
+        return self._all(self.sb.table("events").select("id,title,event_date_start,event_date_end,venue,original_url,insta_post_url").order("id"))
 
     def standing_accounts(self):
         """상시 동의 계정(@계정 소문자). whitelist.consent='standing'(없으면 score_detail 「상시동의:」 꼬리)인 인스타 출처
@@ -109,6 +109,42 @@ def published_index(events):
     return by_day
 
 
+_POST = re.compile(r"instagram\.com/(?:[^/]+/)?(?:p|reel)/([^/?#]+)")
+
+
+def _post_code(url):
+    m = _POST.search(url or "")
+    return m.group(1) if m else ""
+
+
+def _place(v):
+    """장소 비교용: 괄호·띄어쓰기·기호를 빼고 앞 6글자"""
+    v = re.sub(r"\([^)]*\)|@\S+", "", v or "")
+    return re.sub(r"[^0-9a-zA-Z가-힣]", "", v).lower()[:6]
+
+
+def _core(title):
+    """공개 행사 이름의 알맹이: 〈〉·《》 안이 있으면 그것, 없으면 제목 전체(정리 후 3글자 이상만)"""
+    m = re.search(r"[〈《<「『]([^〉》>」』]+)", title or "")
+    n = _norm(m.group(1) if m else title)
+    return n if len(n) >= 3 else ""
+
+
+def published_extra(events):
+    """제목이 달라도 같은 행사를 잡는 색인 (2026-11-29 운영자 «데이터 가져올때 중복 검사 안해?»):
+    ① 공개 행사가 가리키는 인스타 게시물 코드  ② (장소 앞 6글자, 시작일, 끝나는 날)"""
+    posts, places = {}, {}
+    for ev in events:
+        for u in (ev.get("original_url"), ev.get("insta_post_url")):
+            code = _post_code(u)
+            if code:
+                posts.setdefault(code, ev.get("title") or "")
+        pl, s, e = _place(ev.get("venue")), ev.get("event_date_start"), ev.get("event_date_end") or ev.get("event_date_start")
+        if len(pl) >= 3 and s:
+            places.setdefault((pl, s, e), []).append(ev.get("title") or "")
+    return {"posts": posts, "places": places}
+
+
 def same_as_published(title, start, by_day):
     """review_instagram.export 의 판정: 시작일이 같고 정리한 제목 한쪽이 다른 쪽을 포함.
     다른 점 하나: 이 줄의 제목이 비면(정리 후 빈 글자) 무엇에나 포함되므로 중복으로 보지 않는다.
@@ -128,7 +164,7 @@ def acc_key(v):
     return v if not v or v.startswith("@") else "@" + v
 
 
-def classify(row, today, by_day, standing=frozenset()):
+def classify(row, today, by_day, standing=frozenset(), extra=None):
     """한 줄 판정 → dict(rule, result, status, bucket, dup_of). result 가 None 이면 바꾸지 않는다."""
     c = row.get("content") or {}
     a = c.get("ai_suggestion") or {}
@@ -137,6 +173,17 @@ def classify(row, today, by_day, standing=frozenset()):
     if last and last < today:
         return {"rule": "ended", "result": "EXPIRED", "status": "EXPIRED", "bucket": None}
     dup = same_as_published(c.get("title"), start, by_day)
+    if not dup and extra:
+        dup = extra["posts"].get(_post_code(row.get("source_url")), "")
+        pl = _place(a.get("venue"))
+        if not dup and len(pl) >= 3 and start:
+            same = extra["places"].get((pl, start, end or start), [])
+            text = _norm((c.get("title") or "") + " " + (c.get("description") or ""))
+            # 같은 장소·같은 기간인 공개 행사의 이름이 글에 있으면 중복. 이름이 없으면 사람이 본다(같은 날 다른 공연일 수 있음)
+            dup = next((t for t in same if _core(t) and _core(t) in text), "")
+            if not dup and same:
+                return {"rule": "same_place_date", "result": "human", "status": "REVIEW", "bucket": "human",
+                        "dup_of": same[0], "note": f"같은 장소·같은 기간 공개 행사: {same[0]} — 같은 행사면 «반영 안 함»"}
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
     account = acc_key(a.get("account"))
@@ -171,9 +218,10 @@ def classify(row, today, by_day, standing=frozenset()):
 
 def plan(rows, events, today, standing=frozenset()):
     by_day = published_index(events)
+    extra = published_extra(events)
     out = []
     for r in rows:
-        d = classify(r, today, by_day, standing)
+        d = classify(r, today, by_day, standing, extra)
         d.update(id=r["id"], title=(r.get("content") or {}).get("title") or "", row=r)
         out.append(d)
     return out
