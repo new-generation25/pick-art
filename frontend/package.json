@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@mantine/core": "^8.3.10",
     "@mantine/hooks": "^8.3.10",
     "@supabase/supabase-js": "^2.89.0",
@@ -20,7 +21,8 @@
     "postcss-simple-vars": "^7.0.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
