@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 from database import Database
 from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
-from dabom_scraper import DabomScraper
+from dabom_scraper import DabomScraper  # noqa: F401 — 정기 실행은 2026-11-29부터 public_data_api 로 대신한다(되돌릴 때 쓴다)
+from public_data_api import PublicDataScraper
 from naver_blog_scraper import scrape_blog
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -175,10 +176,12 @@ async def run_crawlers(specific_target=None):
             if web_now and is_due(KOPIS_SCHEDULE):
                 results.append(await KopisScraper(db).scrape())
             if web_now and is_due(DABOM_SCHEDULE):
-                results.append(await DabomScraper(db).scrape())
+                # 다봄 자료는 다봄 화면(dabom_scraper) 대신 공공데이터포털 API(apis.data.go.kr)로 받는다 — 부산시 서버에
+                # 직접 붙지 않는다(2026-11-29, 11/28 다봄 대량 요청 뒤 부산시 서버 대역이 이 회선을 막음). 경남 문화행사 API 도 함께
+                results += await PublicDataScraper(db).scrape()
             results.append({"name": "수집 주기", "status": "SUCCESS", "summary":
                             (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {'읽음' if is_due(KOPIS_SCHEDULE) else '쉼'}"
-                             f" · 다봄 {'읽음' if is_due(DABOM_SCHEDULE) else '쉼'}") if web_now
+                             f" · 부산·경남 공공 API {'읽음' if is_due(DABOM_SCHEDULE) else '쉼'}") if web_now
                             else "📅 웹 출처는 오늘 1회차에 읽음 — 이번 회차는 인스타 계정과 공개 처리만"})
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
@@ -299,7 +302,7 @@ async def run_crawlers(specific_target=None):
             # 전체 종료 알림: 처리·실패·건너뜀을 숫자로 남긴다
             failed = [r for r in results if r['status'] != 'SUCCESS']
             n_blog = sum(1 for c in configs if c['target_type'] == 'naver_blog')
-            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 2 - n_blog} + KOPIS + 다봄 + 블로그 {n_blog}, 실패 {len(failed)})"]
+            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 2 - n_blog} + KOPIS + 공공 API + 블로그 {n_blog}, 실패 {len(failed)})"]
             lines += [f"• {r['name']}: {r['summary']}" for r in results]
             for t, n in skipped.items():
                 lines.append(f"• {t} {n}곳 건너뜀 (미구현)")

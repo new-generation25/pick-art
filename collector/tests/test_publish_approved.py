@@ -353,3 +353,12 @@ def test_future_row_checked_recently_is_not_requested_again(monkeypatch, tmp_pat
 def test_no_date_gets_hold(monkeypatch, tmp_path):
     db, _, _ = run(monkeypatch, tmp_path, [raw("nd", "날짜 없는 글", status="COLLECTED", approved=False, end="")], ids=["nd"])
     assert by_id(db, "nd")["content"]["publish_hold"]["reason"] == "no_date"
+
+
+def test_no_page_row_is_held_not_link_failed(monkeypatch, tmp_path):
+    """원문 주소가 없는 공공데이터 행(경남 문화행사 API)은 열지 않고 no_original_link 로 사람 판단에 남긴다"""
+    row = raw("gn", "합천 정기연주회", status="COLLECTED", approved=False, url="https://www.data.go.kr/data/15062536/openapi.do#entid=1")
+    row["content"]["ai_suggestion"]["no_page"] = True
+    db, summary, _ = run(monkeypatch, tmp_path, [row], ids=["gn"])
+    assert by_id(db, "gn")["content"]["publish_hold"]["reason"] == "no_original_link"
+    assert db.tables["events"] == [] and "링크실패 0" in summary

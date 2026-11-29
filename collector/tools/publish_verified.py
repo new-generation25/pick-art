@@ -58,7 +58,10 @@ def same_as_published(title: str, start: str, region: str, by_day) -> bool:
 
 def rank(row) -> int:
     s = row["source"]
-    return 0 if s == "KOPIS" else (2 if (row["content"].get("ai_suggestion") or {}).get("extracted_by") == "curated" else 1)
+    a = row["content"].get("ai_suggestion") or {}
+    if a.get("no_page"):  # 원문 주소가 없는 공공데이터(경남 문화행사 API): 같은 행사의 다른 출처를 먼저 쓴다
+        return 3
+    return 0 if s == "KOPIS" else (2 if a.get("extracted_by") == "curated" else 1)
 
 
 ONLY_IDS = set()
@@ -366,16 +369,23 @@ async def main(date_from, date_to, dry, ids=None):
             for r in grp:
                 # 다봄 문화달력: 수집할 때 상세 페이지가 열린 것을 확인했다(link_ok_at). 다시 열지 않는다
                 # (2026-11-28 링크 153개를 한꺼번에 다시 열다 다봄이 이 회선을 막음)
-                if r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
+                if ((r.get("content") or {}).get("ai_suggestion") or {}).get("no_page"):
+                    # 원문 페이지가 없는 공공데이터 행(경남 문화행사 API): 열 링크가 없다. 다른 출처가 없으면 사람 판단으로
+                    ok, status = False, "원문 주소 없음"
+                elif r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
                     ok, status = True, 200
                 else:
                     ok, status, _ = await check_link(session, r["source_url"])
                 if ok:
                     chosen = r; break
-                report["link_failed"].append({"title": r["content"]["title"], "url": r["source_url"], "status": status})
+                if status != "원문 주소 없음":
+                    report["link_failed"].append({"title": r["content"]["title"], "url": r["source_url"], "status": status})
                 link_bad.append((r, status))
             if not chosen:
                 for r, status in link_bad:  # 같은 행사의 다른 출처가 공개되면 그 줄은 아래에서 DUPLICATE 가 된다
+                    if status == "원문 주소 없음":
+                        hold(r, "no_original_link", "공공데이터에 원문 주소가 없음 — 사람 판단에서 원문을 찾아 공개")
+                        continue
                     hold(r, "link_failed", f"원본 링크 열리지 않음(상태 {status})")
                     if r["status"] == "REVIEW":
                         fail_review(r, f"원본 링크 열리지 않음({status})")
