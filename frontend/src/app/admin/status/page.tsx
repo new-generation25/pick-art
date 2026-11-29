@@ -90,7 +90,8 @@ async function loadOps(): Promise<Ops> {
     };
     const [events, inbox, review, venuesPending, members, lastRaw, snaps, reportsNew, partnersNew, memberStamps, districts] = await Promise.all([
         safe(fetchAllEvents(), [] as OpsEvent[]),
-        safe(countOf("raw_posts", "status", "COLLECTED"), 0),
+        // «자동 공개 대기» = 검사를 통과하고 공개일만 기다리는 수집분(운영자 2026-11-29) — 공개 판단 탭과 같은 기준
+        safe((async () => { const { count, error } = await supabase.from("raw_posts").select("id", { count: "exact", head: true }).in("status", ["COLLECTED", "PENDING"]).eq("content->publish_hold->>reason", "ready_waiting_date"); if (error) throw error; return count || 0; })(), 0),
         safe(countOf("raw_posts", "status", "REVIEW"), 0),
         safe(countOf("venues", "geo_status", "pending"), 0),
         safe(countOf("profiles"), 0),
@@ -514,7 +515,7 @@ export default function AdminDashboard() {
                             <Anchor component={Link} href="/admin/inbox" size="sm">판단은 «공개 판단»에서</Anchor>
                         </Group>
                         <SimpleGrid cols={2} spacing="sm">
-                            <Tile label="자동 공개 대기" value={ops.inbox} sub="날짜 없음·60일 밖" href="/admin/inbox?tab=pending" />
+                            <Tile label="자동 공개 대기" value={ops.inbox} sub="검사 통과·공개일만 기다림" href="/admin/inbox?tab=pending" />
                             <Tile label="인스타 후보" value={ops.review} sub="공개 후보·동의 필요·사람 판단" href="/admin/inbox?tab=candidate" />
                             <Tile label="인스타 허락 답 대기" value={summary.find(r => r.id === "pending")?.value ?? "—"}
                                 sub={summary.find(r => r.id === "pending_over7") ? `7일 넘은 것 ${summary.find(r => r.id === "pending_over7")?.value}건` : "인스타 숫자 없음"} />
