@@ -27,7 +27,25 @@ import re
 import statistics
 import urllib.parse
 import urllib.request
-from datetime import date as _date, datetime, timedelta
+from datetime import date as _date, datetime, timedelta, timezone
+
+# 날짜는 모두 한국 시간으로 센다(2026-11-29 운영자 «데이터를 한국시간으로 맞추고»). PC 시계·UTC 에 기대지 않는다
+KST = timezone(timedelta(hours=9))
+
+
+def _kst_day(iso):
+    """created_at(UTC ISO) → 한국 날짜 'YYYY-MM-DD'. 날짜만 있으면 그대로"""
+    if not iso:
+        return ""
+    if len(iso) <= 10:
+        return iso[:10]
+    try:
+        t = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except ValueError:
+        return iso[:10]
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return t.astimezone(KST).date().isoformat()
 
 BASE = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "insta")
 OUT = os.path.join(BASE, "report")
@@ -96,7 +114,7 @@ def main():
     for i, r in enumerate(rows, 1):
         r["id"] = f"{r['date']}-{i:04d}"
     os.makedirs(OUT, exist_ok=True)
-    meta = [{"label": "만든 시각", "value": datetime.now().strftime("%Y-%m-%d %H:%M")},
+    meta = [{"label": "만든 시각", "value": datetime.now(KST).strftime("%Y-%m-%d %H:%M")},
             {"label": "원본", "value": "docs/insta/posted.json · engaged.json · dm.json · feedback.json"}]
     with open(os.path.join(OUT, "activity.json"), "w", encoding="utf-8") as f:
         json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False, indent=1)
@@ -104,7 +122,7 @@ def main():
         json.dump({"rows": load("stats.json")}, f, ensure_ascii=False, indent=1)
     runs = build_runs()
     daily = build_daily(runs)
-    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    now = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     with open(os.path.join(OUT, "runs.json"), "w", encoding="utf-8") as f:
         json.dump({"rows": runs, "meta": [
             {"label": "만든 시각", "value": now},
@@ -381,7 +399,7 @@ def _pct(a, b):
 
 
 def build_metrics(runs):
-    today = _date.today()
+    today = datetime.now(KST).date()
     T = today.isoformat()
     w_from = (today - timedelta(days=6)).isoformat()  # 최근 7일 = 오늘 포함 7일
     in7 = lambda d: w_from <= (d or "")[:10] <= T
@@ -415,7 +433,7 @@ def build_metrics(runs):
     def supply(d):
         if events is None:
             return None
-        act = [e for e in events if e["_end"] >= d and (e.get("created_at") or "")[:10] <= d]
+        act = [e for e in events if e["_end"] >= d and _kst_day(e.get("created_at")) <= d]
         small = [e for e in act if e["_small"]]
         regions = {e.get("region") for e in act}
         return {"active": len(act), "small": len(small), "empty": sum(1 for s in SIGUNGU if s not in regions), "act": act}
@@ -585,7 +603,7 @@ def build_metrics(runs):
                               "small_pct": _pct(smc.get(nm, 0), cnt.get(nm, 0))})
     rows.reverse()  # 최신 날이 위
     meta = [
-        {"label": "만든 시각", "value": datetime.now().strftime("%Y-%m-%d %H:%M")},
+        {"label": "만든 시각", "value": datetime.now(KST).strftime("%Y-%m-%d %H:%M")},
         {"label": "기준일", "value": T},
         {"label": "최근 7일", "value": f"{w_from} ~ {T}"},
         {"label": "원본", "value": "피카 DB events(anon 읽기) · docs/insta/posted · dm · engaged · feedback · stats · runs · standing_visits .json · collector/logs/scheduled_*.log(KOPIS)"},

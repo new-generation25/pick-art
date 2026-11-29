@@ -9,7 +9,9 @@ Vercel Web Analytics 의 날짜별 합계(방문자·페이지뷰)만 읽는다.
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))  # 한국 날짜로 센다(2026-11-29 운영자)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,8 +26,8 @@ def main():
     if not token:
         print("❌ 웹 방문: VERCEL_TOKEN 이 없습니다(collector/.env.local)")
         return 1
-    until = date.today().isoformat()
-    n = (date.today() - date.fromisoformat(SINCE)).days + 2
+    until = datetime.now(KST).date().isoformat()
+    n = (datetime.now(KST).date() - date.fromisoformat(SINCE)).days + 2
     try:
         got = psv._get("aggregate", token, since=SINCE, until=until, by=["day"], limit=min(n, 400))
     except Exception as e:  # 토큰 값이 섞이지 않게 종류만
@@ -41,7 +43,7 @@ def main():
     ]
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"rows": rows, "meta": meta}, f, ensure_ascii=False, indent=1)
-    last7 = [r for r in rows if r["date"] >= (date.today() - timedelta(days=6)).isoformat()]
+    last7 = [r for r in rows if r["date"] >= (datetime.now(KST).date() - timedelta(days=6)).isoformat()]
     print(f"✅ 웹 방문 {len(rows)}일 → {os.path.normpath(OUT)} · 최근 7일 방문자 합 {sum(r['visitors'] for r in last7)}")
     return 0
 
