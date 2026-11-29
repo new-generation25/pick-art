@@ -49,6 +49,7 @@ const HOLD_TEXT: Record<string, string> = {
     movie: "극장 영화라 넣지 않음",
     paused_source: "쉬는 출처라 이번 회차에 검사하지 않음",
     ready_waiting_date: "검사 통과 — 공개일만 기다림",
+    no_date: "날짜 없음 — 시작일·끝나는 날을 읽지 못함",
 };
 /** 이유 한 줄. 이유 칸이 없으면 짐작하지 않고 «기록 없음»이라고 쓴다 */
 export function holdText(h: PublishHold | null): string {
