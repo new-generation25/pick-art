@@ -235,53 +235,152 @@ def dtable(head, items):
     trs = ''.join('<tr>' + ''.join(f'<td class="n">{c}</td>' if i else f'<td>{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in items)
     return f'<details><summary>표로 보기</summary><div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></details>'
 
-ch_add = timechart('col', [daily.get(dd, 0) for dd in days])
-ch_cum = timechart('line', cum)
+# ---- 그래프 탭 (2026-11-29 운영자 «그래프탭 보기쉽게 정리해»): 9개 막대 → 4묶음 ----
+# 1) 최근 3주 누적 선(+추가 수) 2) 비율 막대 3줄(구분·종류·동의) 3) 지역 2개(부산 구·군, 경남 시·군, 소규모를 진하게) 4) 분야 한 개(대분류로 묶음)
+WIN = 21
+wdays = days[-WIN:]
+base = cum[len(days) - len(wdays) - 1] if len(days) > len(wdays) else 0
+
+
+def trend(w_=940, h_=260):
+    L, R, T, B = 48, 60, 26, 32
+    pw, ph = w_ - L - R, h_ - T - B
+    vals = cum[-len(wdays):]
+    lo = (min(vals + [base]) // 100) * 100
+    hi = max(vals); tk = [t for t in range(int(lo), int(hi) + 101, 100)]
+    top = tk[-1]
+    n = len(wdays); slot = pw / max(n - 1, 1)
+    X = lambda i: L + slot * i
+    Y = lambda v: T + ph - ph * (v - lo) / ((top - lo) or 1)
+    o = [f'<svg viewBox="0 0 {w_} {h_}" width="100%" role="img" aria-label="최근 {WIN}일 누적 출처 수와 날마다 추가한 수" class="ch">']
+    for t in tk:
+        o.append(f'<line x1="{L}" x2="{w_-R}" y1="{Y(t):.1f}" y2="{Y(t):.1f}" class="gr"/><text x="{L-8}" y="{Y(t):.1f}" class="tk" text-anchor="end" dominant-baseline="central">{nf(t)}</text>')
+    for i, dd in enumerate(wdays):
+        if i == 0 or i == n - 1 or dd.weekday() == 0:
+            o.append(f'<text x="{X(i):.1f}" y="{h_-8}" class="tk" text-anchor="middle">{dd.month}/{dd.day}</text>')
+    pts = ' '.join(f'{X(i):.1f},{Y(v):.1f}' for i, v in enumerate(vals))
+    o.append(f'<polygon points="{X(0):.1f},{T+ph} {pts} {X(n-1):.1f},{T+ph}" class="area"/><polyline points="{pts}" class="ln"/>')
+    for i, dd in enumerate(wdays):
+        a = daily.get(dd, 0)
+        if a:
+            o.append(f'<circle cx="{X(i):.1f}" cy="{Y(vals[i]):.1f}" r="4" class="dot"/>')
+            o.append(f'<text x="{X(i):.1f}" y="{Y(vals[i])-10:.1f}" class="tv" text-anchor="middle">+{nf(a)}</text>')
+    o.append(f'<text x="{X(n-1)+8:.1f}" y="{Y(vals[-1]):.1f}" class="tv" dominant-baseline="central" font-weight="700">{nf(vals[-1])}곳</text>')
+    for i, dd in enumerate(wdays):
+        tip = f'{dd.month}/{dd.day}: 이날 추가 {daily.get(dd, 0)}곳 · 누적 {vals[i]}곳'
+        rr = daily_role.get(dd)
+        if rr:
+            tip += ' (' + ' · '.join(f'{k} {v}' for k, v in rr.most_common()) + ')'
+        o.append(f'<rect x="{X(i)-slot/2:.1f}" y="{T}" width="{slot:.1f}" height="{ph}" class="hit" data-tip="{e(tip)}"/>')
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def share(title, items):
+    """한 줄 비율 막대 + 아래 범례(이름 수 %)"""
+    tot = sum(v for _, v in items) or 1
+    segs, leg = [], []
+    for i, (lab, v) in enumerate(items):
+        op = [1, .7, .45, .25, .15][min(i, 4)]
+        segs.append(f'<span class="hit" style="flex:{v};background:var(--accent);opacity:{op}" data-tip="{e(lab)}: {nf(v)}곳 ({v*100/tot:.0f}%)"></span>')
+        leg.append(f'<li><i style="background:var(--accent);opacity:{op}"></i>{e(lab)} <b>{nf(v)}</b> <small>{v*100/tot:.0f}%</small></li>')
+    return f'<div class="share"><h3>{title} <small>{nf(tot)}곳</small></h3><div class="sbar">{"".join(segs)}</div><ul class="leg">{"".join(leg)}</ul></div>'
+
+
+def regbars(items, w_=460):
+    """지역 막대: 전체 길이 = 출처 수, 진한 부분 = 소규모(단체·작가). items=[(label, total, small)]"""
+    lw, bh, gap = 92, 16, 8
+    mx = max(t for _, t, _ in items) or 1
+    plot = w_ - lw - 74
+    h = len(items) * (bh + gap) + 4
+    o = [f'<svg viewBox="0 0 {w_} {h}" width="100%" role="img" aria-label="지역별 출처 수와 그중 소규모 수" class="ch">']
+    for i, (lab, t, s) in enumerate(items):
+        y = i * (bh + gap) + 2; bt = max(2, plot * t / mx); bs = plot * s / mx
+        o.append(f'<text x="{lw-8}" y="{y+bh/2}" class="tl" text-anchor="end" dominant-baseline="central">{e(lab)}</text>')
+        o.append(f'<rect x="{lw}" y="{y}" width="{bt:.1f}" height="{bh}" rx="3" class="bar" opacity=".3"/>')
+        if s:
+            o.append(f'<rect x="{lw}" y="{y}" width="{bs:.1f}" height="{bh}" rx="3" class="bar"/>')
+        o.append(f'<text x="{lw+bt+6:.1f}" y="{y+bh/2}" class="tv" dominant-baseline="central"><tspan font-weight="700">{t}</tspan><tspan class="tk"> ({s})</tspan></text>')
+        o.append(f'<rect x="0" y="{y-gap/2}" width="{w_}" height="{bh+gap}" class="hit" data-tip="{e(lab)}: 출처 {t}곳 · 그중 소규모 {s}곳"/>')
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def fieldbars(groups, w_=940):
+    """분야: 대분류 머리줄 아래 세부 분야 막대"""
+    lw, bh, gap, hh = 130, 15, 7, 26
+    mx = max((v for _, its in groups for _, v in its), default=1) or 1
+    plot = w_ - lw - 50
+    h = sum(hh + len(its) * (bh + gap) for _, its in groups) + 4
+    o = [f'<svg viewBox="0 0 {w_} {h}" width="100%" role="img" aria-label="분야별 출처 수(대분류로 묶음)" class="ch">']
+    y = 0
+    for g, its in groups:
+        o.append(f'<text x="0" y="{y+17}" class="tl" font-weight="700">{e(g)} <tspan class="tk">{sum(v for _, v in its)}곳</tspan></text>')
+        o.append(f'<line x1="0" x2="{w_}" y1="{y+hh-3}" y2="{y+hh-3}" class="gr"/>')
+        y += hh
+        for lab, v in its:
+            bw = max(2, plot * v / mx)
+            o.append(f'<text x="{lw-8}" y="{y+bh/2}" class="tl" text-anchor="end" dominant-baseline="central">{e(lab)}</text>')
+            o.append(f'<rect x="{lw}" y="{y}" width="{bw:.1f}" height="{bh}" rx="3" class="bar"/>')
+            o.append(f'<text x="{lw+bw+6:.1f}" y="{y+bh/2}" class="tv" dominant-baseline="central">{v}</text>')
+            o.append(f'<rect x="0" y="{y-gap/2}" width="{w_}" height="{bh+gap}" class="hit" data-tip="{e(g)} · {e(lab)}: {v}곳"/>')
+            y += bh + gap
+    o.append('</svg>')
+    return ''.join(o)
+
+
 tbl_days = dtable(['날짜', '이날 추가', '누적'], [(f'{dd.month}/{dd.day}', daily.get(dd, 0), cum[i]) for i, dd in enumerate(days) if daily.get(dd)])
 role_items = [(k, rc[k]) for k in ['단체', '작가', '기관', '제보'] if rc.get(k)]
 type_items = [(k, tc[k]) for k in ['인스타', '누리집', '블로그', 'API'] if tc.get(k)]
-bigc = collections.Counter((BIG.get(r['f'], '') or ('복합' if r['f'] == '복합' else '분야 미기록')) for r in rows)
-big_items = [(k, bigc[k]) for k in ['공연', '전시', '축제', '행사', '복합', '분야 미기록'] if bigc.get(k)]
-fc_ = collections.Counter(r['f'] for r in rows if r['f'] in FIELDS and r['f'] != '복합')
-f_items = [(GL(k), v) for k, v in fc_.most_common()]
-regc = collections.Counter(big(r) for r in rows)
-reg_items = [(k, regc[k]) for k in COLS if regc.get(k)]
-gn_c = collections.Counter(r['r'] for r in rows if not r['r'].startswith('부산') and r['r'] not in ('지역 미상', '부산·경남 전체'))
-gn_items = gn_c.most_common()
-bgu_items = [(k, gu_all[k]) for k in gu_order]
 cons = collections.Counter(x.get('consent') or 'none' for x in w)
-CL = {'standing': '상시 동의', 'temporary': '임시 동의(한 건만)', 'none': '동의 기록 없음'}
+CL = {'standing': '상시 동의(협약)', 'temporary': '임시 동의(한 건)', 'none': '동의 기록 없음'}
 cons_items = [(CL[k], cons[k]) for k in ['standing', 'temporary', 'none'] if cons.get(k)]
-sm_c = collections.Counter(big(r) for r in small)
-sm_items = [(k, sm_c[k]) for k in COLS if sm_c.get(k)]
+# 지역: 부산 구·군 / 경남 시·군 — (이름, 전체, 소규모)
+bus_t = collections.Counter(r['r'].replace('부산 ', '') for r in rows if r['r'].startswith('부산') and r['r'] != '부산·경남 전체')
+bus_s = collections.Counter(r['r'].replace('부산 ', '') for r in small if r['r'].startswith('부산') and r['r'] != '부산·경남 전체')
+bus_items = [(k.replace('부산(구 미상)', '구 미상'), bus_t[k], bus_s.get(k, 0)) for k in sorted(bus_t, key=lambda k: (k == '부산(구 미상)', -bus_t[k]))]
+gn_t = collections.Counter(r['r'] for r in rows if not r['r'].startswith('부산') and r['r'] not in ('지역 미상',))
+gn_s = collections.Counter(r['r'] for r in small if not r['r'].startswith('부산') and r['r'] not in ('지역 미상',))
+gn_items = [(k.replace('경남(시군 미상)', '시군 미상'), gn_t[k], gn_s.get(k, 0)) for k in sorted(gn_t, key=lambda k: (k == '경남(시군 미상)', -gn_t[k]))]
+n_unk = sum(1 for r in rows if r['r'] == '지역 미상')
+# 분야: 대분류로 묶음(복합·미기록은 아래 한 줄)
+fg = collections.defaultdict(collections.Counter)
+for r in rows:
+    f = r['f']
+    if f in FIELDS and f != '복합':
+        fg[BIG.get(f, '기타')][FLABEL.get(f, f)] += 1
+field_groups = [(g, fg[g].most_common()) for g in ['공연', '전시', '축제', '행사'] if fg.get(g)]
+n_mix = sum(1 for r in rows if r['f'] == '복합'); n_nof = sum(1 for r in rows if not r['f'])
+bus_tot, gn_tot = sum(bus_t.values()), sum(gn_t.values())
 last = days[-1]; peak = max(daily, key=daily.get)
-all_tbl = dtable(['나눈 기준 · 값', '곳'],
-    [(f'구분 · {k}', v) for k, v in role_items] + [(f'종류 · {k}', v) for k, v in type_items] +
-    [(f'대분류 · {k}', v) for k, v in big_items] + [(f'지역 · {k}', v) for k, v in reg_items] +
-    [(f'소규모 지역 · {k}', v) for k, v in sm_items] + [(f'동의 · {k}', v) for k, v in cons_items] +
-    [(f'세부 분야 · {k}', v) for k, v in f_items] + [(f'부산 · {k}', v) for k, v in bgu_items] + [(f'경남 · {k}', v) for k, v in gn_items])
+wk = sum(daily.get(dd, 0) for dd in days[-7:])
 graph_html = f'''
-<section><h2>날짜별 등록 수</h2>
-<p class="lead">출처 DB에 들어간 날(한국 시각) 기준입니다. 지금 DB에 남아 있는 출처만 셉니다. 검수에서 지운 출처는 빠지고, KOPIS API 1곳은 따로 둡니다. 데이터 파일: docs/plan/sources_by_date.json</p>
-<div class="kpi" style="margin-top:12px"><div class="main"><b>{cum[-1]}</b><span>{last.month}/{last.day} 누적 (KOPIS 빼고)</span></div><div><b>{daily.get(last, 0)}</b><span>{last.month}/{last.day} 추가</span></div><div><b>{daily[peak]}</b><span>하루 최다 ({peak.month}/{peak.day})</span></div></div>
-<h3>누적 출처 수</h3><div class="chart">{ch_cum}</div>
-<h3>하루에 추가한 출처 수</h3><div class="chart">{ch_add}</div>
-{tbl_days}
-<p class="note">11/1은 수집기 첫 목록, 11/25~26은 소규모 단체·작가 조사와 시군 보강을 한꺼번에 넣은 날입니다. 같은 계정을 지웠다가 다시 넣으면 다시 넣은 날로 셉니다.</p>
+<section><h2>한눈에</h2>
+<div class="kpi"><div class="main"><b>{nf(cum[-1])}</b><span>출처 목록 전체({last.month}/{last.day}, KOPIS 빼고)</span></div>
+<div><b>{nf(ns)}</b><span>그중 소규모(단체·작가)</span></div>
+<div><b>{nf(wk)}</b><span>최근 7일 추가</span></div>
+<div><b>{nf(cons.get('standing', 0) + cons.get('temporary', 0))}</b><span>소개 허락 받은 곳</span></div></div>
 </section>
-<section><h2>현재 DB</h2><p class="lead">지금 등록된 출처 {len(rows)}곳(KOPIS 포함)을 기준별로 나눠 봤습니다. 막대에 마우스를 올리면 수가 보입니다.</p>
+<section><h2>늘어난 추이 <small class="lead">최근 {WIN}일</small></h2>
+<div class="chart">{trend()}</div>
+<p class="note">선은 그날까지 쌓인 출처 수, 점 위 숫자는 그날 새로 넣은 수입니다. {wdays[0].month}/{wdays[0].day} 전까지 {nf(base)}곳이 있었습니다. 하루 최다는 {peak.month}/{peak.day} {nf(daily[peak])}곳(소규모 단체·작가 조사를 한꺼번에 넣은 날).</p>
+{tbl_days}
+</section>
+<section><h2>어떤 출처인가</h2>
+{share('구분', role_items)}
+{share('종류', type_items)}
+{share('소개 허락(동의)', cons_items)}
+</section>
+<section><h2>어느 지역인가</h2><p class="lead">막대 전체 = 출처 수, 진한 부분 = 그중 소규모(단체·작가). 괄호 안 숫자가 소규모입니다.</p>
 <div class="two2">
-<div><h3>구분</h3><div class="chart">{hbar(role_items, w_=400)}</div></div>
-<div><h3>출처 종류</h3><div class="chart">{hbar(type_items, w_=400)}</div></div>
-<div><h3>대분류(앱 행사 분류)</h3><div class="chart">{hbar(big_items, w_=400)}</div></div>
-<div><h3>지역(큰 묶음)</h3><div class="chart">{hbar(reg_items, w_=400)}</div></div>
-<div><h3>소규모(단체·작가) {ns}곳의 지역</h3><div class="chart">{hbar(sm_items, w_=400)}</div></div>
-<div><h3>소개 허락(동의) 상태</h3><div class="chart">{hbar(cons_items, w_=400)}</div></div>
+<div><h3>부산 구·군 <small>{bus_tot}곳</small></h3><div class="chart">{regbars(bus_items)}</div></div>
+<div><h3>경남 시·군 <small>{gn_tot}곳</small></h3><div class="chart">{regbars(gn_items)}</div></div>
 </div>
-<h3>세부 분야 (복합·미기록 뺌)</h3><div class="chart">{hbar(f_items)}</div>
-<h3>부산 구·군</h3><div class="chart">{hbar(bgu_items)}</div>
-<h3>경남 시·군</h3><div class="chart">{hbar(gn_items)}</div>
-{all_tbl}
+<p class="note">KOPIS(부산·경남 전체) 1곳{f", 지역을 모르는 출처 {n_unk}곳" if n_unk else ""}은 빼고 그렸습니다.</p>
+</section>
+<section><h2>어떤 분야인가</h2>
+<div class="chart">{fieldbars(field_groups)}</div>
+<p class="note">여러 분야를 다루는 기관·누리집(복합) {n_mix}곳과 분야를 적지 않은 계정 {n_nof}곳은 뺐습니다.</p>
 </section>'''
 
 css = """
@@ -345,6 +444,9 @@ a{color:var(--accent)} a:focus-visible,button:focus-visible{outline:2px solid va
 details{margin-top:8px} summary{cursor:pointer;color:var(--accent);font-size:14px}
 #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:4px;max-width:320px;z-index:9;display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.share{margin-top:14px} .share h3{margin:0 0 6px} .share h3 small,h3 small,h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.sbar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--line)} .sbar span{display:block;min-width:2px}
+.leg{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px} .leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px} .leg small{color:var(--muted)}
 """
 STAMP = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M')
 page = f'''<meta charset="utf-8">

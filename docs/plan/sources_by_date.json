@@ -1,6 +1,6 @@
 {
  "_note": "피카 출처 DB(whitelist) 날짜별 등록 수. 한국 시각 등록일(created_at) 기준, 지금 DB에 남아 있는 출처만 센다(지운 출처는 빠짐). KOPIS API 1곳은 whitelist 밖이라 뺀다. build_integrated.py 가 다시 만들 때마다 덮어쓴다.",
- "generated_at": "2026-11-29T13:14+09:00",
+ "generated_at": "2026-11-29T13:19+09:00",
  "series": [
   {
    "date": "2026-10-31",
