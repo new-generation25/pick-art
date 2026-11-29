@@ -163,7 +163,6 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
     if (mode === "ready") {
         return (
             <div>
-                <p className="px-1 text-[13px] text-ink-soft">링크·중복·포스터 검사를 모두 통과하고 공개일만 기다리는 수집분입니다. 시작 60일 전이 되면 정기 실행이 그대로 공개합니다 — 할 일 없음.</p>
                 {groups.ready.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">공개일을 기다리는 글이 없습니다.</p> : (
                     <ul className="mt-3 list-none space-y-1.5 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
                         {groups.ready.map(p => {

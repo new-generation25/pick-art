@@ -197,7 +197,13 @@ function AdminInbox() {
                 const it = adminCounts?.items.find(i => i.key === key);
                 if (!it) return null;
                 return <p className="mt-1.5 px-1 text-[13px] text-ink-soft" role="status">
-                    {it.hint}{it.count > 0 && it.oldest ? <> · 가장 오래 기다린 것 <b className="text-ink">{waited(it.oldest)}</b></> : it.count === 0 ? " · 지금 기다리는 것 없음" : ""}
+                    {/* 숫자는 탭과 같은 값(이 화면이 읽은 목록)으로 — 메뉴 숫자와 다른 때 탭과 본문이 어긋나지 않게(디자인 세션 11/29) */}
+                    {it.hint}{(() => {
+                        const n = counts[tab] ?? it.count;
+                        if (loading) return "";
+                        if (n === 0) return " · 지금 기다리는 것 없음";
+                        return <> · 지금 {tab === "pending" ? "공개일을 기다리는" : "기다리는"} 것 <b className="text-ink">{n}건</b>{tab !== "pending" && it.oldest ? <> · 가장 오래 기다린 것 <b className="text-ink">{waited(it.oldest)}</b></> : null}</>;
+                    })()}
                 </p>;
             })()}
 

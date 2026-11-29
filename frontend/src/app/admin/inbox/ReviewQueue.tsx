@@ -152,8 +152,14 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const [shown, setShown] = useState(PAGE);
     const [selected, setSelected] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
+    // 공개 후보 안 갈래 버튼(운영자 2026-11-29 «그렇게 버튼 달아. 공공기관, 상시동의 이렇게», «지금 기준은 피카앱이잖아»):
+    // 둘 다 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글. 인스타·페이스북 게시 기준과는 다르다.
+    // review_reason 이 둘 다 아닌 후보(운영자가 손으로 옮긴 것 등)는 «전체»에서만 보인다
+    const [kind, setKind] = useState<"all" | "official_complete" | "standing_consent">("all");
+    const kindCount = (k: string) => posts.filter((p) => p.content?.review_reason === k).length;
+    const view = bucket === "candidate" && kind !== "all" ? posts.filter((p) => p.content?.review_reason === kind) : posts;
 
-    const selectable = posts.filter((p) => approvalState(p.content) !== "waiting").map((p) => p.id);
+    const selectable = view.filter((p) => approvalState(p.content) !== "waiting").map((p) => p.id);
     const picked = selected.filter((id) => selectable.includes(id));
 
     const AFTER_APPROVE = "다음 정기 실행에서 날짜·원본 링크·중복을 확인한 뒤 공개합니다. 확인에 걸리면 이 목록에 «검증 실패»로 남습니다.";
@@ -289,7 +295,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     return (
         <Box mb={compact ? 8 : 40}>
             {!compact && <Group justify="space-between" mb="xs" wrap="wrap">
-                <Title order={2} size="h3">{BUCKET_LABEL[bucket]} <span className="pica-num text-accent">{posts.length}</span></Title>
+                <Title order={2} size="h3">{bucket === "human" ? "인스타 글" : BUCKET_LABEL[bucket]} <span className="pica-num text-accent">{posts.length}</span></Title>
                 {bucket === "candidate" && selectable.length > 0 && (
                     <Group gap="xs">
                         <Checkbox
@@ -311,15 +317,32 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                     </Group>
                 )}
             </Group>}
-            {!compact && <Text size="sm" c="dimmed" mb="lg">{BUCKET_NOTE[bucket]}</Text>}
+            {!compact && <Text size="sm" c="dimmed" mb={bucket === "candidate" ? "sm" : "lg"}>{BUCKET_NOTE[bucket]}</Text>}
+            {!compact && bucket === "candidate" && (
+                <div className="mb-5">
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="공개 후보 갈래">
+                        {([["all", "전체", posts.length], ["official_complete", "공공기관", kindCount("official_complete")], ["standing_consent", "상시동의", kindCount("standing_consent")]] as const).map(([k, label, n]) => (
+                            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setShown(PAGE); }}
+                                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold ${kind === k ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
+                                {label}<span className={`pica-num text-[12.5px] ${kind === k ? "text-on-accent" : "text-accent"}`}>{n}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <p className="mt-1.5 px-1 text-[12.5px] leading-relaxed text-ink-soft">
+                        {kind === "official_complete" ? "공공기관: 기관 계정 글이고 날짜·장소가 있어 피카 앱에 허락 없이 공개할 수 있는 글입니다."
+                            : kind === "standing_consent" ? "상시동의: 피카 앱 협약으로 앞으로의 소식까지 공개를 허락한 작가·단체 계정 글(날짜 있음)이라 피카 앱에 허락을 다시 받지 않고 공개할 수 있는 글입니다."
+                                : "공공기관·상시동의 글은 모두 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글입니다. 인스타그램 게시 기준과는 다릅니다."}
+                    </p>
+                </div>
+            )}
 
             {loading ? (
                 <p className="pica-empty">불러오는 중…</p>
-            ) : posts.length === 0 ? (
-                <p className="pica-empty">이 무더기에 남은 후보가 없습니다.</p>
+            ) : view.length === 0 ? (
+                <p className="pica-empty">{bucket === "human" ? "남은 인스타 글이 없습니다." : "이 무더기에 남은 후보가 없습니다."}</p>
             ) : (
                 <Stack gap="md">
-                    {posts.slice(0, shown).map((post) => {
+                    {view.slice(0, shown).map((post) => {
                         const c = post.content || {};
                         const a = c.ai_suggestion || {};
                         const state = approvalState(c);
@@ -376,9 +399,9 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                             />
                         );
                     })}
-                    {posts.length > shown && (
+                    {view.length > shown && (
                         <Button variant="default" radius="xl" onClick={() => setShown(n => n + PAGE)}>
-                            더 보기 ({shown}/{posts.length})
+                            더 보기 ({shown}/{view.length})
                         </Button>
                     )}
                 </Stack>
