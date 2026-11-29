@@ -18,7 +18,7 @@ import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { BUCKET_LABEL, reasonText, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
-import { reasonOf, type CollectedPost } from "./CollectedQueue";
+import { holdOf, holdText, reasonOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
@@ -69,7 +69,9 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
         if (r === "nodate") return { head: "자동 공개 대기 — 날짜 없음", lines: ["시작일·끝나는 날을 읽지 못해 자동 공개 검증에서 빠졌습니다.", "원문에서 날짜를 확인해 적으면 다음 정기 실행이 날짜·원문 링크·중복을 확인한 뒤 공개합니다."] };
         if (r === "later") return { head: "자동 공개 대기 — 60일 뒤 행사", lines: ["시작일이 오늘부터 60일보다 뒤입니다. 때가 되면 정기 실행이 자동으로 공개합니다. 할 일이 없습니다."] };
         if (r === "ended") return { head: "이미 끝난 행사", lines: ["다음 정기 실행이 «만료»로 정리합니다."] };
-        return { head: "자동 공개 대기 — 검증에서 멈춤", lines: ["날짜는 공개 범위 안인데 공개되지 않았습니다. 원문 링크가 열리지 않거나 극장 영화로 걸러진 경우입니다.", "다음 정기 실행이 다시 확인합니다. 원문이 열리는지 봐 주세요."] };
+        if (r === "poster") return { head: "포스터 없음 — 공개하지 않음", lines: [holdText(holdOf(p)), "포스터 없는 행사는 공개하지 않습니다(운영자 11/27). 원문에 포스터가 올라오거나 그림을 받을 수 있게 되면 다음 정기 실행이 다시 보고 공개합니다."] };
+        // 이유는 정기 실행이 남긴 content.publish_hold 를 그대로 보인다(없으면 «기록 없음» — 짐작한 이유를 쓰지 않는다)
+        return { head: "자동 공개 대기 — 검증에서 멈춤", lines: [holdText(holdOf(p)), "다음 정기 실행이 다시 확인합니다."] };
     }
     if (p.status === "REJECTED") return { head: "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 판단 대기로 돌아갑니다."] };
     if (p.status === "PUBLISHED") return { head: "공개됨", lines: ["정기 실행의 검증을 통과해 공개된 글입니다."] };

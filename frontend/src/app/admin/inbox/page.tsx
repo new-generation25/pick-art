@@ -11,23 +11,25 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Info, RefreshCw, Undo2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { todayKST } from "@/lib/utils";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { waited } from "@/components/admin/RoutineCard";
 import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
-import { CollectedQueue, type CollectedPost } from "./CollectedQueue";
+import { CollectedQueue, reasonOf, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
 import { Badge, Button, Group, Text } from "@mantine/core";
 
-type Tab = "candidate" | "human" | "consent" | "pending" | "results" | "rejected";
+type Tab = "candidate" | "human" | "consent" | "pending" | "noposter" | "results" | "rejected";
 const TABS: { key: Tab; label: string }[] = [
     { key: "candidate", label: "공개 후보" },
     { key: "human", label: "사람 판단" },
     { key: "consent", label: "동의 필요" },
     { key: "pending", label: "자동 공개 대기" },
+    { key: "noposter", label: "포스터 없음" },
     { key: "results", label: "최근 결과" },
     { key: "rejected", label: "반영 안 한 것" },
 ];
@@ -148,10 +150,12 @@ function AdminInbox() {
     // 갈래 목록에는 아직 판단하지 않은 글만 둔다: 공개 승인해 다음 정기 실행을 기다리는 글은 «최근 결과»로 간다
     // (운영자 2026-11-28 «공개 승인되면 리스트에서 없어져야지». 승인 뒤 검증에 걸린 글은 다시 판단하도록 남긴다)
     const bucket = useCallback((b: string) => review.filter(p => p.content?.review_bucket === b && approvalState(p.content || {}) !== "waiting"), [review]);
+    // 포스터 때문에 멈춘 수집분은 «자동 공개 대기»에서 빼 «포스터 없음»에 둔다(운영자 2026-11-29)
+    const posterHeld = useMemo(() => { const t = todayKST(); return (collected as unknown as CollectedPost[]).filter(p => reasonOf(p, t) === "poster").length; }, [collected]);
     const counts = useMemo<Record<Tab, number | null>>(() => ({
         candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length,
-        pending: collected.length, results: null, rejected: rejectedTotal,
-    }), [bucket, collected.length, rejectedTotal]);
+        pending: collected.length - posterHeld, noposter: posterHeld, results: null, rejected: rejectedTotal,
+    }), [bucket, collected.length, posterHeld, rejectedTotal]);
 
     const go = (t: Tab) => router.replace(`/admin/inbox?tab=${t}`, { scroll: false });
 
@@ -203,6 +207,7 @@ function AdminInbox() {
                 {tab === "human" && <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
                 {tab === "consent" && <ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
                 {tab === "pending" && <CollectedQueue posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
+                {tab === "noposter" && <CollectedQueue mode="poster" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
 
                 {tab === "results" && (
                     loading ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
