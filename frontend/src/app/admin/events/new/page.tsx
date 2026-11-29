@@ -31,7 +31,7 @@ export default function NewEventPage() {
 function stateOf(r: Req, now: number): { tone: "wait" | "ok" | "hold" | "bad"; text: string } {
     if (r.status === "queued") return Date.parse(r.due_at) > now
         ? { tone: "wait", text: `대기 — 다음 처리 ${fmt(r.due_at)}` }
-        : { tone: "wait", text: "대기 — 30분 안에 Claude가 처리합니다(이 PC가 켜져 있어야 함)" };
+        : { tone: "wait", text: "대기 — «바로 실행»을 누르면 지금 처리합니다" };
     if (r.status === "running") return { tone: "wait", text: `처리 중 — ${fmt(r.started_at)}에 시작` };
     if (r.status === "done") return r.result?.event_id
         ? { tone: "ok", text: r.result.already ? "이미 공개된 행사가 있음" : "공개됨" }
@@ -90,13 +90,27 @@ function NewEvent() {
         load();
     };
 
+    // «바로 실행»: 서버 API(app/api/admin/url-requests/run)가 한 건씩 그 자리에서 처리한다(운영자 2026-11-29 «바로실행 누르면 API로 처리 하라니까»).
+    // id 를 주면 그 한 건(보류·실패한 것 «다시 시도»), 안 주면 대기 중인 것 모두를 차례로
     const runNow = async (id?: string) => {
-        setBusy(true); setMsg(null);
-        const { data, error } = await supabase.rpc("url_requests_run_now", id ? { p_id: id } : {});
+        const ids = id ? [id] : (rows || []).filter(r => r.status === "queued").map(r => r.id);
+        if (!ids.length) return;
+        const { data: s } = await supabase.auth.getSession();
+        const token = s.session?.access_token;
+        if (!token) { setMsg({ ok: false, text: "로그인이 끊겼습니다. 다시 로그인해 주세요." }); return; }
+        setBusy(true);
+        let done = 0, held = 0, failed = 0;
+        for (const [i, rid] of ids.entries()) {
+            setMsg({ ok: true, text: `처리 중 ${i + 1}/${ids.length} — Claude가 원문을 읽고 확인합니다(한 건에 20초쯤)` });
+            try {
+                const r = await fetch("/api/admin/url-requests/run", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: rid }) });
+                const j = await r.json().catch(() => ({}));
+                if (j.status === "done") done++; else if (j.status === "held") held++; else failed++;
+            } catch { failed++; }
+            await load();
+        }
         setBusy(false);
-        if (error) { setMsg({ ok: false, text: `요청하지 못했습니다: ${error.message}` }); return; }
-        setMsg({ ok: true, text: id ? "다시 대기열에 넣었습니다. 30분 안에 처리합니다." : (data ? `${data}건을 지금 처리하도록 당겼습니다. 30분 안에 처리합니다(이 PC가 켜져 있어야 함).` : "당길 대기 요청이 없습니다(이미 처리 시각이 지난 것은 30분 안에 처리됩니다).") });
-        load();
+        setMsg({ ok: failed === 0, text: `처리 끝 — 공개·닫음 ${done} · 보류 ${held}${failed ? ` · 실패 ${failed}` : ""}. 결과는 아래 목록에 있습니다.` });
     };
 
     const cancel = async (id: string) => {
@@ -116,7 +130,7 @@ function NewEvent() {
         <div className="max-w-2xl pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">새 행사</h1>
             <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">
-                원본 안내 주소(누리집·예매 페이지)만 붙여 넣으세요. 다음 처리(매일 10:00·16:00) 때 Claude가 원문을 읽어 제목·기간·장소·포스터를 채우고,
+                원본 안내 주소(누리집·예매 페이지)만 붙여 넣으세요. «바로 실행»을 누르면 그 자리에서, 누르지 않으면 다음 정기 처리(매일 10:00·16:00) 때 Claude가 원문을 읽어 제목·기간·장소·포스터를 채우고,
                 날짜·링크·중복·포스터를 확인한 뒤 공개합니다. 확인하지 못하면 공개하지 않고 이유를 남깁니다.
             </p>
 
