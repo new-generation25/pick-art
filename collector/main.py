@@ -270,9 +270,8 @@ async def run_crawlers(specific_target=None):
             region = await run_tool("fill_source_region.py", timeout_min=5)
             backup_line += f"\n• 출처 지역: {region['summary']}"
 
-            # 등록단체 DB 페이지(docs/plan/sources_db.html)를 지금 출처 목록으로 다시 만든다(운영자 2026-11-29). 실패해도 루틴은 계속한다
-            srcpage = await run_tool("build_sources_page.py", timeout_min=5)
-            backup_line += f"\n• 등록단체 DB 페이지: {srcpage['summary']}"
+            # (등록단체 DB 페이지 sources_db.html 은 11/29 관리자 «출처 › 통계» 탭으로 옮겨 더 만들지 않는다.
+            #  필요하면 손으로: python tools/build_sources_page.py)
 
             # 새로 공개된 행사에 주최·주관 기관·단체를 잇는다(specs/012, orgs·event_orgs). 실패해도 루틴은 계속한다
             orgs = await run_tool("link_orgs.py", timeout_min=20, args=["--apply"])
