@@ -19,6 +19,7 @@ import { CollectedQueue, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
+import { AutoJudge } from "./AutoJudge";
 import { Badge, Button, Group, Text } from "@mantine/core";
 
 type Tab = "candidate" | "human" | "consent" | "pending" | "results" | "rejected";
@@ -166,6 +167,10 @@ function AdminInbox() {
                     <RefreshCw size={14} aria-hidden className={loading ? "animate-spin" : ""} />다시 읽기
                 </button>
             </div>
+
+            {/* 자동판단(specs/025): 제목 아래·갈래 탭 위. 판단 대상 수는 갈래 목록과 같은 기준(승인 대기 뺌) */}
+            <AutoJudge counts={{ candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length }}
+                actor={email} onDone={refresh} />
 
             <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="tablist" aria-label="공개 판단 갈래">
                 {TABS.map(t => (

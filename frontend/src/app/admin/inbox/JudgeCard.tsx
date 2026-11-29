@@ -38,6 +38,7 @@ type Props = {
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
+const AJ_LABEL: Record<string, string> = { publish: "공개 승인", reject: "제외", hold: "보류" };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** 날짜는 행사 카드와 같은 모양(2026.12.1 ~ 2026.12.24, 하루면 그날만). 날짜 꼴이 아니거나 없으면 있는 그대로·«없음» */
 function judgeDates(start: string, end: string): string {
@@ -53,6 +54,14 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
     const account = str(a.account);
     const author = str(a.author);
     const place = [str(a.region), str(a.venue)].filter(Boolean).join(" · ");
+    // Claude 자동판단(specs/025)이 남긴 결정·이유 한 줄 — 어느 탭에서든 보인다
+    const aj = (c.auto_judge || null) as { decision?: string; reason?: string; note?: string; at?: string } | null;
+    const ajLine = aj?.decision ? (
+        <Text size="xs" mt={4} c={aj.decision === "reject" ? "red.8" : aj.decision === "publish" ? "teal.8" : "orange.8"} style={{ wordBreak: "break-word" }}>
+            Claude 자동판단{aj.at ? ` ${new Date(aj.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" })}` : ""}:{" "}
+            <b>{AJ_LABEL[aj.decision] || aj.decision}</b> — {aj.reason}{aj.note ? ` (${aj.note})` : ""}
+        </Text>
+    ) : null;
     // 모양은 관리자 행사 카드 틀(components/admin/AdminEventCard)이 정한다. 여기서는 수집 글의 칸을 옮겨 담기만 한다
     return (
         <AdminEventCard thumb={post.image_urls?.[0] || str(a.poster_url)} title={title} onOpen={onOpen} openLabel="자세히 · 코멘트"
@@ -68,7 +77,7 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
             </>}
             reason={reason?.text ? { text: reason.text, tone: reason.tone } : undefined}
             status={status} extra={extra} body={body ? withIgLinks(body) : undefined} noteCount={notesOf(c).length}
-            originalUrl={post.source_url} leading={leading} actions={actions} note={note} />
+            originalUrl={post.source_url} leading={leading} actions={actions} note={note || ajLine ? <>{note}{ajLine}</> : undefined} />
     );
 }
 
