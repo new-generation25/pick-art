@@ -12,6 +12,7 @@
 // content 는 jsonb 라 통째로 바꾸므로, 쓰기 직전에 DB 에서 최신 content 를 다시 읽어 키를 더한다(정기 실행이 쓴 키를 지우지 않게).
 
 import { useState } from "react";
+import { rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { supabase } from "@/lib/supabase";
 import { Box, Button, Group, Stack, Text, Title, Badge, Checkbox } from "@mantine/core";
 import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle } from "lucide-react";
@@ -158,6 +159,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const [shown, setShown] = useState(PAGE);
     const [selected, setSelected] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
+    const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
     // 공개 후보 안 갈래 버튼(운영자 2026-11-29 «그렇게 버튼 달아. 공공기관, 상시동의 이렇게», «지금 기준은 피카앱이잖아»):
     // 둘 다 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글. 인스타·페이스북 게시 기준과는 다르다.
     // review_reason 이 둘 다 아닌 후보(운영자가 손으로 옮긴 것 등)는 «전체»에서만 보인다
@@ -211,6 +213,9 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                 if (dups.has(id)) next.dup_checked_by_admin = { at: now, by: actor || undefined, not_same_as: dups.get(id)!.map(e => e.id) };
                 // 사람 판단에서 운영자가 넣은 날짜(원문을 보고 넣은 값)를 공개 단계가 읽는 자리에 쓴다
                 if (dates) {
+                    Object.assign(next, withEdits(next as Record<string, unknown>, actor || undefined, [
+                        { field: "date_start", before: c.ai_suggestion?.date_start, after: dates.start },
+                        { field: "date_end", before: c.ai_suggestion?.date_end, after: dates.end }]));
                     next.ai_suggestion = { ...(c.ai_suggestion || {}), date_start: dates.start, date_end: dates.end };
                     next.dates_set_by_admin = { at: now, by: actor || undefined, start: dates.start, end: dates.end };
                 }
@@ -244,15 +249,17 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
         setTyped((t) => ({ ...t, [id]: { start: t[id]?.start || "", end: t[id]?.end || "", [key]: v } }));
     const typedFor = (id: string) => typed[id] || { start: "", end: "" };
 
+    // 반려는 이유를 골라야 된다(운영자 2026-11-29, rejectReason.tsx). 이유·반려한 사람·그때의 무더기를 content 에 남긴다
     const reject = async (post: ReviewPost) => {
-        if (!confirm(`«${post.content?.title || "제목 없음"}»을(를) 반영하지 않을까요?\n\n휴지통(거절됨)으로 갑니다. 휴지통에서 되돌리면 이 목록으로 돌아옵니다.`)) return;
+        const choice = await askReject(post.content?.title || "제목 없음");
+        if (!choice) return;
         setBusy(true);
         try {
             const fresh = await freshContents([post.id]);
             const c = fresh[post.id];
             if (!c) throw new Error("이미 처리됨");
             // 승인 표시는 지운다: 휴지통에서 되돌렸을 때 다시 승인하지 않은 채 공개되지 않게
-            const next = { ...c };
+            const next = rejectedContent({ ...c }, choice, actor || undefined, "REVIEW") as ReviewContent;
             delete next.publish_approved_at;
             delete next.publish_failed_at;
             const { data, error } = await supabase
@@ -300,6 +307,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
 
     return (
         <Box mb={compact ? 8 : 40}>
+            {rejectDialog}
             {!compact && <Group justify="space-between" mb="xs" wrap="wrap">
                 <Title order={2} size="h3">{bucket === "human" ? "인스타 글" : BUCKET_LABEL[bucket]} <span className="pica-num text-accent">{posts.length}</span></Title>
                 {bucket === "candidate" && selectable.length > 0 && (
