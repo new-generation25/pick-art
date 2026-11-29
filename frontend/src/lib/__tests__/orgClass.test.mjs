@@ -42,3 +42,15 @@ test("분야: 협약 신청 → 행사 → 출처 → 분류 안 됨", () => {
     assert.equal(classifyOrg({ name: "x", kind: "단체" }, { eventGroups: {}, eventCats: {}, sourceField: "공예" }, new Set()).fieldBasis, "출처");
     assert.equal(classifyOrg({ name: "x", kind: "단체" }, none, new Set()).field, UNCLASSIFIED);
 });
+
+test("출처 공간: 이름·장소 목록, 작가·제보·재단 제외", async () => {
+    const { sourceSpace } = await import("../orgClass.ts");
+    assert.equal(sourceSpace("회현동소극장", "group", new Set()), "공연장");
+    assert.equal(sourceSpace("갤러리 이듬", "official", new Set()), "전시장");
+    assert.equal(sourceSpace("김작가 극장", "artist", new Set()), null);
+    assert.equal(sourceSpace("창원문화재단", "official", new Set()), null);
+    const v = new Set([normName("스페이스 167")]);
+    assert.equal(sourceSpace("스페이스167", "group", v, true), "전시장");
+    assert.equal(sourceSpace("스페이스167", "group", v, false), "공연장");
+    assert.equal(sourceSpace("극단 해연", "group", new Set()), null);
+});
