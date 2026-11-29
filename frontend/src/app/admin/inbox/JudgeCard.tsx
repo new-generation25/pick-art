@@ -26,7 +26,7 @@ type Props = {
     /** 포스터 앞(공개 후보의 고르기 칸) */
     leading?: ReactNode;
     /** 분류 이유 한 줄 */
-    reason?: { text: string; tone?: "red" | "dimmed" };
+    reason?: { text: string; tone?: "red" | "dimmed"; label?: string };
     /** 상태 표시(승인됨·검증 실패·공개됨 …) */
     status?: ReactNode;
     /** 입력 자리(날짜 넣기 등) */
@@ -75,7 +75,7 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
                     <Badge color="teal" variant="light" size="sm" style={{ textTransform: "none" }}>{str(c.review_note) || "상시 동의"}</Badge>
                 )}
             </>}
-            reason={reason?.text ? { text: reason.text, tone: reason.tone } : undefined}
+            reason={reason?.text ? { text: reason.text, tone: reason.tone, label: reason.label } : undefined}
             status={status} extra={extra} body={body ? withIgLinks(body) : undefined} noteCount={notesOf(c).length}
             originalUrl={post.source_url} leading={leading} actions={actions} note={note || ajLine ? <>{note}{ajLine}</> : undefined} />
     );

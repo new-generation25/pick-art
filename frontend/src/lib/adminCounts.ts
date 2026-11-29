@@ -41,7 +41,10 @@ async function reviewBucket(bucket: string): Promise<Counted> {
 
 async function collectedWaiting(): Promise<Counted> {
     const { data, count, error } = await supabase.from("raw_posts").select("collected_at", { count: "exact" })
-        .in("status", ["COLLECTED", "PENDING"]).order("collected_at", { ascending: true }).limit(1);
+        .in("status", ["COLLECTED", "PENDING"])
+        // 포스터 때문에 멈춘 수집분은 «포스터 없음» 탭으로 가므로 세지 않는다(운영자 2026-11-29) — 공개 판단 탭 숫자와 같은 기준
+        .or("content->publish_hold->>reason.is.null,content->publish_hold->>reason.not.in.(no_poster,poster_unreachable,placeholder_only)")
+        .order("collected_at", { ascending: true }).limit(1);
     if (error) throw new Error(error.message);
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
 }
