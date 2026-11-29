@@ -38,6 +38,17 @@ type Props = {
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+/** 허락 DM 진행(content.consent_ask, insta_state.py ask-mark 가 씀). 운영자 2026-11-29 «DM보내도 답장없으면 리스트에서 답장 받는중 표시» */
+export function consentAskLabel(c: Record<string, unknown> | null | undefined): { text: string; color: string } | null {
+    const a = c?.consent_ask as { status?: string; first_at?: string; at?: string } | undefined;
+    if (!a?.status) return null;
+    const md = (iso?: string) => { if (!iso) return ""; const t = Date.parse(iso); if (Number.isNaN(t)) return ""; const k = new Date(t + 9 * 3600e3); return `${k.getUTCMonth() + 1}/${k.getUTCDate()}`; };
+    if (a.status === "sent") return { text: `답장 받는 중${md(a.first_at || a.at) ? ` · ${md(a.first_at || a.at)} 보냄` : ""}`, color: "orange" };
+    if (a.status === "yes") return { text: "허락받음", color: "teal" };
+    if (a.status === "no") return { text: "거절", color: "red" };
+    return null;
+}
 const AJ_LABEL: Record<string, string> = { publish: "공개 승인", reject: "제외", hold: "보류" };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** 날짜는 행사 카드와 같은 모양(2026.12.1 ~ 2026.12.24, 하루면 그날만). 날짜 꼴이 아니거나 없으면 있는 그대로·«없음» */
@@ -71,6 +82,7 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
                 {account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={account} /></Text>}
                 {author && author !== account && <Text size="sm" c="dimmed">{author}</Text>}
                 {str(a.role) && <Badge variant="default" size="sm">{str(a.role)}</Badge>}
+                {(() => { const ask = consentAskLabel(c); return ask ? <Badge color={ask.color} variant="light" size="sm" style={{ textTransform: "none" }}>{ask.text}</Badge> : null; })()}
                 {c.review_reason === "standing_consent" && (
                     <Badge color="teal" variant="light" size="sm" style={{ textTransform: "none" }}>{str(c.review_note) || "상시 동의"}</Badge>
                 )}
