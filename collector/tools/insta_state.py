@@ -15,7 +15,7 @@
   python tools/insta_state.py standing-visited @계정 --found n  상시 동의 계정을 다녀온 기록
   python tools/insta_state.py bookmarks-new <코드|주소> ...  책갈피 중 아직 확인 안 한 것(확인 기록·피카 DB 대조)
   python tools/insta_state.py post-done <게시물 주소>       이미 댓글·허락 댓글을 달았거나 소개한 게시물인지(댓글 전에 부른다)
-  python tools/insta_state.py standing                    상시 동의 계정, 상시 동의를 아직 안 물은 허락 계정
+  python tools/insta_state.py standing                    상시 동의(앱 협약 확정) 계정 — DB whitelist.consent='standing'(협약은 앱에서만 받는다)
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
   python tools/insta_state.py liked-recently @계정         지난 7일 그 계정에 답례 좋아요를 했는지
   python tools/insta_state.py has-account candidates @계정 목록에 이미 있는지(feedback·engaged·dm·candidates)
@@ -215,14 +215,32 @@ def _withdrawn_accounts(dm=None):
     return {norm(r.get("account")) for r in (load("dm") if dm is None else dm) if r.get("withdrawn")}
 
 
+def _db_standing():
+    """앱 협약(/partners 확정)으로 상시 동의가 된 인스타 계정 — DB whitelist.consent='standing'.
+    협약은 앱에서만 받는다(2026-11-29 운영자). DB 에 못 닿으면 None."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        rows = Database().supabase.table("whitelist").select("value").eq("type", "instagram")             .eq("consent", "standing").execute().data or []
+    except Exception:
+        return None
+    return {norm(r["value"].rstrip("/").split("/")[-1]) for r in rows}
+
+
 def cmd_standing(a):
-    """상시 동의(앞으로 올릴 소식까지 허락) 계정과, 아직 상시 동의를 묻지 않은 옛 허락 계정. 철회한 계정은 뺀다."""
+    """상시 동의 계정 = 앱 협약을 확정한 계정(DB whitelist.consent='standing'). 철회한 계정은 뺀다.
+    DB 에 못 닿을 때만 옛 방식(dm.json 의 standing 표시)으로 센다."""
     dm = load("dm")
     gone = _withdrawn_accounts(dm)
-    yes = [r for r in dm if r.get("status") in ("yes", "posted") and norm(r.get("account")) not in gone]
-    standing = sorted({norm(r["account"]) for r in yes if r.get("standing")})
-    to_ask = sorted({norm(r["account"]) for r in yes if not r.get("standing") and not r.get("standing_asked")} - set(standing))
-    out({"standing": standing, "to_ask": to_ask, "withdrawn": sorted(gone)})
+    db = _db_standing()
+    if db is None:
+        yes = [r for r in dm if r.get("status") in ("yes", "posted") and norm(r.get("account")) not in gone]
+        standing, source = sorted({norm(r["account"]) for r in yes if r.get("standing")}), "dm.json (DB 못 닿음)"
+    else:
+        standing, source = sorted(db - gone), "앱 협약(DB)"
+    out({"standing": standing, "count": len(standing), "source": source, "withdrawn": sorted(gone)})
 
 
 def _short(u):
@@ -287,7 +305,9 @@ def cmd_standing_due(a):
     """상시 동의 계정 중 마지막 방문 뒤 30일이 지난(또는 아직 안 간) 계정. 오래된 순."""
     dm = load("dm")
     gone = _withdrawn_accounts(dm)
-    standing = sorted({norm(r["account"]) for r in dm if r.get("standing") and r.get("status") in ("yes", "posted")} - gone)
+    db = _db_standing()  # 앱 협약(DB)이 기준. DB 에 못 닿을 때만 dm.json 표시로
+    standing = sorted((db if db is not None else
+                       {norm(r["account"]) for r in dm if r.get("standing") and r.get("status") in ("yes", "posted")}) - gone)
     v = _visits()
     cut = (date.today() - timedelta(days=a.days)).isoformat()
     due = sorted([acc for acc in standing if (v.get(acc, {}).get("at") or "") < cut], key=lambda x: v.get(x, {}).get("at") or "")
