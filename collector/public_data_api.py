@@ -71,11 +71,21 @@ CI_CATEGORY = {"공연": "공연", "전시": "전시", "행사/축제": "행사"
 
 def _xml_items(text):
     """문화포털 XML → [{태그: 값}]"""
-    import html as _h
     out = []
     for block in re.findall(r"<item>(.*?)</item>", text or "", re.S):
-        out.append({k: _h.unescape(v).strip() for k, v in re.findall(r"<(\w+)>(.*?)</\1>", block, re.S)})
+        out.append({k: unescape_all(v).strip() for k, v in re.findall(r"<(\w+)>(.*?)</\1>", block, re.S)})
     return out
+
+
+def unescape_all(s):
+    """문화포털은 «&amp;lt;» 처럼 두 번 감싼 글자를 준다(2026-11-29 «&lt;주», «&#39;»). 더 바뀌지 않을 때까지 푼다"""
+    import html as _h
+    for _ in range(3):
+        u = _h.unescape(s or "")
+        if u == s:
+            break
+        s = u
+    return s
 
 
 def _ymd(s):

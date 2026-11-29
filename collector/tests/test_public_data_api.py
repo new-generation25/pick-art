@@ -120,3 +120,8 @@ def test_cultureinfo_xml_and_post():
     bare = pda.ci_post(dict(it, area="부산"), {"phone": "010-1234-5678"})
     assert bare["content"]["ai_suggestion"]["no_page"] and bare["content"]["ai_suggestion"]["region"] == "부산"
     assert bare["content"]["ai_suggestion"]["phone"] == ""
+
+
+def test_cultureinfo_double_escaped_text():
+    xml = "<item><title>개관 특별기획전 &amp;lt;주제&amp;gt; &amp;#39;나의&amp;#39; &amp;times; 비바프</title></item>"
+    assert pda._xml_items(xml)[0]["title"] == "개관 특별기획전 <주제> '나의' × 비바프"
