@@ -202,16 +202,32 @@ def _latest_content(db, rid):
     return json.loads(json.dumps((rows[0].get("content") if rows else None) or {}))
 
 
-def set_hold(db, rid, reason, detail, now):
+def set_hold(db, rid, reason, detail, now, checked=False):
     """공개하지 않은 이유를 content.publish_hold 에 남긴다(관리자 «자동 공개 대기» 화면이 읽는다, 2026-11-29).
-    같은 이유가 이미 있으면 처음 기록한 시각(at)을 지킨다"""
+    같은 이유가 이미 있으면 처음 기록한 시각(at)을 지킨다. checked=True(60일 밖 글을 미리 검사함)면 checked_at 도 남긴다"""
     c = _latest_content(db, rid)
     old = c.get("publish_hold") or {}
-    if old.get("reason") == reason and old.get("detail") == detail:
+    if old.get("reason") == reason and old.get("detail") == detail and not checked:
         return
-    c["publish_hold"] = {"reason": reason, "detail": detail,
-                         "at": old.get("at") if old.get("reason") == reason and old.get("at") else now}
+    new = {"reason": reason, "detail": detail,
+           "at": old.get("at") if old.get("reason") == reason and old.get("at") else now}
+    if checked:
+        new["checked_at"] = now
+    c["publish_hold"] = new
     db.supabase.table("raw_posts").update({"content": c}).eq("id", rid).execute()
+
+
+FUTURE_GAP = 1.0  # 60일 밖 글을 미리 검사할 때 행사 사이 쉬는 초(첫 회차에 창원문화재단 69건 등을 한꺼번에 요청하지 않게)
+RECHECK_DAYS = 3  # 공개일 전(60일 밖) 글은 사흘에 한 번만 다시 검사한다 — 같은 누리집에 회차마다 수십 번 요청하지 않게
+
+
+def checked_recently(row, now_utc) -> bool:
+    """60일 밖 글을 RECHECK_DAYS 안에 이미 검사했으면 True(이번 회차는 요청하지 않고 기록을 그대로 둔다)"""
+    at = ((row.get("content") or {}).get("publish_hold") or {}).get("checked_at")
+    try:
+        return bool(at) and now_utc - datetime.fromisoformat(at) < timedelta(days=RECHECK_DAYS)
+    except ValueError:
+        return False
 
 
 def clear_hold(db, rid):
@@ -262,16 +278,19 @@ async def main(date_from, date_to, dry, ids=None):
     holds = {}  # 이유별 건수(결과 JSON «holds»)
 
     def hold(r, reason, detail=""):
-        """공개하지 않은 이유를 남긴다(content.publish_hold). 날짜 없음·공개 범위 밖은 화면이 날짜로 가르므로 쓰지 않는다"""
+        """공개하지 않은 이유를 남긴다(content.publish_hold). 60일 밖 글(r["_future"])은 검사한 시각도 남긴다"""
         holds[reason] = holds.get(reason, 0) + 1
         if not dry:
-            set_hold(db, r["id"], reason, detail, now_iso)
+            set_hold(db, r["id"], reason, detail, now_iso, checked=bool(r.get("_future")))
+
+    now_utc = datetime.now(timezone.utc)
 
     for r in rows:
         a = (r.get("content") or {}).get("ai_suggestion") or {}
         s, e = a.get("date_start", ""), a.get("date_end", "")
         if not (ISO.match(s or "") and ISO.match(e or "")):
             skipped["날짜없음/형식오류"] += 1
+            hold(r, "no_date", "시작일·끝나는 날(YYYY-MM-DD)이 없거나 형식이 다름")
             if r["status"] == "REVIEW":
                 fail_review(r, "날짜 없음/형식 오류(시작일·끝나는 날 YYYY-MM-DD 필요)")
             continue
@@ -293,6 +312,12 @@ async def main(date_from, date_to, dry, ids=None):
             skipped["기간밖"] += 1
             if r["status"] == "REVIEW":
                 fail_review(r, f"공개 범위({date_from}~{date_to}) 밖, 다음 실행에서 다시 봄")
+                continue
+            # 60일 밖 글도 링크·중복·포스터를 미리 검사한다(운영자 2026-11-29 «자동 공개 대기는 준비가 다 됐다는 뜻»).
+            # 공개는 하지 않고, 통과하면 ready_waiting_date 를 남긴다. 사흘 안에 검사했으면 이번엔 건너뛴다
+            if s > date_to and not checked_recently(r, now_utc):
+                r["_future"] = True
+                cands.append(r)
             continue
         cands.append(r)
 
@@ -323,6 +348,8 @@ async def main(date_from, date_to, dry, ids=None):
     report = {"published": [], "duplicates": [], "link_failed": [], "skipped": skipped}
     async with aiohttp.ClientSession() as session:
         for key, grp in groups.items():
+            if grp[0].get("_future"):
+                await asyncio.sleep(FUTURE_GAP)
             a0 = grp[0]["content"]["ai_suggestion"]
             loose_hit = key not in published and same_as_published(
                 grp[0]["content"]["title"], a0["date_start"], a0.get("region") or "경남", by_day)
@@ -383,6 +410,14 @@ async def main(date_from, date_to, dry, ids=None):
                     report["duplicates"].append({"title": r["content"]["title"], "source": r["source"], "kept": chosen["source"]})
                     if not dry:
                         db.supabase.table("raw_posts").update({"status": "DUPLICATE"}).eq("id", r["id"]).execute()
+            if chosen.get("_future"):
+                # 검사를 모두 통과했지만 아직 공개 범위(60일) 밖: 공개일이 되면 정기 실행이 링크·포스터를 한 번 더 보고 공개한다
+                s0 = chosen["content"]["ai_suggestion"]["date_start"]
+                open_day = (datetime.fromisoformat(s0) - timedelta(days=(datetime.fromisoformat(date_to) - datetime.fromisoformat(date_from)).days)).date().isoformat()
+                hold(chosen, "ready_waiting_date", f"검사 통과(링크·중복·포스터) — {s0} 시작, {open_day}쯤 자동 공개")
+                report.setdefault("ready_waiting_date", []).append({"title": chosen["content"]["title"], "source": chosen["source"],
+                                                                   "start": s0, "open": open_day})
+                continue
             a = chosen["content"]["ai_suggestion"]
             poster = chosen.get("_poster") or (chosen.get("image_urls") or [None])[0] or a.get("poster_url")
             # KOPIS 는 http://www.kopis.or.kr/... 를 준다. https 페이지에서 막히지 않게 https://kopis.or.kr/... 로 (같은 그림)

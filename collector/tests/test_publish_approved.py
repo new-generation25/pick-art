@@ -108,7 +108,8 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     monkeypatch.setattr(pv, "check_link", fake_link)
     monkeypatch.setattr(pv, "process_and_upload_image", fake_upload)
     monkeypatch.setattr(pv, "no_poster", fake_no_poster)
-    monkeypatch.setattr(pv, "held_hosts", lambda: set())  # 시험이 이 PC의 .cache/blocked_sites.json 을 읽지 않게
+    monkeypatch.setattr(pv, "held_hosts", lambda: set())
+    monkeypatch.setattr(pv, "FUTURE_GAP", 0)  # 시험이 이 PC의 .cache/blocked_sites.json 을 읽지 않게
     monkeypatch.setattr(pv, "OUT_DIR", str(tmp_path))
     summary = asyncio.run(pv.main(RANGE[0], RANGE[1], False, ids=ids))
     return db, summary, uploads
@@ -321,3 +322,34 @@ def test_link_failed_collected_gets_hold(monkeypatch, tmp_path):
     db, _, _ = run(monkeypatch, tmp_path, [row], ids=["lf"], bad_links={"https://a.example/dead"})
     h = by_id(db, "lf")["content"]["publish_hold"]
     assert h["reason"] == "link_failed" and "404" in h["detail"] and by_id(db, "lf")["status"] == "COLLECTED"
+
+
+def test_future_rows_are_prechecked_not_published(monkeypatch, tmp_path):
+    """60일 밖 글도 링크·중복·포스터를 미리 검사하고 공개는 하지 않는다(운영자 2026-11-29 «자동 공개 대기 = 준비가 다 됐다»)"""
+    far2 = (TODAY + timedelta(days=202)).isoformat()
+    ok = raw("fo", "먼 기획 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fo")
+    np_ = raw("fn", "먼 포스터 없는 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fn")
+    bad = raw("fb", "먼 링크 죽은 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fb")
+    db, summary, _ = run(monkeypatch, tmp_path, [ok, np_, bad], ids=["fo", "fn", "fb"],
+                         no_poster_ids={"fn"}, bad_links={"https://a.example/fb"})
+    assert db.tables["events"] == []
+    h = {rid: by_id(db, rid)["content"]["publish_hold"] for rid in ("fo", "fn", "fb")}
+    assert h["fo"]["reason"] == "ready_waiting_date" and FAR in h["fo"]["detail"] and h["fo"]["checked_at"]
+    assert h["fn"]["reason"] == "no_poster" and h["fn"]["checked_at"]
+    assert h["fb"]["reason"] == "link_failed" and h["fb"]["checked_at"]
+    assert all(by_id(db, rid)["status"] == "COLLECTED" for rid in ("fo", "fn", "fb"))
+
+
+def test_future_row_checked_recently_is_not_requested_again(monkeypatch, tmp_path):
+    far2 = (TODAY + timedelta(days=202)).isoformat()
+    recent = datetime.now(timezone.utc).isoformat()
+    row = raw("fr", "사흘 안에 검사한 먼 공연", status="COLLECTED", approved=False, start=FAR, end=far2,
+              url="https://a.example/fr", publish_hold={"reason": "ready_waiting_date", "detail": "d", "at": recent,
+                                                         "checked_at": recent})
+    db, _, _ = run(monkeypatch, tmp_path, [row], ids=["fr"], bad_links={"https://a.example/fr"})
+    assert by_id(db, "fr")["content"]["publish_hold"]["reason"] == "ready_waiting_date"  # 링크를 다시 보지 않았다
+
+
+def test_no_date_gets_hold(monkeypatch, tmp_path):
+    db, _, _ = run(monkeypatch, tmp_path, [raw("nd", "날짜 없는 글", status="COLLECTED", approved=False, end="")], ids=["nd"])
+    assert by_id(db, "nd")["content"]["publish_hold"]["reason"] == "no_date"
