@@ -13,6 +13,7 @@
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
   python tools/insta_state.py standing-visited @계정 --found n  상시 동의 계정을 다녀온 기록
+  python tools/insta_state.py bookmarks-new <코드|주소> ...  책갈피 중 아직 확인 안 한 것(확인 기록·피카 DB 대조)
   python tools/insta_state.py post-done <게시물 주소>       이미 댓글·허락 댓글을 달았거나 소개한 게시물인지(댓글 전에 부른다)
   python tools/insta_state.py standing                    상시 동의 계정, 상시 동의를 아직 안 물은 허락 계정
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
@@ -55,7 +56,7 @@ BASE = os.environ.get("INSTA_DIR") or os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "docs", "insta"))
 FILES = {"posted": "posted.json", "engaged": "engaged.json", "dm": "dm.json",
          "feedback": "feedback.json", "candidates": "candidates.json", "stats": "stats.json",
-         "claims": "claims.json"}
+         "claims": "claims.json", "bookmarks": "bookmarks.json"}
 # 더할 때 반드시 있어야 하는 칸
 REQUIRED = {
     "posted": ["event_id", "title", "region", "posted_at", "post_url", "scale"],
@@ -64,7 +65,10 @@ REQUIRED = {
     "feedback": ["date", "kind", "account", "detail"],
     "candidates": ["account", "name", "found", "from", "region", "scale", "role", "status"],
     "stats": ["date"],
+    # 책갈피(운영자가 @picka.news 로 저장한 게시물)를 확인한 기록 — 행사가 아니었던 것도 남겨 매일 다시 열지 않는다(2026-11-29)
+    "bookmarks": ["date", "code", "result"],
 }
+BOOKMARK_RESULTS = ["공개", "대기함", "허락 요청 목록", "이미 있음", "출처 추가", "행사 아님", "끝난 행사", "부산·경남 아님"]
 # 각 파일의 들여쓰기(기존 모양 유지)
 INDENT = {"feedback": 2}
 # feedback.kind 에 쓰는 값(2026-11-25 한국어로 통일). 영어 값은 더할 때 한국어로 바꾼다.
@@ -236,6 +240,44 @@ def cmd_post_done(a):
     out({"post": k, "done": bool(hits), "why": hits})
 
 
+def _db_hits(codes):
+    """게시물 코드 → 피카 DB에 있는 곳(행사·대기함). DB에 못 닿으면 None."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        sb = Database().supabase
+    except Exception:
+        return None
+    hits = {}
+    for c in codes:
+        try:
+            ev = sb.table("events").select("status,title").or_(
+                f"original_url.ilike.%{c}%,insta_post_url.ilike.%{c}%").limit(1).execute().data
+            if ev:
+                hits[c] = f"행사 {ev[0]['status']} {ev[0]['title']}"
+                continue
+            rp = sb.table("raw_posts").select("status").ilike("source_url", f"%{c}%").limit(1).execute().data
+            if rp:
+                hits[c] = f"대기함 {rp[0]['status']}"
+        except Exception:
+            return None
+    return hits
+
+
+def cmd_bookmarks_new(a):
+    """책갈피 화면에서 뽑은 게시물 코드(또는 주소) 중 아직 확인 안 한 것. 확인 기록(bookmarks)과 피카 DB 둘 다 본다."""
+    codes = list(dict.fromkeys(_short(x) for x in a.codes))
+    seen = {r.get("code") for r in load("bookmarks")}
+    left = [c for c in codes if c not in seen]
+    hits = _db_hits(left)
+    new = [c for c in left if not (hits or {}).get(c)]
+    out({"new": new, "in_db": hits or {}, "seen": [c for c in codes if c in seen],
+         "db_checked": hits is not None,
+         "note": "in_db 는 확인 끝 — add-many bookmarks 로 result «이미 있음» 기록" if hits else ""})
+
+
 def _visits():
     p = os.path.join(BASE, "standing_visits.json")
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
@@ -398,6 +440,12 @@ def _check_new(file, rec, rows):
         return f"빠진 칸: {miss}"
     if "account" in rec:
         rec["account"] = norm(rec["account"])
+    if file == "bookmarks":
+        rec["code"] = _short(str(rec["code"]))
+        if rec["result"] not in BOOKMARK_RESULTS:
+            return f"result 는 {BOOKMARK_RESULTS} 중 하나"
+        if any(r.get("code") == rec["code"] for r in rows):
+            return "이미 확인한 책갈피"
     if file in ("engaged", "dm", "feedback") and not rec.get("at"):
         rec["at"] = datetime.now().astimezone().isoformat(timespec="seconds")  # 리포트에 실제 시각이 나오게
     if file == "posted" and not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", str(rec["event_id"])):
@@ -576,6 +624,7 @@ def main():
     p = sub.add_parser("standing-visited"); p.add_argument("account"); p.add_argument("--found", type=int, default=0)
     p.set_defaults(f=cmd_standing_visited)
     p = sub.add_parser("post-done"); p.add_argument("url"); p.set_defaults(f=cmd_post_done)
+    p = sub.add_parser("bookmarks-new"); p.add_argument("codes", nargs="+"); p.set_defaults(f=cmd_bookmarks_new)
     p = sub.add_parser("find-ask"); p.add_argument("account"); p.set_defaults(f=cmd_find_ask)
     p = sub.add_parser("liked-recently"); p.add_argument("account"); p.set_defaults(f=cmd_liked_recently)
     p = sub.add_parser("liked-many"); p.add_argument("accounts", nargs="+"); p.set_defaults(f=cmd_liked_many)
