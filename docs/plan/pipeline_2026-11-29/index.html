@@ -24,13 +24,13 @@ a{color:var(--ac2)}
 <main>
 <header><p class=soft>2026-11-29 기준 · 수집기 코드, 예약 작업 지시문, 관리자 앱 코드에서 확인</p>
 <h1>피카 데이터가 들어오고, 공개되고, 올라가는 길</h1></header>
-<p><b>한 줄 요약:</b> 모든 행사는 먼저 <code>raw_posts</code>(대기함)에 쌓이고, 검증이나 운영자 승인을 거쳐 <code>events</code>(공개 행사)가 된다. 사이트·관리자 앱은 <code>events</code>를 그때그때 읽는다. 인스타 오전 회차는 책갈피·홈 피드에서 찾은 행사를 직접 <code>events</code>에 넣고, <code>events</code>에서 골라 올린다. 운영 숫자는 정기 수집과 오전 회차가 끝날 때 관리자 앱에 올라간다.</p>
+<p><b>한 줄 요약:</b> 모든 행사는 먼저 <code>raw_posts</code>(대기함)에 쌓이고, 검증이나 운영자 승인을 거쳐 <code>events</code>(공개 행사)가 된다. 사이트·관리자 앱은 <code>events</code>를 그때그때 읽는다. 인스타 1회차는 책갈피·홈 피드에서 찾은 행사를 직접 <code>events</code>에 넣고, <code>events</code>에서 골라 올린다. 운영 숫자는 정기 수집과 1회차가 끝날 때 관리자 앱에 올라간다.</p>
 <div class=legend><span><span class="k py">py</span> 정해진 규칙으로 도는 스크립트 (AI 판단 없음)</span><span><span class="k cl">Claude</span> Claude 에이전트가 판단하며 스크립트를 부름 (브라우저 없음)</span><span><span class="k cic">CiC</span> Claude in Chrome 으로 @picka.news 브라우저를 조작</span></div>
 
 <section><h2>1. 데이터 흐름 — 출처에서 사이트·인스타·관리자 앱까지</h2>
 <p class=soft>분홍 묶음이 인스타그램 쪽이다. 나머지는 웹(누리집·API·사이트) 쪽이다.</p>
 <figure><div class=fig>
-<svg viewBox="0 0 1100 650" role="img" aria-label="웹 출처 5곳은 정기 수집 스크립트와 제보 읽기를 거쳐, 인스타그램 출처 2곳은 인스타 계정 읽기와 오전 회차 수집을 거쳐 raw_posts의 COLLECTED 또는 REVIEW로 들어간다. 자동 공개 검증이나 운영자 승인을 거쳐 events가 된다. 사이트·관리자 앱은 events를 바로 읽고, 인스타 오전 회차는 책갈피·홈 피드 행사를 바로 공개한 뒤 events에서 골라 올린다. 인스타그램 쪽은 분홍 상자로 구분했다.">
+<svg viewBox="0 0 1100 650" role="img" aria-label="웹 출처 5곳은 정기 수집 스크립트와 제보 읽기를 거쳐, 인스타그램 출처 2곳은 인스타 계정 읽기와 1회차 수집을 거쳐 raw_posts의 COLLECTED 또는 REVIEW로 들어간다. 자동 공개 검증이나 운영자 승인을 거쳐 events가 된다. 사이트·관리자 앱은 events를 바로 읽고, 인스타 1회차는 책갈피·홈 피드 행사를 바로 공개한 뒤 events에서 골라 올린다. 인스타그램 쪽은 분홍 상자로 구분했다.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="arI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ig)"/></marker></defs>
 <rect x="8" y="262" width="436" height="124" rx="12" fill="var(--igs)" stroke="var(--ig)" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="18" y="279" font-size="12" font-weight="700" fill="var(--ig)">인스타그램</text>
@@ -59,13 +59,13 @@ a{color:var(--ac2)}
  <text x="105" y="237" text-anchor="middle">제보·리플렛 (사이트)</text>
  <text x="105" y="311" text-anchor="middle">인스타 계정 611곳</text><text x="105" y="359" text-anchor="middle">책갈피·홈 피드</text>
  <text x="335" y="62" text-anchor="middle" font-weight="700">정기 수집 <tspan fill="var(--py)">py</tspan></text>
- <text x="335" y="84" text-anchor="middle" fill-opacity=".75">08:20 · 15:00</text>
+ <text x="335" y="84" text-anchor="middle" fill-opacity=".75">1회차 10:00 · 2회차 16:00</text>
  <text x="335" y="110" text-anchor="middle">웹·KOPIS·다봄·블로그</text>
  <text x="335" y="130" text-anchor="middle">규칙으로 읽기 (AI 없음)</text>
  <text x="335" y="152" text-anchor="middle" fill-opacity=".75">다봄: 지금 회선 차단</text>
  <text x="335" y="237" text-anchor="middle">제보 폼 · 리플렛 읽기 <tspan fill="var(--ac2)">Claude</tspan></text>
  <text x="335" y="311" text-anchor="middle">인스타 계정 읽기 <tspan fill="var(--py)">py</tspan> (하루 1번)</text>
- <text x="335" y="350" text-anchor="middle">오전 회차 수집 <tspan fill="var(--ac)">CiC</tspan></text>
+ <text x="335" y="350" text-anchor="middle">1회차 수집 <tspan fill="var(--ac)">CiC</tspan></text>
  <text x="335" y="368" text-anchor="middle">→ 정리 <tspan fill="var(--ac2)">Claude</tspan></text>
  <text x="590" y="62" text-anchor="middle" font-weight="700">raw_posts (대기함)</text>
  <text x="590" y="108" text-anchor="middle" font-weight="700">COLLECTED</text><text x="590" y="130" text-anchor="middle">자동 공개 대기</text>
@@ -82,13 +82,13 @@ a{color:var(--ac2)}
  <text x="175" y="542" text-anchor="middle">열 때마다 events 를 바로 읽음</text>
  <text x="175" y="564" text-anchor="middle">«오늘» = 한국 시간</text>
  <text x="175" y="586" text-anchor="middle" fill-opacity=".75">관리자 «행사 › 진행 중» 596 (11/29 15:30)</text>
- <text x="540" y="518" text-anchor="middle" font-weight="700" fill="var(--ig)">인스타 @picka.news 오전 회차 10:02</text>
+ <text x="540" y="518" text-anchor="middle" font-weight="700" fill="var(--ig)">인스타 @picka.news · 1회차 10시</text>
  <text x="540" y="542" text-anchor="middle">인스타 줄 CiC: 반응 → 수집 → 게시 → 허락 요청</text>
  <text x="540" y="564" text-anchor="middle">웹 줄 Claude: 코멘트 · 카드 · 정리 (동시에)</text>
  <text x="540" y="586" text-anchor="middle" fill-opacity=".75">자세히 5절</text>
  <text x="920" y="518" text-anchor="middle" font-weight="700">관리자 앱 숫자 <tspan fill="var(--py)">py</tspan></text>
  <text x="920" y="542" text-anchor="middle">관리자 «인스타» · «현황» · «출처»</text>
- <text x="920" y="564" text-anchor="middle">정기 수집 · 오전 회차 끝에 새로 올림</text>
+ <text x="920" y="564" text-anchor="middle">정기 수집 · 1회차 끝에 새로 올림</text>
  <text x="920" y="586" text-anchor="middle" fill-opacity=".75">관리자만 읽음</text>
 </g>
 <g fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ar)">
@@ -115,59 +115,63 @@ a{color:var(--ac2)}
  <text x="300" y="414" text-anchor="middle">읽기 (실시간)</text>
  <text x="729" y="552" text-anchor="middle">기록 숫자</text>
 </g>
-<text x="1030" y="444" font-size="11.5" fill="var(--ig)" text-anchor="end">오전 회차 정리: 책갈피·홈 피드의 공공·협약·허락 행사 → 그 자리에서 공개</text>
+<text x="1030" y="444" font-size="11.5" fill="var(--ig)" text-anchor="end">1회차 정리: 책갈피·홈 피드의 공공·협약·허락 행사 → 그 자리에서 공개</text>
 </svg></div>
-<figcaption>점선 상자 raw_posts 가 모든 출처의 입구다. 웹 출처(누리집·KOPIS·다봄·블로그)는 COLLECTED 로 들어가 자동 공개 검증만 통과하면 공개되고, 제보와 인스타 계정 글은 REVIEW 로 들어가 운영자 승인(또는 허락 기록)이 있어야 공개된다. 분홍 선은 인스타그램 쪽 두 번째 입구다: 오전 회차 「수집」이 책갈피·홈 피드에서 찾은 행사를 「정리」가 공공·협약·허락 여부로 나눠 그 자리에서 공개한다. 허락 없는 소규모 행사는 공개하지 않고 허락 요청으로 넘긴다.</figcaption></figure></section>
+<figcaption>점선 상자 raw_posts 가 모든 출처의 입구다. 웹 출처(누리집·KOPIS·다봄·블로그)는 COLLECTED 로 들어가 자동 공개 검증만 통과하면 공개되고, 제보와 인스타 계정 글은 REVIEW 로 들어가 운영자 승인(또는 허락 기록)이 있어야 공개된다. 분홍 선은 인스타그램 쪽 두 번째 입구다: 1회차 「수집」이 책갈피·홈 피드에서 찾은 행사를 「정리」가 공공·협약·허락 여부로 나눠 그 자리에서 공개한다. 허락 없는 소규모 행사는 공개하지 않고 허락 요청으로 넘긴다.</figcaption></figure></section>
 
-<section><h2>2. 하루 시간표 — 누가 언제 돈다</h2>
+<section><h2>2. 하루 시간표 — 하루 두 회차</h2>
 <figure><div class=fig>
-<svg viewBox="0 0 1100 230" role="img" aria-label="하루 시간표: 08:20 정기 수집과 공개, 10:02 인스타 오전 회차, 15:00 정기 수집과 공개, 16:12 인스타 오후 회차는 꺼져 있음, 10시부터 20시까지 2시간마다 리플렛 읽기, 23:30 작업 기록 점검">
-<g stroke="currentColor" fill="none" stroke-width="1.3"><line x1="40" y1="120" x2="1060" y2="120"/></g>
+<svg viewBox="0 0 1100 250" role="img" aria-label="하루는 두 회차다. 1회차 10시: 정기 수집 스크립트가 먼저 돌고, 끝나면 인스타 @picka.news 와 웹 줄 작업이 이어진다. 2회차 16시: 정기 수집 스크립트와 인스타 계정 611곳 읽기. 회차 밖으로 리플렛 읽기가 2시간마다, 23시 30분에 작업 기록 점검이 돈다.">
+<g stroke="currentColor" fill="none" stroke-width="1.3"><line x1="40" y1="130" x2="1060" y2="130"/></g>
 <g fill="currentColor" font-size="11.5" fill-opacity=".7" text-anchor="middle">
- <text x="40" y="142">0시</text><text x="210" y="142">4시</text><text x="380" y="142">8시</text><text x="550" y="142">12시</text><text x="720" y="142">16시</text><text x="890" y="142">20시</text><text x="1060" y="142">24시</text>
+ <text x="40" y="152">0시</text><text x="210" y="152">4시</text><text x="380" y="152">8시</text><text x="550" y="152">12시</text><text x="720" y="152">16시</text><text x="890" y="152">20시</text><text x="1060" y="152">24시</text>
 </g>
-<g stroke="currentColor" stroke-width="1"><line x1="40" y1="114" x2="40" y2="126"/><line x1="210" y1="114" x2="210" y2="126"/><line x1="380" y1="114" x2="380" y2="126"/><line x1="550" y1="114" x2="550" y2="126"/><line x1="720" y1="114" x2="720" y2="126"/><line x1="890" y1="114" x2="890" y2="126"/><line x1="1060" y1="114" x2="1060" y2="126"/></g>
-<g fill="var(--py)" stroke="none"><circle cx="394" cy="120" r="6"/><circle cx="677" cy="120" r="6"/></g>
-<circle cx="466" cy="120" r="6" fill="var(--ac)"/>
-<circle cx="728" cy="120" r="6" fill="var(--card)" stroke="var(--stop)" stroke-width="2"/>
-<g fill="var(--ac2)" fill-opacity=".7"><circle cx="465" cy="164" r="3.5"/><circle cx="550" cy="164" r="3.5"/><circle cx="635" cy="164" r="3.5"/><circle cx="720" cy="164" r="3.5"/><circle cx="805" cy="164" r="3.5"/><circle cx="890" cy="164" r="3.5"/></g>
-<circle cx="1039" cy="120" r="5" fill="currentColor" fill-opacity=".45"/>
-<g font-size="12.5" fill="currentColor">
- <text x="394" y="64" text-anchor="middle" font-weight="700" fill="var(--py)">08:20 정기 수집 py</text><text x="394" y="82" text-anchor="middle">수집 → 분류 → 공개 → 숫자</text><text x="394" y="100" text-anchor="middle" fill-opacity=".7">PC 꺼짐이면 켤 때</text>
- <text x="490" y="30" text-anchor="start" font-weight="700" fill="var(--ac)">10:02 인스타 오전 회차 CiC + Claude</text><text x="490" y="48" text-anchor="start">반응 → 수집 → 게시 → 허락 요청 (+ 웹 줄)</text><text x="490" y="66" text-anchor="start">끝에 관리자 앱 숫자 올림</text>
- <text x="660" y="82" text-anchor="end" font-weight="700" fill="var(--py)">15:00 정기 수집 py</text><text x="660" y="100" text-anchor="end">수집 → 분류 → 공개 → 숫자</text>
- <text x="745" y="84" text-anchor="start" font-weight="700" fill="var(--stop)">16:12 오후 회차 — 꺼 둠</text><text x="745" y="102" text-anchor="start" fill-opacity=".75">(11/29 운영자 결정)</text>
- <text x="677" y="200" text-anchor="middle" fill-opacity=".75">리플렛 글자 읽기 Claude · 10·12·14·16·18·20시</text>
- <text x="1039" y="100" text-anchor="middle" fill-opacity=".75">23:30</text><text x="1039" y="160" text-anchor="end" fill-opacity=".75">작업 기록 점검</text>
+<g stroke="currentColor" stroke-width="1"><line x1="40" y1="124" x2="40" y2="136"/><line x1="210" y1="124" x2="210" y2="136"/><line x1="380" y1="124" x2="380" y2="136"/><line x1="550" y1="124" x2="550" y2="136"/><line x1="720" y1="124" x2="720" y2="136"/><line x1="890" y1="124" x2="890" y2="136"/><line x1="1060" y1="124" x2="1060" y2="136"/></g>
+<!-- 1시간 = 42.5px : 10:00=465 · 10:30=486 · 13:00=592 · 16:00=720 · 17:40=791 · 23:30=1039 -->
+<rect x="465" y="112" width="21" height="36" rx="4" fill="var(--py)"/>
+<rect x="486" y="112" width="106" height="36" rx="4" fill="var(--ig)" fill-opacity=".85"/>
+<rect x="720" y="112" width="71" height="36" rx="4" fill="var(--py)"/>
+<g fill="var(--ac2)" fill-opacity=".7"><circle cx="465" cy="176" r="3.5"/><circle cx="550" cy="176" r="3.5"/><circle cx="635" cy="176" r="3.5"/><circle cx="720" cy="176" r="3.5"/><circle cx="805" cy="176" r="3.5"/><circle cx="890" cy="176" r="3.5"/></g>
+<circle cx="1039" cy="130" r="5" fill="currentColor" fill-opacity=".45"/>
+<g font-size="13" fill="currentColor">
+ <text x="465" y="30" font-weight="700" font-size="14">1회차 10:00</text>
+ <text x="465" y="50"><tspan fill="var(--py)" font-weight="700">정기 수집 py</tspan> 웹·KOPIS·다봄·블로그 → 자동 공개</text>
+ <text x="465" y="70">끝나면 <tspan fill="var(--ig)" font-weight="700">인스타 @picka.news</tspan> + 웹 줄 (5절)</text>
+ <text x="465" y="90" fill-opacity=".7" font-size="12">끝 약 13시 (지난 회차 2~3시간)</text>
+ <text x="720" y="30" font-weight="700" font-size="14">2회차 16:00</text>
+ <text x="720" y="50"><tspan fill="var(--py)" font-weight="700">정기 수집 py</tspan> + 인스타 계정 611곳 읽기</text>
+ <text x="720" y="70" fill-opacity=".7" font-size="12">인스타 계정 읽기 최대 80분</text>
+ <text x="677" y="206" text-anchor="middle" fill-opacity=".75" font-size="12">회차 밖: 리플렛 글자 읽기 Claude · 10·12·14·16·18·20시</text>
+ <text x="1039" y="110" text-anchor="middle" fill-opacity=".75" font-size="12">23:30</text><text x="1039" y="176" text-anchor="end" fill-opacity=".75" font-size="12">작업 기록 점검</text>
 </g>
 </svg></div>
-<figcaption>보라 점은 Windows 작업 스케줄러가 부르는 정기 수집 스크립트(py), 주황 점은 Claude 예약 작업 「피카 인스타 오전 회차」, 청록 점은 리플렛 읽기 예약 작업, 빈 빨간 점은 꺼 둔 오후 회차다. 오후에 들어온 알림·DM 답은 다음 날 오전 「반응」이 처리한다. 11/29에는 PC가 08:20에 꺼져 있어 정기 수집이 12:43에, 오전 회차가 12:44에 대신 돌았다.</figcaption></figure></section>
+<figcaption>보라 막대는 Windows 작업 스케줄러가 부르는 정기 수집 스크립트(py), 분홍 막대는 1회차의 인스타 @picka.news·웹 줄 작업(Claude 예약 작업)이다. 1회차는 정기 수집이 끝나기를 기다렸다가 인스타 일을 시작한다 — 새로 공개된 행사까지 게시 후보로 쓰고, 같은 회선에서 인스타 요청이 겹치지 않게 하려는 것이다. 그래서 인스타 계정 611곳 읽기는 2회차로 옮겼다. 인스타 오후 회차는 꺼 두었고, 오후 알림·DM 답은 다음 날 1회차 「반응」이 처리한다. PC가 10시에 꺼져 있으면 켤 때 돈다.</figcaption></figure></section>
 
 <section><h2>3. 단계별로 무엇이 바뀌나</h2><div class=tw><table>
 <tr><th>단계</th><th>방식</th><th>누가 · 언제</th><th>읽는 곳 → 쓰는 곳</th><th>바뀌는 것</th></tr>
-<tr><td>수집</td><td><span class="k py">py</span></td><td>정기 수집 08:20·15:00</td><td>누리집·KOPIS·다봄·블로그 → <code>raw_posts</code> COLLECTED</td><td>새 행사 줄 추가. 같은 출처 번호는 다시 넣지 않음. 다봄은 2초 간격·한 번에 60건, 막히면 멈춤</td></tr>
-<tr><td>인스타 계정 읽기</td><td><span class="k py">py</span></td><td>정기 수집 안에서 하루 1번, 80분 상한</td><td>출처 인스타 계정 611곳 → <code>raw_posts</code> REVIEW</td><td>새 게시물 중 행사 후보만. 계정마다 마지막으로 읽은 시각을 남김(주간 출처 확인이 씀)</td></tr>
+<tr><td>수집</td><td><span class="k py">py</span></td><td>정기 수집 1회차 10:00 · 2회차 16:00</td><td>누리집·KOPIS·다봄·블로그 → <code>raw_posts</code> COLLECTED</td><td>새 행사 줄 추가. 같은 출처 번호는 다시 넣지 않음. 다봄은 2초 간격·한 번에 60건, 막히면 멈춤</td></tr>
+<tr><td>인스타 계정 읽기</td><td><span class="k py">py</span></td><td>2회차(16:00) 정기 수집 안, 하루 1번, 80분 상한 (놓치면 다음 날 1회차)</td><td>출처 인스타 계정 611곳 → <code>raw_posts</code> REVIEW</td><td>새 게시물 중 행사 후보만. 계정마다 마지막으로 읽은 시각을 남김(주간 출처 확인이 씀)</td></tr>
 <tr><td>분류·포스터</td><td><span class="k py">py</span></td><td>정기 수집 안</td><td>REVIEW → 공개 후보·동의 필요·사람 판단 / 끝남·중복은 EXPIRED·DUPLICATE</td><td>같은 게시물·같은 장소와 기간이면 중복. 포스터를 피카 저장소로 옮김</td></tr>
 <tr><td>자동 공개</td><td><span class="k py">py</span></td><td>정기 수집 안 (오늘~60일)</td><td>COLLECTED → <code>events</code> PUBLISHED</td><td>날짜·기간·포스터·링크·중복 검증 통과분만</td></tr>
 <tr><td>승인 공개</td><td>운영자 → <span class="k py">py</span></td><td>관리자 «공개 판단»에서 승인 → 다음 정기 수집이 공개</td><td>REVIEW(승인) → <code>events</code></td><td>소규모는 허락(댓글·DM=임시, 협약=상시)이 있어야</td></tr>
-<tr><td>운영자 코멘트 처리</td><td><span class="k cl">Claude</span></td><td>오전 회차 웹 줄, 매일</td><td>판단 카드 코멘트 → <code>raw_posts</code>·<code>events</code></td><td>코멘트대로 공개·값 고침·내림. 수집 규칙을 바꾸라는 것·뜻이 애매한 것은 손대지 않고 보고</td></tr>
-<tr><td>오전 회차 수집·정리</td><td><span class="k cic">CiC</span> → <span class="k cl">Claude</span></td><td>오전 회차, 매일</td><td>새 책갈피·홈 피드 → <code>raw_posts</code> → <code>events</code></td><td>공공·협약·허락 행사는 그 자리에서 공개, 허락 없는 소규모는 허락 요청 목록, 새 단체는 출처 추가</td></tr>
+<tr><td>운영자 코멘트 처리</td><td><span class="k cl">Claude</span></td><td>1회차 웹 줄, 매일</td><td>판단 카드 코멘트 → <code>raw_posts</code>·<code>events</code></td><td>코멘트대로 공개·값 고침·내림. 수집 규칙을 바꾸라는 것·뜻이 애매한 것은 손대지 않고 보고</td></tr>
+<tr><td>1회차 수집·정리</td><td><span class="k cic">CiC</span> → <span class="k cl">Claude</span></td><td>1회차, 매일</td><td>새 책갈피·홈 피드 → <code>raw_posts</code> → <code>events</code></td><td>공공·협약·허락 행사는 그 자리에서 공개, 허락 없는 소규모는 허락 요청 목록, 새 단체는 출처 추가</td></tr>
 <tr><td>공개 뒤 정리</td><td><span class="k py">py</span></td><td>정기 수집 안</td><td><code>events</code></td><td>좌표·포스터 지문·안내 그림 교체·세부 갈래·공개 후 중복 숨김·휴대폰 알림·인스타 게시 주소 연결·출처 지역</td></tr>
 <tr><td>사이트·관리자 앱</td><td>앱</td><td>열 때마다</td><td><code>events</code>·<code>raw_posts</code>·<code>whitelist</code> 를 바로 읽음</td><td>«오늘»은 한국 시간</td></tr>
-<tr><td>인스타 업로드</td><td><span class="k cic">CiC</span></td><td>오전 회차 10:02</td><td>게시 대기열(<code>events</code> PUBLISHED) → @picka.news</td><td>피드 하루 5건(소규모:공공 50:50 목표), 허락받은 소규모 + 협약 + 공공</td></tr>
-<tr><td>관리자 앱 숫자</td><td><span class="k py">py</span></td><td>정기 수집 끝 + 오전 회차 끝</td><td>DB·인스타 활동 기록 → 관리자 앱</td><td>«인스타» 그날 활동·추이, «현황» 날짜별, «출처» 통계. 날짜는 한국 시간</td></tr>
+<tr><td>인스타 업로드</td><td><span class="k cic">CiC</span></td><td>1회차 (정기 수집 뒤)</td><td>게시 대기열(<code>events</code> PUBLISHED) → @picka.news</td><td>피드 하루 5건(소규모:공공 50:50 목표), 허락받은 소규모 + 협약 + 공공</td></tr>
+<tr><td>관리자 앱 숫자</td><td><span class="k py">py</span></td><td>정기 수집 끝 + 1회차 인스타 일 끝</td><td>DB·인스타 활동 기록 → 관리자 앱</td><td>«인스타» 그날 활동·추이, «현황» 날짜별, «출처» 통계. 날짜는 한국 시간</td></tr>
 </table></div></section>
 
 <section><h2>4. 11/29에 바뀐 것</h2><ul>
 <li>운영 대시보드·활동 리포트·등록단체 DB 아티팩트를 지우고 관리자 앱으로 옮겼다. 아티팩트는 올린 때의 숫자를 담은 «사진»이라 관리자 화면과 어긋났다. 등록단체 DB에 보이던 646은 그 페이지를 만들 때 넣은 고정값이었고, 지금 관리자 «출처 › 통계»는 DB를 바로 읽는다.</li>
 <li>숫자 도구가 «오늘»과 등록일을 PC 시계·UTC 대신 한국 시간으로 센다.</li>
-<li>오전 회차를 «받기 → 찾기 → 올리기 → 묻기»로 다시 짰다: 반응 → <b>수집</b> → 게시 → <b>허락 요청</b>. 행사 찾기를 「게시」에서 떼고, 웹 일(코멘트·카드·정리·출처)은 브라우저 없는 에이전트로 인스타 일 옆에서 동시에 돌린다. 11/30 10:02 첫 실행.</li>
+<li>1회차를 «받기 → 찾기 → 올리기 → 묻기»로 다시 짰다: 반응 → <b>수집</b> → 게시 → <b>허락 요청</b>. 행사 찾기를 「게시」에서 떼고, 웹 일(코멘트·카드·정리·출처)은 브라우저 없는 에이전트로 인스타 일 옆에서 동시에 돌린다. 11/30 1회차 첫 실행.</li>
 <li>다봄 문화달력을 출처로 붙였다(11/28). 11/28 저녁부터 이 회선 접속이 막혀 대기 61건이 공개되지 않았다.</li></ul></section>
 
-<section id="morning"><h2>5. 오전 회차 상세 흐름 <span class=tag>매일 10:02 · 11/30부터 이 구조</span></h2>
-<p>인스타 줄은 @picka.news 브라우저가 하나뿐이고 요청 속도 제한이 있어 <b>한 번에 하나씩</b> 돈다. 웹 줄은 브라우저를 쓰지 않으므로 인스타 줄 옆에서 <b>동시에</b> 돈다. 지휘 세션은 브라우저를 만지지 않고 에이전트를 띄우고 넘겨주기만 한다.</p>
+<section id="morning"><h2>5. 1회차 상세 흐름 <span class=tag>1회차 10시, 정기 수집 뒤 · 11/30부터 이 구조</span></h2>
+<p>인스타 줄은 @picka.news 브라우저가 하나뿐이고 요청 속도 제한이 있어 <b>한 번에 하나씩</b> 돈다. 웹 줄은 브라우저를 쓰지 않으므로 인스타 줄 옆에서 <b>동시에</b> 돈다. 지휘 세션은 브라우저를 만지지 않고 에이전트를 띄우고 넘겨주기만 한다. 1회차는 10:00 정기 수집 스크립트가 끝나기를 먼저 기다리고, 그동안 웹 줄의 코멘트·출처·릴스를 먼저 띄운다(반응과 카드는 정기 수집 뒤).</p>
 <figure><div class=fig>
-<svg viewBox="0 0 1100 530" role="img" aria-label="오전 회차 여섯 걸음. 위 줄은 인스타 줄(CiC, 차례로): 1 반응, 2 수집, 4 게시, 5 허락 요청. 아래 줄은 웹 줄(Claude·py, 동시에): 1 코멘트 처리·카드 준비·출처 확인(수요일)·릴스 후보(월·목), 3 정리, 6 마무리. 수집이 찾은 목록과 카드가 정리로 가고, 정리가 만든 게시 대기열이 게시로, 허락 요청 목록이 허락 요청으로 간다. 오늘 보낸 허락 요청의 답은 내일 반응이 받는다.">
+<svg viewBox="0 0 1100 530" role="img" aria-label="1회차 여섯 걸음. 위 줄은 인스타 줄(CiC, 차례로): 1 반응, 2 수집, 4 게시, 5 허락 요청. 아래 줄은 웹 줄(Claude·py, 동시에): 1 코멘트 처리·카드 준비·출처 확인(수요일)·릴스 후보(월·목), 3 정리, 6 마무리. 수집이 찾은 목록과 카드가 정리로 가고, 정리가 만든 게시 대기열이 게시로, 허락 요청 목록이 허락 요청으로 간다. 오늘 보낸 허락 요청의 답은 내일 반응이 받는다.">
 <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="arA2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ac)"/></marker></defs>
 <g fill="none" stroke="currentColor" stroke-width="1.3">
  <rect x="20" y="14" width="168" height="36" rx="8"/><rect x="198" y="14" width="168" height="36" rx="8"/><rect x="376" y="14" width="168" height="36" rx="8"/><rect x="554" y="14" width="168" height="36" rx="8"/><rect x="732" y="14" width="168" height="36" rx="8"/><rect x="910" y="14" width="168" height="36" rx="8"/>
@@ -188,7 +192,7 @@ a{color:var(--ac2)}
 <g fill="currentColor" font-size="12" text-anchor="middle">
  <text x="104" y="102" font-weight="700">반응</text><text x="104" y="124">알림 · DM함 · 요청함</text><text x="104" y="144">좋아요 → 답례 좋아요</text><text x="104" y="164">허락 답 → 임시동의</text><text x="104" y="190" fill-opacity=".7">월·목: 계정 숫자</text>
  <text x="282" y="102" font-weight="700">수집 (찾기만)</text><text x="282" y="124">① 새 책갈피 (맨 앞)</text><text x="282" y="144">② 홈 피드 30</text><text x="282" y="164">→ 찾은 목록</text><text x="282" y="190" fill-opacity=".7">매월 첫 수: 협약 계정</text>
- <text x="638" y="102" font-weight="700">게시</text><text x="638" y="124">대기열 위에서</text><text x="638" y="144">피드 5 · 스토리 5</text><text x="638" y="164">페북 · 스레드 3</text><text x="638" y="190" fill-opacity=".7">협약이면 공동 작업자</text>
+ <text x="638" y="102" font-weight="700">게시</text><text x="638" y="124">대기열 위에서</text><text x="638" y="144">피드 5 · 스토리 5</text><text x="638" y="164">페북 · 스레드 자동</text><text x="638" y="190" fill-opacity=".7">협약이면 공동 작업자</text>
  <text x="816" y="102" font-weight="700">허락 요청</text><text x="816" y="124">팔로우 ≤12</text><text x="816" y="144">좋아요 → 허락 DM ≤40</text><text x="816" y="164">링크 이어 보내기(남으면)</text><text x="816" y="190" fill-opacity=".7">모자라면 해시태그 보충</text>
  <text x="104" y="275" font-weight="700">코멘트 처리 · 매일</text><text x="104" y="291" font-size="11">운영자 판단 카드 코멘트</text>
  <text x="104" y="321" font-weight="700">카드 준비 · 매일</text><text x="104" y="337" font-size="11">DB 후보 → 카드 · 대기열</text>
@@ -249,7 +253,7 @@ a{color:var(--ac2)}
 <div class=tw><table>
 <tr><th>언제</th><th>인스타 줄 <span class="k cic">CiC</span></th><th>웹 줄 <span class="k cl">Claude</span> <span class="k py">py</span></th></tr>
 <tr><td><b>매일</b></td><td>반응 · 수집(새 책갈피 · 홈 피드 30) · 게시 · 허락 요청</td><td>코멘트 처리 · 카드 준비 · 정리 · 회차 기록 · 관리자 앱 숫자</td></tr>
-<tr><td><b>월·목</b></td><td>반응에 계정 숫자(팔로워·7일 지표) 더함 — 오후 회차를 꺼 둬서 여기로 옮김</td><td>릴스 후보</td></tr>
+<tr><td><b>월·목</b></td><td>반응에 계정 숫자(팔로워·7일 지표) 더함 — 인스타 오후 회차를 꺼 둬서 여기로 옮김</td><td>릴스 후보</td></tr>
 <tr><td><b>수요일 (주 1회)</b></td><td>—</td><td>출처 확인: 정기 수집이 7일 넘게 못 읽은 계정 · 새로 넣은 계정 · 분야·지역 빈곳 → 해시태그 제안(그날 허락 요청이 후보 보충에 씀)</td></tr>
 <tr><td><b>매월 첫 수요일</b></td><td>수집에 협약 계정 프로필 확인 더함</td><td>출처 확인 월간: 30일 넘게 행사 후보가 없는 계정 → 정리 후보로 운영자에게 알림 · 협약 계정 상태</td></tr>
 <tr><td><b>조건이 될 때만</b></td><td>링크 이어 보내기(남은 계정이 있을 때) · 해시태그로 후보 보충(대상이 40에 못 미칠 때) · 공동 작업자 초대(협약 행사를 올릴 때)</td><td>—</td></tr>
@@ -262,7 +266,7 @@ a{color:var(--ac2)}
 <tr><th>항목</th><th>한도</th><th>순서 · 조건</th></tr>
 <tr><td>피드</td><td>5건 (5장 캐러셀)</td><td>대기열 순서: 책갈피·홈 피드에서 새로 공개한 행사 → 허락받은 소규모 → 협약 → 공공. 소규모:공공 50:50 목표. 허락 없는 소규모는 올리지 않음</td></tr>
 <tr><td>스토리</td><td>5개</td><td>피드에 못 든 후보 · 당일 재공유 · 마감 임박</td></tr>
-<tr><td>페북 · 스레드</td><td>피드 수 · 3</td><td>PC에서 올린 피드는 페이지로 자동 공유되지 않아 따로 올림</td></tr>
+<tr><td>페북 · 스레드</td><td>피드 수 · 피드 수</td><td>페북: PC에서 올린 피드는 페이지로 자동 공유되지 않아 따로 올림. 스레드: 자동 공유를 켠 채 올림, 개수 제한 없음(11/29 운영자)</td></tr>
 <tr><td>팔로우</td><td>12</td><td>「팔로우 대상」 조건에 맞는 계정만</td></tr>
 <tr><td>허락 DM</td><td>40 (DM마다 대상 게시물 좋아요 1)</td><td>협약 계정·공공 기관·같은 행사로 이미 물은 계정은 제외. 임시동의 계정은 다른 새 행사면 다시 물음</td></tr>
 <tr><td>일반 댓글</td><td>0</td><td>11/29 운영자 지시</td></tr>
@@ -273,7 +277,7 @@ a{color:var(--ac2)}
 <li>12:44 시작, 14:19 끝(PC가 08:20에 꺼져 있어 늦게 시작). 에이전트 넷, 댓글 있는 옛 지시문.</li>
 <li>반응 21 · 피드 3 · 스토리 1 · 페북 4 · 스레드 3 · 팔로우 12 · 댓글 20 · 허락 DM 3 — 허락 에이전트가 페이지 안 스크립트로 게시물을 몰아 받다가 429로 멈췄다.</li>
 <li>계정: 11/22 → 11/28 팔로워 32 → 59, 7일 조회 1,169 → 3,735. 허락 요청 누적 159 · 게시 34 · 허락 비율 22.8%.</li>
-<li>오전 회차 한 번에 127~164분, 하루 토큰의 대부분을 이 회차가 쓴다(11/24~11/28).</li>
+<li>1회차 한 번에 127~164분, 하루 토큰의 대부분을 이 회차가 쓴다(11/24~11/28).</li>
 </ul>
 
 <h3>위험요소 · 점검</h3>
@@ -286,17 +290,17 @@ a{color:var(--ac2)}
 <tr><td><span class="tag">중간</span></td><td>홈 피드를 여러 에이전트가 따로 넘김</td><td>같은 페이지를 여러 번 열어 요청 수가 늘어남</td><td>반영함 — 「수집」만 한 번 봄</td></tr>
 <tr><td><span class="tag">중간</span></td><td>책갈피를 확인할 단계가 없었음</td><td>운영자가 고른 게시물이 손으로 볼 때만 처리됨 (11/28 6개가 흔적 없이 남음)</td><td>반영함 — 「수집」 맨 앞. 확인 기록으로 이미 본 것은 다시 열지 않음</td></tr>
 <tr><td><span class="tag">중간</span></td><td>행사 공개 스크립트가 같은 날 결과 파일을 덮어씀</td><td>정기 수집의 공개 결과 기록이 사라짐 (11/28 실제 발생)</td><td>일부 반영 — 돌리기 전에 복사해 두도록 지시. 스크립트는 그대로</td></tr>
-<tr><td><span class="tag">중간</span></td><td>새 구조 첫 실행 전</td><td>에이전트 넘김·동시 실행이 실제로 맞물리는지 아직 모름</td><td>남음 — 11/30 10:02 첫 실행 보고로 확인</td></tr>
+<tr><td><span class="tag">중간</span></td><td>새 구조 첫 실행 전</td><td>에이전트 넘김·동시 실행이 실제로 맞물리는지 아직 모름</td><td>남음 — 11/30 1회차 보고로 확인</td></tr>
 <tr><td><span class="tag">중간</span></td><td>협약 계정 수가 두 곳에서 다름</td><td>인스타 활동 기록은 허락 DM 표시로 3곳만 세어, DM 제외·공동 작업자 초대 대상이 앱 협약과 달랐음</td><td>반영함 — 협약은 앱에서만 받으므로 앱 협약 확정 계정(지금 7곳)을 기준으로 셈(11/29)</td></tr>
 <tr><td><span class="tag">낮음</span></td><td>스토리 방법이 운영 문서에 없으면 건너뜀</td><td>스토리가 실제로 올라가는지 실행 요약에 안 나옴</td><td>남음</td></tr>
-<tr><td><span class="tag">낮음</span></td><td>늦은 시작 (11/29 2시간 42분)</td><td>PC가 꺼져 있으면 켠 뒤 돈다. 늦으면 15:00 정기 수집과 겹침</td><td>남음</td></tr>
+<tr><td><span class="tag">낮음</span></td><td>늦은 시작 (11/29 2시간 42분)</td><td>PC가 꺼져 있으면 켠 뒤 돈다. 11/30부터는 1회차가 10:00 정기 수집 뒤에 시작하도록 묶음</td><td>남음</td></tr>
 </table></div>
-<p class=soft style="margin-top:10px">원본 분석: <a href="https://claude.ai/artifact/U8iphqFU6qz1mQW6X5Qw1F">피카 인스타 오전 회차 — 예약 작업 분석 (2026-11-29)</a> · 숫자는 <a href="https://picka.news/admin/insta">관리자 앱 «인스타»</a></p>
+<p class=soft style="margin-top:10px">원본 분석: <a href="https://claude.ai/artifact/U8iphqFU6qz1mQW6X5Qw1F">피카 인스타 1회차 — 예약 작업 분석 (2026-11-29)</a> · 숫자는 <a href="https://picka.news/admin/insta">관리자 앱 «인스타»</a></p>
 </section>
 
 <div class=green><h2>꼭 확인할 것</h2><ol>
-<li>새 구조는 11/30 10:02에 처음 돈다. 그 회차 보고에서 웹 줄(코멘트·카드·정리)과 책갈피 처리 숫자를 확인한다.</li>
-<li>인스타 오후 회차(16:12)는 꺼 둔다(11/29 운영자 결정). 오후 알림·DM 답은 다음 날 오전 「반응」이 처리한다.</li>
-<li>PC가 08:20에 꺼져 있으면 오전 수집·인스타 회차가 PC를 켠 뒤로 밀린다.</li>
+<li>새 구조는 11/30 1회차(10시)에 처음 돈다. 그 회차 보고에서 웹 줄(코멘트·카드·정리)과 책갈피 처리 숫자를 확인한다.</li>
+<li>하루 두 회차(10시·16시)로 묶었다(11/29 운영자). 인스타 오후 회차는 꺼 두고, 오후 알림·DM 답은 다음 날 1회차 「반응」이 처리한다.</li>
+<li>PC가 10시에 꺼져 있으면 1회차가 PC를 켠 뒤로 밀린다.</li>
 <li>다봄은 11/28 저녁부터 이 회선 접속을 막고 있다. 막힘이 풀리면 대기 61건이 정기 수집에서 공개된다.</li></ol></div>
 </main>
