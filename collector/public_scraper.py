@@ -13,7 +13,7 @@ from datetime import datetime, timezone, timedelta
 from source_loader import find_for_url
 from rule_extractor import parse_period
 from utils import check_link, process_and_upload_image
-from blocked_sites import SiteBlocked, check_response, record as record_block
+from blocked_sites import SiteBlocked, check_response, record as record_block, busan_public, BUSAN_PUBLIC_REASON
 from poster_lookup import KopisPosterLookup
 from poster_finder import has_poster_rule, load_placeholders, poster_candidates
 
@@ -59,6 +59,13 @@ class PublicScraper:
                 print(f"{'='*60}", flush=True)
 
                 # 네트워크 오류(접속 끊김·시간 초과)는 30초 쉬고 한 번 더 해 본다 (specs/003 R1). 그 밖의 오류는 바로 실패
+                # 부산 공공 기관 누리집은 출처 표시와 관계없이 접속하지 않는다(운영자 2026-11-29) — 차단 기록도 남기지 않는다
+                if busan_public(target_url or ""):
+                    result = {"name": target_name, "status": "SUCCESS", "summary": f"⏸️ 일시 중지: {BUSAN_PUBLIC_REASON}"}
+                    print(f"[Scraper] {result['summary']}", flush=True)
+                    self._update_log(log_id, result["summary"], result["status"])
+                    results.append(result)
+                    continue
                 blocked_reason = None  # 이번 실행에서 막혔는지(차단 응답·접속 실패). 3회 연속이면 위험 사이트(blocked_sites.py)
                 for attempt in (1, 2):
                     try:

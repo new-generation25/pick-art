@@ -70,7 +70,7 @@ def test_paused_hosts():
     db = DB([{"value": "https://www.bscf.or.kr/view.do", "type": "webpage", "paused_reason": "위험 사이트"},
              {"value": "https://www.instagram.com/x/", "type": "instagram", "paused_reason": "쉼"},
              {"value": "https://ok.example/", "type": "webpage", "paused_reason": "  "}])
-    assert bs.paused_hosts(db) == {"bscf.or.kr"}
+    assert bs.paused_hosts(db) == {"bscf.or.kr"} | set(bs.BUSAN_PUBLIC)  # 부산 공공 기관은 늘 들어간다(2026-11-29)
 
 
 def test_is_held_matches_subdomains():
@@ -78,3 +78,39 @@ def test_is_held_matches_subdomains():
     held = {"busan.go.kr", "busandabom.net"}
     assert bs.is_held("classicbusan.busan.go.kr", held) and bs.is_held("busandabom.net", held)
     assert not bs.is_held("notbusan.go.kr", held) and not bs.is_held("", held)
+
+
+# ---- 부산 공공 기관 누리집 접속 금지 (운영자 2026-11-29) ----
+def test_busan_public_hosts():
+    from blocked_sites import busan_public
+    for u in ("https://art.busan.go.kr/x", "https://www.busan.go.kr/moca", "https://museum.busan.go.kr/a",
+              "https://www.bscc.or.kr/01_perfor/", "https://www.visitbusan.net/s", "https://busandabom.net/",
+              "https://www.dureraum.org/", "https://esd.moonhwain.net:451/x", "https://yeongdo.moonhwain.net:451/x",
+              "https://www.haeundae.go.kr/culture", "www.bscf.or.kr"):
+        assert busan_public(u), u
+    for u in ("https://apis.data.go.kr/6260000/x", "https://www.kopis.or.kr/", "https://wgcc.ghct.or.kr/",
+              "https://gimhae.moonhwain.net/x", "https://www.instagram.com/p/x/", "https://notbusan.go.kr.example.com/"):
+        assert not busan_public(u), u
+
+
+def test_guard_blocks_requests_and_aiohttp_before_network():
+    import asyncio
+    import pytest
+    import requests
+    import aiohttp
+    from blocked_sites import install_guard, ForbiddenHost
+    install_guard()
+    with pytest.raises(ForbiddenHost):
+        requests.get("https://www.bscc.or.kr/01_perfor/", timeout=1)
+
+    async def go():
+        async with aiohttp.ClientSession() as s:
+            async with s.get("https://art.busan.go.kr/tblTsite07Display/listNowClient.nm"):
+                pass
+    with pytest.raises(ForbiddenHost):
+        asyncio.run(go())
+
+
+def test_busan_public_in_held_hosts():
+    from blocked_sites import held_hosts, is_held, host_of
+    assert is_held(host_of("https://classicbusan.busan.go.kr/a"), held_hosts())

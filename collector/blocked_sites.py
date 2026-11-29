@@ -28,6 +28,65 @@ class SiteBlocked(Exception):
     """누리집이 이 회선의 접근을 막았다(차단 응답 코드나 방화벽 안내 화면)"""
 
 
+# 부산 공공 기관 누리집 — 운영자 2026-11-29 «부산 접속 금지», «부산공공 기관은 웹접근 하지 말라고 했잖아».
+# 출처의 «쉬는 중» 표시와 관계없이 이 주소(하위 주소 포함)로는 요청을 보내지 않는다. 부산 공공 자료는 공공데이터 API
+# (apis.data.go.kr, public_data_api.py)와 KOPIS 로 받는다. 11/29 16:00 정기 수집이 쉬는 중 표시가 붙기 전 출처를 읽어
+# 부산시 누리집 3곳이 위험 사이트로 등록되고, 영화의전당·을숙도·영도문화예술회관은 표시가 없어 그대로 읽혔다.
+BUSAN_PUBLIC = (
+    "busan.go.kr", "busandabom.net", "bscc.or.kr", "bscf.or.kr", "visitbusan.net", "sciport.or.kr",
+    "haeundae.go.kr", "dureraum.org", "esd.moonhwain.net", "yeongdo.moonhwain.net",
+)
+BUSAN_PUBLIC_REASON = ("부산 공공 기관 누리집 접속 금지(운영자 2026-11-29 «부산 접속 금지») — "
+                       "부산 공공 자료는 공공데이터 API로 받는다")
+
+
+class ForbiddenHost(Exception):
+    """보내면 안 되는 주소(부산 공공 기관 누리집)로 요청하려 했다"""
+
+
+def busan_public(url_or_host: str) -> bool:
+    """부산 공공 기관 누리집(하위 주소 포함)이면 True. 주소나 host 를 받는다"""
+    s = (url_or_host or "").strip()
+    h = host_of(s) if "://" in s else (s.split(":")[0].lower().removeprefix("www."))
+    return bool(h) and any(h == x or h.endswith("." + x) for x in BUSAN_PUBLIC)
+
+
+_GUARDED = False
+
+
+def install_guard():
+    """aiohttp·requests 로 나가는 모든 요청에서 부산 공공 기관 주소를 막는다(ForbiddenHost).
+    database.py 가 불러올 때 켠다 — 수집기·도구 대부분이 Database 를 쓰므로 한 곳에서 다 막힌다. 여러 번 불러도 한 번만 건다"""
+    global _GUARDED
+    if _GUARDED:
+        return
+    _GUARDED = True
+    try:
+        import requests
+
+        _orig_req = requests.sessions.Session.request
+
+        def _req(self, method, url, *a, **kw):
+            if busan_public(str(url)):
+                raise ForbiddenHost(f"부산 공공 기관 누리집 접속 금지: {url}")
+            return _orig_req(self, method, url, *a, **kw)
+        requests.sessions.Session.request = _req
+    except ImportError:
+        pass
+    try:
+        import aiohttp
+
+        _orig_areq = aiohttp.ClientSession._request
+
+        async def _areq(self, method, str_or_url, *a, **kw):
+            if busan_public(str(str_or_url)):
+                raise ForbiddenHost(f"부산 공공 기관 누리집 접속 금지: {str_or_url}")
+            return await _orig_areq(self, method, str_or_url, *a, **kw)
+        aiohttp.ClientSession._request = _areq
+    except ImportError:
+        pass
+
+
 def host_of(url: str) -> str:
     h = (urlparse(url or "").hostname or "").lower()
     return h[4:] if h.startswith("www.") else h
@@ -104,7 +163,7 @@ def record(db, url: str, blocked: bool, reason: str = "") -> str:
 def held_hosts() -> set:
     """막힌 기록이 남은 host(연속 차단 중이거나 «위험 사이트»로 쉬는 중). 그림·링크도 요청하지 않는다.
     3회째에 위험 사이트가 되면 횟수가 0으로 돌아가므로(record) risky_since 도 본다 — 2026-11-29 다봄 그림 61장을 회차마다 다시 받으려 했다"""
-    return {h for h, s in _load().items() if int(s.get("fails") or 0) > 0 or s.get("risky_since")}
+    return {h for h, s in _load().items() if int(s.get("fails") or 0) > 0 or s.get("risky_since")} | set(BUSAN_PUBLIC)
 
 
 def is_held(host: str, held) -> bool:
@@ -120,4 +179,4 @@ def paused_hosts(db) -> set:
     # 화이트리스트에 없는 출처(다봄 문화달력 등)도 막힌 기록이 남아 있으면 쉬게 한다: 다음 수집이 열리면 0으로 돌아간다
     # (2026-11-28 다봄이 이 회선을 막은 뒤 공개 단계가 링크 66개를 20초씩 기다리던 문제)
     hosts |= {h for h, s in _load().items() if int(s.get("fails") or 0) > 0}
-    return hosts
+    return hosts | set(BUSAN_PUBLIC)

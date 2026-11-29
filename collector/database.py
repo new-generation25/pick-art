@@ -3,6 +3,10 @@ import requests
 from io import BytesIO
 from supabase import create_client, Client
 
+# 부산 공공 기관 누리집으로는 어떤 요청도 보내지 않는다(운영자 2026-11-29). Database 를 쓰는 모든 수집기·도구에 걸린다
+from blocked_sites import install_guard
+install_guard()
+
 class Database:
     def __init__(self):
         url: str = os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
