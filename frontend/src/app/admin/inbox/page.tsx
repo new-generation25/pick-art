@@ -21,6 +21,7 @@ import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
+import { withEdits } from "./rejectReason";
 import { Badge, Button, Group, Text } from "@mantine/core";
 
 type Tab = "candidate" | "human" | "consent" | "pending" | "results" | "rejected";
@@ -130,10 +131,15 @@ function AdminInbox() {
     // 되돌리기: 인스타 후보였던 것(무더기가 있음)은 REVIEW 로, 그 밖은 COLLECTED 로(다음 정기 실행이 다시 검증한다)
     const restore = async (p: Row) => {
         const back = p.content?.review_bucket ? "REVIEW" : "COLLECTED";
-        const { data, error: err } = await supabase.from("raw_posts").update({ status: back }).eq("id", p.id).eq("status", "REJECTED").select("id");
+        // 누가 언제 되돌렸는지와 그때의 반려 이유를 admin_edits 에 남긴다(운영자 2026-11-29 반려·수정 기록)
+        const { data: cur } = await supabase.from("raw_posts").select("content").eq("id", p.id).eq("status", "REJECTED").maybeSingle();
+        const prev = ((cur?.content || p.content || {}) as Record<string, unknown>);
+        const content = { ...withEdits(prev, email || undefined, [{ field: "status", before: { status: "REJECTED", reason_code: prev.rejected_reason_code ?? null, reason: prev.rejected_reason ?? null, by: prev.rejected_by ?? null }, after: back }]),
+            restored_at: new Date().toISOString(), restored_by: email || null };
+        const { data, error: err } = await supabase.from("raw_posts").update({ status: back, content }).eq("id", p.id).eq("status", "REJECTED").select("id");
         if (err || !data?.length) { setError(`되돌리지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
         setRejected(prev => prev.filter(x => x.id !== p.id)); setRejectedTotal(n => Math.max(0, n - 1));
-        if (back === "REVIEW") setReview(prev => [{ ...p, status: back }, ...prev]); else setCollected(prev => [{ ...p, status: back }, ...prev]);
+        if (back === "REVIEW") setReview(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]); else setCollected(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]);
         reloadCounts();
     };
 

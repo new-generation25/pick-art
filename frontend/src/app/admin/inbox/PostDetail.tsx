@@ -21,6 +21,7 @@ import { BUCKET_LABEL, NOT_COVERED, reasonText, type ReviewBucket, type ReviewCh
 import { holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
 import { consentAskLabel } from "./JudgeCard";
+import { rejectLabel, rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 
@@ -78,7 +79,7 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
     if (p.status === "REJECTED" && NOT_COVERED[String(c.review_reason || "")]) return { head: `다루지 않음: ${NOT_COVERED[String(c.review_reason)]}`, lines: [
         "피카가 다루지 않는 글이라 정기 실행이 자동으로 뺐습니다(행사 모음·모집·공모·홍보·기념 이벤트·도서관 책·독서 이벤트, 제목과 본문 첫 3줄로 판정).",
         c.review_note ? `근거: ${String(c.review_note)}` : "", "잘못 뺐으면 «되돌리기»로 판단 대기로 돌립니다."].filter(Boolean) };
-    if (p.status === "REJECTED") return { head: "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 판단 대기로 돌아갑니다."] };
+    if (p.status === "REJECTED") return { head: c.rejected_reason_code ? `반영 안 함: ${rejectLabel(c.rejected_reason_code)}` : "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}${c.rejected_by ? ` · ${String(c.rejected_by).split("@")[0]}` : ""}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 판단 대기로 돌아갑니다."] };
     if (p.status === "PUBLISHED") return { head: "공개됨", lines: ["정기 실행의 검증을 통과해 공개된 글입니다."] };
     if (p.status === "DUPLICATE") return { head: "이미 공개된 행사와 같음", lines: ["같은 행사가 이미 공개돼 있어 따로 올리지 않았습니다."] };
     if (p.status === "EXPIRED") return { head: "기간이 지나 만료", lines: ["끝나는 날이 지나 공개하지 않았습니다."] };
@@ -158,8 +159,12 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
     const needDates = (bucket === "human" || bucket === "consent") &&!(DAY.test(a.date_start || "") && DAY.test(a.date_end || ""));
     const [typed, setTyped] = useState({ start: "", end: "" });
     const typedOk = DAY.test(typed.start) && DAY.test(typed.end) && typed.start <= typed.end;
+    const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
     const reviewAct = async (kind: "approve" | "consent" | "reject") => {
         const title = c.title || "제목 없음";
+        // 반려는 이유를 고르는 창에서 확인한다(운영자 2026-11-29, rejectReason.tsx)
+        const choice = kind === "reject" ? await askReject(title) : null;
+        if (kind === "reject" && !choice) return;
         const ask = kind === "approve" ? `${bucket === "consent" ? "작가·단체 계정 글입니다. 이 글을 소개해도 된다는 허락(댓글·DM)을 받았나요?\n\n" : ""}«${title}»을(를) 공개 승인할까요?${needDates ? `\n\n넣은 날짜: ${typed.start} ~ ${typed.end}` : ""}\n\n다음 정기 실행이 날짜·원문 링크·중복을 확인한 뒤 공개합니다.`
             : kind === "consent" ? `«${title}»을(를) «동의 필요»로 옮길까요?\n\n작가·단체 계정 글이라 소개 허락을 받은 뒤 공개할 글이면 옮깁니다(아직 공개하지 않습니다).`
                 : `«${title}»을(를) 반영하지 않을까요?\n\n«반영 안 한 것»으로 갑니다. 거기서 되돌릴 수 있습니다.`;
@@ -177,7 +182,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                 return;
             }
         }
-        if (!window.confirm(dups.length ? `${ask}\n\n— 이미 공개된 것과 다른 행사로 보고 승인합니다.` : ask)) return;
+        if (kind !== "reject" && !window.confirm(dups.length ? `${ask}\n\n— 이미 공개된 것과 다른 행사로 보고 승인합니다.` : ask)) return;
         setBusy(true); setActMsg("");
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", post.id).maybeSingle();
         if (readErr || !cur || cur.status !== "REVIEW") { setBusy(false); setActMsg(`처리하지 못했습니다: ${readErr?.message || "이미 처리된 글입니다. 창을 닫고 다시 읽어 주세요"}`); return; }
@@ -189,6 +194,9 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
             if (dups.length) next.dup_checked_by_admin = { at: now, by: actor || undefined, not_same_as: dups.map(e => e.id) };
             // 사람 판단에서 날짜를 넣어 승인한 경우: 공개 단계가 읽는 자리에 쓴다
             if (needDates) {
+                Object.assign(next, withEdits(next as Record<string, unknown>, actor || undefined, [
+                    { field: "date_start", before: next.ai_suggestion?.date_start, after: typed.start },
+                    { field: "date_end", before: next.ai_suggestion?.date_end, after: typed.end }]));
                 next.ai_suggestion = { ...(next.ai_suggestion || {}), date_start: typed.start, date_end: typed.end };
                 next.dates_set_by_admin = { at: now, by: actor || undefined, start: typed.start, end: typed.end };
             }
@@ -200,6 +208,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
             next.review_reason = `admin_moved_from_${bucket || "human"}`; next.review_moved_by = actor || undefined;
         } else {
             // 승인 표시는 지운다: 되돌렸을 때 다시 승인하지 않은 채 공개되지 않게
+            Object.assign(next, rejectedContent(next as Record<string, unknown>, choice!, actor || undefined, "REVIEW"));
             delete next.publish_approved_at; delete next.publish_failed_at; status = "REJECTED";
         }
         const { data, error } = await supabase.from("raw_posts").update(status === "REVIEW" ? { content: next } : { status, content: next })
@@ -211,9 +220,13 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         onClose();
     };
     const collectedReject = async () => {
-        if (!window.confirm(`«${c.title || "제목 없음"}»을(를) 반영하지 않을까요?\n\n«반영 안 한 것»으로 갑니다. 거기서 되돌릴 수 있습니다.`)) return;
+        const choice = await askReject(c.title || "제목 없음");
+        if (!choice) return;
         setBusy(true); setActMsg("");
-        const { data, error } = await supabase.from("raw_posts").update({ status: "REJECTED" }).eq("id", post.id).in("status", ["COLLECTED", "PENDING"]).select("id");
+        const { data: cur } = await supabase.from("raw_posts").select("status,content").eq("id", post.id).maybeSingle();
+        if (!cur || !["COLLECTED", "PENDING"].includes(cur.status)) { setBusy(false); setActMsg("처리하지 못했습니다: 이미 처리된 글입니다"); return; }
+        const content = rejectedContent((cur.content || {}) as Record<string, unknown>, choice, actor || undefined, cur.status);
+        const { data, error } = await supabase.from("raw_posts").update({ status: "REJECTED", content }).eq("id", post.id).in("status", ["COLLECTED", "PENDING"]).select("id");
         setBusy(false);
         if (error || !data?.length) { setActMsg(`처리하지 못했습니다: ${error?.message || "이미 처리된 글입니다"}`); return; }
         onCollected(post.id, null);
@@ -244,6 +257,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
     const label = "text-[12px] font-semibold text-ink-soft";
     return (
         <div className="grid gap-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+            {rejectDialog}
             <div>
                 {poster && imgOk
                     // eslint-disable-next-line @next/next/no-img-element -- 인스타·기관 누리집의 그림 주소를 그대로 보여 준다(관리자만 보는 창)

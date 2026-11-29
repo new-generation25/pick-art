@@ -17,6 +17,8 @@ import { Button, Text } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { DateFields, JudgeCard } from "./JudgeCard";
+import { rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
+import { useAdmin } from "@/components/admin/AdminShell";
 
 export interface CollectedPost {
     id: string;
@@ -93,6 +95,8 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
     const [poster, setPoster] = useState("");
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState("");
+    const { email } = useAdmin();
+    const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
 
     // content 는 jsonb 라 통째로 바뀐다 → 쓰기 직전에 최신 값을 다시 읽어 고칠 칸만 바꾼다(정기 실행이 쓴 키를 지우지 않게)
     const patchSuggestion = async (patch: Record<string, string>) => {
@@ -101,7 +105,11 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
         if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) {
             setBusy(false); setMsg("그사이 상태가 바뀌었습니다. 다시 읽어 주세요."); return;
         }
-        const content = { ...(cur.content || {}), ai_suggestion: { ...((cur.content || {}).ai_suggestion || {}), ...patch } };
+        const prevSug = ((cur.content || {}).ai_suggestion || {}) as Record<string, string | undefined>;
+        // 고치기 전 값을 admin_edits 에 남긴다(운영자 2026-11-29 반려·수정 기록)
+        const edited = withEdits((cur.content || {}) as Record<string, unknown>, email || undefined,
+            Object.entries(patch).filter(([k]) => !k.endsWith("_by")).map(([k, v]) => ({ field: k, before: prevSug[k], after: v })));
+        const content = { ...edited, ai_suggestion: { ...prevSug, ...patch } };
         const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
         setBusy(false);
         if (error || !data?.length) { setMsg(`저장하지 못했습니다: ${error?.message || "권한 확인"}`); return; }
@@ -120,8 +128,13 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
     };
 
     const reject = async () => {
+        const choice = await askReject(String(p.content?.title || "제목 없음"));
+        if (!choice) return;
         setBusy(true); setMsg("");
-        const { data, error } = await supabase.from("raw_posts").update({ status: "REJECTED" }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
+        const { data: cur } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
+        if (!cur || !["COLLECTED", "PENDING"].includes(cur.status)) { setBusy(false); setMsg("그사이 상태가 바뀌었습니다. 다시 읽어 주세요."); return; }
+        const content = rejectedContent((cur.content || {}) as Record<string, unknown>, choice, email || undefined, cur.status);
+        const { data, error } = await supabase.from("raw_posts").update({ status: "REJECTED", content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
         setBusy(false);
         if (error || !data?.length) { setMsg(`처리하지 못했습니다: ${error?.message || "상태가 바뀜"}`); return; }
         onDone(p.id, null);
@@ -131,7 +144,8 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
         : kind === "unchecked" ? `${md(a.date_start || "")} 시작 — 링크·중복·포스터 검사 전` : holdText(holdOf(p));
     const lbl = "h-9 w-full min-w-0 rounded-lg border border-line bg-card px-2 text-[14px] text-ink";
     // 모양은 공개 판단의 다른 탭과 같은 카드(JudgeCard). 단추만 다르다: 날짜 저장 / 포스터 주소 저장 / 반영 안 함
-    return (
+    return (<>
+        {rejectDialog}
         <JudgeCard post={p} onOpen={onOpen ? () => onOpen(p) : undefined}
             reason={{ text: reasonText, tone: kind === "poster" || kind === "stuck" ? "red" : "dimmed", label: "공개 안 된 이유" }}
             extra={kind === "poster"
@@ -144,7 +158,7 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
             </>}
             note={<Text size="xs" c={msg ? "red" : "dimmed"} role="status">{msg || HEAD[kind as keyof typeof HEAD]?.todo}</Text>}
         />
-    );
+    </>);
 }
 
 /** mode: «자동 공개 대기»(ready) 탭은 검사를 통과하고 공개일만 기다리는 글, «사람 판단»(human) 탭 아래쪽은 자동으로 공개되지 않는 글 */
