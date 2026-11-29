@@ -14,8 +14,9 @@
   4. 이미 공개된 행사(events, 숨긴 행 포함): 위 제목+시작일이 같거나, 2026-11-26 보강 — 느슨한 제목
      (대괄호 [지역]·연극/뮤지컬 접두·〈〉<> 기호·공백·연도 제거, ×→x)이 같거나 서로 포함 관계이고 시작일·지역이 같으면 중복으로 본다
      (예: KOPIS 「더 드레서 [진주]」 ↔ 기관 「연극 <더 드레서>」). 순회공연은 날짜·지역이 달라 걸리지 않는다.
-  5. 포스터(2026-11-27 운영자 「포스터가 없는건 기본적으로 올리지 않는걸로」): 포스터가 없거나 받을 수 없거나 안내 그림
-     (placeholder_images 지문)이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다.
+  5. 포스터(2026-11-27 운영자 「포스터가 없는건 기본적으로 올리지 않는걸로」): 공개 전에 포스터를 찾는다(2026-11-29) —
+     수집한 그림들 → poster_url → 원문 페이지 대표 그림(og:image), 브라우저 User-Agent 로 두 번까지. 그래도 없거나 안내 그림
+     (placeholder_images 지문)뿐이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다.
      수집분은 그대로 두어 원문에 포스터가 올라오면 다음 실행에서 다시 본다(결과 JSON 「no_poster」)
 발행한 raw_posts 는 status='PUBLISHED' 로 바꾼다. 결과 목록을 JSON으로 남긴다.
 """
@@ -34,7 +35,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(".env.local")
 from database import Database  # noqa: E402
-from utils import check_link, process_and_upload_image  # noqa: E402
+from utils import LINK_HEADERS, check_link, process_and_upload_image  # noqa: E402
 from genre import is_theater_film, normalize_category  # noqa: E402
 from dedupe import loose, norm, similar  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
@@ -89,22 +90,70 @@ def mark_review_failed(db, row, reason, now):
     db.supabase.table("raw_posts").update({"content": c}).eq("id", row["id"]).eq("status", "REVIEW").execute()
 
 
+async def _poster_body(session, url):
+    """그림 한 장을 받는다. 브라우저처럼 User-Agent 를 붙이고(KOPIS 그림은 붙이지 않으면 400), 한 번 더 시도한다."""
+    for _ in range(2):
+        try:
+            async with session.get(url, headers=LINK_HEADERS, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                if resp.status >= 400:
+                    continue
+                return await resp.read()
+        except Exception:
+            continue
+    return None
+
+
+OG_IMAGE = re.compile(r"""<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>""", re.I)
+CONTENT = re.compile(r"""content=["']([^"']+)["']""", re.I)
+
+
+async def _page_poster(session, page_url):
+    """원문 페이지의 대표 그림(og:image·twitter:image) 주소. 없거나 못 열면 None"""
+    try:
+        async with session.get(page_url, headers=LINK_HEADERS, timeout=aiohttp.ClientTimeout(total=20)) as resp:
+            if resp.status >= 400:
+                return None
+            html = await resp.text(errors="ignore")
+    except Exception:
+        return None
+    for tag in OG_IMAGE.findall(html):
+        m = CONTENT.search(tag)
+        if m and m.group(1).startswith("http"):
+            return m.group(1)
+    return None
+
+
+async def find_poster(session, row, placeholder_shas):
+    """공개 전에 포스터를 찾는다(운영자 2026-11-29 «공개전에 포스터 찾는 과정을 추가하고»). 찾은 그림 주소, 못 찾으면 None.
+    순서: 수집한 그림들(image_urls) → ai_suggestion.poster_url → 원문 페이지의 대표 그림(og:image).
+    안내 그림(placeholder_images 지문)은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단)."""
+    a = (row.get("content") or {}).get("ai_suggestion") or {}
+    tried = []
+    for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
+        if u and str(u).startswith("http") and u not in tried:
+            tried.append(u)
+    for u in tried:
+        body = await _poster_body(session, u)
+        if body and hashlib.sha256(body).hexdigest() not in placeholder_shas:
+            return u
+    page = row.get("source_url")
+    if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄"             and "instagram.com" not in page:
+        u = await _page_poster(session, page)
+        if u and u not in tried:
+            body = await _poster_body(session, u)
+            if body and hashlib.sha256(body).hexdigest() not in placeholder_shas:
+                return u
+    return None
+
+
 async def no_poster(session, row, placeholder_shas) -> bool:
-    """포스터가 없거나, 받을 수 없거나, 안내 그림(«공연 이미지 준비 중» 같은 그림, placeholder_images)이면 True.
+    """포스터를 찾지 못하면 True(없음·받을 수 없음·안내 그림뿐). 찾았으면 row["_poster"] 에 그 주소를 남긴다.
     포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27 「포스터가 없는건 기본적으로 올리지 않는걸로」,
     예: 통영 「그리매 정기전」·「어린이집 학부모 참여 영유아예술제」). 인스타 승인 후보는 포스터 주소가 poster_url 에 있다"""
-    a = (row.get("content") or {}).get("ai_suggestion") or {}
-    poster = (row.get("image_urls") or [None])[0] or a.get("poster_url")
-    if not poster or not str(poster).startswith("http"):
-        return True
-    try:
-        async with session.get(poster, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-            if resp.status >= 400:
-                return True
-            body = await resp.read()
-    except Exception:
-        return True
-    return hashlib.sha256(body).hexdigest() in placeholder_shas
+    found = await find_poster(session, row, placeholder_shas)
+    if found:
+        row["_poster"] = found
+    return not found
 
 
 async def main(date_from, date_to, dry, ids=None):
@@ -247,7 +296,7 @@ async def main(date_from, date_to, dry, ids=None):
                     if not dry:
                         db.supabase.table("raw_posts").update({"status": "DUPLICATE"}).eq("id", r["id"]).execute()
             a = chosen["content"]["ai_suggestion"]
-            poster = (chosen.get("image_urls") or [None])[0] or a.get("poster_url")
+            poster = chosen.get("_poster") or (chosen.get("image_urls") or [None])[0] or a.get("poster_url")
             # KOPIS 는 http://www.kopis.or.kr/... 를 준다. https 페이지에서 막히지 않게 https://kopis.or.kr/... 로 (같은 그림)
             if poster and re.match(r"^http://(www\.)?kopis\.or\.kr/", poster):
                 poster = re.sub(r"^http://(www\.)?kopis\.or\.kr/", "https://kopis.or.kr/", poster)

@@ -140,7 +140,7 @@ def test_no_poster_detects_placeholder_by_fingerprint():
         async def read(self): return self.body
 
     class Sess:
-        def get(self, url, timeout=None): return Resp(url.encode())
+        def get(self, url, timeout=None, headers=None): return Resp(url.encode())
 
     ph = {hashlib.sha256(b"https://x/placeholder.jpg").hexdigest()}
     row = lambda u: {"image_urls": [u] if u else [], "content": {"ai_suggestion": {}}}  # noqa: E731
@@ -223,3 +223,28 @@ def test_duplicate_beyond_first_1000_events(monkeypatch, tmp_path):
 def test_approved_review_ids(monkeypatch):
     db = FakeDB([raw("h", "승인"), raw("i", "미승인", approved=False), raw("j", "공개됨", status="PUBLISHED")], [])
     assert pv.approved_review_ids(db) == ["h"]
+
+
+def test_find_poster_tries_next_image_then_page_og_image():
+    """공개 전 포스터 찾기(2026-11-29): 첫 그림이 400 이면 다음 그림, 그림이 다 안 되면 원문 페이지의 og:image"""
+    class Resp:
+        def __init__(self, status, body): self.status, self.body = status, body
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def read(self): return self.body
+        async def text(self, errors=None): return self.body.decode()
+
+    pages = {"https://x/bad.jpg": (400, b""), "https://x/ok.jpg": (200, b"img"),
+             "https://site/ev": (200, b'<html><meta property="og:image" content="https://site/poster.jpg"></html>'),
+             "https://site/poster.jpg": (200, b"poster")}
+
+    class Sess:
+        def get(self, url, timeout=None, headers=None): return Resp(*pages.get(url, (404, b"")))
+
+    r1 = {"image_urls": ["https://x/bad.jpg", "https://x/ok.jpg"], "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r1, set())) is False and r1["_poster"] == "https://x/ok.jpg"
+    r2 = {"image_urls": ["https://x/bad.jpg"], "source_url": "https://site/ev", "source": "기관", "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r2, set())) is False and r2["_poster"] == "https://site/poster.jpg"
+    r3 = dict(r2, source="부산문화포털 다봄")  # 다봄은 상세 페이지를 다시 열지 않는다
+    r3.pop("_poster", None)
+    assert asyncio.run(pv.no_poster(Sess(), r3, set())) is True
