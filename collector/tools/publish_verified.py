@@ -49,6 +49,28 @@ OUT_DIR = os.path.join("..", "docs")  # 결과 목록 JSON 자리(테스트는 �
 # norm·loose 는 collector/dedupe.py 로 옮겼다(2026-11-26 중복 검수 보완: [지역] 대괄호만 지우기). 여기서는 가져다 쓴다
 
 
+def region_of(r) -> str:
+    """공개할 행사의 지역. 수집분에 지역이 없으면 예전에는 무조건 «경남»으로 넣어, 인스타 승인 후보의 부산 행사가
+    «경남»으로 공개됐다(11/29 마른 혀·가드너스·크리스마스 라이즈, 11/30 부산원먼스). 주소 → 장소·제목·본문의 지명 순으로 정하고,
+    그래도 하나로 못 정할 때만 «경남»."""
+    a = r["content"].get("ai_suggestion") or {}
+    if (a.get("region") or "").strip():
+        return a["region"].strip()
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from venue_region import hints_in, region_of_address
+    _, reg = region_of_address(a.get("address") or "")
+    if reg:
+        return reg
+    for text in (" ".join([a.get("venue") or "", a.get("address") or ""]),
+                 " ".join([r["content"].get("title") or "", (r["content"].get("description") or "")[:1500]])):
+        h = hints_in(text)
+        if len(h["in"]) == 1 and not h["out"]:
+            return h["in"][0]
+    return "경남"
+
+
 def same_as_published(title: str, start: str, region: str, by_day) -> bool:
     """느슨한 제목이 같거나 서로 포함 관계 + 시작일·지역 같음.
     포함은 짧은 쪽이 3글자 이상일 때만 본다(「쇼」 같은 한두 글자가 남의 제목에 들어가 걸리지 않게)."""
@@ -362,7 +384,7 @@ async def main(date_from, date_to, dry, ids=None):
                 await asyncio.sleep(FUTURE_GAP)
             a0 = grp[0]["content"]["ai_suggestion"]
             loose_hit = key not in published and same_as_published(
-                grp[0]["content"]["title"], a0["date_start"], a0.get("region") or "경남", by_day)
+                grp[0]["content"]["title"], a0["date_start"], region_of(grp[0]), by_day)
             if key in published or loose_hit:
                 for r in grp:
                     report["duplicates"].append({"title": r["content"]["title"], "source": r["source"],
@@ -458,7 +480,7 @@ async def main(date_from, date_to, dry, ids=None):
                 "title": clean_title(chosen["content"]["title"])[0],  # 제목 노출 규칙(운영자 11/27, title_rules.py)
                 "description": "\n".join(p for p in desc_parts if p)[:4000],
                 "category": normalize_category(a.get("category")) or "행사",  # 체험·교육 → 체험 (specs/015)
-                "region": a.get("region") or "경남",
+                "region": region_of(chosen),
                 "venue": venue_rule(a.get("venue") or ""),  # [지역] 꼬리표 빼기(11/27)
                 "event_date_start": a["date_start"],
                 "event_date_end": a["date_end"],

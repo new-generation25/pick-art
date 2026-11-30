@@ -371,3 +371,22 @@ def test_word_order_duplicate_of_published_is_caught(monkeypatch, tmp_path):
               url="https://a.example/cw")
     db, _, _ = run(monkeypatch, tmp_path, [row], events=ev, ids=["cw"])
     assert by_id(db, "cw")["status"] == "DUPLICATE" and len(db.tables["events"]) == 1
+
+
+# ---- 지역이 빈 수집분을 «경남»으로 넣던 문제 (2026-11-30) ----
+def test_region_of_busan_from_text():
+    r = {"content": {"title": "크리스마스 라이즈", "description": "장소ㅣ부산 전포와일드클럽 소극장",
+                     "ai_suggestion": {"venue": "전포와일드클럽 소극장"}}}
+    assert pv.region_of(r) == "부산"
+
+
+def test_region_of_keeps_given_and_address():
+    assert pv.region_of({"content": {"ai_suggestion": {"region": "진주"}}}) == "진주"
+    r = {"content": {"title": "x", "ai_suggestion": {"address": "부산광역시 금정구 개좌로 162"}}}
+    assert pv.region_of(r) == "부산"
+    r = {"content": {"title": "x", "ai_suggestion": {"address": "경상남도 김해시 가야로 1"}}}
+    assert pv.region_of(r) == "김해"
+
+
+def test_region_of_unknown_falls_back():
+    assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == "경남"
