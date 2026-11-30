@@ -12,6 +12,7 @@ export type ShelfCard = {
     end: string | null;
     venue: string | null;
     imageUrl: string | null;
+    thumbUrl?: string | null;
     posterPlaceholder?: boolean | null;
     source?: string | null;
     price?: string | null;   // 짧은 관람료 (없으면 숨김)
@@ -29,7 +30,7 @@ export function ShelfTile({ c, wide = false, priority = false }: { c: ShelfCard;
     return (
         <Link href={`/events/${c.id}`} className={`block flex-none text-ink no-underline ${wide ? "w-[146px]" : "w-[104px]"}`}>
             <PosterOrText
-                event={{ title: c.title, event_date_start: c.start, event_date_end: c.end, poster_image_url: c.imageUrl, poster_placeholder: c.posterPlaceholder, venue: c.venue, source: c.source }}
+                event={{ title: c.title, event_date_start: c.start, event_date_end: c.end, poster_image_url: c.imageUrl, poster_thumb_url: c.thumbUrl, poster_placeholder: c.posterPlaceholder, venue: c.venue, source: c.source }}
                 className={c.isEnded ? "grayscale opacity-70" : ""}
                 priority={priority}
             />

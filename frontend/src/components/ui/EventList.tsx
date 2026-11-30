@@ -15,6 +15,7 @@ interface Event {
     date: string;
     location: string;
     imageUrl: string;
+    thumbUrl?: string | null;
     isFree: boolean;
     isEnded?: boolean;
     posterPlaceholder?: boolean | null;
@@ -85,6 +86,7 @@ export function EventList({ initialEvents, filters = {}, limit, isSelectMode = f
                     date: formatPeriod(event.event_date_start, event.event_date_end),
                     location: event.venue || event.region,
                     imageUrl: event.poster_image_url,
+                    thumbUrl: event.poster_thumb_url,
                     posterPlaceholder: event.poster_placeholder,
                     source: event.source,
                     isFree: event.is_free,
@@ -135,6 +137,7 @@ export function EventList({ initialEvents, filters = {}, limit, isSelectMode = f
                 date: formatPeriod(event.event_date_start, event.event_date_end),
                 location: event.venue || event.region,
                 imageUrl: event.poster_image_url,
+                    thumbUrl: event.poster_thumb_url,
                 posterPlaceholder: event.poster_placeholder,
                 source: event.source,
                 isFree: event.is_free,

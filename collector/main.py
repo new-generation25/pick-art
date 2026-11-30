@@ -233,6 +233,9 @@ async def run_crawlers(specific_target=None):
             # 안내 그림이 포스터로 들어온 행사는 원본 페이지 본문의 진짜 포스터로 바꾼다(정의 파일 detail.body 가 있는 출처만)
             rf = await run_tool("refill_placeholder_posters.py", timeout_min=10, args=["--apply"])
             geo_line += f"\n• 안내 그림 포스터 바꾸기: {rf['summary']}"
+            # 목록 카드용 작은 포스터(운영자 2026-11-30 «작은 포스터부터»): 새 행사·포스터가 바뀐 행사의 가로 480px 사본을 만든다
+            th = await run_tool("poster_thumbs.py", timeout_min=15, args=["--apply"])
+            geo_line += f"\n• 작은 포스터: {th['summary']}"
             # 세부 갈래(specs/015): 새 행사·세부가 빈 행사를 규칙으로 판정. 애매한 것은 운영자 검토 대기로
             gn = await run_tool("classify_genre.py", timeout_min=10, args=["--apply"])
             geo_line += f"\n• 세부 갈래: {gn['summary']}"
