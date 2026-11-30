@@ -223,7 +223,12 @@ def main():
 
     # 이미 있는 단체
     existing = {o["norm_name"]: o for o in page_all(
-        lambda: sb.table("orgs").select("id,norm_name,name,kind").order("norm_name"))}
+        lambda: sb.table("orgs").select("id,norm_name,name,kind,insta_handle").order("norm_name"))}
+    # 인스타 계정이 이미 다른 이름 키의 단체에 달려 있으면(예: «앙상블블랑쉬» 줄에 ensemble__blanche) 새로 넣지 않고
+    # 그 단체에 잇는다. orgs.insta_handle 은 유일해야 해서 11/30 정기 실행이 23505 로 멈췄다
+    by_handle = {(o.get("insta_handle") or "").lower(): o["norm_name"] for o in existing.values() if o.get("insta_handle")}
+    alias = {nn: by_handle[(o["insta_handle"] or "").lower()] for nn, o in orgs.items()
+             if nn not in existing and o.get("insta_handle") and (o["insta_handle"] or "").lower() in by_handle}
 
     created, merges = [], []
     rows = []
@@ -236,7 +241,7 @@ def main():
                            "only_prefix_or_space": len(plain) == 1})
         if len(o["kinds"]) > 1:
             odd["kind_conflict"].append(f"{name}: {sorted(o['kinds'])} → {kind}")
-        if nn not in existing:
+        if nn not in existing and nn not in alias:
             rows.append({"name": name[:120], "norm_name": nn, "kind": kind,
                          "insta_handle": o["insta_handle"], "small": o["small"]})
             created.append({**rows[-1], "events": len(o["events"])})
@@ -268,8 +273,8 @@ def main():
         written_orgs = len(rows)
         ids = {o["norm_name"]: o["id"] for o in page_all(
             lambda: sb.table("orgs").select("id,norm_name").order("norm_name"))}
-        link_rows = [{"event_id": ev, "org_id": ids[nn], "role": role}
-                     for ev, nn, role in sorted(links) if nn in ids]
+        link_rows = [{"event_id": ev, "org_id": ids[alias.get(nn, nn)], "role": role}
+                     for ev, nn, role in sorted(links) if alias.get(nn, nn) in ids]
         missing = len(links) - len(link_rows)
         if missing:
             odd["link_without_org"].append(f"{missing}건")
