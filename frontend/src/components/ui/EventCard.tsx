@@ -11,6 +11,7 @@ interface EventProps {
     date: string;
     location: string;
     imageUrl: string;
+    thumbUrl?: string | null;
     isFree?: boolean;
     isEnded?: boolean;
     kidMark?: boolean;   // 아이 대상 행사 (specs/004)
@@ -83,6 +84,7 @@ export function EventCard({ event, priority = false, disableNavigation = false }
                             event_date_start: isoRange(event.date)[0],
                             event_date_end: isoRange(event.date)[1],
                             poster_image_url: event.imageUrl,
+                            poster_thumb_url: event.thumbUrl,
                             poster_placeholder: event.posterPlaceholder,
                             venue: event.location,
                             source: event.source,

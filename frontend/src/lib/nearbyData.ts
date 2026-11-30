@@ -17,6 +17,7 @@ export type NearbyRow = {
     event_date_start: string;
     event_date_end: string;
     poster_image_url: string | null;
+    poster_thumb_url?: string | null;
     is_free: boolean | null;
     poster_placeholder?: boolean | null;
     source?: string | null;
@@ -65,6 +66,7 @@ export async function getNearbyRows(): Promise<NearbyRow[]> {
         event_date_start: e.event_date_start,
         event_date_end: e.event_date_end,
         poster_image_url: e.poster_image_url,
+        poster_thumb_url: e.poster_thumb_url ?? null,
         is_free: e.is_free,
         poster_placeholder: e.poster_placeholder ?? false,
         source: e.source ?? null,

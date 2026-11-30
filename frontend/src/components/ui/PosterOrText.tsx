@@ -8,6 +8,8 @@ export type PosterEvent = {
     event_date_start?: string | null;
     event_date_end?: string | null;
     poster_image_url?: string | null;
+    /** 목록 카드용 작은 포스터(events.poster_thumb_url). 상세(size="detail")에서는 쓰지 않는다 */
+    poster_thumb_url?: string | null;
     poster_placeholder?: boolean | null;
     venue?: string | null;
     source?: string | null;
@@ -23,9 +25,13 @@ export function PosterOrText({ event, size = "shelf", className = "", priority =
     className?: string;
     priority?: boolean;
 }) {
-    const url = posterSrc(event.poster_image_url);
+    // 목록 카드는 작은 사본을 먼저 쓰고(운영자 2026-11-30 «작은 포스터부터»), 사본을 못 불러오면 원본으로 바꿔 다시 그린다
+    const full = posterSrc(event.poster_image_url);
+    const thumb = size !== "detail" && event.poster_thumb_url ? posterSrc(event.poster_thumb_url) : "";
+    const [useFull, setUseFull] = useState(false);
+    const url = thumb && !useFull ? thumb : full;
     const [failed, setFailed] = useState(false);
-    useEffect(() => setFailed(false), [url]);
+    useEffect(() => { setFailed(false); setUseFull(false); }, [full, thumb]);
 
     const text = failed || needsTextPoster(event);
     const src = posterSourceName(event);
@@ -49,7 +55,7 @@ export function PosterOrText({ event, size = "shelf", className = "", priority =
                     alt={`${event.title} 포스터`}
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
-                    onError={() => setFailed(true)}
+                    onError={() => (url !== full ? setUseFull(true) : setFailed(true))}
                 />
             )}
         </div>

@@ -46,7 +46,7 @@ export function PlacePage({ eyebrow, kindIcon = "venue", name, partnerSince, fac
     const long = upcoming.filter(isLong);
     const toCard = (e: PlaceEvent) => ({
         id: e.id, title: e.title, category: e.category, start: e.event_date_start, end: e.event_date_end,
-        venue: e.venue || e.region, imageUrl: e.poster_image_url, posterPlaceholder: e.poster_placeholder, source: e.source,
+        venue: e.venue || e.region, imageUrl: e.poster_image_url, thumbUrl: e.poster_thumb_url, posterPlaceholder: e.poster_placeholder, source: e.source,
         price: e.is_free ? "무료" : null, endingSoon: isEndingSoon(e, today),
     });
     const KindIcon = kindIcon === "기관" ? Landmark : kindIcon === "단체" ? Users : kindIcon === "개인" ? UserRound : Building2;

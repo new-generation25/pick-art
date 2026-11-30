@@ -59,7 +59,7 @@ export default function MePage() {
             const [{ data: profile }, { data: favs }, { data: follows }] = await Promise.all([
                 supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle(),
                 supabase.from("favorites")
-                    .select("created_at, events(id,title,category,event_date_start,event_date_end,venue,region,poster_image_url,poster_placeholder,source,is_free,status)")
+                    .select("created_at, events(id,title,category,event_date_start,event_date_end,venue,region,poster_image_url,poster_thumb_url,poster_placeholder,source,is_free,status)")
                     .order("created_at", { ascending: false }),
                 supabase.from("venue_follows").select("venue_id, created_at").order("created_at", { ascending: false }),
             ]);
@@ -90,7 +90,7 @@ export default function MePage() {
             rows.sort((a: any, b: any) => Number(ended(a)) - Number(ended(b)) || (a.event_date_start || "").localeCompare(b.event_date_start || ""));
             setSaved(rows.map((e: any) => ({
                 id: e.id, title: e.title, category: e.category, start: e.event_date_start, end: e.event_date_end,
-                venue: e.venue || e.region, imageUrl: e.poster_image_url, posterPlaceholder: e.poster_placeholder, source: e.source,
+                venue: e.venue || e.region, imageUrl: e.poster_image_url, thumbUrl: e.poster_thumb_url, posterPlaceholder: e.poster_placeholder, source: e.source,
                 price: e.is_free ? "무료" : null, isEnded: ended(e),
             })));
             setState("ready");
