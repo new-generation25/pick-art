@@ -30,6 +30,7 @@ CITIES = ["창원", "김해", "진주", "양산", "거제", "통영", "사천", 
 # KOPIS 방화벽이 aiohttp 기본 User-Agent(Python/x aiohttp/x)를 400 'Request Blocked' 로 막는다(2026-11-19부터).
 # 수집기 이름을 밝히는 User-Agent 로 보낸다
 KOPIS_HEADERS = {"User-Agent": "pick-art-collector/1.0"}
+RETRY_WAIT = 20  # KOPIS 가 거부(400 등)하면 이만큼 쉬고 한 번 더
 TICKET_HINTS = ["인터파크", "놀유니버스", "예스24", "YES24", "티켓링크", "멜론", "네이버", "공식", "홈페이지"]
 
 
@@ -83,13 +84,18 @@ class KopisScraper:
         self.facilities = {}
 
     async def _xml(self, session, path, **params):
+        """KOPIS 응답 XML. 200 이 아니면 RETRY_WAIT 초 쉬고 한 번 더 받는다(2026-11-30: 포스터 찾기 요청이 몰린 직후
+        부산 목록 요청이 400 으로 거부돼 «부산 0건»이 «수집 완료»로 남았다). 그래도 아니면 None"""
         params["service"] = API_KEY
-        async with session.get(f"{BASE}/{path}", params=params, headers=KOPIS_HEADERS,
-                               timeout=aiohttp.ClientTimeout(total=30)) as r:
-            if r.status != 200:
-                print(f"[KOPIS] ⚠️ {path} HTTP {r.status}", flush=True)
-                return None
-            return ET.fromstring(await r.text())
+        for attempt in (1, 2):
+            async with session.get(f"{BASE}/{path}", params=params, headers=KOPIS_HEADERS,
+                                   timeout=aiohttp.ClientTimeout(total=30)) as r:
+                if r.status == 200:
+                    return ET.fromstring(await r.text())
+                print(f"[KOPIS] ⚠️ {path} HTTP {r.status}" + (f" — {RETRY_WAIT}초 뒤 다시" if attempt == 1 else " — 다시 받아도 실패"), flush=True)
+            if attempt == 1:
+                await asyncio.sleep(RETRY_WAIT)
+        return None
 
     async def _facility(self, session, mt10id):
         if mt10id not in self.facilities:
@@ -124,12 +130,16 @@ class KopisScraper:
         failures = []
 
         async with aiohttp.ClientSession() as session:
-            items, counts = [], {}
+            items, counts, list_failed = [], {}, []
             for sido in SIDO_CODES:
                 page = 1
                 while True:
                     root = await self._xml(session, "pblprfr", stdate=start, eddate=end, cpage=page, rows=100, signgucode=sido)
-                    dbs = root.findall("db") if root is not None else []
+                    if root is None:  # 목록을 못 받았다 — 0건으로 넘기지 않고 실패로 적는다
+                        list_failed.append(f"{SIDO_NAMES.get(sido, sido)} {page}쪽")
+                        failures.append(f"{SIDO_NAMES.get(sido, sido)} 공연 목록 {page}쪽을 받지 못함(HTTP 오류, 다시 받아도 실패)")
+                        break
+                    dbs = root.findall("db")
                     items += [(sido, x) for x in dbs]
                     counts[sido] = counts.get(sido, 0) + len(dbs)
                     if len(dbs) < 100:
@@ -196,9 +206,11 @@ class KopisScraper:
                 except Exception as e:
                     fail += 1; failures.append(f"{title}: {e}")
 
-        status = "SUCCESS" if (new or dup) else "FAIL"
+        status = "SUCCESS" if (new or dup) and not list_failed else "FAIL"
         mark = "❌" if status == "FAIL" else ("⚠️" if fail else "✅")
         summary = f"{mark} KOPIS 수집 완료: {area}건 (신규 {new}, 중복 {dup}, 실패 {fail}, 지역제외 {skipped_region})"
+        if list_failed:
+            summary += f" · 목록 못 받음: {', '.join(list_failed)} — 다음 회차에 다시 받는다"
         print(f"[KOPIS] {summary}", flush=True)
         for f in failures[:20]:
             print(f"  - {f}", flush=True)
