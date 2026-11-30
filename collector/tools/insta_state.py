@@ -840,7 +840,7 @@ def main():
     p = sub.add_parser("mark-used"); p.add_argument("account"); p.set_defaults(f=cmd_mark_used)
     p = sub.add_parser("withdraw"); p.add_argument("account"); p.add_argument("--reply", required=True, help="받은 철회 글")
     p.set_defaults(f=cmd_withdraw)
-    p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted"])
+    p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted", "feedback"])  # feedback: 11/30 지어 적은 계정을 바로잡으려고
     p.add_argument("--match", required=True); p.add_argument("--set", required=True); p.set_defaults(f=cmd_update)
     p = sub.add_parser("consent-queue"); p.add_argument("--n", type=int, default=40); p.set_defaults(f=cmd_consent_queue)
     p = sub.add_parser("add-consent"); p.add_argument("post_url"); p.add_argument("--account", required=True)
