@@ -123,3 +123,26 @@ def test_out_of_region_and_promo_titles_are_not_stacked():
     assert not ibs.keep_event({"title": "수험생 워터파크 종일권 1만원", "venue": ""})
     assert not ibs.keep_event({"title": "2026 제천 맛집 추천 TOP 20", "venue": ""})
     assert ibs.keep_event({"title": "제20회 이웃사랑 김장나눔축제", "venue": "고성군종합운동장 순환도로"})
+
+
+def test_film_credit_list_is_not_the_title():
+    """〈작품〉(연도), 감독 줄이 여럿이면 상영 목록이다. 회차 이름 줄을 제목으로 쓴다
+    (2026-12-01 운영자 «2022 최준혁이 무슨뜻이야» — @kinebusan 상영회 글이 첫 영화 이름·연도·감독으로 올라왔다)"""
+    e = one("""3️⃣ 어둠 속의 우리는
+(12월 6일(일) 13:00, 인디스페이스)
+
+〈돈을 갖고 튀어라〉(2022), 최준혁
+〈자유사진〉(2021), 권용진
+〈어느 시골 소녀의 일기〉(2020), 황태흠
+
+다리 위에서 절규하던 남자가 사진 찍어 달라는 부탁을 받는다.""")
+    assert e["title"] == "어둠 속의 우리는", e
+    assert e["start"] == "2026-12-06"
+
+
+def test_single_film_credit_uses_the_work_name():
+    e = one("""단편영화 상영회
+〈돈을 갖고 튀어라〉(2022), 최준혁
+📅 12월 6일(일) 13:00
+📍 영화의전당""")
+    assert e["title"] == "단편영화 상영회", e

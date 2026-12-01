@@ -96,6 +96,10 @@ VENUE_WORD = re.compile(r"소극장|극장|아트홀|콘서트홀|전시장|전�
 EVENT_TYPE = re.compile(r"축제|페스티벌|페스타|문화제|음악회|콘서트|공연|전시회|전시(?!장|실|관)|특별전|기획전|개인전|아트페어|마켓|대회|상영|"
                         r"연주회|리사이틀|展|모집|안내|이벤트")
 BULLET = re.compile(r"^[\s•·∙▪▫■□◾◽▶▷✔✅☑📌📍🏛\-–—*]+")
+# 상영·낭독 목록의 작품 줄: «〈돈을 갖고 튀어라〉(2022), 최준혁». 행사 이름이 아니라 작품(연도), 만든 사람이다
+# (2026-12-01 운영자 «2022 최준혁이 무슨뜻이야» — @kinebusan 상영회 회차 글이 첫 영화 줄로 올라왔다)
+CREDIT_LINE = re.compile(r"^[^\w〈<《「『]*[〈<《「『][^〉>》」』]{1,40}[〉>》」』]\s*[(（]\s*(?:19|20)\d\d\s*[)）]\s*[,，/·]?\s*[가-힣A-Za-z]")
+KEYCAP = re.compile(r"^\d️?⃣\s*")   # 글머리 번호 이모지(3️⃣)
 
 
 def venue_line(ln):
@@ -149,7 +153,7 @@ def extract_post_event(lines, ref, url):
     text = " ".join(lines[:15])
     # 장소만 적은 줄은 제목 후보에서 뺀다(«벡스코 제2전시장»이 «전시»에 걸려 제목이 되던 문제)
     head = [ln for ln in lines[:8] if len(_clean(ln)) >= 4 and not DATE_LINE.search(ln) and not GREETING.search(ln.strip())
-            and not venue_line(ln) and not LABEL_OTHER.match(_clean(ln) + " ")]
+            and not venue_line(ln) and not LABEL_OTHER.match(_clean(ln) + " ") and not CREDIT_LINE.match(ln.strip())]
     title = next((ln for ln in head if TITLE_HINT.search(ln)), head[0] if head else "")
     # 확실한 표시가 있으면 그것을 먼저 쓴다: ① «연극 [작품 이름]» 줄(이름만 적은 줄 먼저) ② «공연명 : ○○» ③ 맨 위 «2026 ○○» 행사 이름 줄
     works = [m for m in (WORK_TITLE.match(_clean(ln)) for ln in lines[:25]) if m and not NOT_A_WORK.match(m.group(1))]
@@ -178,7 +182,7 @@ def extract_post_event(lines, ref, url):
                       r"(?:축제|문화제|페스티벌|페스타|음악회|콘서트|전시회|특별전|마켓|대회|야행))", text)
         if m:
             title = m.group(1)
-    title = _clean(re.sub(r"\*+", "", title))[:80]
+    title = _clean(KEYCAP.sub("", re.sub(r"\*+", "", title).strip()))[:80]
     if not title or EXCLUDE.search(title):
         return []
     # '장소' 줄을 먼저, 없으면 📍 줄. '○○ 안내' 같은 머리글 줄은 장소로 보지 않는다
