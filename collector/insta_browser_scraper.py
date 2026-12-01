@@ -100,6 +100,10 @@ BULLET = re.compile(r"^[\s•·∙▪▫■□◾◽▶▷✔✅☑📌📍🏛\
 # (2026-12-01 운영자 «2022 최준혁이 무슨뜻이야» — @kinebusan 상영회 회차 글이 첫 영화 줄로 올라왔다)
 CREDIT_LINE = re.compile(r"^[^\w〈<《「『]*[〈<《「『][^〉>》」』]{1,40}[〉>》」』]\s*[(（]\s*(?:19|20)\d\d\s*[)）]\s*[,，/·]?\s*[가-힣A-Za-z]")
 KEYCAP = re.compile(r"^\d️?⃣\s*")   # 글머리 번호 이모지(3️⃣)
+# 전시 갈래: 제목의 전시 말, 또는 공연 말이 없을 때 장소가 미술관·전시실
+EXHIBIT_TITLE = re.compile(r"전시|展|(?:특별|기획|상설|개인|단체|초대|회고|소장품|기념|회원|소품|그룹|사진|작품|교류|순회|정기|\d인)전(?![가-힣])")
+NOT_EXHIBIT = re.compile(r"강연|특강|토크|교육|클래스|워크숍|체험|상영|스크리닝|마켓|행사")   # 미술관에서 여는 강연·교육·상영은 전시가 아니다
+EXHIBIT_VENUE = re.compile(r"미술관|갤러리|전시실|전시관|전시장|아트스페이스|Gallery", re.I)
 
 
 def venue_line(ln):
@@ -199,9 +203,12 @@ def extract_post_event(lines, ref, url):
         tail = lines[di].split("|")[-1] if "|" in lines[di] else ""
         near = [tail] + lines[di + 1:di + 5] + lines[max(0, di - 2):di][::-1]
         venue = next((v for v in (venue_line(ln) for ln in near if ln) if v), "")
+    show = re.search(r"공연|음악회|콘서트|연주|버스킹|소리극|연극|뮤지컬", title + text[:300])
     cat = "축제" if re.search(r"축제|페스티벌|문화제|야행|페스타", title) else \
-          "전시" if re.search(r"전시|展|특별전|기획전", title) else \
-          "공연" if re.search(r"공연|음악회|콘서트|연주|버스킹|소리극|연극|뮤지컬", title + text[:300]) else "행사"
+          "전시" if EXHIBIT_TITLE.search(title) else \
+          "공연" if show else \
+          "전시" if EXHIBIT_VENUE.search(venue) and not NOT_EXHIBIT.search(title) else "행사"
+    # (2026-12-01 운영자 «전시인데 왜 행사로 되어있어?» — 이성자 상설전이 «상설전»을 못 알아봐 행사로 공개됐다)
     return [{"title": title, "category": cat, "venue": venue[:60], "start": per[0], "end": per[1], "time": per[2], "url": url}]
 
 
