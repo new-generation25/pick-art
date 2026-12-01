@@ -1,0 +1,1085 @@
+{
+ "date": "2026-12-01",
+ "request": "운영자 «출처수 경남권으로 더 조사해 100개» + «웹(블로그), 보도자료 등도 포함»(문화정보 수집 세션 전달)",
+ "inserted": 107,
+ "note": "webpage 형식(기관 공지·보도자료·언론 49, 티스토리 1)은 사이트 정의 파일이 없어 paused_reason 을 달아 둠 — 정의를 만든 뒤 비우면 정기 수집이 읽음. 네이버 블로그 54곳과 인스타 3곳은 바로 수집 대상.",
+ "official_press_media": [
+  {
+   "kind": "언론",
+   "name": "경남도민일보 문화 › 공연·음악",
+   "url": "https://www.idomin.com/news/articleList.html?sc_sub_section_code=S2N75&view_type=sm",
+   "region": "경남",
+   "field": "음악",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 깊은 목소리로 만나는 슈베르트 '겨울 나그네' (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "경남도민일보 문화 › 미술·전시",
+   "url": "https://www.idomin.com/news/articleList.html?sc_sub_section_code=S2N74&view_type=sm",
+   "region": "경남",
+   "field": "전시",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 남해 바래길 작은미술관, 하미경 '남해사람' 전시회 (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "경남신문 문화",
+   "url": "https://www.knnews.co.kr/news/articleList.php?sxno=13",
+   "region": "경남",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 창신대 예비 예술인이 들려줄 겨울 클래식 (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "경남일보 문화",
+   "url": "https://www.gnnews.co.kr/news/articleList.html?sc_section_code=S1N3&view_type=sm",
+   "region": "경남",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 故 김덕명 선생 '학산의 맥' 공연 4일 진주시전통예술회관 (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "거제신문 공연/전시",
+   "url": "https://www.geojenews.co.kr/news/articleList.html?sc_sub_section_code=S2N4&view_type=sm",
+   "region": "거제",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 21년 스테디셀러 '빨래' 거제 무대에 선다 (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "거제신문 문화/행사",
+   "url": "https://www.geojenews.co.kr/news/articleList.html?sc_sub_section_code=S2N2&view_type=sm",
+   "region": "거제",
+   "field": "축제",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 거제시 '빛의거리' 12월5일 점등 (11-30)"
+  },
+  {
+   "kind": "언론",
+   "name": "한산신문 문화/교육",
+   "url": "https://www.hansannews.com/news/articleList.html?sc_section_code=S1N3&view_type=sm",
+   "region": "통영",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 통영에 색을 입히다 (12-01); 통영시립박물관 기획전시 '오래된 아름다움'"
+  },
+  {
+   "kind": "언론",
+   "name": "뉴스경남 문화",
+   "url": "https://www.newsgn.com/news/articleList.html?sc_section_code=S1N5&view_type=sm",
+   "region": "경남",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 함안문화예술회관, 뮤지컬 '넌센스 3' 공연 개최 (12-01)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "김해문화관광재단 전시 전체",
+   "url": "https://www.ghct.or.kr/board/business02",
+   "region": "김해",
+   "field": "전시",
+   "latest": "2026-11-17",
+   "evidence": "김영원미술관 아카이브전 《잃어버린 시간을 찾아서》 2026-11-17~2027-05-30"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "김해문화관광재단 행사",
+   "url": "https://www.ghct.or.kr/board/business06",
+   "region": "김해",
+   "field": "축제",
+   "latest": "2026-11-04",
+   "evidence": "제31회 김해분청도자기축제 2026-11-06~11-10"
+  },
+  {
+   "kind": "보도자료",
+   "name": "김해문화관광재단 보도자료",
+   "url": "https://www.ghct.or.kr/board/news01",
+   "region": "김해",
+   "field": "복합",
+   "latest": "2026-09-30",
+   "evidence": "꿈의 예술단 김해 정기공연·교류공연 10~12월 안내 등"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "통영국제음악재단 공연일정(캘린더)",
+   "url": "https://timf.org/kr/sub/calender/calender.asp",
+   "region": "통영",
+   "field": "음악",
+   "latest": "2026-12-03",
+   "evidence": "12월 공연: 니콜라이 루간스키 피아노 리사이틀, 디즈니 인 콘서트 등"
+  },
+  {
+   "kind": "보도자료",
+   "name": "사천문화재단 보도자료",
+   "url": "https://www.sccf.or.kr/bbs/board.php?bo_table=news",
+   "region": "사천",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "최근 글: 사천 문화예술교육 성과공유회 (12-01), 꿈의 무용단 결과발표회"
+  },
+  {
+   "kind": "보도자료",
+   "name": "경남문화예술진흥원 보도자료",
+   "url": "https://www.gcaf.or.kr/bbs/board.php?bo_table=sub3_2",
+   "region": "진주",
+   "field": "복합",
+   "latest": "2026-11-20",
+   "evidence": "최근 글: 19~20일 김해·밀양서 '찾아가는 문화누리 장터' (11-20)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "창원문화재단 재단NEWS(보도자료)",
+   "url": "https://www.cwcf.or.kr/commu/news_list.asp",
+   "region": "창원",
+   "field": "복합",
+   "latest": "2026-11-25",
+   "evidence": "최근 글: 3·15아트홀 베토벤 서거 200주년 신년음악회 (11-20), 꿈의 오케스트라 정기연주회 성료 (11-25)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "김해시 보도자료",
+   "url": "https://www.gimhae.go.kr/03360/00023/00025.web",
+   "region": "김해",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "대성동고분박물관 크리스마스 리스 만들기, 청년 네트워킹 행사 등"
+  },
+  {
+   "kind": "보도자료",
+   "name": "진주시 보도/해명자료",
+   "url": "https://www.jinju.go.kr/00130/02730/00138.web",
+   "region": "진주",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "진주남강 촉석루 명승지정 기념행사(야간개방), 이성자미술관 소식"
+  },
+  {
+   "kind": "보도자료",
+   "name": "사천시 보도자료",
+   "url": "https://www.sacheon.go.kr/news/00009/04236.web",
+   "region": "사천",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "꿈의 무용단 사천 결과발표회, 사천문화재단 성과공유회"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "국립김해박물관 교육ㆍ행사 소식",
+   "url": "https://gimhae.museum.go.kr/kr/html/sub03/0301.html",
+   "region": "김해",
+   "field": "전통",
+   "latest": "2026-11-09",
+   "evidence": "[문화행사] 김해오광대×영남교방춤 <탈푸리 한마당> 공연 안내 (11-09)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "국립김해박물관 보도자료",
+   "url": "https://gimhae.museum.go.kr/kr/html/sub04/0402.html",
+   "region": "김해",
+   "field": "전시",
+   "latest": "2026-11-24",
+   "evidence": "탈푸리 한마당, 가야 웹툰 공모전 수상작 (11-23)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "국립김해박물관 특별전시",
+   "url": "https://gimhae.museum.go.kr/kr/html/sub02/020201.html",
+   "region": "김해",
+   "field": "전시",
+   "latest": "2026-09-18",
+   "evidence": "특별전 '창원 현동 사람들 이야기: 가야, 바다, 무덤' 2026-09-18~2027-02-14"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "국립진주박물관 교육·문화 소식",
+   "url": "https://jinju.museum.go.kr/kor/html/sub03/0301.html",
+   "region": "진주",
+   "field": "전통",
+   "latest": "2026-11-16",
+   "evidence": "[공연] 11월 문화가 있는 날 <호랑이 뱃속 잔치> (11-16)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "국립진주박물관 보도자료",
+   "url": "https://jinju.museum.go.kr/kor/html/sub06/0602.html",
+   "region": "진주",
+   "field": "복합",
+   "latest": "2026-11-23",
+   "evidence": "특별전 <나의 인생 박물관> 연계 강연 (11-18), 타악 공연 개최"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "경남대표도서관 시군도서관 소식",
+   "url": "https://lib.gyeongnam.go.kr/board/list.lib?boardId=BBS_0000018&menuCd=DOM_000000205016005000",
+   "region": "경남",
+   "field": "문학",
+   "latest": "2026-11-28",
+   "evidence": "수양도서관 12월 원화전시 연계 문화프로그램 안내"
+  },
+  {
+   "kind": "언론",
+   "name": "김해일보 문화",
+   "url": "https://www.gimhaeilbo.com/news/articleList.html?sc_sub_section_code=S2N39&view_type=sm",
+   "region": "김해",
+   "field": "복합",
+   "latest": "2026-11-30",
+   "evidence": "김해서부문화센터 가족뮤지컬 '리틀뮤지션', 김해문화원 연희예술단 정기공연 '가야, 판을 열다'"
+  },
+  {
+   "kind": "언론",
+   "name": "인터넷함양신문 문화",
+   "url": "https://www.hynews.co.kr/default/index_sub.php?part_idx=170",
+   "region": "함양",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "함양문화예술회관 개관 15주년 송년음악회 개최 (11-26)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "밀양시 문화관광 행사·공연 일정",
+   "url": "https://www.miryang.go.kr/tur/index.do?mnNo=40100000000",
+   "region": "밀양",
+   "field": "복합",
+   "latest": "2026-12-02",
+   "evidence": "12월: 판소리 그림자 인형극 <서천꽃밭 이야기>(12.02), 밀양글로리콰이어 정기연주회(12.05)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "양산시립박물관 기획전시",
+   "url": "https://www.yangsan.go.kr/museum/imgBoard/list.do?code=exhibit&mid=0202000000",
+   "region": "양산",
+   "field": "전시",
+   "latest": "2026-10-02",
+   "evidence": "기획전 '삽량문화축전 40년의 발자취' 2026.10.2~12.20"
+  },
+  {
+   "kind": "보도자료",
+   "name": "하동군 보도자료",
+   "url": "https://www.hadong.go.kr/media/00013/03606.web",
+   "region": "하동",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "[문화예술] 하동합창단 제16회 정기연주회, 악단 광칠 '매우춰라!' 공연 (11-30)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "양산시 보도자료",
+   "url": "https://www.yangsan.go.kr/portal/saeol/news/list.do?mid=0105010000",
+   "region": "양산",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "시립박물관, 장애인 가족과 함께하는 문화행사 개최 (12-01)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "김해문화관광재단 공연 전체",
+   "url": "https://www.ghct.or.kr/board/business01",
+   "region": "김해",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "[기획] 국립합창단 Cinema Classics (12-04), 김해시민오케스트라 정기연주회 (12-05)"
+  },
+  {
+   "kind": "언론",
+   "name": "하동뉴스 문화",
+   "url": "https://www.hadongnews.co.kr/news/articleList.html?sc_section_code=S1N3&view_type=sm",
+   "region": "하동",
+   "field": "복합",
+   "latest": "2026-11-30",
+   "evidence": "악단 광칠의 '매우춰라!' 공연 무대 오른다 (11-30)"
+  },
+  {
+   "kind": "언론",
+   "name": "함양군민신문 문화",
+   "url": "https://www.hygn.co.kr/sub.html?section=sc4&section2=%EB%AC%B8%ED%99%94",
+   "region": "함양",
+   "field": "복합",
+   "latest": "2026-11-30",
+   "evidence": "함양문화예술회관 12월 18일 송년음악회; 함양문화원 수강생 발표회·전시회 (날짜는 목록에 없음, 이미지 경로 기준)"
+  },
+  {
+   "kind": "언론",
+   "name": "경남도민일보 문화 › 문학·출판",
+   "url": "https://www.idomin.com/news/articleList.html?sc_sub_section_code=S2N376&view_type=sm",
+   "region": "경남",
+   "field": "문학",
+   "latest": "2026-11-30",
+   "evidence": "강수성 희곡집 <통영> 출간; 신달자문학관 개관 1주년 문학강연 (11-25)"
+  },
+  {
+   "kind": "언론",
+   "name": "경남도민일보 문화 › 전통·유산",
+   "url": "https://www.idomin.com/news/articleList.html?sc_sub_section_code=S2N82&view_type=sm",
+   "region": "경남",
+   "field": "전통",
+   "latest": "2026-12-01",
+   "evidence": "창원 솟대패사물놀이예술단 41번째 정기공연 (11-28), 고성오광대 체험행사"
+  },
+  {
+   "kind": "언론",
+   "name": "경남도민일보 문화 › 영화·매체",
+   "url": "https://www.idomin.com/news/articleList.html?sc_sub_section_code=S2N76&view_type=sm",
+   "region": "경남",
+   "field": "영화",
+   "latest": "2026-12-01",
+   "evidence": "경남콘텐츠페어 4일 개막 (12-01), 진주 청년감독 단편영화 상영 (11-24)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "양산통합도서관 문화행사",
+   "url": "https://lib.yangsan.go.kr/YS/apply/culturalevent.do?idx=103030300",
+   "region": "양산",
+   "field": "문학",
+   "latest": "2026-12-13",
+   "evidence": "《개욕탕》 김유 작가와의 만남 (12-06), 그림책으로 만나는 다름의 이해 (12-13)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "거제시립도서관 문화행사",
+   "url": "https://lib.geoje.go.kr/culture/d070000.do?bbsId=BBSMSTR_000000000071",
+   "region": "거제",
+   "field": "문학",
+   "latest": "2026-11-29",
+   "evidence": "수양도서관 연말·새해 맞이 문화행사 안내 (11-26), 12월 원화전시 연계 프로그램"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "사천문화재단 전시(사천미술관)",
+   "url": "https://www.sccf.or.kr/bbs/board.php?bo_table=exhibition",
+   "region": "사천",
+   "field": "전시",
+   "latest": "2026-12-04",
+   "evidence": "(대관)캔버스 사천 창립전 11-27~12-03, 소소리예술회 '12월의 선물' 12-04~12-10"
+  },
+  {
+   "kind": "보도자료",
+   "name": "남해군 보도자료(소셜뉴스미디어)",
+   "url": "https://www.namhae.go.kr/news/pgnews/List.do?pCate1=1000&pageCd=SM0102010000&siteGubun=socialm",
+   "region": "남해",
+   "field": "복합",
+   "latest": "2026-12-01",
+   "evidence": "바래길 작은미술관 12월 전시, 서양화가 하미경 개인전 (12-01)"
+  },
+  {
+   "kind": "언론",
+   "name": "쿠키뉴스 경남 문화·관광",
+   "url": "https://www.kukinews.com/article/list/kuk_S000125",
+   "region": "경남",
+   "field": "복합",
+   "latest": "2026-11-26",
+   "evidence": "2026 경남메세나대회 (11-26); 부산 기사가 섞여 있음"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "사천시립도서관 행사/강좌",
+   "url": "https://lib.sacheon.go.kr/intro/program/list.do?idx=103020100",
+   "region": "사천",
+   "field": "문학",
+   "latest": "2026-12-12",
+   "evidence": "[문화행사] 작가와의 만남: 심채경 (12-12), Song of the Stars 공연 (12-12)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "창원시립예술단 공연예약/일정",
+   "url": "https://www.changwon.go.kr/cwart/perform/program/list.do?mId=0101000000",
+   "region": "창원",
+   "field": "음악",
+   "latest": "2026-12-17",
+   "evidence": "창원시립교향악단 제378회 정기연주회 (12-04), 창원시립예술단 송년음악회 (12-17)"
+  },
+  {
+   "kind": "보도자료",
+   "name": "창원시립예술단 언론보도",
+   "url": "https://www.changwon.go.kr/cwart/contents.do?mId=0704000000",
+   "region": "창원",
+   "field": "음악",
+   "latest": "2026-12-01",
+   "evidence": "창원시립교향악단 '제378회 정기연주회' 개최 (12-01)"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "진주시립도서관 독서문화 프로그램",
+   "url": "https://lib.jinju.go.kr/front/index.php?g_page=event&m_page=event02",
+   "region": "진주",
+   "field": "문학",
+   "latest": "2026-12-04",
+   "evidence": "[연말 문화 공연] 우당탕 과학실험, [문화누리 프로그램] 정헌식 교수 주제강연"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "국립진주박물관 특별전시",
+   "url": "https://jinju.museum.go.kr/kor/html/sub02/0202.html",
+   "region": "진주",
+   "field": "전시",
+   "latest": "2026-09-22",
+   "evidence": "두암 김용두 기증 30년 특별전 '나의 인생 박물관' 2026-09-22~2027-02-28"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "창원시 도서관사업소 책읽는 창원소식",
+   "url": "http://lib.changwon.go.kr/board/bbs/board.php?bo_table=booknotice&ic=cl",
+   "region": "창원",
+   "field": "문학",
+   "latest": "2026-11-27",
+   "evidence": "2026 창원의 책 독후감 공모전 수상작 전시 (11-27), 창원 북 페스타"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "대성동고분박물관 새소식",
+   "url": "https://www.gimhae.go.kr/06043/06087.web",
+   "region": "김해",
+   "field": "전통",
+   "latest": "2026-11-26",
+   "evidence": "12월 교육프로그램 '박물관만의 크리스마스 리스 만들기' (12-12) 안내; 휴관 공지 섞임"
+  },
+  {
+   "kind": "기관 공지",
+   "name": "거창군립한마음도서관 공지사항",
+   "url": "https://library.geochang.go.kr/Panjoobd/board/list.asp?boardname=A001",
+   "region": "거창",
+   "field": "문학",
+   "latest": "2026-11-30",
+   "evidence": "2026년 12월 행사 및 프로그램 일정표 (11-30), 12월 책 읽어주는 날"
+  }
+ ],
+ "blogs": [
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창원문화재단 3·15아트홀",
+   "url": "https://blog.naver.com/315_artcenter",
+   "region": "창원",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-26",
+   "evidence": "[티켓오픈] 김선욱 피아노 리사이틀 / 3·15아트홀 예술아카데미 수강 모집"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창원문화재단 공식 블로그",
+   "url": "https://blog.naver.com/changwonculture",
+   "region": "창원",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "2026년 12월 창원 공연·전시 일정 한눈에 보기"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "경남도립미술관",
+   "url": "https://blog.naver.com/gam_2004",
+   "region": "창원",
+   "field": "전시",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "《의미는 그렇게 만들어진다》 2026.11.25.-2027.2.14. 전시·연계 프로그램"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창동예술촌 아트센터",
+   "url": "https://blog.naver.com/cd_art",
+   "region": "창원",
+   "field": "전시",
+   "role": "official",
+   "latest": "2026-11-29",
+   "evidence": "[전시안내] 문신앤셀라 - 강민지 개인전 《시간을 걷는 화폭》"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "진해문화원",
+   "url": "https://blog.naver.com/jinhae8880",
+   "region": "창원",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-30",
+   "evidence": "진해문화원 제29기 문화학교 합동수료식&전시발표회 개최 안내"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "씨네아트 리좀(마산 창동)",
+   "url": "https://blog.naver.com/accrhizome",
+   "region": "창원",
+   "field": "영화",
+   "role": "group",
+   "latest": "2026-11-29",
+   "evidence": "씨네아트리좀 12월 02일~08일 상영시간표·개봉작 안내"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창원 극단나비(나비아트홀)",
+   "url": "https://blog.naver.com/cwnabi",
+   "region": "창원",
+   "field": "연극",
+   "role": "group",
+   "latest": "2026-11-19",
+   "evidence": "[2026][연말공연] 이머시브 연극 당신의 재판 2 in 나비아트홀"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "경남심포닉밴드",
+   "url": "https://blog.naver.com/artmasanms",
+   "region": "창원",
+   "field": "음악",
+   "role": "group",
+   "latest": "2026-11-26",
+   "evidence": "[10월마산공연] 경남심포닉밴드 14회 정기연주회"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "꿈꾸는예술터 아트랑",
+   "url": "https://blog.naver.com/artrang19",
+   "region": "창원",
+   "field": "음악",
+   "role": "group",
+   "latest": "2026-11-22",
+   "evidence": "[창원연말공연추천] 제9회 아트랑 오케스트라 정기 연주회"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "경남피아노듀오협회",
+   "url": "https://blog.naver.com/gpdh99",
+   "region": "창원",
+   "field": "음악",
+   "role": "group",
+   "latest": "2026-09-15",
+   "evidence": "제54회 경남피아노듀오협회 정기연주회 (마산)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "힐링갤러리(창원 상남동)",
+   "url": "https://blog.naver.com/lever14",
+   "region": "창원",
+   "field": "전시",
+   "role": "group",
+   "latest": "2026-11-26",
+   "evidence": "창원 상남동 힐링갤러리 K-Lyul 초대전 《Fluid-Persona》"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "경남문화예술촌 골목길(창동 쪽샘길)",
+   "url": "https://blog.naver.com/wood_way",
+   "region": "창원",
+   "field": "축제",
+   "role": "group",
+   "latest": "2026-12-01",
+   "evidence": "쪽샘길 골목페스타11 [2026.11.15] / 제27회 창동쪽샘길 플리마켓"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창원 주책방(동네서점)",
+   "url": "https://blog.naver.com/jubookshop",
+   "region": "창원",
+   "field": "문학",
+   "role": "group",
+   "latest": "2026-11-26",
+   "evidence": "창원 주책방 <눈 내리는 삼일포> 김연수 작가 북토크"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "작곡가 전욱용",
+   "url": "https://blog.naver.com/neuemusik21",
+   "region": "창원",
+   "field": "음악",
+   "role": "artist",
+   "latest": "2026-11-29",
+   "evidence": "작곡가 전욱용 오페라 말뚝이가라사대 in 통영 / 2026 창원시여성합창단 정기연주회"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "감동적인 하루(경남오페라단 예술총감독)",
+   "url": "https://blog.naver.com/sugi221",
+   "region": "창원",
+   "field": "음악",
+   "role": "artist",
+   "latest": "2026-11-04",
+   "evidence": "제19회 이수인가곡의밤(무료공연) / KBS이수인동요축제 음악회"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "진주문화관광재단",
+   "url": "https://blog.naver.com/jjctf",
+   "region": "진주",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-26",
+   "evidence": "경남 진주 11월 공연 추천 공동 창작 주크박스 뮤지컬 프로젝트 유턴"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "경남문화예술회관",
+   "url": "https://blog.naver.com/gncac",
+   "region": "진주",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-05",
+   "evidence": "경남도립극단 가족 뮤지컬 「크리스마스 in 아프리카」"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "예술단체 삼따'",
+   "url": "https://blog.naver.com/samdda",
+   "region": "진주",
+   "field": "연극",
+   "role": "group",
+   "latest": "2026-11-22",
+   "evidence": "[진주 공연] 공동창작 주크박스 뮤지컬 프로젝트 유턴(U-TURN)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "극단이중생활",
+   "url": "https://blog.naver.com/theater2life",
+   "region": "진주",
+   "field": "연극",
+   "role": "group",
+   "latest": "2026-10-21",
+   "evidence": "극단 이중생활 연극 <소심한 가족> 티켓오픈"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "HARMO.NY 아츠랩",
+   "url": "https://blog.naver.com/harmony1704",
+   "region": "진주",
+   "field": "음악",
+   "role": "group",
+   "latest": "2026-11-01",
+   "evidence": "진주의 노래 2 「빛의 탄생」 티켓 예매 오픈"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "진주문고",
+   "url": "https://blog.naver.com/jinjumoongo",
+   "region": "진주",
+   "field": "문학",
+   "role": "group",
+   "latest": "2026-12-01",
+   "evidence": "2026년 12월 진주문고 문화 프로그램 안내 / 작가 북토크"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "츄 컴퍼니(색소폰 최한울)",
+   "url": "https://blog.naver.com/chu-company",
+   "region": "진주",
+   "field": "음악",
+   "role": "artist",
+   "latest": "2026-11-12",
+   "evidence": "11월 무료공연 안내 200인의 오케스트라와 합창단 카르멘&베토벤"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "국립김해박물관",
+   "url": "https://blog.naver.com/gnm999",
+   "region": "김해",
+   "field": "전시",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "김해 무료 전시 「창원 현동 사람들 이야기」 / 탈푸리 한마당 공연"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "김해다어울림생활문화센터",
+   "url": "https://blog.naver.com/da-eoullim",
+   "region": "김해",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-30",
+   "evidence": "나누미 산타와 함께하는 다어울림장터 / 12월 수시대관 오픈 안내"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "통영문화재단",
+   "url": "https://blog.naver.com/tyculture",
+   "region": "통영",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-10-02",
+   "evidence": "2026 국가유산 미디어아트 통영 / 국가유산 야행 이벤트 안내"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "갤러리 봉선화(통영 봉수골)",
+   "url": "https://blog.naver.com/bongsunwha-50",
+   "region": "통영",
+   "field": "전시",
+   "role": "group",
+   "latest": "2026-11-09",
+   "evidence": "\"바늘 그림 40년\" 김희숙 展"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "거북이 책방(거제 동네책방)",
+   "url": "https://blog.naver.com/turtle337",
+   "region": "거제",
+   "field": "문학",
+   "role": "group",
+   "latest": "2026-11-28",
+   "evidence": "능포수변공원 북마켓 / <능포 북플러팅>"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "사천문화재단",
+   "url": "https://blog.naver.com/sccf1",
+   "region": "사천",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "사천문화재단 12월 공연문화예술 행사 일정 안내 / 가무백희악극 와룡 예매"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "고성문화재단",
+   "url": "https://blog.naver.com/goseongcf",
+   "region": "고성",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-26",
+   "evidence": "고성문화재단 5주년 기념 전시 <고성 끝, 경계를 넘어>"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "고성오광대보존회",
+   "url": "https://blog.naver.com/hju2582",
+   "region": "고성",
+   "field": "전통",
+   "role": "group",
+   "latest": "2026-11-11",
+   "evidence": "2026 무형유산 징검다리교실 성과발표회 / 고성오광대 체험 참가 모집"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "남해군관광문화재단",
+   "url": "https://blog.naver.com/with_ntcf",
+   "region": "남해",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-19",
+   "evidence": "재단소식·바래길 가을소풍 등 남해 행사 안내(관광 글 비중 큼)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "tistory",
+   "name": "2026 구석구석 문화가 있는 날 - 경남권",
+   "url": "https://gn-munnal.tistory.com",
+   "region": "남해",
+   "field": "복합",
+   "role": "group",
+   "latest": "2026-11-27",
+   "evidence": "구석구석 문화가 있는 날 in 삼동면 / 창선면 대벽리 공연"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "햇살문화도시 밀양(밀양시 문화도시센터)",
+   "url": "https://blog.naver.com/my-culture",
+   "region": "밀양",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-10",
+   "evidence": "2026 교동예술유람 / 제4회 수산제 농경문화제 초대"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "양산젊음의거리 위원회",
+   "url": "https://blog.naver.com/yangsan_youth_avenue",
+   "region": "양산",
+   "field": "축제",
+   "role": "group",
+   "latest": "2026-12-01",
+   "evidence": "양산젊음의거리 공연·퍼포먼스 거리 소식"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "천율(의령집돌금농악·신반대광대)",
+   "url": "https://blog.naver.com/cheonyul1144",
+   "region": "의령",
+   "field": "전통",
+   "role": "artist",
+   "latest": "2026-11-24",
+   "evidence": "2026년 12월 10일, 의령에서 만나는 전통의 울림! 의령집돌금농악"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "책방소문,(함양 동네서점)",
+   "url": "https://blog.naver.com/somun_book",
+   "region": "함양",
+   "field": "문학",
+   "role": "group",
+   "latest": "2026-10-13",
+   "evidence": "[함양중] 학교로 찾아가는 독서토론행사 / 소문필사독클 북톡스"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창원시 공식 블로그",
+   "url": "https://blog.naver.com/cwopenspace",
+   "region": "창원",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "제4회 창원홍합축제 개최 (11-16) / 해군과 함께하는 송년음악회 (11-20)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "진주시 공식 블로그",
+   "url": "https://blog.naver.com/thejinjucity",
+   "region": "진주",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "금호지 산책길에서 만난 책 축제, 제14회 진주 북 페스티벌 (11-14)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "거제시 공식 블로그",
+   "url": "https://blog.naver.com/geojecity",
+   "region": "거제",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "알아볼거제｜거제필하모닉오케스트라 정기연주회 보러와요! (12.11.) (11-20)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "의령군 공식블로그 「의령이야기」",
+   "url": "https://blog.naver.com/uiryeonginfo",
+   "region": "의령",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-27",
+   "evidence": "의령군민문화회관 공연장 국립합창단 클래식 세레나데 티켓 오픈 안내 (11-13)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "창녕군 공식 블로그",
+   "url": "https://blog.naver.com/cngblog",
+   "region": "창녕",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-30",
+   "evidence": "2026 갤러리 창(昌) 종합전시전 (11-10)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "공룡나라 고성군 블로그",
+   "url": "https://blog.naver.com/dinogoseong",
+   "region": "고성",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "제7회 고성독수리 생태축제 「독수리할아버지와 마을사람들」 (11-30)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "산청군 공식블로그",
+   "url": "https://blog.naver.com/sancheonggun",
+   "region": "산청",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "2026 경남도민예술단 순회공연 경남(慶南) 환상곡 (10-23)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "거창군 공식 블로그 「거창한거창」",
+   "url": "https://blog.naver.com/geochanggun",
+   "region": "거창",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "[거창군] 제9회 쏘잉마을 정기 전시회 안내 (12-01)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "밀양시 블로그 「날 좀 보소! 밀양」",
+   "url": "https://blog.naver.com/miryangsi",
+   "region": "밀양",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "제19회 밀양시 소년소녀 합창단 정기연주회 개최! (11-26)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "함안군 공식 블로그",
+   "url": "https://blog.naver.com/arahaman",
+   "region": "함안",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "함안문화예술회관 넌센스3 뮤지컬, 지금 바로 예매하세요 (11-18)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "하동군 공식 블로그",
+   "url": "https://blog.naver.com/hadongblog",
+   "region": "하동",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "제16회 하동합창단 정기연주회 「사랑의 찬가!」 (11-26)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "함양군 공식 블로그",
+   "url": "https://blog.naver.com/hygnblog",
+   "region": "함양",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "함양문화예술회관 개관 15주년 기념 송년음악회 개최 (11-30)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "남해군 공식 블로그 「남해랑 썸타자」",
+   "url": "https://blog.naver.com/namhae_gun",
+   "region": "남해",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "바래길 작은 미술관 <바다, 빛, 상상> 전홍빈 개인전 (11-28)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "양산시 공식 블로그",
+   "url": "https://blog.naver.com/eyangsancity",
+   "region": "양산",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "2026 황산공원 양산국화축제 일정 개화 공연 정보 (11-02)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "사천시 공식 블로그",
+   "url": "https://blog.naver.com/sacheoncity",
+   "region": "사천",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "2026 사천시합창단 정기연주회 <하모니, 우리를 잇다> (11-11)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "통영시 공식 블로그",
+   "url": "https://blog.naver.com/tongyeongsi",
+   "region": "통영",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "제16회 통영미술청년작가회 정기 전시회 및 제10회 통영청년아트페스티벌 (11-25)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "통영시 소식지 「통영마당」 블로그",
+   "url": "https://blog.naver.com/tymagazine",
+   "region": "통영",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-11-27",
+   "evidence": "2026년 12월 통영 가볼 만한 곳: 축제 일정 및 공연·행사 총정리 (11-27)"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "진주관광 공식 블로그(진주문화관광재단 운영)",
+   "url": "https://blog.naver.com/pearl286",
+   "region": "진주",
+   "field": "복합",
+   "role": "official",
+   "latest": "2026-12-01",
+   "evidence": "진주남강유등전시관 2026 메리유등마스 체험 이벤트 사전접수 안내 (11-25) — 관광 글 비중 큼"
+  },
+  {
+   "kind": "블로그",
+   "platform": "naver",
+   "name": "남사예담촌 Namsa Yedam Village(기산국악당 소식)",
+   "url": "https://blog.naver.com/0eo4rang",
+   "region": "산청",
+   "field": "전통",
+   "role": "group",
+   "latest": "2026-11-01",
+   "evidence": "산청국악축제 '단성의 소리여행' - 기산국악당 대밭극장에서 (10-20) — 마을 주민이 운영하는 홍보 블로그"
+  }
+ ],
+ "instagram": [
+  {
+   "kind": "인스타",
+   "name": "제나(GENA)",
+   "url": "https://www.instagram.com/playwithgena/",
+   "region": "합천",
+   "field": "음악",
+   "role": "artist",
+   "evidence": "경남 공연장 상주단체(합천) 음악극, 11.20 공연 게시물"
+  },
+  {
+   "kind": "인스타",
+   "name": "삼촌밥 무라",
+   "url": "https://www.instagram.com/unclebob_band/",
+   "region": "창원",
+   "field": "음악",
+   "role": "group",
+   "evidence": "마산 출신 밴드, 11.27 공연 게시물"
+  },
+  {
+   "kind": "인스타",
+   "name": "톰밴드",
+   "url": "https://www.instagram.com/tomband_official/",
+   "region": "부산·경남",
+   "field": "음악",
+   "role": "group",
+   "evidence": "부산·경남 중심 밴드, 9.17 공연 게시물"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "changwon_cwart",
+  "name": "창원시립예술단 공연예약/일정",
+  "_comment": "교향악단·합창단·무용단·소년소녀합창단 공연 목록. 상세는 goView(idx) → view.do?idx= (list.js). 2026-12-01 경남권 출처 재선별 통과분",
+  "verified_at": "2026-12-01",
+  "match": ["changwon.go.kr/cwart/perform"],
+  "region": "창원",
+  "venue": "창원시립예술단",
+  "boards": [
+    {"url": "https://www.changwon.go.kr/cwart/perform/program/list.do?mId=0101000000", "category": "공연",
+     "link_template": "https://www.changwon.go.kr/cwart/perform/program/view.do?idx={m}&mId=0101000000"}
+  ],
+  "list": {
+    "rows": "ul.perf_list > li",
+    "link_regex": "goView\\((\\d+)\\)",
+    "id_regex": "idx=([0-9]+)",
+    "title": "p.perf_title a",
+    "period": "span.perf_date",
+    "image": "div.perf_thumbnail img@src"
+  },
+  "expect": {"min_rows": 1, "required": ["title", "link", "period"]}
+}
