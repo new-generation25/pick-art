@@ -30,7 +30,9 @@ def _validate(d: dict, path: str):
         lst = b.get("list") or d.get("list")
         if not lst:
             raise SourceDefinitionError(f"{os.path.basename(path)}: list(목록 선택자) 없음")
-        for k in ("rows", "title", "period"):
+        # 공지형 게시판은 목록에 행사 날짜가 없고 상세 본문(detail.period)에서 읽는다(specs/030)
+        need = ("rows", "title") if (d.get("detail") or {}).get("period") else ("rows", "title", "period")
+        for k in need:
             if k not in lst:
                 raise SourceDefinitionError(f"{os.path.basename(path)}: list.{k} 없음")
         if "link_template" not in b and "link" not in lst and not lst.get("follow"):

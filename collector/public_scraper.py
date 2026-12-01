@@ -16,6 +16,8 @@ from utils import check_link, process_and_upload_image
 from blocked_sites import SiteBlocked, check_response, record as record_block, busan_public, BUSAN_PUBLIC_REASON
 from poster_lookup import KopisPosterLookup
 from poster_finder import has_poster_rule, load_placeholders, poster_candidates
+from naver_blog_scraper import SKIP_TITLE, extract_single_event
+import unicodedata
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
 
@@ -105,6 +107,7 @@ class PublicScraper:
     async def _scrape_definition(self, session, d, target_name):
         """collector/sources/<slug>.json 정의를 그대로 실행한다. 사이트별 분기 없음."""
         new = dup = fail = updated = refilled = 0
+        not_event = 0  # 공지형 게시판에서 본문에 행사 날짜가 없어 넣지 않은 글(specs/030)
         found = 0
         confirmed_empty = 0  # 빈 목록 안내(empty_text)를 확인한 게시판 수
         expired = []
@@ -137,6 +140,34 @@ class PublicScraper:
                 if not title or not source_id:
                     fail += 1
                     continue
+                # 공지형 게시판(specs/030): 목록에 행사 날짜가 없으면 상세 본문의 «일시·기간·장소» 줄에서 읽는다.
+                # 이미 받은 글은 상세를 다시 열지 않는다. 날짜 줄이 없는 글(휴관·모집 공지)은 행사가 아니라 넣지 않는다
+                pre_detail = None
+                detail_period = (d.get("detail") or {}).get("period") if not lst.get("period") else None
+                if detail_period:
+                    if SKIP_TITLE.search(unicodedata.normalize("NFC", title)):  # 휴관·모집 공지는 상세를 열지 않는다
+                        not_event += 1
+                        continue
+                    if self.db.get_raw_post(target_name, source_id):
+                        dup += 1
+                        continue
+                    try:
+                        pre_detail = BeautifulSoup(await self._fetch_text(session, link, d, board), "html.parser")
+                    except Exception as e:
+                        print(f"  ❌ 상세 열기 실패 ({type(e).__name__}): {link}", flush=True)
+                        fail += 1
+                        continue
+                    node = pre_detail.select_one(detail_period)
+                    ev = extract_single_event(title, node.get_text("\n").split("\n") if node else [],
+                                              datetime.now().date(), datetime.now().date())
+                    await asyncio.sleep(0.5)
+                    if not ev:
+                        not_event += 1
+                        continue
+                    period = {"start": ev["start"], "end": ev["end"], "raw": ev["date_line"], "parsed": True}
+                    title = ev["title"]  # «[공지]»·«…안내» 꼬리를 뗀 제목
+                    if ev["venue"]:
+                        it["venue"] = ev["venue"]
                 suggestion = {
                     "category": it.get("category") or board["category"],
                     "region": d["region"],
@@ -167,12 +198,13 @@ class PublicScraper:
                     fail += 1
                     continue
                 description = ""
-                detail = None
+                detail = pre_detail
                 body_sel = (d.get("detail") or {}).get("body")
                 title_sel = (d.get("detail") or {}).get("title")  # 목록 제목이 '..'로 잘리는 사이트
                 if body_sel or title_sel:
                     try:
-                        detail = BeautifulSoup(await self._fetch_text(session, link, d, board), "html.parser")
+                        if detail is None:
+                            detail = BeautifulSoup(await self._fetch_text(session, link, d, board), "html.parser")
                         description = _pick(detail, body_sel) if body_sel else ""
                         full = _pick(detail, title_sel) if title_sel else ""
                         if full:
@@ -189,6 +221,13 @@ class PublicScraper:
                     "image_urls": [p_url] if p_url else [],
                     "status": "COLLECTED",
                 }
+                if d.get("review"):
+                    # 정의가 review 면 자동 공개로 보내지 않고 관리자 «공개 후보»·«사람 판단»(REVIEW)에 쌓는다(specs/030)
+                    ok_all = bool(p_url and period["parsed"] and it.get("venue"))
+                    post["status"] = "REVIEW"
+                    post["content"].update({"review_bucket": "candidate" if ok_all else "human",
+                                            "review_reason": "notice_complete" if ok_all else ("no_poster" if not p_url else "no_venue"),
+                                            "review_bucket_at": datetime.now(timezone.utc).isoformat()})
                 if self.db.save_raw_post(post):
                     new += 1
                     print(f"  ✅ {title[:40]} | {period['start']}~{period['end']}", flush=True)
@@ -200,9 +239,9 @@ class PublicScraper:
             return {"name": target_name, "status": "FAIL",
                     "summary": f"❌ 정의 만료 의심: {d['slug']} 목록 선택자가 0건 ({', '.join(expired)})"}
         # 목록이 비어도 정의가 허용(min_rows 0)했으면 실패가 아니다 (예: 아직 이달 일정이 안 올라온 달력)
-        status = "SUCCESS" if new or dup or (found == 0 and not expired) else "FAIL"
+        status = "SUCCESS" if new or dup or not_event or (found == 0 and not expired) else "FAIL"
         mark = "❌" if status == "FAIL" else ("⚠️" if fail or expired else "✅")
-        extra = (f", 날짜보완 {updated}" if updated else "") + (f", 포스터 새로 찾음 {refilled}" if refilled else "")
+        extra = (f", 날짜보완 {updated}" if updated else "") + (f", 포스터 새로 찾음 {refilled}" if refilled else "")             + (f", 행사 아닌 공지 {not_event}" if not_event else "")
         warn = f" / 정의 만료 의심 게시판 {len(expired)}" if expired else ""
         if found == 0 and confirmed_empty and not expired:
             warn += " (행사 없음 안내 확인)"
@@ -432,7 +471,7 @@ class PublicScraper:
             items.append({
                 "id": rid,
                 "title": clean(_pick(row, lst["title"])),
-                "period": parse_period(_pick(row, lst["period"]), now.year),
+                "period": parse_period(_pick(row, lst.get("period")), now.year),
                 "link": link,
                 "image": urljoin(page_url, image) if image else "",
                 # "장소 : 남가람박물관" 처럼 앞에 붙은 이름표는 뗀다
