@@ -28,7 +28,7 @@ export function ShelfTile({ c, wide = false, priority = false }: { c: ShelfCard;
     const base = categoryLabel(c.category, c.subcategory);
     const tag = c.kidMark ? `${base} · 아이와` : base;
     return (
-        <Link href={`/events/${c.id}`} className={`block flex-none text-ink no-underline ${wide ? "w-[146px]" : "w-[104px]"}`}>
+        <Link href={`/events/${c.id}`} prefetch={false} className={`block flex-none text-ink no-underline ${wide ? "w-[146px]" : "w-[104px]"}`}>
             <PosterOrText
                 event={{ title: c.title, event_date_start: c.start, event_date_end: c.end, poster_image_url: c.imageUrl, poster_thumb_url: c.thumbUrl, poster_placeholder: c.posterPlaceholder, venue: c.venue, source: c.source }}
                 className={c.isEnded ? "grayscale opacity-70" : ""}

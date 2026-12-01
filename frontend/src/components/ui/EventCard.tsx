@@ -162,6 +162,8 @@ export function EventCard({ event, priority = false, disableNavigation = false }
     return (
         <Link
             href={`/events/${event.id}`}
+            // 행사 카드는 화면에 보이기만 해도 상세를 미리 불러오지 않는다(운영자 2026-12-01 «미리 불러오기 끄기»: 홈 한 번에 서버 호출 29번)
+            prefetch={false}
             className="block h-full"
             style={{
                 textDecoration: 'none',
