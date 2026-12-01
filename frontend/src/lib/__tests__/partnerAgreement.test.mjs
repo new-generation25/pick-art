@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ACTIVITY_FIELD_VALUES, EMPTY_AGREEMENT, checkAgreement, toRow } from "../partnerAgreement.ts";
 
-const ok = { ...EMPTY_AGREEMENT, applicant_type: "org", org_name: "극단 시험", official_url: "https://instagram.com/test_group", contact_private: "010-0000-0000",
+const ok = { ...EMPTY_AGREEMENT, applicant_type: "org", org_name: "극단 시험", official_url: "https://instagram.com/test_group", contact_name: "홍길동", contact_private: "010-0000-0000",
     agree_listing: true, agree_collect: true, agree_confirm: true, agree_privacy: true, image_use: "yes" };
 
 test("분야를 고르지 않아도 검사를 통과하고 빈 배열로 저장된다", () => {

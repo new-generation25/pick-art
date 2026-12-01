@@ -90,6 +90,7 @@ export function AgreementForm() {
             setState("idle");
             setErrors([
                 error.message.includes("login_required") ? "로그인이 풀렸어요. 화면을 새로 고쳐 다시 로그인한 뒤 보내 주세요."
+                    : error.message.includes("name_required") ? "담당자 이름을 적어 주세요."
                     : error.message.includes("daily_limit") ? "오늘 신청이 많아 더 받을 수 없어요. 내일 다시 보내 주시거나 메일로 알려 주세요."
                     : error.message.includes("duplicate") ? "같은 이름·연락처로 오늘 이미 받았어요. 확인한 뒤 연락드릴게요."
                         : `보내지 못했어요. 잠시 뒤 다시 해 주시거나 메일(${CONTACT_EMAIL})로 알려 주세요.`,
@@ -182,6 +183,11 @@ export function AgreementForm() {
                     <div>
                         <label htmlFor="pa-url" className={label}>공식 SNS·누리집 주소 *</label>
                         <input id="pa-url" type="url" inputMode="url" value={form.official_url} onChange={setText("official_url")} maxLength={500} className={field} placeholder="https://instagram.com/계정" />
+                    </div>
+                    <div>
+                        {/* 운영자 2026-12-01 «협약하는 사람 이름도 입력칸을 만들어. 전화번호만 있고 이름이 없네» — 개인·단체 모두 필수 */}
+                        <label htmlFor="pa-contact-name" className={label}>담당자 이름 * <span className="font-normal text-ink-soft">공개하지 않아요</span></label>
+                        <input id="pa-contact-name" value={form.contact_name} onChange={setText("contact_name")} maxLength={60} className={field} placeholder="연락받을 분 이름" autoComplete="name" />
                     </div>
                     <div>
                         <label htmlFor="pa-contact" className={label}>담당 연락처 * <span className="font-normal text-ink-soft">공개하지 않아요</span></label>
