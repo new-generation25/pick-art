@@ -23,6 +23,8 @@ import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
 import { withEdits } from "./rejectReason";
 import { Badge, Button, Group, Text } from "@mantine/core";
+import { groupSameEvent } from "@/lib/sameEvent";
+import { SameEventContext, type SameEventCtx } from "./sameEventContext";
 
 type Tab = "candidate" | "human" | "consent" | "pending" | "results" | "rejected";
 const TABS: { key: Tab; label: string }[] = [
@@ -154,7 +156,22 @@ function AdminInbox() {
 
     // 갈래 목록에는 아직 판단하지 않은 글만 둔다: 공개 승인해 다음 정기 실행을 기다리는 글은 «최근 결과»로 간다
     // (운영자 2026-11-28 «공개 승인되면 리스트에서 없어져야지». 승인 뒤 검증에 걸린 글은 다시 판단하도록 남긴다)
-    const bucket = useCallback((b: string) => review.filter(p => p.content?.review_bucket === b && approvalState(p.content || {}) !== "waiting"), [review]);
+    // 같은 계정이 같은 행사를 여러 게시물로 올린 글은 한 묶음(대표 카드 한 장)으로 (specs/029, 운영자 2026-12-01 «모두 같은 행사잖아»).
+    // 묶음은 승인 대기 글까지 넣어 만든다: 하나를 승인해 둔 행사의 나머지 게시물이 따로 남지 않게. 묶음은 가장 엄한 갈래에 보인다.
+    const [repPick, setRepPick] = useState<Record<string, string>>({});
+    const [unlinked, setUnlinked] = useState<Set<string>>(() => new Set());
+    const groups = useMemo(() => groupSameEvent(review, repPick, unlinked), [review, repPick, unlinked]);
+    const sameEvent = useMemo<SameEventCtx>(() => {
+        const byRep = new Map(groups.filter(g => g.others.length).map(g => [g.rep.id, { key: g.key, others: g.others }]));
+        return {
+            groupOf: id => byRep.get(id) || null,
+            setRep: (key, id) => setRepPick(m => ({ ...m, [key]: id })),
+            unlink: key => setUnlinked(s => new Set([...s, key])),
+        };
+    }, [groups]);
+    const bucket = useCallback((b: string) => groups
+        .filter(g => g.bucket === b && [g.rep, ...g.others].some(p => approvalState(p.content || {}) !== "waiting"))
+        .map(g => g.rep), [groups]);
     // 포스터 때문에 멈춘 수집분은 «자동 공개 대기»에서 빼 «포스터 없음»에 둔다(운영자 2026-11-29)
     // 웹·블로그·KOPIS 수집분: 검사를 다 통과하고 공개일만 기다리는 것만 «자동 공개 대기», 나머지(끝난 것 빼고)는 «사람 판단» 아래쪽에
     // (운영자 2026-11-29 «자동 공개 대기의 뜻은 자동으로 공개될 예정이라는 뜻», «그러면 사람판단으로 가야 하는거 아니야?»)
@@ -219,6 +236,7 @@ function AdminInbox() {
 
             {error && <p className="pica-err mt-3" role="alert">{error}</p>}
 
+            <SameEventContext.Provider value={sameEvent}>
             <div className="mt-4">
                 {tab === "candidate" && <ReviewQueue bucket="candidate" posts={bucket("candidate")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
                 {tab === "human" && <>
@@ -276,6 +294,7 @@ function AdminInbox() {
                             )
                 )}
             </div>
+            </SameEventContext.Provider>
 
             <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved}
                 onReview={onReviewChanged} onCollected={onCollectedChanged} onRestore={p => restore(p as Row)} />
