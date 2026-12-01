@@ -12,6 +12,8 @@
   out        검색된 같은 이름 장소가 모두 부산·경남 밖. sido 에 시·도
   ambiguous  같은 이름이 안팎(또는 부산·경남 안 여러 시군)에 있고 캡션으로도 못 고름
   not_found  검색 결과에 이름이 맞는 장소가 없음(캡션 지명은 hint 에만 적고 판정에 쓰지 않는다)
+  이름 비교는 앞의 종류 말(복합문화공간·문화공간·대안공간…)을 떼고도 한다 — «복합문화공간 메자닌» ↔ «메자닌 북가좌»(2026-12-01 운영자
+  «서울이 확실한 것은 올라오면 안되지»: 서울 지점만 검색됐는데 이름 비교가 빗나가 not_found → 사람 판단으로 왔다).
   no_venue   장소 이름이 비었음
 
 사용 (collector 폴더에서, PYTHONIOENCODING=utf-8):
@@ -19,6 +21,7 @@
   python tools/venue_region.py --batch <목록.json>      # [{"key","venue","text","account"}] → 줄마다 판정(JSON 배열)
   python tools/venue_region.py hold <게시물 주소> --account @계정 --title "행사명" --venue "장소" [--start --end --text --category]
         → 판정이 ambiguous·not_found 인 글을 대기함 «사람 판단»(review_reason=venue_unclear)에 넣는다. 이미 있으면 넣지 않는다.
+          판정이 out(부산·경남 밖이 확실)이면 넣지 않는다.
 
 DB 는 읽기만 한다(hold 만 raw_posts 에 한 줄 넣음). 키 값은 출력하지 않는다.
 """
@@ -50,6 +53,8 @@ BUSAN_HINTS = ["부산", "해운대", "부산진", "서면", "전포", "동래",
                "기장", "남포동", "광복동", "센텀", "기장군", "해운대구", "동래구", "사하구", "금정구", "연제구", "사상구"]
 OUT_HINTS = ["서울", "경기", "인천", "대구", "대전", "광주광역", "울산", "세종", "제주", "강원", "충북", "충남", "충청",
              "전북", "전남", "전라", "경북", "경상북도", "성수동", "홍대", "강남", "종로", "을지로", "한남동", "연남동", "부천", "수원", "성남"]
+# 장소 이름 앞의 종류 말. 이름 비교 때 떼어 본다(뗀 뒤 3자 이상일 때만)
+_KIND_HEAD = re.compile(r"^(?:복합문화예술공간|복합문화공간|문화예술공간|복합예술공간|복합공간|문화공간|대안공간|전시공간|예술공간)\s*")
 SIDO_SHORT = {"서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "광주광역시": "광주",
               "대전광역시": "대전", "울산광역시": "울산", "세종특별자치시": "세종", "경기도": "경기", "강원특별자치도": "강원",
               "강원도": "강원", "충청북도": "충북", "충청남도": "충남", "전북특별자치도": "전북", "전라북도": "전북",
@@ -72,6 +77,17 @@ def region_of_address(addr: str):
         sg = re.sub(r"(시|군)$", "", parts[1])
         return "경남", sg if sg in GN else None
     return sido, None
+
+
+def core_name(name: str) -> str:
+    """«복합문화공간 메자닌» → «메자닌». 떼고 남는 것이 3자 미만이면 그대로."""
+    s = re.sub(r"\s+", " ", normalize_venue(name) or name or "").strip()
+    c = _KIND_HEAD.sub("", s).strip()
+    return c if c != s and len(_squash(c)) >= 3 else s
+
+
+def same_place(base: str, found: str) -> bool:
+    return name_matches(base, found) or name_matches(core_name(base), core_name(found))
 
 
 def hints_in(text: str) -> dict:
@@ -151,7 +167,7 @@ def check(venue: str, text: str = "", account: str = "") -> dict:
         return {"venue": venue, "verdict": "in", "region": kv["region"], "by": "피카 장소 표",
                 "evidence": [{"name": kv.get("name"), "address": kv.get("address")}]}
     base = re.sub(r"\s+", " ", normalize_venue(venue) or venue).strip()
-    queries = list(dict.fromkeys([base, f"{base} 부산", f"{base} 경남"]))
+    queries = list(dict.fromkeys([base, core_name(base), f"{base} 부산", f"{base} 경남"]))
     cands, errors = {}, []
     for q in queries:
         try:
@@ -160,7 +176,7 @@ def check(venue: str, text: str = "", account: str = "") -> dict:
         except Exception as e:  # 네트워크·키 문제는 판정에 쓰지 않는다
             errors.append(f"{q}: {type(e).__name__}")
         time.sleep(0.15)
-    named = [c for c in cands.values() if name_matches(base, c["name"])]
+    named = [c for c in cands.values() if same_place(base, c["name"])]
     h = hints_in(f"{venue} {text}")
     acc_reg = account_region(account)
     res = {"venue": venue, "query": queries, "hint": {**h, "account_region": acc_reg}}
@@ -209,6 +225,9 @@ def cmd_hold(a):
              "bucket": (r.get("content") or {}).get("review_bucket"), "note": "이미 대기함·DB에 있음 — 바꾸지 않음"})
         return
     v = check(a.venue, a.text, a.account)
+    if v["verdict"] == "out":  # 부산·경남 밖이 확실 → 사람 판단에 올리지 않는다(운영자 2026-12-01)
+        out({"ok": True, "added": False, "verdict": "out", "sido": v.get("sido"), "note": "부산·경남 밖 장소 — 넣지 않음"})
+        return
     now = datetime.now().astimezone().isoformat()
     ev = "; ".join(f"{e.get('name')}({e.get('address')})" for e in (v.get("evidence") or [])[:4]) or "검색 결과 없음"
     note = (f"장소 확인 필요: «{a.venue}» 검색 결과 {ev}" if v["verdict"] != "no_venue" else "장소 확인 필요: 캡션에서 장소를 못 읽음")
