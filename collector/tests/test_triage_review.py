@@ -37,9 +37,9 @@ class FakeStore:
         return True
 
 
-def row(rid, title, start="", end="", role="official", venue="문화회관", image_only=False, **extra):
+def row(rid, title, start="", end="", role="official", venue="문화회관", image_only=False, account="", **extra):
     c = {"title": title, "ai_suggestion": {"date_start": start, "date_end": end, "role": role, "venue": venue,
-                                           "region": "김해", "image_only": image_only}}
+                                           "region": "김해", "image_only": image_only, "account": account}}
     c.update(extra)
     return {"id": rid, "status": "REVIEW", "content": c}
 
@@ -62,11 +62,25 @@ ROWS = [
         review_bucket="human", review_reason="manual"),
     row("kept_but_ended", "무더기 있는데 끝남", "2026-11-01", "2026-11-02", review_bucket="candidate"),
     row("empty_title", "", "2026-12-05", "2026-12-06"),
+    # 2026-11-29 운영자 코멘트로 넣은 «다루지 않는 글»
+    row("roundup", "한눈에 보는 12월 김해 축제·문화예술 행사 모음", "2026-12-05", "2026-12-26"),
+    row("recruit", "2027 레지던시 입주작가 모집", "2026-12-01", "2026-12-10"),
+    row("promo", "사천시립도서관 누적 이용자 50만 명 달성 기념!", "2026-12-12", "2026-12-12", venue="사천시립도서관 대강당"),
+    row("lib_quiz", "[12월 행사] 1318 청소년 독서 챌린지", "2026-12-01", "2026-12-20", venue="2층 F존 북큐레이션", account="@masan_lib",
+        review_bucket="candidate", review_reason="official_complete"),
+    row("lib_book", "어른의 문장들", "2026-12-01", "2026-12-31", venue="1층 책마루",
+        text="[12월 한 장의 행복] 어른의 문장들 도서 속 구절 필사"),
+    row("approved_roundup", "12월 행사 모음", "2026-12-01", "2026-12-02", publish_approved_at="2026-11-29T10:00:00+09:00"),
+    row("same_title_in_period", "차트", "2026-12-21", "2026-12-21", role="group", venue=""),
+    row("exhibition_ok", "부림창작공예촌 입주예술인 박인자 개인전", "2026-12-01", "2026-12-31"),
+    row("concert_with_recruit_line", "쇼스타코비치 -Jazz Waltz", "2026-12-23", "2026-12-23",
+        description="#송년음악회\n2026.12.23(수)\n#챔버홀\n쇼스타코비치\n볼컴\n엘가\n\n2027 챔버오케스트라 단원 모집 중"),
 ]
 EVENTS = [
     {"id": 1, "title": "연극 <더 드레서> [진주]", "event_date_start": "2026-12-05"},
     {"id": 2, "title": "김해 겨울 음악회", "event_date_start": "2026-12-10"},
     {"id": 3, "title": "다른 날 기관 공연", "event_date_start": "2026-12-02"},
+    {"id": 4, "title": "차트", "event_date_start": "2026-12-17", "event_date_end": "2026-12-27", "venue": "일터 소극장"},
 ]
 EXPECT = {
     "ended": ("ended", "EXPIRED"), "ended_start_only": ("ended", "EXPIRED"),
@@ -78,6 +92,12 @@ EXPECT = {
     "official_nodate": ("no_date", "human"), "informant": ("informant", "human"),
     "image_only": ("image_only", "human"), "kept": ("kept", None),
     "kept_but_ended": ("ended", "EXPIRED"), "empty_title": ("official_complete", "candidate"),
+    "roundup": ("roundup", "REJECTED"), "recruit": ("recruit", "REJECTED"), "promo": ("promo", "REJECTED"),
+    "lib_quiz": ("library_book", "REJECTED"), "lib_book": ("library_book", "REJECTED"),
+    "approved_roundup": ("official_complete", "candidate"),
+    "same_title_in_period": ("published_same", "DUPLICATE"),
+    "exhibition_ok": ("official_complete", "candidate"),
+    "concert_with_recruit_line": ("official_complete", "candidate"),
 }
 
 
@@ -96,7 +116,7 @@ def test_dry_run_writes_nothing(tmp_path):
     assert {i["id"] for i in items} == {r["id"] for r in ROWS}
     assert all(set(i) >= {"id", "title", "rule", "result"} for i in items)
     line = tr.summary(decisions)
-    assert line == "✅ REVIEW 정리: 만료 3 · 중복 2 · 동의 필요 3 · 공개 후보 2 · 사람 판단 6 (남은 REVIEW 11)"
+    assert line == "✅ REVIEW 정리: 만료 3 · 중복 3 · 다루지 않음 5 · 동의 필요 3 · 공개 후보 5 · 사람 판단 6 (남은 REVIEW 14)"
 
 
 def test_apply_then_undo(tmp_path):
@@ -145,7 +165,7 @@ def test_apply_twice_is_stable(tmp_path):
     decisions, path, failed = tr.apply(s, TODAY, now=datetime(2026, 11, 27, 9, 0, 0), log_dir=str(tmp_path))
     assert path == "" and failed == 0
     assert s.rows == snap
-    assert tr.summary(decisions).endswith("(남은 REVIEW 11)")
+    assert tr.summary(decisions).endswith("(남은 REVIEW 14)")
 
 
 def test_apply_skips_row_changed_meanwhile(tmp_path):
@@ -205,3 +225,73 @@ def _tmp_dir():
 
 def test_acc_key():
     assert tr.acc_key("Foo.Bar") == "@foo.bar" and tr.acc_key("@X") == "@x" and tr.acc_key(None) == ""
+
+
+# 제목이 달라도 같은 행사 (2026-11-29 운영자 «데이터 가져올때 중복 검사 안해?»)
+def _row(rid, title, start, end, venue, url, desc=""):
+    return {"id": rid, "status": "REVIEW", "source_url": url,
+            "content": {"title": title, "description": desc, "ai_suggestion": {"date_start": start, "date_end": end, "venue": venue, "account": "x", "role": "group"}}}
+
+
+EV2 = [{"id": "e1", "title": "정시네 개인전 〈시선이 머무는 곳〉", "event_date_start": "2026-11-26", "event_date_end": "2026-12-02",
+        "venue": "18-1갤러리", "original_url": "https://www.instagram.com/p/Dfn_pHpj9fI/"},
+       {"id": "e2", "title": "하우스 오픈", "event_date_start": "2026-12-26", "event_date_end": "2026-12-26",
+        "venue": "백양문화예술회관 (공연장)", "original_url": "https://booking.naver.com/x"}]
+
+
+def test_same_instagram_post_as_published_is_duplicate_even_without_dates():
+    d = tr.plan([_row("r1", "《남구 그리고 기억》 전시를 마치고", "", "", "", "https://www.instagram.com/p/Dfn_pHpj9fI/")], EV2, TODAY)[0]
+    assert d["result"] == "DUPLICATE" and d["dup_of"].startswith("정시네")
+
+
+def test_same_venue_and_dates_with_event_name_in_text_is_duplicate():
+    d = tr.plan([_row("r2", "부산의 빛! 우리 공연의 숨어 있는 존재!", "2026-12-26", "2026-12-26", "백양문화예술회관", "https://www.instagram.com/p/DgAdkHVt3aQ/",
+                      "다시 돌아온! 하우스 오픈! 12월 26일 오후5시 백양문화예술회관")], EV2, TODAY)[0]
+    assert d["result"] == "DUPLICATE" and d["dup_of"] == "하우스 오픈"
+
+
+def test_same_venue_and_dates_without_event_name_goes_to_human_with_note():
+    d = tr.plan([_row("r4", "바람이 전하는 말", "2026-12-26", "2026-12-26", "백양문화예술회관", "https://www.instagram.com/p/Yyy/")], EV2, TODAY)[0]
+    assert d["bucket"] == "human" and d["rule"] == "same_place_date" and "하우스 오픈" in d["note"]
+
+
+def test_same_venue_other_dates_is_not_duplicate():
+    d = tr.plan([_row("r3", "다른 공연", "2026-12-27", "2026-12-27", "백양문화예술회관", "https://www.instagram.com/p/Zzz/")], EV2, TODAY)[0]
+    assert d["result"] != "DUPLICATE"
+
+
+# 2026-12-01 운영자 반려·코멘트로 더한 규칙 — 걸려야 할 것 / 공개한 글이라 걸리면 안 되는 것
+def _ne(title, desc=""):
+    return tr.not_event({"title": title, "description": desc}, {})
+
+
+def test_not_event_rules_2026_12_01():
+    hit = {
+        "1️⃣7️⃣ 밀락 루체 페스타｜부산": "roundup",
+        "추운 날, 아이랑 어디 갈까? ❄️": "roundup",
+        "아이들과 방문하기 좋은 곳": "roundup",
+        "❄️ 추운 겨울에도 따뜻하게 만나는 남해 이야기! 가볼만한 곳": "roundup",
+        "✨제32회 동래읍성역사축제 하이라이트✨": "recap",
+        "[12월 김해한글박물관 운영 일정 안내]": "notice",
+        "산타마을 방문 전, 꼭 확인해야 할 FAQ!": "notice",
+        "2026년 남구 구정업무 만족도 조사": "notice",
+        "희망2027나눔캠페인": "campaign",
+        "🎤 2026 제10회 보물섬남해 실버가요제 참가자 모집 🎶": "recruit",
+        "내가 가장 가보고 싶은 '한우물가게' 추천 이벤트!": "promo",
+    }
+    for title, rule in hit.items():
+        got = _ne(title)
+        assert got and got[0] == rule, (title, got)
+    assert _ne("울산 크리스마스 마켓", "🎄🔥 이번 주말 어디 갈까? ❄️ 12월 첫째 주 전국 축제 TOP 20 📅 2026.12.5")[0] == "roundup"
+    assert _ne("발레축제", "#지난기록 2026 부산·경남발레축제")[0] == "recap"
+    keep = [
+        ("함안박물관 성인 원데이 클래스 - 아라홍련 클레이 비누 만들기", ""),
+        ("사뿐사뿐 성산산성 트레킹", "참가자 모집 · 끝나고 설문조사에 참여해 주세요"),
+        ("웰니스 프로그램 〈뮤지엄 GYM〉 시즌 2", "참여 뒤 만족도 조사가 있습니다"),
+        ("신카이 마코토 하이라이트 필름콘서트", ""),
+        ("제11회 진주크리스마스트리 참빛문화축제", "12월 5일부터 진주성 일원"),
+        ("극단 큰들 특별공연 〈하동 박치화〉", "관객 참가자 모집 중"),
+        ("전시 《미물 Small Things》", "매주 월요일 휴관"),
+    ]
+    for title, desc in keep:
+        assert _ne(title, desc) is None, (title, _ne(title, desc))

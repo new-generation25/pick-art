@@ -73,6 +73,7 @@ const BUCKET_NOTE: Record<ReviewBucket, string> = {
 // 피카가 다루지 않는 글(collector/tools/triage_review.py 규칙 2-1, 운영자 코멘트 11/29) — 상태 REJECTED 로 간다
 export const NOT_COVERED: Record<string, string> = {
     roundup: "행사 모음", recruit: "모집·공모", promo: "홍보·기념 이벤트", library_book: "도서관 책·독서 이벤트",
+    recap: "지난 행사 기록·후기", notice: "운영 안내·조사", campaign: "캠페인·기부",   // 12/1 운영자 반려·코멘트
 };
 
 const REASON_LABEL: Record<string, string> = {
