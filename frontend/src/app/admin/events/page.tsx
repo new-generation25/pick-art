@@ -73,7 +73,7 @@ function AdminEvents() {
         if (tab === "published" && span === "active") qy = qy.gte("event_date_end", today);
         if (tab === "published" && span === "ended") qy = qy.lt("event_date_end", today);
         qy = tab === "hidden" ? qy.order("hidden_at", { ascending: false, nullsFirst: false })
-            : qy.order("event_date_start", { ascending: span === "active" });
+            : qy.order("created_at", { ascending: false });   // 최신 등록순 (2026-12-01 운영자 «행사 목록 최신 등록순으로 바꿔»)
         return qy.order("id").range(from, from + PAGE - 1);
     }, [tab, q, region, category, span]);
 
