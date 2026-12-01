@@ -258,3 +258,40 @@ def test_same_venue_and_dates_without_event_name_goes_to_human_with_note():
 def test_same_venue_other_dates_is_not_duplicate():
     d = tr.plan([_row("r3", "다른 공연", "2026-12-27", "2026-12-27", "백양문화예술회관", "https://www.instagram.com/p/Zzz/")], EV2, TODAY)[0]
     assert d["result"] != "DUPLICATE"
+
+
+# 2026-12-01 운영자 반려·코멘트로 더한 규칙 — 걸려야 할 것 / 공개한 글이라 걸리면 안 되는 것
+def _ne(title, desc=""):
+    return tr.not_event({"title": title, "description": desc}, {})
+
+
+def test_not_event_rules_2026_12_01():
+    hit = {
+        "1️⃣7️⃣ 밀락 루체 페스타｜부산": "roundup",
+        "추운 날, 아이랑 어디 갈까? ❄️": "roundup",
+        "아이들과 방문하기 좋은 곳": "roundup",
+        "❄️ 추운 겨울에도 따뜻하게 만나는 남해 이야기! 가볼만한 곳": "roundup",
+        "✨제32회 동래읍성역사축제 하이라이트✨": "recap",
+        "[12월 김해한글박물관 운영 일정 안내]": "notice",
+        "산타마을 방문 전, 꼭 확인해야 할 FAQ!": "notice",
+        "2026년 남구 구정업무 만족도 조사": "notice",
+        "희망2027나눔캠페인": "campaign",
+        "🎤 2026 제10회 보물섬남해 실버가요제 참가자 모집 🎶": "recruit",
+        "내가 가장 가보고 싶은 '한우물가게' 추천 이벤트!": "promo",
+    }
+    for title, rule in hit.items():
+        got = _ne(title)
+        assert got and got[0] == rule, (title, got)
+    assert _ne("울산 크리스마스 마켓", "🎄🔥 이번 주말 어디 갈까? ❄️ 12월 첫째 주 전국 축제 TOP 20 📅 2026.12.5")[0] == "roundup"
+    assert _ne("발레축제", "#지난기록 2026 부산·경남발레축제")[0] == "recap"
+    keep = [
+        ("함안박물관 성인 원데이 클래스 - 아라홍련 클레이 비누 만들기", ""),
+        ("사뿐사뿐 성산산성 트레킹", "참가자 모집 · 끝나고 설문조사에 참여해 주세요"),
+        ("웰니스 프로그램 〈뮤지엄 GYM〉 시즌 2", "참여 뒤 만족도 조사가 있습니다"),
+        ("신카이 마코토 하이라이트 필름콘서트", ""),
+        ("제11회 진주크리스마스트리 참빛문화축제", "12월 5일부터 진주성 일원"),
+        ("극단 큰들 특별공연 〈하동 박치화〉", "관객 참가자 모집 중"),
+        ("전시 《미물 Small Things》", "매주 월요일 휴관"),
+    ]
+    for title, desc in keep:
+        assert _ne(title, desc) is None, (title, _ne(title, desc))

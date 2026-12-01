@@ -6,8 +6,9 @@
   2. 공개된 행사와 같음(시작일 같고 제목 한쪽이 다른 쪽을 포함,
      review_instagram.py --export 와 같은 판정)        → status DUPLICATE    review_reason published_same
      (+ 같은 인스타 게시물 · 같은 장소·기간 · 같은 제목이고 시작일이 공개 행사 기간 안)
-  2-1. 피카가 다루지 않는 글(NOT_EVENT: 행사 모음 · 모집·공모 · 홍보·기념 이벤트 · 도서관 책·독서 이벤트)
-                                                        → status REJECTED     review_reason roundup·recruit·promo·library_book
+  2-1. 피카가 다루지 않는 글(NOT_EVENT: 행사 모음 · 모집·공모 · 홍보·기념 이벤트 · 도서관 책·독서 이벤트
+       · 지난 행사 기록·후기 · 운영 안내·조사 · 캠페인·기부)
+                                                        → status REJECTED     review_reason roundup·recruit·promo·library_book·recap·notice·campaign
      (2026-11-29 운영자 코멘트. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용)
   3. role artist·group                                 → bucket consent      small_needs_consent
      단, 출처 계정이 상시 동의(whitelist.score_detail 「상시동의:」 꼬리, 철회 계정 제외)이고 날짜가 있으면
@@ -56,6 +57,25 @@ NOT_EVENT = [
         r"|공모전|공모\s*(안내|요강|공고)|모집\s*(공고|요강)")),
     ("promo", "홍보·기념 이벤트", re.compile(
         r"달성\s*기념|이용자\s*\d+\s*만|(댓글|팔로우|인증|경품|공유|리그램)\s*이벤트")),
+    # 2026-12-01 운영자 반려·코멘트(«종합정보 반려», «묶음 콘텐츠 취급 안함», «가볼만한곳은 취급 안함», «참가자 모집은 행사가 아님»,
+    # «이벤트는 문화예술 정보가 아님», «단순홍보, 휴관, 이벤트 안내 등은 피카가 취급하는 정보가 아님»)과 같은 날 대기 글 재검증 74건.
+    # 공개된 인스타 글(PUBLISHED)에 하나도 걸리지 않는 것만 넣었다 — 원데이 클래스·교육 프로그램·참가자 모집이 본문에 있는 글은
+    # 운영자가 공개한 것이 있어 넣지 않았고(제목에 «참가자 모집»이 있을 때만), 조사는 제목에서만 본다(공개 행사 본문의 «설문조사»).
+    ("roundup", "행사 모음", re.compile(r"TOP\s*\d+(?=\s|$|📅|✨)", re.I)),
+    ("recap", "지난 행사 기록·후기", re.compile(
+        r"#?지난\s*기록|현장\s*스케치|(행사|공연|축제|전시)\s*후기|축제\s*하이라이트|하이라이트\s*영상"
+        r"|(공연|행사|전시|축제)[을를]?\s*(성공적으로\s*)?마쳤|함께\s*(즐긴|했던)\s*하루|생생한\s*순간|📸\s*REVIEW|체험\s*후기|수업\s*후기")),
+    ("notice", "운영 안내·조사", re.compile(r"운영\s*(일정|시간)\s*안내|휴관일?\s*안내|이전\s*안내")),
+    ("campaign", "캠페인·기부", re.compile(r"나눔\s*캠페인|기부\s*(방법|안내)|성금|모금")),
+    ("promo", "홍보·기념 이벤트", re.compile(r"(추천|퀴즈|응모|증정|선착순)\s*이벤트|선착순\s*증정")),
+]
+# 제목에서만 보는 것(본문에 나오면 공개한 행사도 걸린다)
+NOT_EVENT_TITLE = [
+    ("roundup", "행사 모음", re.compile(
+        r"^\s*(?:\d️?⃣)+|어디\s*갈까|가볼\s*만한\s*곳|가볼만한|아이(랑|와|들과)\s*(어디|방문하기|가기)"
+        r"|방문하기\s*좋은\s*곳|나들이\s*(코스|명소|추천)")),
+    ("recruit", "모집·공모", re.compile(r"(참가|참여)자\s*모집|체인저\s*모집")),
+    ("notice", "운영 안내·조사", re.compile(r"FAQ|만족도\s*조사|설문\s*조사", re.I)),
 ]
 LIBRARY = re.compile(r"도서관|자료실|책마루|북카페|lib(rary)?\b|_lib|lib_", re.I)
 LIBRARY_BOOK = re.compile(r"독서\s*(퀴즈|챌린지|마라톤|릴레이|진흥)|퀴즈|챌린지|필사|북\s*큐레이션|대출|추천\s*도서"
@@ -72,6 +92,11 @@ def not_event(c, a):
         m = rx.search(text)
         if m:
             return rule, f"{label}: «{m.group(0).strip()}»"
+    title = str(c.get("title") or "")
+    for rule, label, rx in NOT_EVENT_TITLE:
+        m = rx.search(title)
+        if m:
+            return rule, f"{label}: «{m.group(0).strip() or title[:20]}»"
     where = " ".join(str(x or "") for x in (a.get("account"), a.get("venue"), a.get("name"), c.get("title")))
     if LIBRARY.search(where):
         m = LIBRARY_BOOK.search(text)
