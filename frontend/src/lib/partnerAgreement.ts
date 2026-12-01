@@ -72,7 +72,7 @@ export const CONSENT_ITEMS = [
     { title: "자동 수집", text: "공식 SNS·누리집 공지를 피카가 찾아 확인한 뒤 실어요." },
     { title: "확인", text: "보낸 정보는 사실이고, 포스터·사진의 권리를 확인했어요." },
 ] as const;
-export const CONSENT_PRIVACY = { title: "연락처(개인정보)", text: "담당 연락처는 협약 확인과 연락에만 쓰고, 협약이 끝난 뒤 1년 지나면 지워요." } as const;
+export const CONSENT_PRIVACY = { title: "연락처(개인정보)", text: "담당자 이름·연락처는 협약 확인과 연락에만 쓰고, 협약이 끝난 뒤 1년 지나면 지워요." } as const;
 export const CONSENT_KEYS = ["agree_listing", "agree_collect", "agree_confirm", "agree_privacy"] as const;
 /** 단체로 신청할 때만 목록에 더 보이는 줄: 단체 이름으로 동의하는 것이라 그럴 권한이 있는지 확인한다 */
 export const CONSENT_ORG_AUTH = { title: "권한", text: "단체를 대표해 동의할 수 있어요." } as const;
@@ -103,7 +103,7 @@ export const EXTRAS = [
 
 /** 담당자 연락처 수집·이용 안내(필수 동의). 개인정보처리방침(/privacy)과 같은 내용 */
 export const PRIVACY_NOTICE =
-    "수집 항목: 담당자 연락처(전화 또는 메일), 적었다면 대표자 이름. 목적: 협약 확인과 게재 관련 연락. " +
+    "수집 항목: 담당자 이름과 연락처(전화 또는 메일), 적었다면 대표자 이름. 목적: 협약 확인과 게재 관련 연락. " +
     "보유 기간: 협약이 끝나거나 철회한 날부터 1년. 동의하지 않을 수 있지만, 그러면 협약을 맺을 수 없습니다.";
 
 /**
@@ -128,6 +128,8 @@ export type AgreementInput = {
     official_url: string;
     insta_handle: string;
     region: string;
+    /** 담당자 이름(필수, 운영자 2026-12-01 «협약하는 사람 이름도 입력칸을 만들어»). 공개하지 않는다 */
+    contact_name: string;
     contact_private: string;
     contact_public: string;
     agree_listing: boolean;
@@ -142,7 +144,7 @@ export type AgreementInput = {
 
 export const EMPTY_AGREEMENT: AgreementInput = {
     applicant_type: "", fields: [], org_name: "", representative: "", reg_no: "", official_url: "", insta_handle: "", region: "",
-    contact_private: "", contact_public: "", agree_listing: false, agree_collect: false, image_use: "",
+    contact_name: "", contact_private: "", contact_public: "", agree_listing: false, agree_collect: false, image_use: "",
     agree_confirm: false, agree_privacy: false, monthly_report: false, grant_alerts: false, grant_profile: "",
 };
 
@@ -163,6 +165,7 @@ export function checkAgreement(a: AgreementInput): string[] {
     if (!a.org_name.trim()) errs.push(a.applicant_type === "person" ? "활동 이름을 적어 주세요." : "단체·활동 이름을 적어 주세요.");
     if (!/^https?:\/\/\S+\.\S+/.test(a.official_url.trim())) errs.push("공식 SNS·누리집 주소(https로 시작)를 넣어 주세요.");
     if (a.insta_handle.trim() && !normInsta(a.insta_handle)) errs.push("인스타그램 계정은 @계정 또는 instagram.com/계정 모양으로 적어 주세요.");
+    if (!(a.contact_name || "").trim()) errs.push("담당자 이름을 적어 주세요.");
     if (a.contact_private.trim().length < 3) errs.push("담당 연락처(전화 또는 메일)를 적어 주세요.");
     if (CONSENT_KEYS.some(k => !a[k])) errs.push("③ «전체 동의»에 체크해 주셔야 실을 수 있어요.");
     if (!a.image_use) errs.push("③ 이미지를 써도 되는지 골라 주세요.");
@@ -182,6 +185,7 @@ export function toRow(a: AgreementInput) {
         official_url: a.official_url.trim(),
         insta_handle: normInsta(a.insta_handle),
         region: opt(a.region),
+        contact_name: (a.contact_name || "").trim().slice(0, 60),
         contact_private: a.contact_private.trim(),
         contact_public: opt(a.contact_public),
         agree_listing: a.agree_listing,

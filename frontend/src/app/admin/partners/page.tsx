@@ -30,7 +30,7 @@ type Agreement = {
     applicant_type: "person" | "org" | null;   // 개인/단체 구분(2026-11-28 부터 받음, 그 전 신청은 null)
     fields?: string[] | null;   // 활동 분야(선택, 2026-11-28 부터 받음)
     id: string; org_name: string; representative: string | null; reg_no: string | null; official_url: string;
-    insta_handle: string | null; region: string | null; contact_private: string; contact_public: string | null;
+    insta_handle: string | null; region: string | null; contact_name: string | null; contact_private: string; contact_public: string | null;
     image_use: "yes" | "no"; extras: { monthly_report?: boolean; grant_alerts?: boolean; grant_profile?: string };
     terms_version: string; status: "new" | "confirmed" | "rejected" | "withdrawn"; org_id: string | null;
     admin_note: string | null; created_at: string; handled_at: string | null; withdraw_requested_at: string | null; user_id: string | null;
@@ -297,6 +297,7 @@ export default function AdminPartnersPage() {
                                 공식: {safeUrl(a.official_url) ? <Anchor href={safeUrl(a.official_url)!} target="_blank" size="sm">{a.official_url}</Anchor> : a.official_url}
                                 {agreementHandle(a) && <> · <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor></>}
                             </Text>
+                            <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>담당: {a.contact_name || "—"} · {a.contact_private}</Text>
                             <Group gap="xs" mt="sm">
                                 <Button size="xs" radius="xl" color="teal" variant={a.status === "new" || a.withdraw_requested_at ? "filled" : "light"} onClick={() => setDetailId(a.id)}>
                                     {a.status === "new" ? "자세히 보고 처리하기" : "자세히 보기"}
@@ -320,7 +321,8 @@ export default function AdminPartnersPage() {
                         ["고유번호", a.reg_no || "—"],
                         ["공식 누리집·SNS", safeUrl(a.official_url) ? <Anchor href={safeUrl(a.official_url)!} target="_blank" size="sm" style={{ overflowWrap: "anywhere" }}>{a.official_url}</Anchor> : a.official_url],
                         ["인스타그램", agreementHandle(a) ? <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor> : "—"],
-                        ["담당자 연락처(비공개)", <b key="c">{a.contact_private}</b>],
+                        // 담당자 이름은 2026-12-01부터 받는다(운영자 «협약하는 사람 이름도»). 그 전 신청은 «—»
+                        ["담당자(비공개)", <b key="c">{a.contact_name || "—"} · {a.contact_private}</b>],
                         ["공개 연락처", a.contact_public || "—"],
                         ["이미지 사용", a.image_use === "yes" ? "포스터·사진 사용 동의" : "이미지 비동의(글만)"],
                         ["선택 항목", [a.extras?.monthly_report && "월간 정리 메일", a.extras?.grant_alerts && `지원사업 알림${a.extras.grant_profile ? `(${a.extras.grant_profile})` : ""}`].filter(Boolean).join(" · ") || "—"],
