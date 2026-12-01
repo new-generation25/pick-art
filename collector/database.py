@@ -61,8 +61,9 @@ class Database:
             print(f"        ➖ [DB:Whitelist] No match", flush=True)
 
         # 3. 기본 저장 (raw_posts)
-        # 자동 발행이 꺼져 있으므로 항상 COLLECTED. PUBLISHED로 저장하면 인박스에도 events에도 안 보인다
-        status = "COLLECTED"
+        # 자동 발행이 꺼져 있으므로 COLLECTED. PUBLISHED로 저장하면 인박스에도 events에도 안 보인다
+        # 단, 부른 쪽이 REVIEW(관리자 «공개 후보»·«사람 판단»)로 넘기면 그대로 둔다 — 자동 공개로 가면 안 되는 추출(specs/030)
+        status = "REVIEW" if data.get('status') == "REVIEW" else "COLLECTED"
         data['status'] = status
         print(f"        📋 [DB] Status determined: {status}", flush=True)
 

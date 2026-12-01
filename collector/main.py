@@ -9,7 +9,8 @@ from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
 from dabom_scraper import DabomScraper  # noqa: F401 — 정기 실행은 2026-11-29부터 public_data_api 로 대신한다(되돌릴 때 쓴다)
 from public_data_api import PublicDataScraper
-from naver_blog_scraper import scrape_blog
+from naver_blog_scraper import scrape_blog, scrape_blog_posts
+from utils import process_and_upload_image
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from datetime import datetime, timezone, timedelta
@@ -190,10 +191,12 @@ async def run_crawlers(specific_target=None):
                     region = next((r for r in BLOG_REGIONS if r in c['name']), "경남")
                     res = await scrape_blog(blog_id, region, c['name'], db)
                     if not res['found'] and res.get('roundups') == 0:
-                        # 월간 「행사 모음」 글이 없는 블로그(단체·기관 블로그의 낱개 행사 글)는 이 수집 방식이 읽지 못한다.
-                        # 발견 0건 경고 대신 미구현으로 건너뛴 것으로 적는다(2026-11-27, 경고 19건 정리)
+                        # 월간 「행사 모음」 글이 없는 블로그(단체·예술인 블로그)는 글 하나를 행사 하나로 읽어
+                        # 관리자 «공개 후보»·«사람 판단»(REVIEW)에 쌓는다. 자동 공개로 보내지 않는다(specs/030)
+                        one = await scrape_blog_posts(blog_id, region, c['name'], db, upload=process_and_upload_image)
                         results.append({"name": c['name'], "status": "SUCCESS",
-                                        "summary": "⏭️ 블로그 건너뜀: 최근 50개 글에 월간 행사 모음 글이 없음 — 낱개 행사 글 수집은 미구현"})
+                                        "summary": f"✅ 블로그 낱개 글 {one['read']}개 읽음 → 행사 {len(one['found'])}건 "
+                                                   f"(새로 대기함 {one['new']}, 중복 {one['dup']})"})
                         continue
                     results.append({"name": c['name'], "status": "SUCCESS",
                                     "summary": f"✅ 블로그 행사 {len(res['found'])}건 (신규 {res['new']}, 중복 {res['dup']})"})
