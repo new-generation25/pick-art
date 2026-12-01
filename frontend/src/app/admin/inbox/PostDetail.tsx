@@ -24,6 +24,7 @@ import { consentAskLabel } from "./JudgeCard";
 import { rejectLabel, rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
+import { venueHintText, venueNoteText } from "@/lib/venueCheck";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
@@ -290,16 +291,19 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     {(() => { const ask = consentAskLabel(c); return ask ? <p className="mt-1 text-[13.5px] font-bold text-ink">허락 DM: {ask.text}</p> : null; })()}
                     {/* 장소 검색 결과(collector/tools/venue_region.py → content.venue_check) — 운영자가 주소를 보고 지역을 고른다 */}
                     {(() => {
-                        const vc = (c as Record<string, unknown>).venue_check as { verdict?: string; region?: string; hint?: string; evidence?: { name?: string; address?: string; region?: string }[] } | undefined;
+                        // hint 는 객체({in, out, gn_word, account_region})라 그대로 그리면 React 오류로 화면 전체가 멈춘다 → venueHintText 로 한 줄로
+                        const vc = (c as Record<string, unknown>).venue_check as { verdict?: string; region?: unknown; hint?: unknown; note?: unknown; evidence?: { name?: string; address?: string; region?: string }[] } | undefined;
                         const ev = Array.isArray(vc?.evidence) ? vc!.evidence! : [];
-                        if (!vc || (!ev.length && !vc.hint)) return null;
+                        const hint = venueHintText(vc?.hint), note = venueNoteText(vc?.note);
+                        if (!vc || (!ev.length && !hint && !note)) return null;
                         return (
                             <div className="mt-2 rounded-[10px] bg-card px-3 py-2">
-                                <p className="text-[12px] font-bold text-ink-soft">장소 검색 결과{vc.region ? ` · 추정 ${vc.region}` : ""}</p>
+                                <p className="text-[12px] font-bold text-ink-soft">장소 검색 결과{typeof vc.region === "string" && vc.region ? ` · 추정 ${vc.region}` : ""}</p>
                                 {ev.length > 0 && <ul className="mt-1 list-none space-y-1 p-0">{ev.slice(0, 6).map((e, i) => (
                                     <li key={i} className="text-[13px] leading-relaxed text-ink"><b>{e.name || "이름 없음"}</b>{e.address ? ` — ${e.address}` : ""}{e.region ? <span className="text-ink-soft"> ({e.region})</span> : null}</li>
                                 ))}</ul>}
-                                {vc.hint && <p className="mt-1 text-[12.5px] text-ink-soft">{vc.hint}</p>}
+                                {note && <p className="mt-1 text-[12.5px] text-ink-soft">{note}</p>}
+                                {hint && <p className="mt-1 text-[12.5px] text-ink-soft">{hint}</p>}
                             </div>
                         );
                     })()}
