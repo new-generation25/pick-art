@@ -692,6 +692,14 @@ def _code(url):
     return m.group(1) if m else None
 
 
+def _asked_codes(dm):
+    """허락을 이미 물은 게시물 코드. DM 으로 물었거나(앞선 대화로 갈음한 것 포함) 답(허락·거절)을 받은 것만 친다.
+    11/27 전에 댓글로만 묻고 답이 없던 글은 다시 DM 으로 물어야 한다
+    (2026-12-01 운영자 «'동의 필요' 6건 정도는 왜 dm 안보냈어?» — 댓글만 단 6건이 «이미 물음»으로 빠져 DM 이 안 나갔다)"""
+    return {_code(r.get("post_url")) for r in dm
+            if str(r.get("channel") or "").startswith("DM") or r.get("status") in ("yes", "no", "posted")} - {None}
+
+
 def cmd_consent_queue(a):
     """대기함 «동의 필요»에서 허락 DM 을 보낼 차례인 글을 계정별로 묶어 꺼낸다.
     빼는 것: 이미 그 글로 물은 것(dm.json 게시물 주소), 승인한 것, 끝났거나 3일 안에 끝나는 것, 날짜 없는 것,
@@ -702,7 +710,7 @@ def cmd_consent_queue(a):
         "id,source_url,title:content->>title,bucket:content->>review_bucket,"
         "appr:content->>publish_approved_at,ai:content->ai_suggestion").eq("status", "REVIEW").limit(2000).execute().data or []
     dm = load("dm")
-    asked_codes = {_code(r.get("post_url")) for r in dm} - {None}
+    asked_codes = _asked_codes(dm)
     asked_acc = {norm(r.get("account")) for r in dm}
     gone = _withdrawn_accounts(dm)
     taken = {norm(c["key"]) for c in claims_today() if c.get("kind") == "account"} | accounts_acted_today()
