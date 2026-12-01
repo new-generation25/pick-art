@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
 import { fetchAdminCounts, menuBadges, type AdminCounts, type MenuBadges } from "@/lib/adminCounts";
+import { SHOW_SUBCATEGORY } from "@/lib/categories";
 
 /**
  * 관리자 틀 (specs/019 A1). 메뉴 다섯: 공개 판단 · 받은 것 · 행사 · 출처·단체 · 현황
@@ -39,7 +40,7 @@ export const ADMIN_SECTIONS: Section[] = [
         key: "events", label: "행사", short: "행사", icon: CalendarDays, pages: [
             { href: "/admin/events", label: "찾기·고치기" },
             { href: "/admin/events/new", label: "새 행사" },
-            { href: "/admin/refine", label: "세부 갈래·안내 그림", count: ["genre", "placeholders"] },
+            { href: "/admin/refine", label: "세부 갈래·안내 그림", count: SHOW_SUBCATEGORY ? ["genre", "placeholders"] : ["placeholders"] },
             { href: "/admin/venues", label: "공간·장소 확인", count: ["venues"] },
         ],
     },

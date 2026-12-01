@@ -1,4 +1,5 @@
 import { formatPeriod, todayKST } from "@/lib/utils";
+import { SHOW_SUBCATEGORY } from "@/lib/categories";
 import { getEventById, getPublishedEvents } from "@/lib/supabase";
 import { Calendar, MapPin, ExternalLink, ArrowLeft, Info, Ticket, Baby } from "lucide-react";
 import { kidsInfo } from "@/lib/kids";
@@ -170,7 +171,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             <div className="relative mx-auto -mt-[22px] max-w-3xl rounded-t-[22px] bg-paper px-4 pb-2 pt-5 sm:px-6 lg:mx-0 lg:mt-0 lg:max-w-none lg:rounded-none lg:px-0 lg:pt-2">
                 <div className="flex flex-wrap items-center gap-[5px]">
                     <span className="pica-cat" data-cat={event.category}>{event.category}</span>
-                    {event.subcategory && <span className="pica-cat" data-cat={event.category}>{event.subcategory}</span>}
+                    {SHOW_SUBCATEGORY && event.subcategory && <span className="pica-cat" data-cat={event.category}>{event.subcategory}</span>}
                     {kids.group === "target" && <span className="pica-cat" data-cat={event.category}>아이와</span>}
                     {event.is_free && <span className="inline-flex h-[22px] items-center rounded-md px-[7px] text-[12px] font-bold text-ink shadow-[inset_0_0_0_1px_#CFC5B4]">무료</span>}
                     {isEnded && <span className="inline-flex h-[22px] items-center rounded-md bg-ink px-[7px] text-[12px] font-bold text-white">종료</span>}

@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { PosterOrText } from "./PosterOrText";
 import { todayKST } from "@/lib/utils";
+import { SHOW_SUBCATEGORY } from "@/lib/categories";
 
 interface EventProps {
     id: string;
@@ -124,7 +125,7 @@ export function EventCard({ event, priority = false, disableNavigation = false }
                         <span className="pica-cat" data-cat={event.category} data-ended={event.isEnded ? "true" : undefined}>
                             {event.category}
                         </span>
-                        {event.subcategory && <span className="text-[12px] font-semibold text-ink-soft">{event.subcategory}</span>}
+                        {SHOW_SUBCATEGORY && event.subcategory && <span className="text-[12px] font-semibold text-ink-soft">{event.subcategory}</span>}
                         {event.isFree && (
                             <span className="pica-cat border-ink text-ink" style={{ borderColor: "currentColor" }}>무료</span>
                         )}

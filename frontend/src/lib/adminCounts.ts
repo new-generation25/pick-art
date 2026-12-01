@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { checkMissedRun, latestRunRows, splitCollectorAlerts, type CollectorAlert, type CollectorRun, type MissedRun } from "@/lib/opsStats";
 import { todayKST } from "@/lib/utils";
+import { SHOW_SUBCATEGORY } from "@/lib/categories";
 import { collectorAlertKey, fetchAlertAcks, missedRunKey } from "@/lib/alertAcks";
 
 /**
@@ -137,7 +138,8 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
 export type MenuBadges = { publish: number; received: number; events: number; status: number };
 export function menuBadges(c: AdminCounts | null): MenuBadges {
     if (!c) return { publish: 0, received: 0, events: 0, status: 0 };
-    const sum = (g: QueueGroup) => c.items.filter(i => i.group === g).reduce((n, i) => n + i.count, 0);
+    // 세부 갈래는 이용자에게 보이지 않을 때(SHOW_SUBCATEGORY=false) 할 일 숫자에 넣지 않는다. 목록·고치기는 그대로 둔다
+    const sum = (g: QueueGroup) => c.items.filter(i => i.group === g && (SHOW_SUBCATEGORY || i.key !== "genre")).reduce((n, i) => n + i.count, 0);
     return {
         publish: sum("publish"), received: sum("received"), events: sum("refine"),
         status: c.routine.openAlerts.length + (c.routine.missed.state === "missed" ? 1 : 0),

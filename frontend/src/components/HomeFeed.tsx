@@ -19,7 +19,7 @@ import { formatPeriod, todayKST } from "@/lib/utils";
 import { orderFeed } from "@/lib/feedOrder";
 import { ageLabel, fitsAge, kidsInfo, readKidsParam } from "@/lib/kids";
 import { isEndingSoon } from "@/lib/eventDetails";
-import { CATEGORIES, SUBCATEGORIES, normalizeCategory } from "@/lib/categories";
+import { CATEGORIES, SUBCATEGORIES, SHOW_SUBCATEGORY, normalizeCategory } from "@/lib/categories";
 import { homeDate } from "@/lib/homeDate";
 
 const DATE_LABEL: Record<string, string> = { today: "오늘", week: "이번 주", month: "이번 달", ending: "곧 끝남" };
@@ -71,7 +71,7 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
     .filter((e: any) => !kids.on || fitsAge(kidsOf.get(e.id)!, kids.age))
     .filter((e: any) => filters.date !== "ending" || isEndingSoon(e, today));
   // 세부 갈래(specs/015): 분야를 골랐을 때만. 칩에 쓸 세부별 건수는 세부로 거르기 전에 센다
-  const subList = filters.category ? SUBCATEGORIES[filters.category] ?? [] : [];
+  const subList = SHOW_SUBCATEGORY && filters.category ? SUBCATEGORIES[filters.category] ?? [] : [];
   const sub = subList.includes(resolvedParams.sub || "") ? resolvedParams.sub! : undefined;
   const subCounts = subList.map(name => ({ name, n: beforeSub.filter((e: any) => e.subcategory === name).length })).filter(x => x.n > 0);
   const dbEvents = sub ? beforeSub.filter((e: any) => e.subcategory === sub) : beforeSub;

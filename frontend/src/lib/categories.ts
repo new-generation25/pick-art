@@ -24,6 +24,10 @@ export const SUBCATEGORIES: Record<string, string[]> = {
     체험: ["체험·워크숍", "교육·강좌"],
 };
 
+/** 세부 갈래를 이용자에게 보일지. false 면 홈 세부 칩·카드·상세의 세부 꼬리표를 숨기고, 관리자 화면에서만 보고 고친다.
+ *  (2026-12-01 운영자 «전시면 전시지 꼭 세부장르까지 표시해야 해?» → «비활성화(사용자는 보이지 않음), 관리자가 수정할수는 있게») */
+export const SHOW_SUBCATEGORY = false;
+
 /** 예전 분야 이름 → 지금 이름 (체험·교육 → 체험). 예전 주소·관심 분야 설정을 읽을 때 쓴다 */
 const ALIAS: Record<string, string> = { "체험·교육": "체험" };
 export function normalizeCategory(c: string): string;
