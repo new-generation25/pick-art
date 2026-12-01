@@ -100,7 +100,7 @@ export function PlacePage({ eyebrow, kindIcon = "venue", name, partnerSince, fac
 
                 {/* 상시·장기 */}
                 {long.map(e => (
-                    <Link key={e.id} href={`/events/${e.id}`} className="mx-4 mt-3 flex items-center gap-2.5 rounded-xl bg-card px-3.5 py-3 text-[14px] text-ink no-underline shadow-[0_0_0_1px_var(--pk-line)]">
+                    <Link key={e.id} href={`/events/${e.id}`} prefetch={false} className="mx-4 mt-3 flex items-center gap-2.5 rounded-xl bg-card px-3.5 py-3 text-[14px] text-ink no-underline shadow-[0_0_0_1px_var(--pk-line)]">
                         <em className="flex-none text-[12px] font-bold not-italic text-accent">상시</em>
                         <span className="min-w-0 flex-1 truncate font-semibold">{e.title}</span>
                         <small className="pica-num flex-none text-[12.5px] text-ink-soft">~{(e.event_date_end || "").slice(0, 7).replace("-", ".")}</small>
@@ -143,7 +143,7 @@ export function PlacePage({ eyebrow, kindIcon = "venue", name, partnerSince, fac
                             {past.map(e => (
                                 <li key={e.id} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2.5 border-b border-line py-2.5 text-[14px]">
                                     <span className="pica-num text-[13px] text-ink-soft">{formatPeriod(e.event_date_start, e.event_date_end).replace(/^\d{4}\./, "")}</span>
-                                    <Link href={`/events/${e.id}`} className="min-w-0 truncate font-semibold text-ink hover:underline">{e.title}</Link>
+                                    <Link href={`/events/${e.id}`} prefetch={false} className="min-w-0 truncate font-semibold text-ink hover:underline">{e.title}</Link>
                                 </li>
                             ))}
                         </ul>

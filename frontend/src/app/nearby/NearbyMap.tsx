@@ -177,7 +177,7 @@ export function NearbyMap({ items, origin, originLabel, range, appname, onFail }
                     <ol className="mt-3 flex flex-col divide-y divide-line">
                         {selected.items.map(e => (
                             <li key={e.id} className="py-2.5">
-                                <Link href={`/events/${e.id}`} className="flex items-baseline gap-3">
+                                <Link href={`/events/${e.id}`} prefetch={false} className="flex items-baseline gap-3">
                                     <span className="pica-display w-[92px] shrink-0 text-[16px] text-accent tabular-nums">{formatPeriod(e.event_date_start, e.event_date_end).replace(/^\d{4}\./, "")}</span>
                                     <span className="min-w-0">
                                         <span className="block text-[15px] font-bold text-ink">{e.title}</span>

@@ -247,7 +247,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                         <ul className="mt-1">
                             {nearby.map((e: any) => (
                                 <li key={e.id}>
-                                    <Link href={`/events/${e.id}`} className="flex items-center gap-3 border-b border-line py-3 text-ink no-underline">
+                                    <Link href={`/events/${e.id}`} prefetch={false} className="flex items-center gap-3 border-b border-line py-3 text-ink no-underline">
                                         <PosterOrText event={e} size="row" className="!w-[44px] flex-none !rounded-md" />
                                         <span className="min-w-0">
                                             <span className="pica-num block text-[12.5px] font-semibold text-accent">{formatPeriod(e.event_date_start, e.event_date_end)}</span>
