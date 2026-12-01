@@ -4,6 +4,7 @@
 // 자동화(중복 정리)가 숨긴 것도 «숨김»에 이유와 함께 보이고 되돌릴 수 있다. 되돌린 행사는 중복 정리가 다시 숨기지 않는다(keep_visible).
 // 찾기는 DB에서 하고 50건씩 읽는다(공개 행사가 1,000건을 넘는다).
 // 목록은 공개 판단과 같은 행사 카드 틀(specs/024)이고, 카드를 누르면 같은 화면 위에 자세히 보기 창이 열린다(새 탭을 열지 않는다)
+// ?edit=<행사 id>&back=/events/<id>: 앱 행사 화면의 관리자 «수정»(운영자 2026-12-01)에서 온 것 — 그 행사로 «행사 고치기»를 바로 열고, 저장·닫기 뒤 그 화면으로 돌아간다
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -58,6 +59,9 @@ function AdminEvents() {
     const [note, setNote] = useState("");
     const [busy, setBusy] = useState(false);
     const [detailId, setDetailId] = useState<string | null>(null);
+    const editId = sp.get("edit");
+    const backRaw = sp.get("back") || "";
+    const back = /^\/events\/[0-9a-zA-Z-]+$/.test(backRaw) ? backRaw : "";   // 다른 곳으로 보내는 주소는 받지 않는다
 
     const fetchRows = useCallback(async (from: number) => {
         const today = todayKST();
@@ -94,6 +98,25 @@ function AdminEvents() {
 
     const openEdit = (e: Ev) => { setDetailId(null); setEditing(e); setDraft(draftOf(e)); setPoster(e.poster_image_url || ""); setFormMsg(""); };
 
+    // 앱 화면의 «수정»에서 왔으면 그 행사(공개·숨김 모두)를 읽어 고치기 창을 연다
+    useEffect(() => {
+        if (!editId) return;
+        let cancelled = false;
+        (async () => {
+            const { data, error: err } = await supabase.from("events").select(COLS).eq("id", editId).maybeSingle();
+            if (cancelled) return;
+            if (err || !data) { setError(`고칠 행사를 읽지 못했습니다: ${err?.message || "없는 행사"}`); return; }
+            openEdit(data as Ev);
+        })();
+        return () => { cancelled = true; };
+    }, [editId]);
+
+    const closeEdit = () => {
+        setEditing(null);
+        if (back) { router.push(back); router.refresh(); }
+        else if (editId) router.replace(tab === "hidden" ? "/admin/events?tab=hidden" : "/admin/events", { scroll: false });
+    };
+
     const saveEdit = async () => {
         if (!editing || !draft) return;
         const bad = checkEvent(draft);
@@ -111,7 +134,7 @@ function AdminEvents() {
         setBusy(false);
         if (err || !data?.length) { setFormMsg(`저장하지 못했습니다: ${err?.message || "권한 확인"}`); return; }
         setRows(prev => prev.map(r => r.id === editing.id ? (data[0] as Ev) : r));
-        setEditing(null);
+        closeEdit();
     };
 
     const hide = async (e: Ev) => {
@@ -233,7 +256,7 @@ function AdminEvents() {
                 {detail && <>{buttons(detail)}{hiding === detail.id && hideForm(detail)}</>}
             </AdminEventDetail>
 
-            <Modal opened={!!editing} onClose={() => setEditing(null)} title="행사 고치기" size="lg" centered>
+            <Modal opened={!!editing} onClose={closeEdit} title="행사 고치기" size="lg" centered>
                 {editing && draft && (
                     <Stack gap="sm">
                         <Text size="xs" c="dimmed">출처 «{editing.source || "없음"}» · 원본에서 확인한 내용만 고쳐 주세요. 추측한 날짜·장소·요금은 넣지 않습니다.</Text>
@@ -241,7 +264,7 @@ function AdminEvents() {
                         <TextInput label="포스터 그림 주소" value={poster} onChange={e => setPoster(e.currentTarget.value)} placeholder="https://" description="공식 출처의 원본 포스터 주소만. 비우면 글자 포스터로 보입니다." />
                         {formMsg && <Text size="sm" className="pica-err" role="alert">{formMsg}</Text>}
                         <Group justify="flex-end">
-                            <Button variant="default" onClick={() => setEditing(null)}>취소</Button>
+                            <Button variant="default" onClick={closeEdit}>취소</Button>
                             <Button loading={busy} onClick={saveEdit}>저장</Button>
                         </Group>
                     </Stack>
