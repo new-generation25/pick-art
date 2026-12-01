@@ -53,6 +53,7 @@
   - 올린 뒤 `post_url` 은 `https://www.instagram.com/stories/picka.news/` 로 적는다(PC 웹 주소에는 스토리 번호가 나오지 않는다). 기록에 `"facebook_story": true`.
   - 올리기: 「공유하기」(지금 공유) 또는 「예약」. 올린 뒤 `https://www.instagram.com/stories/picka.news/` 를 열어 주소가 `/stories/picka.news/<번호>/` 로 바뀌면 그 주소를 `post_url` 로 적는다. 프로필로 돌아가면 올라가지 않은 것이다.
   - 첫 실제 게시: 2026-11-27 20:09 「사뿐사뿐 성산산성 트레킹」 스토리(운영자 지시 시험). 인스타 `/stories/picka.news/` 에서 보이고, 페이지 스토리도 1개.
+- **그날 피드 앞장 스토리 (2026-12-01 운영자, 매일 2회차 16시)**: 그날 피드에 올린 게시물들의 1장(`jpeg_for_api/<slug>_01.jpg`)을 새로 만들지 않고 그대로 골라 한 스토리에 한 장씩 넘겨 보게 올린다(합친 한 장 금지). 파일 고르기·기록은 `tools/make_daily_digest_story.py`(`--record`), 기록 파일 `docs/insta/digest_stories.json`(posted.json 스토리 줄과 별개). 장마다 페이스북 링크 `https://picka.news/events/<event_id>`. 순서는 `pick-art-insta-check` SKILL.md 「F」.
 - **카드 만들기**: `python tools/make_insta_cards.py <event_id> --story --facts <facts.json> --out docs/insta/<날짜> --slug <번호_이름>` → `<slug>_story.png` 와 `jpeg_for_api/<slug>_story.jpg`(1080×1920). 피드 카드와 같은 facts 를 쓰고, 세로용 훅이 따로 필요하면 facts 에 `story_hook` 을 넣는다. 위 250px·아래 340px 은 인스타 화면이 덮으므로 글자를 두지 않았다.
 - **기록·중복**: 맡기 `python tools/insta_state.py claim story <event_id> --by 게시`, 기록 `add posted '{..., "format": "story"}'`. 스토리 줄은 피드 중복 점검·`posted-ids`(그날 것만 뺀다)·DB `insta_post_url` 반영·리포트의 피드 게시 수에서 빠진다. 같은 행사를 **같은 날** 피드와 스토리로 겹쳐 올리는 것만 막힌다.
 
