@@ -1,7 +1,8 @@
 "use client";
 
 // 현황 › 회원 (specs/019 FR-033, 2026-11-27 운영자 요청). 가입한 회원을 목록으로 본다.
-// 보이는 것: 별명, 역할, 가입일, 내 지역, 관심 분야, 휴대폰 알림 설정. 읽기만 한다(고치는 버튼 없음).
+// 보이는 것: 별명, 역할, 가입 방식(구글/카카오 로그인), 가입일, 내 지역, 관심 분야, 휴대폰 알림 설정. 읽기만 한다(고치는 버튼 없음).
+// 가입 방식은 로그인 계정 쪽(auth.identities)에만 있어 관리자 전용 함수 admin_member_providers() 로 읽는다(운영자 2026-12-01).
 // 보이지 않는 것: 이메일(로그인 계정 쪽에 있어 이 화면이 읽지 않는다), 전화번호, 찜한 행사·장소(본인만 읽는 표).
 // profiles 는 관리자만 전체를 읽는다(supabase/migrations/20261101030000_security_rls.sql «Admin read profiles»).
 // 탭 넷(운영자 2026-11-29 «회원 안에는 가입자 / 파트너 / 인스타팔로어 / 카톡채널»):
@@ -23,6 +24,10 @@ type Member = {
 };
 const COLS = "id,nickname,role,region,auto_region,interests,created_at,push_favorites,push_venues,push_weekend";
 const PAGE = 50;
+const PROVIDER_LABEL: Record<string, string> = { google: "구글", kakao: "카카오" };
+/** 로그인 방식 이름 목록 → «구글 로그인», «카카오 로그인», 둘 다면 «구글·카카오 로그인» */
+const providerText = (list: string[] | undefined) =>
+    list?.length ? `${list.map(p => PROVIDER_LABEL[p] || p).join("·")} 로그인` : "";
 type Role = "" | "admin" | "user";
 
 const day = (iso: string) => {
@@ -160,12 +165,19 @@ function Signups() {
     const [error, setError] = useState("");
     // 활동 포인트 (specs/021): 회원 id → 합계. 포인트가 있는 회원만 들어 있다
     const [points, setPoints] = useState<Record<string, number>>({});
+    // 가입 방식: 회원 id → 로그인 방식 이름 목록(처음 연결한 순서)
+    const [providers, setProviders] = useState<Record<string, string[]>>({});
 
     useEffect(() => {
         supabase.rpc("admin_member_points").then(({ data }) => {
             const map: Record<string, number> = {};
             for (const r of (data || []) as { user_id: string; points: number }[]) map[r.user_id] = Number(r.points);
             setPoints(map);
+        });
+        supabase.rpc("admin_member_providers").then(({ data }) => {
+            const map: Record<string, string[]> = {};
+            for (const r of (data || []) as { user_id: string; providers: string[] }[]) map[r.user_id] = r.providers || [];
+            setProviders(map);
         });
     }, []);
 
@@ -198,7 +210,7 @@ function Signups() {
     const sel = "h-9 max-w-full rounded-full border-0 bg-card px-3 text-[13.5px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]";
     return (
         <div>
-            <p className="mt-3 text-[13px] text-ink-soft">가입한 회원입니다. 최근 가입한 순서로 보입니다. 이메일·전화번호와 찜한 행사·장소는 이 화면에 나오지 않습니다. 별명 옆 숫자는 활동 포인트(제보가 실리면 100P)입니다.</p>
+            <p className="mt-3 text-[13px] text-ink-soft">가입한 회원입니다. 최근 가입한 순서로 보입니다. 이메일·전화번호와 찜한 행사·장소는 이 화면에 나오지 않습니다. 별명 옆 숫자는 활동 포인트(제보가 실리면 100P)입니다. 별명 옆 «구글»·«카카오»는 가입한 로그인 방식입니다.</p>
 
             <form className="mt-3 flex flex-wrap items-center gap-1.5" onSubmit={e => { e.preventDefault(); setLoading(true); setQ(typed); }}>
                 <label className="flex h-9 min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-full bg-card px-3 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
@@ -225,6 +237,7 @@ function Signups() {
                             <span className="min-w-0 flex-1 basis-[200px]">
                                 <span className="text-[15px] font-semibold text-ink" style={{ wordBreak: "break-word" }}>{m.nickname?.trim() || "별명 없음"}</span>
                                 {m.role === "admin" && <span className="ml-2 rounded-md bg-[var(--pk-accent-soft)] px-1.5 py-0.5 text-[11.5px] font-bold text-accent">관리자</span>}
+                                {providerText(providers[m.id]) && <span className="ml-2 rounded-md border border-line px-1.5 py-0.5 text-[11.5px] font-semibold text-ink-soft">{providerText(providers[m.id])}</span>}
                                 {points[m.id] ? <span className="pica-num ml-2 text-[13px] font-bold text-accent">{points[m.id].toLocaleString("ko-KR")}P</span> : null}
                                 <span className="mt-0.5 block text-[12.5px] text-ink-soft">
                                     가입 {day(m.created_at)} · 내 지역 {m.region || "정하지 않음"}{m.region && m.auto_region ? " (먼저 보기 켬)" : ""}
