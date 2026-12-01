@@ -1,0 +1,21 @@
+{
+  "slug": "gimhae_daeseong_notice",
+  "name": "대성동고분박물관 새소식",
+  "_comment": "공지형 게시판(specs/030): 목록엔 글 올린 날뿐이라 상세 본문(div.substance)의 «교육일시·일시·기간» 줄로 행사 날짜를 읽는다. 휴관·운영시간 공지는 날짜 줄이 없어 빠진다. 12/1 경남권 출처 재선별 통과분",
+  "verified_at": "2026-12-01",
+  "match": ["gimhae.go.kr/06043/06087"],
+  "region": "김해",
+  "venue": "대성동고분박물관",
+  "review": true,
+  "boards": [
+    {"url": "https://www.gimhae.go.kr/06043/06087.web", "category": "체험"}
+  ],
+  "list": {
+    "rows": "ul.lst1 > li.li1",
+    "title": "strong.t1",
+    "link": "a.a1@href",
+    "id_regex": "idx=([0-9]+)"
+  },
+  "detail": {"period": "div.substance", "body": "div.substance"},
+  "expect": {"min_rows": 1, "required": ["title", "link"]}
+}

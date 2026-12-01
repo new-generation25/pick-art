@@ -31,12 +31,12 @@ def test_year_from_post_date():
 
 
 def test_exhibition_period_and_title_tail():
-    lines = ["[2026년 일반강좌 작품 전시회]", "개최 안내드립니다.", "- 전시기간: 2026. 12. 1.(화) ~ 12. 15.(화)",
+    lines = ["[진해 사진가 초대전]", "개최 안내드립니다.", "- 전시기간: 2026. 12. 1.(화) ~ 12. 15.(화)",
              "- 관람시간: 평일 9:00 ~ 17:00", "- 전시장소: 진해문화원 2층 기획전시실"]
-    ev = extract_single_event("2026년 일반강좌 작품 전시회 개최 안내", lines, date(2026, 11, 30), TODAY)
+    ev = extract_single_event("진해 사진가 초대전 개최 안내", lines, date(2026, 11, 30), TODAY)
     assert (ev["start"], ev["end"]) == ("2026-12-01", "2026-12-15")
     assert ev["venue"] == "진해문화원 2층 기획전시실"
-    assert ev["title"] == "2026년 일반강좌 작품 전시회"
+    assert ev["title"] == "진해 사진가 초대전"
     assert ev["category"] == "전시"
 
 
@@ -75,3 +75,20 @@ def test_nfd_hangul_from_iphone():
 def test_course_running_since_before_post_is_not_event():
     lines = ["1. 모집기간 : 2026. 8. 26.(수) ~ 9. 16.(수)", "※ 운영기간 :", "2026.9.18.(금)~12.4.(금)", "운영기간: 2026.9.18.(금)~12.4.(금)"]
     assert extract_single_event("창원시립마산음악관 제12기 음악교양대학 특강", lines, date(2026, 10, 28), TODAY) is None
+
+
+def test_clean_title_decorations():
+    assert clean_post_title("[공지] ★★대성동고분박물관 12월 교육프로그램 안내★★") == "대성동고분박물관 12월 교육프로그램"
+
+
+def test_course_exhibition_is_not_event():
+    # 운영자 12/1 반려: «행사 아님 — 강좌 작품전시회는 해당없음»
+    lines = ["- 전시기간: 2026. 12. 1.(화) ~ 12. 15.(화)", "- 전시장소: 진해문화원 2층 기획전시실"]
+    assert extract_single_event("2026년 일반강좌 작품 전시회 개최 안내", lines, date(2026, 11, 30), TODAY) is None
+    assert extract_single_event("2026 진해문화원 제29기 문화학교 합동수료식&전시발표회 개최 안내",
+                                ["- 전시기간: 2026. 12. 2.(수) ~ 12. 4.(금)"], date(2026, 11, 30), TODAY) is None
+
+
+def test_loose_title_match():
+    from naver_blog_scraper import _norm_loose
+    assert _norm_loose("2026 창원시여성합창단_정기연주회") == _norm_loose("창원시여성합창단 2026년 정기연주회")

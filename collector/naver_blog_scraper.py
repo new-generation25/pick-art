@@ -141,9 +141,16 @@ def _norm(title):
     return re.sub(r"[\s·,.:\-_~!?&]", "", t).lower()
 
 
+def _norm_loose(title):
+    """연도·회차·기수 표기를 뺀 비교용 제목: «2026 창원시여성합창단_정기연주회» = «창원시여성합창단 2026년 정기연주회»"""
+    return re.sub(r"20\d\d년?|제?\d+(?:회|기|주년)", "", _norm(title))
+
+
 # ── 낱개 행사 글(단체·예술인 블로그, 공지형 게시판 상세) — specs/030 ─────────────────────────────
 # 글 하나 = 행사 하나. 본문의 «일시/기간/📅» 줄과 «장소/📍» 줄을 규칙으로 읽는다(AI 없음, 사이트별 코드 없음)
-SKIP_TITLE = re.compile(r"후기|모집|수강생|채용|휴관|휴무|결과|당첨|설문|합격|공고|리뷰|다녀왔|스케치|영업 ?일정|이용 ?안내")
+# 강좌 작품전시·수료식은 행사로 보지 않는다(운영자 12/1 반려 «행사 아님 — 강좌 작품전시회는 해당없음»)
+SKIP_TITLE = re.compile(r"후기|모집|수강생|채용|휴관|휴무|결과|당첨|설문|합격|공고|리뷰|다녀왔|스케치|영업 ?일정|이용 ?안내"
+                        r"|강좌|문화학교|수료식|교양대학")
 # «모집기간·신청기간·접수기간»은 행사 날짜가 아니다: 아래 KEY 가 줄 맨 앞에서만 맞으므로 «모집…»으로 시작하는 줄은 걸리지 않는다
 _DATE_WORD = r"(?:행사|공연|전시|축제|교육|운영|관람|상영)?\s*(?:일\s*시|일\s*정|기\s*간|날\s*짜|일\s*자)"
 _PLACE_WORD = r"(?:행사|공연|전시|교육|관람)?\s*장\s*소"
@@ -165,8 +172,9 @@ def _line(s):
 
 def clean_post_title(title):
     """글 제목 → 행사 제목: 앞의 [말머리]·이모지와 끝의 «개최 안내·초대합니다» 꼬리를 뗀다"""
-    t = re.sub(r"^\s*(?:[\[【][^\]】]{1,15}[\]】]\s*)+", "", title or "")
-    t = TAIL.sub("", _line(t))
+    t = re.sub(r"^\s*(?:[\[【][^\]】]{1,15}[\]】]\s*)+", "", _nfc(title))
+    t = re.sub(r"[^\w)\]」』》>!?]+$", "", _line(t))  # 끝의 ★★ 같은 꾸밈
+    t = TAIL.sub("", t)
     return t.strip() or (title or "").strip()
 
 
@@ -227,7 +235,7 @@ async def scrape_blog_posts(blog_id, region, source_name, db=None, days=45, toda
     published = {}
     if db is not None:
         for ev in db.supabase.table("events").select("title,event_date_start").gte("event_date_end", today.isoformat()).execute().data:
-            published.setdefault(ev["event_date_start"], []).append(_norm(ev["title"]))
+            published.setdefault(ev["event_date_start"], []).append(_norm_loose(ev["title"]))
     async with aiohttp.ClientSession() as session:
         for p in await fetch_posts(session, blog_id, 50):
             p["title"] = _nfc(p["title"])
@@ -246,7 +254,7 @@ async def scrape_blog_posts(blog_id, region, source_name, db=None, days=45, toda
             found.append(ev)
             if db is None:
                 continue
-            n = _norm(ev["title"])
+            n = _norm_loose(ev["title"])
             if any(n and (n in q or q in n) for q in published.get(ev["start"], []) if q):
                 dup += 1
                 continue

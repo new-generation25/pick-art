@@ -223,7 +223,7 @@ class PublicScraper:
                 }
                 if d.get("review"):
                     # 정의가 review 면 자동 공개로 보내지 않고 관리자 «공개 후보»·«사람 판단»(REVIEW)에 쌓는다(specs/030)
-                    ok_all = bool(p_url and period["parsed"] and it.get("venue"))
+                    ok_all = bool(p_url and period["parsed"] and suggestion["venue"])  # 장소는 본문 장소 줄, 없으면 정의의 기관 이름
                     post["status"] = "REVIEW"
                     post["content"].update({"review_bucket": "candidate" if ok_all else "human",
                                             "review_reason": "notice_complete" if ok_all else ("no_poster" if not p_url else "no_venue"),
