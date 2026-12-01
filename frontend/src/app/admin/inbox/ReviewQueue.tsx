@@ -9,13 +9,16 @@
 //   동의 필요: 허락을 받았으면 카드에서 바로 «공개 승인»(운영자 2026-11-28 «동의필요 > 공개 로 바로»). 날짜 넣기는 사람 판단과 같다.
 //              승인하면 content.consent_confirmed_by_admin 에 확인한 사람·시각을 남긴다
 //   모든 탭: «반영 안 함» → status 'REJECTED'(인박스·review_instagram 이 쓰는 거절 상태. 휴지통에서 되돌리면 REVIEW 로 돌아간다)
+//   같은 행사 묶음(specs/029): 같은 계정이 같은 행사를 여러 게시물로 올린 글은 대표 카드 한 장. 대표를 승인하면 나머지는 «반영 안 함 · 중복»,
+//              «반영 안 함»·«동의 필요로 옮기기»는 묶음 전체에 적용한다(묶음은 page.tsx 가 만들어 sameEventContext 로 넘긴다)
 // content 는 jsonb 라 통째로 바꾸므로, 쓰기 직전에 DB 에서 최신 content 를 다시 읽어 키를 더한다(정기 실행이 쓴 키를 지우지 않게).
 
 import { useState } from "react";
-import { rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
+import { rejectedContent, useRejectDialog, withEdits, type RejectChoice } from "./rejectReason";
+import { useSameEvent } from "./sameEventContext";
 import { supabase } from "@/lib/supabase";
 import { Box, Button, Group, Stack, Text, Title, Badge, Checkbox } from "@mantine/core";
-import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle } from "lucide-react";
+import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, Layers } from "lucide-react";
 import { DateFields, JudgeCard } from "./JudgeCard";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 
@@ -141,6 +144,32 @@ async function writeContent(id: string, content: ReviewContent) {
     if (!data || data.length === 0) throw new Error("바뀐 줄 없음(관리자 권한 또는 상태 변경 확인)");
 }
 
+/** 고른 이유로 REVIEW 인 글들을 REJECTED 로. 승인 표시는 지운다(휴지통에서 되돌렸을 때 승인 없이 공개되지 않게) */
+async function rejectMany(ids: string[], choiceFor: (id: string) => RejectChoice, actor: string | undefined): Promise<{ changes: ReviewChange[]; failed: string[] }> {
+    const changes: ReviewChange[] = [], failed: string[] = [];
+    const fresh = await freshContents(ids);
+    for (const id of ids) {
+        const c = fresh[id];
+        if (!c) { failed.push(`${id}: 이미 처리됨`); continue; }
+        const next = rejectedContent({ ...c }, choiceFor(id), actor, "REVIEW") as ReviewContent;
+        delete next.publish_approved_at;
+        delete next.publish_approved_by;
+        delete next.publish_failed_at;
+        const { data, error } = await supabase.from("raw_posts").update({ status: "REJECTED", content: next }).eq("id", id).eq("status", "REVIEW").select("id");
+        if (error || !data?.length) { failed.push(`${c.title || id}: ${error ? errMsg(error) : "바뀐 줄 없음"}`); continue; }
+        changes.push({ id, status: "REJECTED", content: next });
+    }
+    return { changes, failed };
+}
+
+/** 같은 행사 묶음의 나머지 글을 «중복»으로 반려하는 이유 */
+const dupChoice = (rep: ReviewPost): RejectChoice => ({ code: "duplicate", comment: `같은 행사 다른 게시물 — 대표 글 ${rep.source_url}` });
+
+const fmtRange = (p: ReviewPost) => {
+    const a = p.content?.ai_suggestion || {};
+    return a.date_start ? `${a.date_start}${a.date_end && a.date_end !== a.date_start ? ` ~ ${a.date_end}` : ""}` : "날짜 없음";
+};
+
 interface Props {
     bucket: ReviewBucket;
     posts: ReviewPost[];
@@ -161,6 +190,8 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const [selected, setSelected] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
     const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
+    const same = useSameEvent();
+    const othersOf = (id: string) => same.groupOf(id)?.others || [];
     // 공개 후보 안 갈래 버튼(운영자 2026-11-29 «그렇게 버튼 달아. 공공기관, 상시동의 이렇게», «지금 기준은 피카앱이잖아»):
     // 둘 다 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글. 인스타·페이스북 게시 기준과는 다르다.
     // review_reason 이 둘 다 아닌 후보(운영자가 손으로 옮긴 것 등)는 «전체»에서만 보인다
@@ -229,19 +260,31 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                     failed.push(`${c.title || id}: ${errMsg(e)}`);
                 }
             }
+            // 3) 같은 행사 묶음: 승인한 대표의 나머지 게시물은 «반영 안 함 · 중복»(specs/029)
+            for (const ch of [...changes]) {
+                const rep = posts.find(p => p.id === ch.id);
+                const others = othersOf(ch.id);
+                if (!rep || !others.length) continue;
+                const r = await rejectMany(others.map(o => o.id), () => dupChoice(rep), actor || undefined);
+                changes.push(...r.changes); failed.push(...r.failed);
+            }
         } catch (e) {
             failed.push(errMsg(e));
         }
         onChanged(changes);
         setSelected((s) => s.filter((x) => !ids.includes(x)));
         setBusy(false);
-        if (failed.length) alert(`승인 ${changes.length}건, 실패 ${failed.length}건\n\n${failed.slice(0, 10).join("\n")}`);
+        if (failed.length) alert(`처리 ${changes.length}건, 실패 ${failed.length}건\n\n${failed.slice(0, 10).join("\n")}`);
     };
-    const approveSelected = () => approveIds(picked, `선택한 ${picked.length}건을 공개 승인할까요?`);
+    const dupNote = (ids: string[]) => {
+        const n = ids.reduce((k, id) => k + othersOf(id).length, 0);
+        return n ? `\n\n같은 행사의 다른 게시물 ${n}건은 «반영 안 함 · 중복»으로 정리합니다.` : "";
+    };
+    const approveSelected = () => approveIds(picked, `선택한 ${picked.length}건을 공개 승인할까요?` + dupNote(picked));
     const approveOne = (post: ReviewPost, dates?: { start: string; end: string }) => approveIds(
         [post.id],
         (bucket === "consent" ? "작가·단체 계정 글입니다. 이 글을 소개해도 된다는 허락(댓글·DM)을 받았나요?\n\n" : "")
-            + `«${post.content?.title || "제목 없음"}»을(를) 공개 승인할까요?` + (dates ? `\n\n넣은 날짜: ${dates.start} ~ ${dates.end}` : ""),
+            + `«${post.content?.title || "제목 없음"}»을(를) 공개 승인할까요?` + (dates ? `\n\n넣은 날짜: ${dates.start} ~ ${dates.end}` : "") + dupNote([post.id]),
         dates,
     );
     // 사람 판단 카드에서 날짜가 없는 글에 운영자가 넣는 날짜(카드별)
@@ -251,28 +294,33 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const typedFor = (id: string) => typed[id] || { start: "", end: "" };
 
     // 반려는 이유를 골라야 된다(운영자 2026-11-29, rejectReason.tsx). 이유·반려한 사람·그때의 무더기를 content 에 남긴다
+    // 같은 행사 묶음이면 고른 이유를 묶음 전체에 쓴다(specs/029)
     const reject = async (post: ReviewPost) => {
-        const choice = await askReject(post.content?.title || "제목 없음");
+        const others = othersOf(post.id);
+        const choice = await askReject((post.content?.title || "제목 없음") + (others.length ? ` 외 같은 행사 게시물 ${others.length}건` : ""));
         if (!choice) return;
         setBusy(true);
         try {
-            const fresh = await freshContents([post.id]);
-            const c = fresh[post.id];
-            if (!c) throw new Error("이미 처리됨");
-            // 승인 표시는 지운다: 휴지통에서 되돌렸을 때 다시 승인하지 않은 채 공개되지 않게
-            const next = rejectedContent({ ...c }, choice, actor || undefined, "REVIEW") as ReviewContent;
-            delete next.publish_approved_at;
-            delete next.publish_failed_at;
-            const { data, error } = await supabase
-                .from("raw_posts")
-                .update({ status: "REJECTED", content: next })
-                .eq("id", post.id)
-                .eq("status", "REVIEW")
-                .select("id");
-            if (error) throw error;
-            if (!data || data.length === 0) throw new Error("바뀐 줄 없음(관리자 권한 또는 상태 변경 확인)");
-            setSelected((s) => s.filter((x) => x !== post.id));
-            onChanged([{ id: post.id, status: "REJECTED", content: next }]);
+            const ids = [post.id, ...others.map(o => o.id)];
+            const r = await rejectMany(ids, () => choice, actor || undefined);
+            setSelected((s) => s.filter((x) => !ids.includes(x)));
+            onChanged(r.changes);
+            if (r.failed.length) alert(`처리하지 못한 것 ${r.failed.length}건\n\n${r.failed.slice(0, 10).join("\n")}`);
+        } catch (e) {
+            alert(`처리하지 못했습니다: ${errMsg(e)}`);
+        }
+        setBusy(false);
+    };
+
+    // 대표가 이미 승인돼 있으면 나머지만 «중복»으로 정리한다
+    const cleanDuplicates = async (post: ReviewPost) => {
+        const others = othersOf(post.id);
+        if (!others.length || !confirm(`«${post.content?.title || "제목 없음"}»과(와) 같은 행사의 다른 게시물 ${others.length}건을 «반영 안 함 · 중복»으로 정리할까요?\n\n«반영 안 한 것»에서 되돌릴 수 있습니다.`)) return;
+        setBusy(true);
+        try {
+            const r = await rejectMany(others.map(o => o.id), () => dupChoice(post), actor || undefined);
+            onChanged(r.changes);
+            if (r.failed.length) alert(`처리하지 못한 것 ${r.failed.length}건\n\n${r.failed.slice(0, 10).join("\n")}`);
         } catch (e) {
             alert(`처리하지 못했습니다: ${errMsg(e)}`);
         }
@@ -282,21 +330,27 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     // 사람 판단 → 동의 필요 (운영자 2026-11-28 «사람 판단 항목에서 > 동의필요 항목으로 넘길수 있도록»):
     // 작가·단체 계정 글이라 허락을 받아야 하는 글을 옮긴다. 정기 실행의 분류는 사람이 둔 무더기를 덮어쓰지 않는다
     const moveToConsent = async (post: ReviewPost) => {
-        if (!confirm(`«${post.content?.title || "제목 없음"}»을(를) «동의 필요»로 옮길까요?\n\n작가·단체 계정 글이라 소개 허락을 받은 뒤 공개할 글이면 옮깁니다(아직 공개하지 않습니다).`)) return;
+        const others = othersOf(post.id);
+        if (!confirm(`«${post.content?.title || "제목 없음"}»을(를) «동의 필요»로 옮길까요?${others.length ? ` (같은 행사 게시물 ${others.length}건도 함께)` : ""}\n\n작가·단체 계정 글이라 소개 허락을 받은 뒤 공개할 글이면 옮깁니다(아직 공개하지 않습니다).`)) return;
         setBusy(true);
         try {
-            const fresh = await freshContents([post.id]);
-            const c = fresh[post.id];
-            if (!c) throw new Error("이미 처리됨");
-            const next = {
-                ...c,
-                review_bucket: "consent",
-                review_bucket_at: new Date().toISOString(),
-                review_reason: `admin_moved_from_${bucket}`,
-                review_moved_by: actor || undefined,
-            };
-            await writeContent(post.id, next);
-            onChanged([{ id: post.id, status: "REVIEW", content: next }]);
+            const ids = [post.id, ...others.map(o => o.id)];
+            const fresh = await freshContents(ids);
+            const changes: ReviewChange[] = [];
+            for (const id of ids) {
+                const c = fresh[id];
+                if (!c) continue;
+                const next = {
+                    ...c,
+                    review_bucket: "consent",
+                    review_bucket_at: new Date().toISOString(),
+                    review_reason: `admin_moved_from_${String(c.review_bucket || bucket)}`,
+                    review_moved_by: actor || undefined,
+                };
+                await writeContent(id, next);
+                changes.push({ id, status: "REVIEW", content: next });
+            }
+            onChanged(changes);
         } catch (e) {
             alert(`옮기지 못했습니다: ${errMsg(e)}`);
         }
@@ -365,6 +419,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                         const t = typedFor(post.id);
                         const typedOk = ISO.test(t.start) && ISO.test(t.end) && t.start <= t.end;
                         const askDates = (bucket === "human" || bucket === "consent") && !datesOk && state !== "waiting";
+                        const group = same.groupOf(post.id);
                         return (
                             <JudgeCard key={post.id} post={post} onOpen={onOpen ? () => onOpen(post) : undefined}
                                 leading={bucket === "candidate" ? (
@@ -390,10 +445,11 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                                         </Badge>
                                     )}
                                 </>}
-                                extra={askDates ? (
-                                    <DateFields label="원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:" start={t.start} end={t.end}
-                                        onStart={(v) => setTypedDate(post.id, "start", v)} onEnd={(v) => setTypedDate(post.id, "end", v)} />
-                                ) : undefined}
+                                extra={askDates || group ? (<>
+                                    {group && <SameEventBox group={group} waiting={state === "waiting"} onRep={(id) => same.setRep(group.key, id)} onUnlink={() => same.unlink(group.key)} />}
+                                    {askDates && <DateFields label="원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:" start={t.start} end={t.end}
+                                        onStart={(v) => setTypedDate(post.id, "start", v)} onEnd={(v) => setTypedDate(post.id, "end", v)} />}
+                                </>) : undefined}
                                 actions={<>
                                     <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => reject(post)} leftSection={<XCircle size={14} />}>
                                         반영 안 함
@@ -401,6 +457,11 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                                     {bucket === "human" && state !== "waiting" && (
                                         <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => moveToConsent(post)} rightSection={<ArrowRight size={14} />}>
                                             동의 필요로 옮기기
+                                        </Button>
+                                    )}
+                                    {state === "waiting" && group && (
+                                        <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => cleanDuplicates(post)} leftSection={<Layers size={14} />}>
+                                            나머지 {group.others.length}건 중복으로 정리
                                         </Button>
                                     )}
                                     {state !== "waiting" && (
@@ -422,5 +483,34 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                 </Stack>
             )}
         </Box>
+    );
+}
+
+/** 같은 행사로 보이는 다른 게시물(specs/029): 대표 바꾸기·묶음 풀기 */
+function SameEventBox({ group, waiting, onRep, onUnlink }: { group: { key: string; others: ReviewPost[] }; waiting: boolean; onRep: (id: string) => void; onUnlink: () => void }) {
+    return (
+        <div className="rounded-[10px] border border-line bg-paper px-3 py-2" aria-label="같은 행사로 보이는 글">
+            <p className="text-[13px] font-bold text-ink">
+                <Layers size={13} className="mr-1 inline align-[-2px]" aria-hidden />같은 행사로 보이는 글 {group.others.length}건 더
+            </p>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-soft">
+                같은 계정·같은 제목입니다. {waiting
+                    ? "이 대표 글은 승인돼 있습니다. «나머지 중복으로 정리»를 누르면 아래 글은 «반영 안 함 · 중복»으로 갑니다."
+                    : "«공개 승인»을 누르면 이 대표 글만 승인하고 아래 글은 «반영 안 함 · 중복»으로 정리합니다. «반영 안 함»은 묶음 전체에 적용됩니다."}
+            </p>
+            <ul className="mt-1.5 list-none space-y-1 p-0">
+                {group.others.map(o => (
+                    <li key={o.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12.5px] text-ink">
+                        <span className="min-w-0 flex-1 basis-[180px]" style={{ wordBreak: "break-word" }}>
+                            {o.content?.title || "제목 없음"}
+                            <span className="text-ink-soft"> · {BUCKET_LABEL[o.content?.review_bucket as ReviewBucket] || o.content?.review_bucket || "—"} · {fmtRange(o)}{approvalState(o.content || {}) === "waiting" ? " · 승인됨" : ""}</span>
+                        </span>
+                        <a href={o.source_url} target="_blank" rel="noopener noreferrer" className="shrink-0 font-semibold text-accent underline underline-offset-2">원문</a>
+                        <button type="button" onClick={() => onRep(o.id)} className="shrink-0 font-semibold text-accent underline underline-offset-2">이 글을 대표로</button>
+                    </li>
+                ))}
+            </ul>
+            <button type="button" onClick={onUnlink} className="mt-1.5 text-[12px] font-semibold text-ink-soft underline underline-offset-2">다른 행사면 묶음 풀기(따로 보기)</button>
+        </div>
     );
 }
