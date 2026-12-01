@@ -365,8 +365,9 @@ export default function AdminDashboard() {
             intake: appDays.map(r => ({ day: r.date, v: nv(r.tips_new) == null && nv(r.leaflets_new) == null ? null : (nv(r.tips_new) || 0) + (nv(r.leaflets_new) || 0) })),
             partners: appDays.map(r => ({ day: r.date, v: nv(r.partners_total) })),
             kakao: appDays.map(r => ({ day: r.date, v: nv(r.kakao_friends) })),
+            sources: appDays.map(r => ({ day: r.date, v: nv(r.sources_total) })),
+            sourcesNew: sumOf("sources_new"),
             tips: sumOf("tips_new"), leaflets: sumOf("leaflets_new"), partnersNew: sumOf("partners_new"),
-            sourcesTotal: nv(appDays[appDays.length - 1]?.sources_total),
             sources7: appDays.slice(-7).reduce((t, r) => t + (nv(r.sources_new) || 0), 0),
             updated: ops.snapshots["app_daily"]?.updated_at,
         };
@@ -483,7 +484,9 @@ export default function AdminDashboard() {
                     <Text fw={800} fz={18}>피카 앱 날짜별</Text>
                     <Text size="xs" c="dimmed" mb="sm">수집기가 올린 날짜별 숫자(app_daily){app.updated ? ` · ${fmtTime(app.updated)} 기준` : " · 아직 올라온 숫자가 없습니다"}</Text>
                     <div className="grid gap-2.5 md:grid-cols-2">
-                        <Tile label="출처" value={app.sourcesTotal == null ? "—" : app.sourcesTotal.toLocaleString()} sub={`최근 7일 추가 ${app.sources7.toLocaleString()}곳 · 지역·분야는 출처 › 통계`} href="/admin/sources#stats" />
+                        {/* 출처 수 날짜별 그래프(운영자 2026-12-01 «날짜별 '출처수' 그래프는 왜 안보여?» — 전에는 숫자 칸만 있었다) */}
+                        <TrendChart title="출처(누적)" unit="곳" points={app.sources}
+                            sub={`그날까지 등록된 출처 · 기간 안 새로 넣은 곳 ${app.sourcesNew.toLocaleString()}곳(최근 7일 ${app.sources7.toLocaleString()}곳) · 지역·분야는 «출처 › 통계»`} />
                         <TrendChart kind="bar" headline="sum" title="행사 제보·리플렛 접수" unit="건" points={app.intake}
                             sub={`하루 접수 수(제보+리플렛) · 기간 합계 제보 ${app.tips}건 · 리플렛 ${app.leaflets}건`} />
                         <TrendChart title="협약 신청(누적)" unit="곳" points={app.partners} sub={`그날까지 들어온 협약 신청 · 기간 안 새 신청 ${app.partnersNew}곳`} />
