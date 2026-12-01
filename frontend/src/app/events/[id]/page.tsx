@@ -5,6 +5,7 @@ import { kidsInfo } from "@/lib/kids";
 import { splitDescription } from "@/lib/eventDetails";
 import { Clock, CalendarX, Armchair } from "lucide-react";
 import { AdminNoteControl } from "@/components/ui/AdminNoteControl";
+import { AdminEditButton } from "@/components/ui/AdminEditButton";
 import { getVenueInfo } from "@/lib/supabase";
 import { AdminKidsControl } from "@/components/ui/AdminKidsControl";
 import { ReportButton } from "@/components/ui/ReportButton";
@@ -153,7 +154,11 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     <Link href="/" className="inline-flex h-11 items-center gap-1 rounded-full px-2 text-[14px] font-semibold text-ink-soft hover:text-ink">
                         <ArrowLeft className="h-5 w-5" aria-hidden /> 행사 목록
                     </Link>
-                    <span className="pr-3 text-[13px] font-semibold text-ink-soft">{event.region}</span>
+                    <span className="flex items-center gap-2 pr-3">
+                        {/* 관리자에게만 보이는 «수정» (운영자 12/1) */}
+                        <AdminEditButton eventId={event.id} />
+                        <span className="text-[13px] font-semibold text-ink-soft">{event.region}</span>
+                    </span>
                 </div>
                 <PosterViewer src={event.poster_image_url} alt={event.title} ended={isEnded} event={posterEvent} />
                 <div className="mx-auto max-w-[400px] px-4">
