@@ -96,7 +96,7 @@ function AdminEvents() {
         setRows(prev => [...prev, ...((data || []) as Ev[])]);
     };
 
-    const openEdit = (e: Ev) => { setDetailId(null); setEditing(e); setDraft(draftOf(e)); setPoster(e.poster_image_url || ""); setFormMsg(""); };
+    const openEdit = (e: Ev) => { setDetailId(null); setEditing(e); setDraft(draftOf(e)); setPoster(e.poster_image_url || ""); setFormMsg(""); setReason(HIDE_REASONS[0]); setNote(""); };
 
     // 앱 화면의 «수정»에서 왔으면 그 행사(공개·숨김 모두)를 읽어 고치기 창을 연다
     useEffect(() => {
@@ -137,15 +137,25 @@ function AdminEvents() {
         closeEdit();
     };
 
-    const hide = async (e: Ev) => {
+    const hide = async (e: Ev): Promise<boolean> => {
         setBusy(true);
         const text = [reason, note.trim()].filter(Boolean).join(" — ").slice(0, 300);
         const { data, error: err } = await supabase.from("events")
             .update({ status: "HIDDEN", hidden_reason: text, hidden_by: "운영자", hidden_at: new Date().toISOString() })
             .eq("id", e.id).eq("status", "PUBLISHED").select("id");
         setBusy(false);
-        if (err || !data?.length) { setError(`숨기지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
+        if (err || !data?.length) { setError(`숨기지 못했습니다: ${err?.message || "상태가 바뀜"}`); return false; }
         setRows(prev => prev.filter(r => r.id !== e.id)); setTotal(n => Math.max(0, n - 1)); setHiding(null); setNote(""); setDetailId(null);
+        return true;
+    };
+
+    // 고치기 창의 «노출 안 하기»(운영자 2026-12-02 «사용자뷰에서 고침으로 들어가면 노출 안하기 버튼 추가»):
+    // 위 «숨김»과 같은 값으로 내린다. 내린 뒤에는 «숨김» 목록으로 가서 바로 되돌릴 수 있게 한다(앱 상세는 숨긴 행사를 보여 주지 않는다)
+    const hideFromEdit = async () => {
+        if (!editing) return;
+        if (!(await hide(editing))) { setFormMsg("노출 안 하기를 하지 못했습니다(이미 숨겨졌거나 권한 확인)."); return; }
+        setEditing(null);
+        router.replace("/admin/events?tab=hidden", { scroll: false });
     };
 
     const restore = async (e: Ev) => {
@@ -262,6 +272,20 @@ function AdminEvents() {
                         <Text size="xs" c="dimmed">출처 «{editing.source || "없음"}» · 원본에서 확인한 내용만 고쳐 주세요. 추측한 날짜·장소·요금은 넣지 않습니다.</Text>
                         <EventFields value={draft} onChange={setDraft} />
                         <TextInput label="포스터 그림 주소" value={poster} onChange={e => setPoster(e.currentTarget.value)} placeholder="https://" description="공식 출처의 원본 포스터 주소만. 비우면 글자 포스터로 보입니다." />
+                        {editing.status === "PUBLISHED" && (
+                            <div className="rounded-xl bg-paper px-3 py-2.5">
+                                <Text fw={700} size="sm">노출 안 하기</Text>
+                                <Text size="xs" c="dimmed">지우지 않고 공개 화면에서 내립니다. «행사 › 숨김»에서 언제든 되돌릴 수 있습니다.</Text>
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    <select className="h-9 max-w-full rounded-lg border border-line bg-card px-2 text-[14px] text-ink" value={reason} onChange={ev => setReason(ev.currentTarget.value)} aria-label="노출 안 하는 이유">
+                                        {HIDE_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+                                    </select>
+                                    <input className="h-9 min-w-0 flex-1 basis-[160px] rounded-lg border border-line bg-card px-2 text-[14px] text-ink" placeholder="덧붙일 말(없어도 됨)" value={note} onChange={ev => setNote(ev.currentTarget.value)} maxLength={200} aria-label="덧붙일 말" />
+                                    <Button color="red" variant="light" loading={busy} onClick={hideFromEdit} leftSection={<EyeOff size={14} />}>노출 안 하기</Button>
+                                </div>
+                                {editing.insta_post_url && <Text size="xs" mt={6} fw={700} c="red.8">이 행사는 피카 인스타그램에 소개한 게시물이 있습니다 — 게시물은 따로 내려야 합니다.</Text>}
+                            </div>
+                        )}
                         {formMsg && <Text size="sm" className="pica-err" role="alert">{formMsg}</Text>}
                         <Group justify="flex-end">
                             <Button variant="default" onClick={closeEdit}>취소</Button>
