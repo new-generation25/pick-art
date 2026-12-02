@@ -198,7 +198,7 @@ a{color:var(--ac2)}
 <g fill="currentColor" font-size="12" text-anchor="middle">
  <text x="104" y="102" font-weight="700">반응</text><text x="104" y="124">알림 · DM함 · 요청함</text><text x="104" y="144">좋아요 → 답례 좋아요</text><text x="104" y="164">허락 답 → 임시동의</text><text x="104" y="190" fill-opacity=".7">월·목: 계정 숫자</text>
  <text x="282" y="102" font-weight="700">수집 (찾기만)</text><text x="282" y="124">① 새 책갈피 (맨 앞)</text><text x="282" y="144">② 홈 피드 30</text><text x="282" y="164">→ 찾은 목록</text><text x="282" y="190" fill-opacity=".7">매월 첫 수: 협약 계정</text>
- <text x="638" y="102" font-weight="700">게시</text><text x="638" y="124">대기열 위에서</text><text x="638" y="144">피드 5 · 스토리 5</text><text x="638" y="164">페북 · 스레드 자동</text><text x="638" y="190" fill-opacity=".7">협약이면 공동 작업자</text>
+ <text x="638" y="102" font-weight="700">게시</text><text x="638" y="124">대기열 위에서</text><text x="638" y="144">피드 8 · 스토리 5</text><text x="638" y="164">페북 · 스레드 자동</text><text x="638" y="190" fill-opacity=".7">협약이면 공동 작업자</text>
  <text x="816" y="102" font-weight="700">허락 요청</text><text x="816" y="124">팔로우 ≤12</text><text x="816" y="144">좋아요 → 허락 DM ≤40</text><text x="816" y="164">링크 이어 보내기(남으면)</text><text x="816" y="190" fill-opacity=".7">모자라면 해시태그 보충</text>
  <text x="104" y="275" font-weight="700">운영자 입력 · 매일</text><text x="104" y="291" font-size="11">코멘트 · 새 행사 등록분</text>
  <text x="104" y="321" font-weight="700">카드 준비 · 매일</text><text x="104" y="337" font-size="11">DB 후보 → 카드 · 대기열</text>
@@ -250,7 +250,7 @@ a{color:var(--ac2)}
 <tr><td>릴스 (월·목)</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>반응·수집과 동시</td><td>「이번 주, 어디 가」 후보 영상 1편. 게시하지 않음</td></tr>
 <tr><td>수집</td><td><span class="k cic">CiC</span></td><td>웹 줄과 동시</td><td>새 책갈피(이미 본 것·DB 에 있는 것은 거름) → 홈 피드 30 → 찾은 목록. 찾기만 한다</td></tr>
 <tr><td>정리</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>— (브라우저 쉼)</td><td>찾은 목록을 DB 와 맞춰 공개 · 허락 요청 목록 · 출처 추가 · 책갈피 기록 · 대기열 맨 앞</td></tr>
-<tr><td>게시</td><td><span class="k cic">CiC</span></td><td>—</td><td>대기열 위에서 피드 5·스토리 5, 페북·스레드</td></tr>
+<tr><td>게시</td><td><span class="k cic">CiC</span></td><td>—</td><td>대기열 위에서 피드 최대 8·스토리 5, 페북·스레드</td></tr>
 <tr><td>허락 요청</td><td><span class="k cic">CiC</span></td><td>—</td><td>허락 요청 목록 → 후보 → 팔로우 계정 → (모자라면) 해시태그 순으로 팔로우·좋아요·DM</td></tr>
 </table></div>
 <p class=soft style="margin-top:6px">동시 실행으로 기대하는 것: 카드 만들기·코멘트·출처 확인이 반응·수집 시간에 겹쳐 회차가 짧아지고, 인스타 에이전트는 브라우저 일만 해 맥락이 가볍다. 아직 실측은 없다(11/30 첫 실행).</p>
@@ -284,7 +284,7 @@ a{color:var(--ac2)}
 <h3>하루 한도</h3>
 <div class=tw><table>
 <tr><th>항목</th><th>한도</th><th>순서 · 조건</th></tr>
-<tr><td>피드</td><td>5건 (5장 캐러셀)</td><td>대기열 순서: 책갈피·홈 피드에서 새로 공개한 행사 → 허락받은 소규모 → 협약 → 공공. 소규모:공공 50:50 목표. 허락 없는 소규모는 올리지 않음</td></tr>
+<tr><td>피드</td><td>최대 8건 (캐러셀, 12/2부터)</td><td>대기열 순서: 책갈피·홈 피드에서 새로 공개한 행사 → 허락받은 소규모 → 협약 → 공공. 소규모:공공 50:50 목표. 허락 없는 소규모는 올리지 않음</td></tr>
 <tr><td>스토리</td><td>5개</td><td>피드에 못 든 후보 · 당일 재공유 · 마감 임박</td></tr>
 <tr><td>페북 · 스레드</td><td>피드 수 · 피드 수</td><td>페북: PC에서 올린 피드는 페이지로 자동 공유되지 않아 따로 올림. 스레드: 자동 공유를 켠 채 올림, 개수 제한 없음(11/29 운영자)</td></tr>
 <tr><td>팔로우</td><td>12</td><td>「팔로우 대상」 조건에 맞는 계정만</td></tr>

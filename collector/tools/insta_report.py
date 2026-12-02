@@ -266,7 +266,7 @@ ENV = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", ".env.loca
 SIGUNGU = ["부산", "창원", "진주", "통영", "사천", "김해", "밀양", "거제", "양산", "의령", "함안", "창녕",
            "고성", "남해", "하동", "산청", "함양", "거창", "합천"]
 SMALL_POST_TARGET = 50   # 게시 소규모:공공 = 5:5 (운영매뉴얼 1.2)
-POSTS_PER_DAY_TARGET = 5  # 하루 피드 게시 목표 5 (2026-11-27 운영자 결정 「피드5건+스토리」, 옛 값 10). 스토리는 세지 않는다
+POSTS_PER_DAY_TARGET = 8  # 하루 피드 게시 상한 8 (2026-12-02 운영자 «하루 8건 상한으로 수정해», 11/27~12/1은 5, 그전 10). 스토리는 세지 않는다
 PENDING_DAYS = 7         # 허락 댓글 7일 무응답 → none 으로 정리 (dm.json status 규칙)
 STANDING_VISIT_DAYS = 30  # 상시 동의 계정은 한 달에 한 번 찾아간다 (insta_state.py standing-due)
 LOGS = os.path.join(os.path.dirname(__file__), "..", "logs")  # 정기 수집 로그 scheduled_YYYYMMDD_HHMM.log
@@ -278,7 +278,7 @@ METRIC_DEFS = [
      "events 중 끝나는 날(없으면 시작일) ≥ 오늘", "피카 DB events", "높을수록", "기준 정하기 필요"),
     ("small_active", "공급", "소규모 활성 행사 수", "게시할 수 있는 허락받은 소규모 행사의 양",
      "활성 행사 중 ① posted.json 에 scale=소규모로 올린 event_id 이거나 ② original_url 게시물이 dm.json 허락(yes·posted) 기록의 게시물과 같은 것",
-     "피카 DB events · posted.json · dm.json", "높을수록", "기준 정하기 필요 (참고: 목표대로면 하루 소규모 게시 5건)"),
+     "피카 DB events · posted.json · dm.json", "높을수록", "기준 정하기 필요 (참고: 상한대로면 하루 소규모 게시 4건 — 피드 8건의 50%)"),
     ("small_supply_pct", "공급", "소규모 공급 비율", "DB 안에서 소규모가 차지하는 몫",
      "소규모 활성 행사 수 ÷ 활성 행사 수 × 100", "피카 DB events", "높을수록", "기준 정하기 필요"),
     ("empty_regions", "공급", "행사 0건 시군 수", "소식이 하나도 없는 지역",

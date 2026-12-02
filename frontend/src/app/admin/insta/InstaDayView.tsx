@@ -134,7 +134,7 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
                 </>
             )}
             <p className="mt-4 px-1 text-[12.5px] text-ink-soft">
-                타일의 «n / 한도»는 운영 규칙(피드 5 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40)입니다. 일반 댓글 한도는 11/28까지 20이었습니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
+                타일의 «n / 한도»는 운영 규칙(피드 8 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40)입니다. 피드 한도는 12/1까지 5, 일반 댓글 한도는 11/28까지 20이었습니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
             </p>
         </div>
     );
