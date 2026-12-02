@@ -12,6 +12,9 @@
 
 - 대상: docs/insta/posted.json 에서 posted_at 이 그날이고 format 이 story 가 아닌 줄(피드), 올린 순서대로.
 - 첫 장: docs/insta/<날짜>/facts/*.json 중 event_id 가 같은 facts 의 slug 로 jpeg_for_api/<slug>_01.jpg 를 찾는다(모든 날짜 폴더).
+- 같은 날 이미 스토리로 올린 행사(digest_stories.json 그날 frames 줄의 event_ids)는 뺀다. 그래서 같은 날 두 번 돌려도
+  새로 올린 피드만 나온다(2026-12-02 운영자가 낮에 추가 발행분을 먼저 스토리로 올리게 함 → 16시는 남은 것만).
+  --only <event_id,...> 를 주면 그 행사만 고른다. 한 번에 최대 10장(스토리 만들기 한도).
 - 출력: 한 줄 JSON {"ok", "date", "files": [...절대 경로], "items": [...], "missing": [...]}.
   그날 피드가 없거나 파일을 하나도 못 찾으면 {"ok": false, ...}(종료 코드 0 — 2회차는 이 단계만 건너뛴다).
 """
@@ -19,6 +22,7 @@ import argparse
 import glob
 import json
 import os
+import sys
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -32,16 +36,38 @@ def feed_rows(day: str) -> list:
     return sorted(out, key=lambda r: r["posted_at"])
 
 
-def facts_index() -> dict:
-    idx = {}
+def facts_index() -> tuple:
+    """(event_id → facts, raw_id → facts). 허락 카드는 events 공개 전에 만들어 event_id 가 비고 raw_id 만 있는 일이 많다
+    (2026-12-02 16시 회차가 12건 중 3건만 찾음) → raw_id 로도 찾는다."""
+    idx, by_raw = {}, {}
     for f in glob.glob(os.path.join(INSTA, "*", "facts", "*.json")):
         try:
             j = json.load(open(f, encoding="utf-8"))
         except Exception:
             continue
-        if isinstance(j, dict) and j.get("event_id"):
+        if not isinstance(j, dict):
+            continue
+        if j.get("event_id"):
             idx.setdefault(j["event_id"], []).append((f, j))
-    return idx
+        if j.get("raw_id"):
+            by_raw.setdefault(j["raw_id"], []).append((f, j))
+    return idx, by_raw
+
+
+def raw_ids_of(event_ids: list) -> dict:
+    """events.raw_post_id 를 DB 에서 읽는다(event_id → raw_post_id). 못 읽으면 빈 dict."""
+    if not event_ids:
+        return {}
+    try:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, here)
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(here, ".env.local"))
+        from database import Database
+        rows = Database().supabase.table("events").select("id,raw_post_id").in_("id", event_ids).execute().data
+        return {r["id"]: r["raw_post_id"] for r in rows if r.get("raw_post_id")}
+    except Exception:
+        return {}
 
 
 def first_slide(facts_path: str, slug: str) -> str:
@@ -50,16 +76,24 @@ def first_slide(facts_path: str, slug: str) -> str:
     return os.path.abspath(hits[0]) if hits else ""
 
 
-def pick(day: str) -> dict:
-    rows = feed_rows(day)
+def storied(day: str) -> set:
+    path = os.path.join(INSTA, "digest_stories.json")
+    rows = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+    return {e for r in rows if r.get("date") == day and r.get("frames") for e in r.get("event_ids", [])}
+
+
+def pick(day: str, only=None) -> dict:
+    done = storied(day)
+    rows = [r for r in feed_rows(day) if r["event_id"] not in done and (not only or r["event_id"] in only)]
     if not rows:
-        return {"ok": False, "date": day, "error": "그날 피드 게시 없음"}
-    idx = facts_index()
+        return {"ok": False, "date": day, "error": "그날 스토리로 올릴 피드 없음(피드 없음 또는 모두 이미 스토리로 올림)"}
+    idx, by_raw = facts_index()
+    raws = raw_ids_of([r["event_id"] for r in rows if r["event_id"] not in idx])
     items, missing = [], []
     for r in rows:
         found = ""
         # 같은 행사 카드가 여러 날짜 폴더에 있으면 올린 날 이전 중 가장 최근 폴더(실제로 올린 카드)를 쓴다
-        cands = sorted(idx.get(r["event_id"], []), key=lambda x: os.path.basename(os.path.dirname(os.path.dirname(x[0]))), reverse=True)
+        cands = sorted(idx.get(r["event_id"]) or by_raw.get(raws.get(r["event_id"], ""), []), key=lambda x: os.path.basename(os.path.dirname(os.path.dirname(x[0]))), reverse=True)
         cands = [c for c in cands if os.path.basename(os.path.dirname(os.path.dirname(c[0]))) <= day] or cands
         for fpath, j in cands:
             found = first_slide(fpath, j.get("slug") or os.path.splitext(os.path.basename(fpath))[0])
@@ -71,18 +105,16 @@ def pick(day: str) -> dict:
             missing.append(r.get("title"))
     if not items:
         return {"ok": False, "date": day, "error": "첫 장 파일을 못 찾음", "missing": missing}
+    items = items[:10]
     return {"ok": True, "date": day, "files": [it["file"] for it in items], "items": items, "missing": missing}
 
 
-def record(day: str):
+def record(day: str, only=None):
     """올린 뒤 docs/insta/digest_stories.json 에 한 줄. posted.json 스토리 줄은 행사 하나(UUID)만 받고
     같은 날 피드와 겹치면 막히므로, 첫 장 모음 스토리는 이 파일에 따로 둔다(그날 이미 있으면 안 쓴다)."""
     path = os.path.join(INSTA, "digest_stories.json")
     rows = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
-    if any(r.get("date") == day and r.get("frames") for r in rows):
-        print(json.dumps({"ok": False, "date": day, "error": "그날 모음 스토리 기록이 이미 있음"}, ensure_ascii=False))
-        return
-    p = pick(day)
+    p = pick(day, only)
     if not p["ok"]:
         print(json.dumps(p, ensure_ascii=False))
         return
@@ -100,10 +132,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=datetime.now(KST).strftime("%Y-%m-%d"))
     ap.add_argument("--record", action="store_true", help="스토리를 올린 뒤 digest_stories.json 에 기록만 한다")
+    ap.add_argument("--only", default="", help="쉼표로 나눈 event_id — 그 행사만 고른다")
     a = ap.parse_args()
+    only = {x.strip() for x in a.only.split(",") if x.strip()} or None
     if a.record:
-        return record(a.date)
-    print(json.dumps(pick(a.date), ensure_ascii=False))
+        return record(a.date, only)
+    print(json.dumps(pick(a.date, only), ensure_ascii=False))
 
 
 if __name__ == "__main__":
