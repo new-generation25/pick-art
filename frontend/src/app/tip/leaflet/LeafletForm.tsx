@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, ImagePlus } from "lucide-react";
+import { Check, ImagePlus, ScanText } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { loginHref } from "@/lib/reports";
 import {
     checkLeaflet, givenFields, DAILY_LIMIT, IMAGE_KINDS, PRIVACY_NOTE, RIGHTS_CHECKS, RIGHTS_ONE, RIGHTS_VERSION_SITE, type LeafletInput,
 } from "@/lib/leaflets";
+import { applyReading, type LeafletReading } from "@/lib/leafletRead";
 
 const EMPTY: LeafletInput = { image_kind: "", group_name: "", official_url: "", title: "", date_text: "", venue: "", note: "", rights: [false] };
 
@@ -36,6 +37,12 @@ export function LeafletForm() {
     const [errors, setErrors] = useState<string[]>([]);
     const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
     const [mine, setMine] = useState<Mine[]>([]);
+    // 이미지 자동인식(운영자 2026-12-02): 사진을 고르면 바로 서버(/api/leaflet/read, Claude)가 인쇄된 글자를 읽어 빈 칸만 채운다
+    const [readState, setReadState] = useState<"idle" | "reading" | "done" | "error">("idle");
+    const [readMsg, setReadMsg] = useState("");
+    const [moreOpen, setMoreOpen] = useState(false);
+    const formRef = useRef(form);   // 읽기가 끝난 때의 양식(그사이 적은 칸은 덮지 않는다)
+    useEffect(() => { formRef.current = form; }, [form]);
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => setUserId(session?.user?.id ?? null));
@@ -51,10 +58,40 @@ export function LeafletForm() {
     const set = (k: "group_name" | "official_url" | "title" | "date_text" | "venue" | "note") =>
         (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { const value = e.currentTarget.value; setForm(f => ({ ...f, [k]: value })); };
 
+    const readImage = async (f: File) => {
+        setReadState("reading"); setReadMsg("");
+        try {
+            let blob: Blob;
+            try { blob = await shrink(f); } catch { throw new Error("이 이미지를 열지 못했어요. jpg·png 파일로 바꿔 주세요."); }
+            const image = await new Promise<string>((ok, bad) => {
+                const r = new FileReader();
+                r.onload = () => ok(String(r.result || "").replace(/^data:[^,]+,/, ""));
+                r.onerror = () => bad(new Error("이미지를 읽지 못했어요."));
+                r.readAsDataURL(blob);
+            });
+            const { data: { session } } = await supabase.auth.getSession();
+            const res = await fetch("/api/leaflet/read", {
+                method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+                body: JSON.stringify({ image, media_type: "image/jpeg" }),
+            });
+            const out = await res.json().catch(() => ({})) as { reading?: LeafletReading; error?: string };
+            if (!res.ok || !out.reading) throw new Error(out.error || "이미지를 읽지 못했어요. 칸을 직접 적어 주셔도 됩니다.");
+            const reading = out.reading;
+            if (!reading.readable) { setReadState("done"); setReadMsg("행사 안내 글자를 찾지 못했어요. 칸을 직접 적어 주세요."); return; }
+            const r = applyReading(formRef.current, reading);
+            setForm(r.form); setReadState("done"); setMoreOpen(true);
+            setReadMsg(r.filled.length ? `이미지에서 읽어 ${r.filled.join(" · ")} 칸을 채웠어요. 맞는지 확인하고 고쳐 주세요.`
+                : "읽었지만 비어 있는 칸이 없어 그대로 두었어요.");
+        } catch (err) {
+            setReadState("error"); setReadMsg((err as Error).message);
+        }
+    };
+
     const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
         const f = e.currentTarget.files?.[0] ?? null;
         setFile(f);
         setPreview(p => { if (p) URL.revokeObjectURL(p); return f ? URL.createObjectURL(f) : null; });
+        if (f) readImage(f); else { setReadState("idle"); setReadMsg(""); }
     };
 
     const send = async (e: React.FormEvent) => {
@@ -80,7 +117,7 @@ export function LeafletForm() {
             });
             if (error) throw new Error(error.message.includes("row-level security") ? "limit" : "insert");
             setState("sent");
-            setForm(EMPTY); setFile(null); setPreview(null);
+            setForm(EMPTY); setFile(null); setPreview(null); setReadState("idle"); setReadMsg(""); setMoreOpen(false);
             loadMine();
         } catch (err) {
             const m = (err as Error).message;
@@ -151,6 +188,14 @@ export function LeafletForm() {
                             <ImagePlus size={18} aria-hidden />{file ? "다른 사진으로 바꾸기" : "포스터·리플렛 사진 고르기"}
                         </label>
                         {preview && <img src={preview} alt="올릴 이미지 미리보기" className="mt-2 max-h-72 w-auto rounded-[8px] border border-line" />}
+                        {file && (
+                            <div className="mt-2 flex flex-col gap-1.5">
+                                <button type="button" onClick={() => readImage(file)} disabled={readState === "reading"} className={`${secondary} gap-2 disabled:opacity-60`}>
+                                    <ScanText size={18} aria-hidden />{readState === "reading" ? "이미지에서 글자 읽는 중…" : "이미지 자동인식"}
+                                </button>
+                                {readMsg && <p className={`text-[13.5px] leading-relaxed ${readState === "error" ? "font-semibold text-[#8f2218]" : "text-ink-soft"}`} role="status">{readMsg}</p>}
+                            </div>
+                        )}
                     </div>
 
                     <div>
@@ -163,7 +208,7 @@ export function LeafletForm() {
                         <p className={hint}>적어 주시면 행사 화면의 «원본 안내»가 이 주소로 이어집니다. 없으면 «단체 제공»으로 표시합니다.</p>
                     </div>
 
-                    <details className="rounded-[12px] border border-line bg-card px-3.5 py-2.5">
+                    <details open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)} className="rounded-[12px] border border-line bg-card px-3.5 py-2.5">
                         <summary className="cursor-pointer text-[15px] font-bold text-ink">아는 내용 먼저 적기 <span className="font-normal text-ink-soft">(선택 — 비우면 이미지에서 읽습니다)</span></summary>
                         <div className="mt-2.5 flex flex-col gap-2.5">
                             <input value={form.title} onChange={set("title")} maxLength={200} className={line} placeholder="행사 이름" aria-label="행사 이름" />

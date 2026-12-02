@@ -93,7 +93,7 @@ export default function PrivacyPage() {
                     </thead>
                     <tbody>
                         <tr><td>Supabase Inc.</td><td>회원 인증, 데이터베이스와 파일 저장</td></tr>
-                        <tr><td>Anthropic PBC</td><td>리플렛 이미지의 글자 읽기(AI, 운영자 예약 작업)</td></tr>
+                        <tr><td>Anthropic PBC</td><td>리플렛 이미지의 글자 읽기(AI — 올리기 전 «이미지 자동인식», 올린 뒤 운영자 예약 작업). 자동인식은 이미지를 읽어 결과만 돌려주고 피카는 그 이미지와 결과를 따로 저장하지 않습니다</td></tr>
                         <tr><td>Vercel Inc.</td><td>웹사이트 운영(호스팅)</td></tr>
                         <tr><td>Google LLC</td><td>구글 계정 로그인, 크롬·안드로이드 알림 전달</td></tr>
                         <tr><td>Apple Inc., Mozilla 등 브라우저 회사</td><td>휴대폰·브라우저 알림 전달(알림 문구만 전달하며 회원 정보는 보내지 않습니다)</td></tr>
@@ -152,6 +152,7 @@ export default function PrivacyPage() {
                     <li>2026-11-28: 협약 신청에서 개인인지 단체·공간인지 구분을 받음. 개인에게는 대표자·고유번호를 묻지 않음</li>
                     <li>2026-11-28: 협약 신청에서 활동 분야(연극·회화 등, 선택)를 받음</li>
                     <li>2026-12-01: 협약 신청에서 담당자 이름(필수)을 받음. 담당 연락처와 같이 운영자만 보고, 같은 기간 보관</li>
+                    <li>2026-12-02: 리플렛 올리기 화면에서 사진을 고르면 바로 AI가 글자를 읽어 칸을 채우는 «이미지 자동인식»을 더함(Anthropic 위탁 범위 안, 결과는 저장하지 않고 부른 시각만 하루 횟수 제한용으로 남김)</li>
                 </ul>
             </Section>
         </LegalDoc>
