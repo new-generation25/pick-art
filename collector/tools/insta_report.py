@@ -72,7 +72,16 @@ def main():
                      "kind": "스토리" if p.get("format") == "story" else "게시", "account": "@picka.news",
                      "detail": f"{p.get('region', '')} · {p.get('title', '')}", "link": p.get("post_url", ""),
                      "result": p.get("note", "올림")})
-    role_ko = {"official": "기관", "group": "단체", "artist": "예술인"}
+    # 피드 첫 장 모음 스토리(make_daily_digest_story.py --record)는 posted.json 이 아니라 digest_stories.json 에 남는다.
+    # 장 하나를 스토리 하나로 센다(2026-12-02 운영자 «업데이트가 안된거 같은데» — 스토리 12장이 0으로 보였다)
+    for s in load("digest_stories.json"):
+        for f in s.get("files") or []:
+            name = os.path.splitext(os.path.basename(f))[0]
+            name = re.sub(r"^d\d+_|_01$", "", name)
+            rows.append({"date": (s.get("posted_at") or s.get("date", ""))[:10], "at": at_of(s.get("posted_at")),
+                         "kind": "스토리", "account": "@picka.news", "detail": f"피드 첫 장 스토리 · {name}",
+                         "link": s.get("post_url", ""), "result": "올림"})
+    role_ko ={"official": "기관", "group": "단체", "artist": "예술인"}
     for e in load("engaged.json"):
         base = {"date": e["date"][:10], "at": at_of(e.get("at") or e.get("date")), "account": e["account"], "name": e.get("name", ""), "scale": e.get("scale", "")}
         if e.get("type") == "follow":
@@ -170,14 +179,34 @@ def build_runs():
     return out
 
 
+_REPLY_DAYS = None
+
+
+def _reply_days():
+    """계정별 DM 답장을 기록한 날들(feedback.json kind 가 «DM 답장»인 줄). 허락 날짜를 reply 글로 못 정할 때 쓴다."""
+    global _REPLY_DAYS
+    if _REPLY_DAYS is None:
+        _REPLY_DAYS = {}
+        for f in load("feedback.json"):
+            if str(f.get("kind", "")).startswith("DM 답장") and f.get("date"):
+                _REPLY_DAYS.setdefault(str(f.get("account", "")).lower(), []).append(f["date"][:10])
+    return _REPLY_DAYS
+
+
 def permit_date(d):
-    """허락 받은 날: reply 글에 처음 나오는 M.D·M/D. 없거나 요청한 날보다 앞이면 요청한 날."""
+    """허락 받은 날: reply 글에 처음 나오는 M.D·M/D. 글에 날짜가 없으면 그 계정의 DM 답장을 처음 기록한 날
+    (요청한 날 이후, feedback.json — 2026-12-02 운영자 «업데이트가 안된거 같은데»: 날짜 없는 답장이 요청한 날로 세어져
+    그날 새 허락이 적게 보였다). 둘 다 없거나 요청한 날보다 앞이면 요청한 날."""
     asked = d.get("date", "")[:10]
     m = re.search(r"(?<!\d)(1[0-2]|0?[1-9])[./](3[01]|[12]\d|0?[1-9])(?!\d)", d.get("reply") or "")
     if m and asked:
         cand = f"{asked[:4]}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
         if cand >= asked:
             return cand
+    if asked and not m:
+        later = sorted(x for x in _reply_days().get(str(d.get("account", "")).lower(), []) if x >= asked)
+        if later:
+            return later[0]
     return asked
 
 
@@ -205,6 +234,8 @@ def build_daily(runs):
         d["posts"] += 1
         sc = p.get("scale")
         d["posts_small" if sc == "소규모" else "posts_public" if sc == "공공" else "posts_other"] += 1
+    for s in load("digest_stories.json"):  # 피드 첫 장 모음 스토리: 장 수만큼(activity 와 같게)
+        day(s.get("posted_at") or s.get("date"))["stories"] += len(s.get("files") or []) or int(s.get("frames") or 0)
     for e in load("engaged.json"):
         t = e.get("type")
         d = day(e.get("date"))
