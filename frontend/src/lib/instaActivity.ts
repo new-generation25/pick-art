@@ -4,7 +4,8 @@
 // 순수 함수만 둔다(node 시험: src/lib/__tests__/instaActivity.test.mjs).
 
 export type ActKind = "게시" | "스토리" | "팔로우" | "댓글" | "DM" | "허락요청" | "허락" | "반응" | "답례";
-export type Activity = { id: string; date: string; at?: string; kind: string; account?: string; name?: string; detail?: string; link?: string; result?: string; scale?: string };
+/** via: «허락» 줄이 DM 으로 받은 허락인지(«DM»)·댓글로 받은 허락인지(«댓글»). 12/2 전에 만든 자료에는 없다 */
+export type Activity = { id: string; date: string; at?: string; kind: string; account?: string; name?: string; detail?: string; link?: string; result?: string; scale?: string; via?: string };
 export type DailyRow = { date: string; posts?: number | null; posts_small?: number | null; posts_public?: number | null; stories?: number | null; follows?: number | null; comments?: number | null; dms?: number | null; new_permits?: number | null; permits_total?: number | null; feedback?: number | null; thanks_like?: number | null; thanks_reply?: number | null };
 export type StatRow = { date: string; followers?: number | null; views_7d?: number | null };
 export type RunRow = { date: string; round?: string; start?: string; end?: string; minutes?: number | null; status?: string; cache_read_m?: number | null };
@@ -54,7 +55,7 @@ export interface DayView {
     tiles: {
         posts: number; postsSmall: number | null; postsPublic: number | null; stories: number;
         follows: number; comments: number; dms: number;
-        newPermits: number; permitsTotal: number | null;
+        newPermits: number; permitsTotal: number | null; dmPermits: number;
         feedback: number; thanksLike: number; thanksReply: number;
         followers: number | null; views7d: number | null; followersDate: string | null;
     };
@@ -78,6 +79,8 @@ export function dayView(date: string, acts: Activity[], daily: DailyRow[], stats
         posts: lists["게시"].length, postsSmall: n(d?.posts_small), postsPublic: n(d?.posts_public), stories: lists["스토리"].length,
         follows: lists["팔로우"].length, comments: lists["댓글"].length, dms: lists["DM"].length,
         newPermits: lists["허락"].length, permitsTotal: n(d?.permits_total),
+        // «허락 DM» 칸 «보낸 DM / 허락받은 DM»(2026-12-02 운영자). via 가 없는 옛 자료는 허락 전부를 센다
+        dmPermits: lists["허락"].filter(a => a.via !== "댓글").length,
         feedback: lists["반응"].length, thanksLike: thanks.length - thanksReply, thanksReply,
         followers: st ? n(st.followers) : null, views7d: st ? n(st.views_7d) : null, followersDate: st?.date || null,
     };

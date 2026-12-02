@@ -108,9 +108,10 @@ def main():
                      "detail": d.get("event", ""), "link": d.get("post_url", ""),
                      "result": status + (f" · 답: {d['reply']}" if d.get("reply") else "")})
         if d.get("status") in ("yes", "posted"):  # 허락 받은 날에 한 줄 더 (날짜별 리포트의 새 허락 목록)
+            # via: 허락을 DM 으로 받았나(관리자 «허락 DM» 칸 «보낸 DM / 허락받은 DM», 2026-12-02 운영자)
             rows.append({"date": permit_date(d), "at": "", "kind": "허락", "account": d["account"], "name": d.get("name", ""),
                          "scale": "소규모", "detail": d.get("event", ""), "link": d.get("posted_url") or d.get("post_url", ""),
-                         "result": status})
+                         "result": status, "via": "댓글" if d.get("channel") == "comment" else "DM"})
     for f in load("feedback.json"):
         rows.append({"date": f["date"][:10], "at": at_of(f.get("at") or f.get("date")), "kind": "반응", "account": f["account"], "name": f.get("name", ""), "scale": "",
                      "detail": f"{f.get('kind', '')} · {f.get('detail', '')}", "link": f.get("link", ""), "result": f.get("kind", "")})

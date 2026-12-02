@@ -48,3 +48,12 @@ test("일반 댓글 한도: 11/28까지 20, 11/29부터 0 (나머지는 같다)"
     assert.deepEqual(limitsOn("2026-11-28"), { posts: 5, follows: 12, comments: 20, dms: 40 });
     assert.deepEqual(limitsOn("2026-11-29"), { posts: 5, follows: 12, comments: 0, dms: 40 });
 });
+
+test("허락 DM 칸: 보낸 DM / DM 으로 받은 허락(댓글로 받은 허락은 빼고, via 없는 옛 줄은 센다)", () => {
+    const acts = [A("p1", "2026-12-02", "허락", { via: "DM" }), A("p2", "2026-12-02", "허락", { via: "댓글" }),
+        A("p3", "2026-12-02", "허락"), A("d1", "2026-12-02", "DM")];
+    const v = dayView("2026-12-02", acts, [], [], []);
+    assert.equal(v.tiles.dms, 1);
+    assert.equal(v.tiles.newPermits, 3);
+    assert.equal(v.tiles.dmPermits, 2);
+});

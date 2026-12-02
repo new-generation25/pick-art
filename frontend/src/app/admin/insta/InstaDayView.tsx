@@ -12,14 +12,17 @@ const STATUS_LABEL: Record<string, string> = { done: "끝남", running: "기록 
 const nf = (v: number | null | undefined) => (typeof v === "number" ? v.toLocaleString("ko-KR") : "—");
 const card = "rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]";
 
-function Tile({ label, value, limit, sub }: { label: string; value: number | null; limit?: number; sub?: string }) {
-    const over = limit != null && value != null && value > limit;
+/** limit: «n / 한도»로 보이는 한도 · of: «n / m»의 m(한도가 아닌 다른 숫자) · cap: 화면에는 안 쓰고 넘었는지만 보는 한도 */
+function Tile({ label, value, limit, of, cap, sub }: { label: string; value: number | null; limit?: number; of?: number | null; cap?: number; sub?: string }) {
+    const max = limit ?? cap;
+    const over = max != null && value != null && value > max;
     return (
         <div className={`${card} px-4 py-3`}>
             <p className="text-[12.5px] font-semibold text-ink-soft">{label}</p>
             <p className="pica-num mt-0.5 text-[24px] font-bold leading-tight text-ink">
                 <span className={over ? "text-[#b4540a]" : ""}>{nf(value)}</span>
                 {limit != null && <span className="text-[15px] font-semibold text-ink-soft"> / {limit}</span>}
+                {limit == null && of !== undefined && <span> / {nf(of)}</span>}
             </p>
             {over && <p className="text-[12px] font-semibold text-[#b4540a]">한도를 넘었습니다</p>}
             {sub && <p className="mt-0.5 text-[12px] text-ink-soft">{sub}</p>}
@@ -99,7 +102,7 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
                         <Tile label="스토리" value={t.stories} />
                         <Tile label="팔로우" value={t.follows} limit={lim.follows} />
                         <Tile label="일반 댓글" value={t.comments} limit={lim.comments} sub={lim.comments === 0 ? "11/29부터 하지 않음 · 좋아요 → 허락 DM" : undefined} />
-                        <Tile label="허락 DM" value={t.dms} limit={lim.dms} />
+                        <Tile label="허락 DM" value={t.dms} of={t.dmPermits} cap={lim.dms} sub={`보낸 DM / 허락받은 DM · 하루 보내기 한도 ${lim.dms}`} />
                         <Tile label="새 허락" value={t.newPermits} sub={t.permitsTotal != null ? `누적 ${nf(t.permitsTotal)}` : undefined} />
                         <Tile label="받은 반응" value={t.feedback} sub={`답례 좋아요 ${t.thanksLike} · 답글 ${t.thanksReply}`} />
                         <Tile label="팔로워" value={t.followers} sub={t.followersDate ? `${t.followersDate.slice(5).replace("-", "/")} 숫자 · 7일 조회 ${nf(t.views7d)}` : "숫자 없음"} />
@@ -134,7 +137,7 @@ export default function InstaDayView({ acts, daily, stats, runs, today, updatedA
                 </>
             )}
             <p className="mt-4 px-1 text-[12.5px] text-ink-soft">
-                타일의 «n / 한도»는 운영 규칙(피드 8 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40)입니다. 피드 한도는 12/1까지 5, 일반 댓글 한도는 11/28까지 20이었습니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
+                타일의 «n / 한도»는 운영 규칙(피드 8 · 팔로우 12 · 일반 댓글 0)입니다. «허락 DM»은 «그날 보낸 DM / 그날 DM으로 허락받은 수»이고, 보내기 한도 40을 넘으면 표시합니다. 피드 한도는 12/1까지 5, 일반 댓글 한도는 11/28까지 20이었습니다. 숫자는 예약 작업 기록(posted·engaged·dm·feedback)을 센 값이고, 회차가 도는 사이에는 위 «기준» 시각까지의 기록입니다. 최근 30일까지 볼 수 있습니다.
             </p>
         </div>
     );
