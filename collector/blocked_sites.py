@@ -57,6 +57,26 @@ def busan_public(url_or_host: str) -> bool:
 
 
 _GUARDED = False
+# 예외: 다봄 포스터 받기 — 운영자 2026-12-05 «가로 5개만 받아봐»(시험 5건 막힘 없음) → «회차마다 조금씩 받기».
+# 공공데이터 API 에는 그림이 없어 다봄 상세 페이지에서 포스터 주소를 읽는다. tools/dabom_posters.py 가 allow_dabom_posters()
+# 를 부른 프로세스에서만, 다봄의 상세 페이지·포스터 그림 경로만 연다(한 회차 몇 건, 15초 간격, 차단 응답이면 7일 쉼)
+DABOM_POSTER_PATHS = ("/play/view.nm", "/event/view.nm", "/images/contents/")
+_ALLOW_DABOM_POSTERS = False
+
+
+def allow_dabom_posters():
+    """이 프로세스에서 다봄 상세 페이지·포스터 그림 요청을 허용한다(tools/dabom_posters.py 만 부른다)"""
+    global _ALLOW_DABOM_POSTERS
+    _ALLOW_DABOM_POSTERS = True
+
+
+def guard_blocks(url: str) -> bool:
+    """가드가 이 주소를 막는가: 부산 공공 누리집이면 막는다. 다봄 포스터 예외가 켜진 프로세스의 다봄 상세·그림 경로만 통과"""
+    if not busan_public(url):
+        return False
+    if _ALLOW_DABOM_POSTERS and host_of(url) == "busandabom.net":
+        return not (urlparse(url).path or "").startswith(DABOM_POSTER_PATHS)
+    return True
 
 
 def install_guard():
@@ -72,7 +92,7 @@ def install_guard():
         _orig_req = requests.sessions.Session.request
 
         def _req(self, method, url, *a, **kw):
-            if busan_public(str(url)):
+            if guard_blocks(str(url)):
                 raise ForbiddenHost(f"부산 공공 기관 누리집 접속 금지: {url}")
             return _orig_req(self, method, url, *a, **kw)
         requests.sessions.Session.request = _req
@@ -84,7 +104,7 @@ def install_guard():
         _orig_areq = aiohttp.ClientSession._request
 
         async def _areq(self, method, str_or_url, *a, **kw):
-            if busan_public(str(str_or_url)):
+            if guard_blocks(str(str_or_url)):
                 raise ForbiddenHost(f"부산 공공 기관 누리집 접속 금지: {str_or_url}")
             return await _orig_areq(self, method, str_or_url, *a, **kw)
         aiohttp.ClientSession._request = _areq

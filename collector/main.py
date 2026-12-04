@@ -218,6 +218,10 @@ async def run_crawlers(specific_target=None):
                     publish_line = "• 자동 공개: " + await publish_verified(today.isoformat(), (today + timedelta(days=60)).isoformat(), False)
                 except Exception as e:
                     publish_line = f"• 자동 공개 실패: {e}"
+            # 공공데이터(부산 문화)·다봄 글에 포스터 붙이기(API 에 그림이 없다). 운영자 2026-12-05 «회차마다 조금씩 받기»:
+            # 한 회차 5건·15초 간격·차단 응답이면 7일 쉼. 공개는 하지 않는다(쉬는 출처라 관리자 공개 승인 뒤 공개). 실패해도 계속
+            dabom = await run_tool("dabom_posters.py", timeout_min=10, args=["--apply"])
+            publish_line += "\n• 다봄 포스터: " + dabom["summary"].replace("다봄 포스터: ", "", 1)
 
             # 인스타그램(하루 한 번, 오전 루틴): 새 게시물 → raw_posts REVIEW(주간 검토로만 공개), 계정 재채점·탐색.
             # 이 PC의 로그인 프로필(collector/.cache/ig_profile)이 필요하고 오래 걸리므로 별도 프로세스로 돌리고,
