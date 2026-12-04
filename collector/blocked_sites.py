@@ -36,6 +36,9 @@ BUSAN_PUBLIC = (
     "busan.go.kr", "busandabom.net", "bscc.or.kr", "bscf.or.kr", "visitbusan.net", "sciport.or.kr",
     "haeundae.go.kr", "dureraum.org", "esd.moonhwain.net", "yeongdo.moonhwain.net",
 )
+# 예외: 부산시 공공데이터포털(자료를 내려받으라고 연 곳, 인증키로 정식 요청) — 운영자 2026-12-05
+# «data.busan.go.kr 는 공개하기 위한 사이트 잖아», «데이터 공개를 위한 곳이고, 정식으로 요청하면 되잖아»
+BUSAN_PUBLIC_ALLOW = ("data.busan.go.kr",)
 BUSAN_PUBLIC_REASON = ("부산 공공 기관 누리집 접속 금지(운영자 2026-11-29 «부산 접속 금지») — "
                        "부산 공공 자료는 공공데이터 API로 받는다")
 
@@ -48,6 +51,8 @@ def busan_public(url_or_host: str) -> bool:
     """부산 공공 기관 누리집(하위 주소 포함)이면 True. 주소나 host 를 받는다"""
     s = (url_or_host or "").strip()
     h = host_of(s) if "://" in s else (s.split(":")[0].lower().removeprefix("www."))
+    if any(h == x or h.endswith("." + x) for x in BUSAN_PUBLIC_ALLOW):
+        return False
     return bool(h) and any(h == x or h.endswith("." + x) for x in BUSAN_PUBLIC)
 
 
