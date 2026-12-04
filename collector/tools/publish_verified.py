@@ -41,6 +41,8 @@ from dedupe import loose, norm, similar, words  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
 from blocked_sites import held_hosts, host_of, is_held, paused_hosts  # noqa: E402
 from privacy import mask_event  # noqa: E402
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from triage_review import web_not_event  # noqa: E402
 
 ISO = re.compile(r"^20\d\d-\d\d-\d\d$")
 OUT_DIR = os.path.join("..", "docs")  # 결과 목록 JSON 자리(테스트는 임시 폴더로 바꾼다)
@@ -101,6 +103,15 @@ def admin_ok(row) -> bool:
     누리집)의 글은 링크를 열 수 없어 매 회차 «검증에서 멈춤»에 남았다. 승인한 것은 링크·그림 요청 없이 날짜·중복만 보고 공개한다"""
     c = row.get("content") or {}
     return row.get("status") in ("COLLECTED", "PENDING") and bool(c.get("publish_approved_at"))
+
+
+def reject_not_event(db, row, ne, now):
+    """다루지 않는 누리집 수집분을 REJECTED 로(지우지 않는다). 관리자 «반영 안 한 것»에 이유가 보인다"""
+    c = _latest_content(db, row["id"])
+    c.update({"review_reason": ne[0], "review_note": ne[1], "rejected_reason_code": "not_event",
+              "rejected_reason": f"다루지 않는 글 — {ne[1]}", "rejected_by": "collector:publish_verified", "rejected_at": now,
+              "rejected_from": {"status": row["status"], "bucket": None, "review_reason": None}})
+    db.supabase.table("raw_posts").update({"status": "REJECTED", "content": c}).eq("id", row["id"]).eq("status", row["status"]).execute()
 
 
 def held_poster(row):
@@ -343,6 +354,15 @@ async def main(date_from, date_to, dry, ids=None):
             continue
         if e < today:
             skipped["기간지남"] += 1; expired_ids.append(r["id"]); continue
+        # 누리집·블로그 수집분의 «다루지 않는 글»(교육·강좌·체험·회원전·대회·공모전 등, 제목 기준) — 운영자 2026-12-05 «둘 다 고쳐».
+        # KOPIS(공연만 싣는다)·인스타(대기함 정리·Claude 판별이 따로 본다)·운영자가 승인한 글은 보지 않는다
+        if r["status"] in ("COLLECTED", "PENDING") and r.get("source") not in ("KOPIS", "인스타그램") and not admin_ok(r):
+            ne = web_not_event((r.get("content") or {}).get("title"))
+            if ne:
+                skipped["다루지않음"] = skipped.get("다루지않음", 0) + 1
+                if not dry:
+                    reject_not_event(db, r, ne, now_iso)
+                continue
         # 극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않는다(specs/015, 사용자 결정 2026-11-26)
         if is_theater_film({"title": (r.get("content") or {}).get("title"), "venue": a.get("venue"),
                             "description": (r.get("content") or {}).get("description")}):
