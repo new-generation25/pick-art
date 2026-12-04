@@ -77,6 +77,9 @@ export function kindOf(p: CollectedPost, today: string): Kind {
     const r = holdOf(p)?.reason || "";
     if (r === READY) return "ready";
     if (POSTER_HOLDS.includes(r)) return "poster";
+    // 쉬는 출처라 검사하지 않은 글이 공개 범위(오늘~60일) 밖이면 아직 판단할 때가 아니다 → «아직 검사 전»
+    // (운영자 2026-12-05 «둘 다 고쳐» — 창원문화재단 2027년 공연 68건이 «검증에서 멈춤»에 있었다)
+    if (r === "paused_source" && s > addDays(today, WINDOW_DAYS)) return "unchecked";
     if (r) return "stuck";
     return s > addDays(today, WINDOW_DAYS) ? "unchecked" : "stuck";
 }
@@ -88,7 +91,7 @@ const HEAD: Record<Exclude<Kind, "ready" | "ended">, { title: string; todo: stri
     nodate: { title: "날짜 없음", todo: "원문에서 시작일·끝나는 날을 확인해 넣으면 다음 정기 실행이 다시 검사합니다." },
     poster: { title: "포스터 없음·받지 못함", todo: "포스터 없는 행사는 공개하지 않습니다. 공식 포스터 주소를 넣거나 «반영 안 함»을 누르세요." },
     stuck: { title: "검증에서 멈춤", todo: "원문을 열어 날짜·장소·포스터를 확인하고 «공개 승인»을 누르거나 «반영 안 함»을 누르세요. 쉬는 출처는 정기 실행이 원문을 열지 않아 승인 없이는 공개되지 않습니다." },
-    unchecked: { title: "아직 검사 전(60일 뒤 행사)", todo: "다음 정기 실행이 링크·중복·포스터를 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다." },
+    unchecked: { title: "아직 검사 전(60일 뒤 행사)", todo: "다음 정기 실행이 링크·중복·포스터를 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다. 쉬는 출처 글은 공개 범위(60일)에 들어오면 «검증에서 멈춤»으로 옮겨져 승인을 기다립니다." },
 };
 
 function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind; today: string; onDone: (id: string, next: CollectedPost | null) => void; onOpen?: (p: CollectedPost) => void }) {

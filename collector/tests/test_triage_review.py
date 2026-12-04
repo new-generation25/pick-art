@@ -374,3 +374,21 @@ def test_new_rows_wait_for_claude_screen_2026_12_04():
     # 무더기가 이미 있던 줄(판별 전에 들어온 줄)은 옮기지 않는다
     old = row("oldb", "극단 정기공연", "2026-12-05", "2026-12-06", screened=False, review_bucket="human", review_reason="no_venue")
     assert tr.classify(old, TODAY, idx)["rule"] == "kept"
+
+
+def test_web_not_event_2026_12_05():
+    """누리집 수집분 제목 거름(운영자 12/5 «둘 다 고쳐» — 회원전·대회)"""
+    hit = {
+        "창원시수석인연합회 제 40회 회원전": "not_art",
+        "제41회 Aplus 전국학생미술대회": "contest",
+        "제 8회 김해시 주민자치센터 교양강좌 경진대회": "not_art",
+        "김주석미술상 제5회 자유상상화 전국미술공모전": "contest",
+        "제2회 김해시수도박물관 전국 어린이 사생대회": "contest",
+        "2026 꿈의 무용단 사천 결과발표회": "not_art",
+    }
+    for t, rule in hit.items():
+        got = tr.web_not_event(t)
+        assert got and got[0] == rule, (t, got)
+    for t in ["안전기지 Safe Base", "콘크리트 심포니 이혜빈 작곡 발표회", "제49회 경상남도미술대전 입상작 전시",
+              "진성쑈", "솔향의 8050", "창원시립교향악단 제381회 정기연주회", "「꽃을 사랑한 화가, 미셸 앙리」展"]:
+        assert tr.web_not_event(t) is None, (t, tr.web_not_event(t))
