@@ -74,6 +74,7 @@ const BUCKET_NOTE: Record<ReviewBucket, string> = {
 export const NOT_COVERED: Record<string, string> = {
     roundup: "행사 모음", recruit: "모집·공모", promo: "홍보·기념 이벤트", library_book: "도서관 책·독서 이벤트",
     recap: "지난 행사 기록·후기", notice: "운영 안내·조사", campaign: "캠페인·기부",   // 12/1 운영자 반려·코멘트
+    teaser: "같은 행사 예고·작가 소개", not_art: "공연·전시 아님(교육·강연·체험·모집 등)", no_art: "문화예술 낱말 없음",   // 12/4 운영자 반려
 };
 
 const REASON_LABEL: Record<string, string> = {

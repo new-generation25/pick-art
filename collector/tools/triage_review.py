@@ -7,9 +7,12 @@
      review_instagram.py --export 와 같은 판정)        → status DUPLICATE    review_reason published_same
      (+ 같은 인스타 게시물 · 같은 장소·기간 · 같은 제목이고 시작일이 공개 행사 기간 안)
   2-1. 피카가 다루지 않는 글(NOT_EVENT: 행사 모음 · 모집·공모 · 홍보·기념 이벤트 · 도서관 책·독서 이벤트
-       · 지난 행사 기록·후기 · 운영 안내·조사 · 캠페인·기부)
+       · 지난 행사 기록·후기 · 운영 안내·조사 · 캠페인·기부 · 예고·작가 소개
+       · 제목이 교육·강연·체험·모집 등(not_art) · 문화예술 낱말이 하나도 없음(no_art))
                                                         → status REJECTED     review_reason roundup·recruit·promo·library_book·recap·notice·campaign
-     (2026-11-29 운영자 코멘트. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용)
+                                                                              ·teaser·not_art·no_art
+     (2026-11-29·12-01·12-04 운영자 코멘트·반려. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용.
+      같은 규칙을 수집(insta_browser_scraper.collect_account)에서도 써서 처음부터 대기함에 올리지 않는다)
   3. role artist·group                                 → bucket consent      small_needs_consent
      단, 출처 계정이 상시 동의(whitelist.score_detail 「상시동의:」 꼬리, 철회 계정 제외)이고 날짜가 있으면
                                                         → bucket candidate    standing_consent (review_note «상시 동의 @계정»)
@@ -77,6 +80,36 @@ NOT_EVENT_TITLE = [
     ("recruit", "모집·공모", re.compile(r"(참가|참여)자\s*모집|체인저\s*모집")),
     ("notice", "운영 안내·조사", re.compile(r"FAQ|만족도\s*조사|설문\s*조사", re.I)),
 ]
+# 2026-12-04 운영자 «행사도 아닌 것들이 왜 이렇게 많이 올라오는거야. 최초에 가져올때 걸러져야 할것들이 대부분».
+# 11/25~12/3 운영자가 «행사 아님·기타»로 반려한 인스타 글 90건과 운영자가 공개 승인한 글(11/20 뒤 56건, 전체 기간 50건·허락 DM 18건)을
+# 나란히 놓고 고른 규칙. 운영자가 승인한 글에는 하나도 걸리지 않고, 반려 90건 중 55건이 걸린다(12/4 DB 대조).
+# 걸리는 공개 글은 자동 공개(155건 중 44)·세션 대리 승인(70건 중 24)뿐이었다(교육·클래스·체험·빛거리 등).
+# 운영자 반려 코멘트: «강연제외» «교육은 대상 아님» «투어는 대상 아님» «팝업 제외» «단독 플리마켓 대상 아님» «원데이클래스 해당 아님»
+# «정식 공연이 아닌 체험에 가까움» «교양강좌 전시회임» «체험 전시회임» «모집은 대상 아님» «문화예술 행사 아님» «종합정보는 반영 안함»
+NOT_EVENT += [
+    ("teaser", "같은 행사 예고·작가 소개", re.compile(r"넘버\s*리스트|메이킹\s*(영상|필름)|캐스팅\s*공개")),
+    ("roundup", "행사 모음", re.compile(
+        r"공연\s*일정\s*안내|\d{1,2}\s*월\s*(공연|전시|프로그램)\s*(일정|안내|소개)|프로그램을\s*소개|(공연|전시)\s*및\s*프로그램")),
+    ("notice", "운영 안내·조사", re.compile(r"임시\s*휴관|이용\s*동선|동선\s*안내|시설\s*이용\s*안내")),
+    ("recap", "지난 행사 기록·후기", re.compile(r"막을\s*내렸|가게\s*된\s*전시|다녀왔")),
+]
+# 이미 연 전시의 작가·작품 소개 글(제목에서만 본다. 전시 안내 본문에도 «참여 작가»가 나온다)
+NOT_EVENT_TITLE.append(("teaser", "같은 행사 예고·작가 소개", re.compile(r"작품을?\s*소개(해|드)|작가\s*소개|참여\s*작가")))
+# 제목에 이 말이 있으면 문화예술 공연·전시가 아니라 교육·강연·체험·모집·행정 소식이다.
+# «투어»는 스탬프·도보·역사·해설 투어만(«클럽 투어»는 공연). 제목에 연주회·음악회처럼 분명한 공연 말이 있으면 쓰지 않는다(«이진클래스연주회»)
+NOT_ART_TITLE = re.compile(
+    r"강연|강의|특강|강좌|학술\s*대회|세미나|설명회|공유회|교육|교실|발표회|(스탬프|도보|역사|건축|시티|해설|야간|문화)\s*투어|스탬프"
+    r"|전시\s*해설|챌린지|팝업\s*(스토어|오픈|매장|마켓)"
+    r"|플리\s*마켓|원데이|클래스|만들기|체험|서포터즈|모집|이벤트|EVENT|박람회|상담|봉사|캠페인|안전|예방|신고|휴관|홍보대사"
+    r"|수료전|회원전|컨설팅|채용|장터|공청회|간담회|개소|준공|착공|개통", re.I)
+# 제목·본문 앞부분(400자)에 이런 말이 하나도 없으면 문화예술 행사 글이 아니다(구청 소식·관광 소개·안전 안내 등).
+# 운영자가 승인한 글은 모두 이 중 하나가 있었다(«2026 통영예술포럼»은 «예술 포럼»으로 들어온다)
+ART_WORD = re.compile(
+    r"공연|음악회|콘서트|연주|리사이틀|독주회|독창회|오페라|뮤지컬|연극|극단|무용|발레|댄스|국악|판소리|창극|마당극|인형극|합창"
+    r"|오케스트라|교향|앙상블|재즈|밴드|힙합|라이브|버스킹|DJ|전시|개인전|단체전|초대전|기획전|특별전|展|아트페어|비엔날레|갤러리|미술관"
+    r"|상영|영화|시네마|GV|다큐|페스티벌|페스타|축제|문화제|야행|북토크|낭독|마술|서커스|퍼포먼스|무대|쇼|드론|미디어\s*아트|레이저"
+    r"|예술\s*포럼|오픈\s*(스튜디오|라운지)|concert|exhibition|festival|live|film|screening|show|gig", re.I)
+SHOW_TITLE = re.compile(r"연주회|음악회|콘서트|리사이틀|독주회|독창회|오페라|뮤지컬|연극")
 LIBRARY = re.compile(r"도서관|자료실|책마루|북카페|lib(rary)?\b|_lib|lib_", re.I)
 LIBRARY_BOOK = re.compile(r"독서\s*(퀴즈|챌린지|마라톤|릴레이|진흥)|퀴즈|챌린지|필사|북\s*큐레이션|대출|추천\s*도서"
                           r"|이달의\s*(책|도서)|(책|도서|그림책)\s*소개|한\s*장의\s*행복")
@@ -102,6 +135,12 @@ def not_event(c, a):
         m = LIBRARY_BOOK.search(text)
         if m:
             return "library_book", f"도서관 책·독서 이벤트: «{m.group(0).strip()}»"
+    m = NOT_ART_TITLE.search(title)
+    if m and not SHOW_TITLE.search(title):
+        return "not_art", f"공연·전시가 아님(교육·강연·체험·모집 등): «{m.group(0).strip()}»"
+    # 글자가 하나도 없는 줄(포스터만)은 판단하지 않는다
+    if (title.strip() or body.strip()) and not ART_WORD.search(f"{title} {body[:400]}"):
+        return "no_art", "문화예술 낱말 없음(공연·전시·상영·축제 등)"
     return None
 
 
@@ -257,6 +296,8 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
     skip = not_event(c, a) if not c.get("publish_approved_at") else None
+    if skip and skip[0] in ("not_art", "no_art") and (c.get("review_moved_by") or str(c.get("review_reason") or "").startswith("admin_")):
+        skip = None   # 운영자가 손으로 무더기를 옮긴 글은 낱말 규칙으로 빼지 않는다
     if skip:
         return {"rule": skip[0], "result": "REJECTED", "status": "REJECTED", "bucket": None, "note": skip[1]}
     account = acc_key(a.get("account"))
