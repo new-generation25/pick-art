@@ -64,3 +64,35 @@ def test_word_order_and_same_url_busan_youth_concerto():
     blog2 = ev("노을 아래 대성동고분군 음악회 (3차)", "김해시 블로그", "김해", "2026-10-17", "2026-10-17", "x2")
     blog1["original_url"] = blog2["original_url"] = "https://blog.naver.com/gimhaecity/1"
     assert not same_event(blog1, blog2)
+
+
+def test_same_show_other_source_2026_12_05():
+    """운영자 12/5 «공개된 행사 중복 고쳐» — KOPIS·공연장 누리집·인스타가 다른 제목으로 실은 같은 공연"""
+    from dedupe import same_event
+
+    def ev(t, src, venue, s="2026-12-08", e=None, region="창원"):
+        return {"title": t, "source": src, "venue": venue, "event_date_start": s, "event_date_end": e or s, "region": region}
+    same = [
+        (ev("창원시립합창단 제202회 정기연주회", "창원문화재단", "창원문화재단 성산아트홀 대극장"),
+         ev("제202회 창원시립합창단 정기연주회: 헨델 오라토리오, 메시아", "KOPIS", "성산아트홀 (대극장)")),
+        (ev("부산시립교향악단 제636회 정기연주회 <Per Ardua Ad Astra>", "부산문화회관·부산시민회관", "기타", region="부산"),
+         ev("제636회 부산시립교향악단 정기연주회", "KOPIS", "부산콘서트홀 (콘서트홀)", region="부산")),
+        (ev("음악이 주는 선물 기획공연, 세남자 이야기", "KOPIS", "음악이주는선물", region="김해"),
+         ev("세 남자 이야기 Vol.3", "인스타그램", "음악이 주는 선물 (김해시 강동로 81 3층)", region="김해")),
+        (ev("제29회 정기연주회 [베토벤교향곡 9번]", "김해문화의전당", "김해문화의전당", region="김해"),
+         ev("베토벤 교향곡 제9번 ‘합창’", "인스타그램", "공연 장소", region="김해")),
+        (ev("<파리나무십자가 소년합창단> 초청공연", "창원문화재단", "창원문화재단 진해아트홀 공연장"),
+         ev("진해아트홀 개관기념, 파리나무십자가 소년합창단", "KOPIS", "진해아트홀 (진해아트홀)")),
+    ]
+    for a, b in same:
+        assert same_event(a, b), (a["title"], b["title"])
+    differ = [
+        (ev("2026 부산국제아동도서전", "인스타그램", "벡스코 제1전시장"), ev("2026 부산국제아트페어 BIAF", "KOPIS", "벡스코 제2전시장")),
+        (ev("신년음악회 부산시립교향악단", "KOPIS", "부산문화회관 대극장"), ev("신년음악회 김해시립합창단", "인스타그램", "부산문화회관 대극장")),
+        (ev("창원시립합창단 제202회 정기연주회", "창원문화재단", "성산아트홀 대극장"),
+         ev("창원시립합창단 찾아가는 음악회", "KOPIS", "3·15아트센터 대극장")),   # 장소가 다르면 다른 공연
+        (ev("앙상블 자비에 송년 공연", "KOPIS", "부산문화회관 중극장", e="2026-12-09"),
+         ev("앙상블 자비에 챔버 오케스트라 시리즈", "부산문화회관·부산시민회관", "부산문화회관 중극장", e="2026-12-10")),
+    ]
+    for a, b in differ:
+        assert not same_event(a, b), (a["title"], b["title"])
