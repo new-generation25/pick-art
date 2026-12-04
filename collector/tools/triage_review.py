@@ -13,6 +13,9 @@
                                                                               ·teaser·not_art·no_art
      (2026-11-29·12-01·12-04 운영자 코멘트·반려. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용.
       같은 규칙을 수집(insta_browser_scraper.collect_account)에서도 써서 처음부터 대기함에 올리지 않는다)
+  2-2. 무더기가 없고 Claude 판별(content.screen)을 아직 안 받은 새 글 → bucket screen   needs_screen
+       (2026-12-04 운영자 «키워드만 가지고 하면 안되고 네가(클로드앱)이 한번 더 해서 대기열로 넣어야지».
+        관리자 대기함에는 보이지 않는다. tools/screen_review.py 가 Claude 판별 결과로 3~5 를 단다)
   3. role artist·group                                 → bucket consent      small_needs_consent
      단, 출처 계정이 상시 동의(whitelist.score_detail 「상시동의:」 꼬리, 철회 계정 제외)이고 날짜가 있으면
                                                         → bucket candidate    standing_consent (review_note «상시 동의 @계정»)
@@ -46,7 +49,7 @@ PAGE = 1000
 # 장소 칸에 장소 대신 들어간 빈 이름표(추출이 칸 이름만 가져온 것)는 장소 없음으로 본다
 VENUE_PLACEHOLDERS = {"공연장소", "장소", "행사장소", "전시장소", "미정", "장소미정", "추후공지", "추후안내"}
 LABEL = {"EXPIRED": "만료", "DUPLICATE": "중복", "REJECTED": "다루지 않음", "consent": "동의 필요", "candidate": "공개 후보",
-         "human": "사람 판단"}
+         "human": "사람 판단", "screen": "판별 대기"}
 
 # 피카가 다루지 않는 글 (2026-11-29 운영자가 «공개 후보»에 남긴 코멘트: «모집홍보 제외» «책소개는 제외»
 # «(도서관 퀴즈·챌린지) 행사는 제외» «이런 홍보성 게시물 왜 들어온거야» «행사모음은 우리가 다루지 않음»).
@@ -295,9 +298,12 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
                         "dup_of": same[0], "note": f"같은 장소·같은 기간 공개 행사: {same[0]} — 같은 행사면 «반영 안 함»"}
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
+    screened = (c.get("screen") or {}).get("decision") == "event"
     skip = not_event(c, a) if not c.get("publish_approved_at") else None
-    if skip and skip[0] in ("not_art", "no_art") and (c.get("review_moved_by") or str(c.get("review_reason") or "").startswith("admin_")):
-        skip = None   # 운영자가 손으로 무더기를 옮긴 글은 낱말 규칙으로 빼지 않는다
+    # 낱말로 짐작하는 not_art·no_art 는 1차 거름일 뿐이다: Claude 판별(tools/screen_review.py)이 행사로 본 글,
+    # 운영자가 손으로 무더기를 옮긴 글은 이 둘로 빼지 않는다(운영자가 정한 모음·모집·도서관 책 규칙은 그대로)
+    if skip and skip[0] in ("not_art", "no_art") and (screened or c.get("review_moved_by") or str(c.get("review_reason") or "").startswith("admin_")):
+        skip = None
     if skip:
         return {"rule": skip[0], "result": "REJECTED", "status": "REJECTED", "bucket": None, "note": skip[1]}
     account = acc_key(a.get("account"))
@@ -305,6 +311,11 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
     if c.get("review_bucket") and not (moved_by_rule and account in standing and start):
         # 이미 무더기가 있으면(사람이 바꿨을 수 있음) 그대로 둔다. 규칙이 «동의 필요»로 보냈는데 상시 동의 계정이면 다시 본다
         return {"rule": "kept", "result": None, "status": "REVIEW", "bucket": c["review_bucket"]}
+    if not screened and not c.get("review_bucket"):
+        # 2026-12-04 운영자 «키워드만 가지고 하면 안되고 네가(클로드앱)이 한번 더 해서 대기열(사람판단)으로 넣어야지»:
+        # 새 글은 바로 공개 후보·동의 필요·사람 판단으로 보내지 않고 «판별 대기»에 둔다. Claude 회차가 본문·포스터를 읽고
+        # (tools/screen_review.py, 지시문 prompts/screen_review.md) 행사인 것만 아래 규칙으로 무더기를 단다
+        return {"rule": "needs_screen", "result": "screen", "status": "REVIEW", "bucket": "screen"}
     role = (a.get("role") or "").strip().lower()
     venue = (a.get("venue") or "").strip()
     has_venue = bool(venue) and venue.replace(" ", "") not in VENUE_PLACEHOLDERS
@@ -354,7 +365,7 @@ def summary(decisions):
             if d["bucket"] in n:
                 n[d["bucket"]] += 1
     return (f"✅ REVIEW 정리: 만료 {n['EXPIRED']} · 중복 {n['DUPLICATE']} · 다루지 않음 {n['REJECTED']} · 동의 필요 {n['consent']} · "
-            f"공개 후보 {n['candidate']} · 사람 판단 {n['human']} (남은 REVIEW {left})")
+            f"공개 후보 {n['candidate']} · 사람 판단 {n['human']} · 판별 대기 {n['screen']} (남은 REVIEW {left})")
 
 
 def counts_by_rule(decisions):
