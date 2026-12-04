@@ -18,6 +18,12 @@
   python tools/screen_review.py --save <실행 id> --file <결정 JSON>
       [{id, decision, reason, code?, dup_of?, title?, date_start?, date_end?, venue?, region?, category?, evidence?}] 를
       엄격히 검사하고(틀리면 하나도 저장 안 함) 글마다 최신 행을 다시 읽어 반영한다. 기록 logs/screen/applied_<시각>.json
+  python tools/screen_review.py --pending --part 2/4
+      판별 대기를 글 id 로 네 몫으로 나눈 것 중 두 번째만 내준다(여러 에이전트가 겹치지 않게 나눠 판별)
+  python tools/screen_review.py --requeue [--apply]
+      판별 전에 들어와 이미 무더기(공개 후보·동의 필요·사람 판단)에 있는 글을 «판별 대기»로 되돌린다(운영자 12/4 «지금 다시 판별»).
+      빼는 것: 공개 승인된 글, 운영자가 손으로 옮긴 글, 허락 DM 을 보낸 글(consent_ask), 이미 판별한 글.
+      --apply 없으면 수만 센다. 되돌리기 목록 logs/screen/requeue_<시각>.json (--undo 로 되돌림)
   python tools/screen_review.py --find "<행사 이름 일부>"
       공개 행사(events)에서 이름이 겹치는 것을 찾는다(날짜 상관없이, 최대 10건): 중복 확인용
   python tools/screen_review.py --undo <기록 파일>
@@ -77,14 +83,54 @@ def make_store():
     return Store(Database())
 
 
-def targets(rows):
+def targets(rows, part=None):
     out = [r for r in rows if (r.get("content") or {}).get("review_bucket") == BUCKET]
+    if part:
+        k, n = part
+        out = [r for r in out if int(r["id"].replace("-", "")[-6:], 16) % n == k - 1]
     out.sort(key=lambda r: r.get("collected_at") or "")
     return out
 
 
-def cmd_pending(store, limit=LIMIT, fetch=aj.fetch_poster):
-    rows = targets(store.review_rows())
+def requeue_targets(rows):
+    out = []
+    for r in rows:
+        c = r.get("content") or {}
+        if c.get("review_bucket") not in ("candidate", "consent", "human") or c.get("screen"):
+            continue
+        if aj.waiting(c) or c.get("publish_approved_at") or c.get("consent_ask") or c.get("review_moved_by")                 or str(c.get("review_reason") or "").startswith("admin_"):
+            continue
+        out.append(r)
+    return out
+
+
+def cmd_requeue(store, apply=False):
+    rows = requeue_targets(store.review_rows())
+    by = {}
+    for r in rows:
+        b = r["content"]["review_bucket"]
+        by[b] = by.get(b, 0) + 1
+    desc = " · ".join(f"{k} {v}" for k, v in sorted(by.items()))
+    if not apply:
+        return True, f"판별 대기로 되돌릴 글 {len(rows)}건({desc}) — --apply 로 적용"
+    now = now_iso()
+    run = "requeue_" + datetime.now(KST).strftime("%Y%m%d_%H%M%S")
+    log = []
+    for r in rows:
+        c = json.loads(json.dumps(r["content"]))
+        c["screen_requeue"] = {"from": c.get("review_bucket"), "reason": c.get("review_reason"), "at": now, "run": run}
+        c["review_bucket"], c["review_reason"] = BUCKET, "requeued_for_screen"
+        if store.update(r["id"], "REVIEW", "REVIEW", c):
+            log.append({"id": r["id"], "before_status": "REVIEW", "before_content": r["content"], "after_status": "REVIEW"})
+    os.makedirs(LOG_DIR, exist_ok=True)
+    path = os.path.join(LOG_DIR, f"{run}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"run": run, "at": now, "applied": log}, f, ensure_ascii=False, indent=1)
+    return True, f"✅ 판별 대기로 되돌림 {len(log)}건({desc}) · 되돌리기 목록 {path}"
+
+
+def cmd_pending(store, limit=LIMIT, fetch=aj.fetch_poster, part=None):
+    rows = targets(store.review_rows(), part)
     pick = rows[:limit]
     events = store.events()
     placeholders = store.placeholder_shas() if hasattr(store, "placeholder_shas") else set()
@@ -269,7 +315,10 @@ def cmd_undo(store, log_path):
         if "before_content" not in e:
             continue
         cur = store.get(e["id"])
-        mine = cur and cur.get("status") == e["after_status"] and ((cur.get("content") or {}).get("screen") or {}).get("run") == data["run"]
+        cc = (cur or {}).get("content") or {}
+        mine = cur and cur.get("status") == e["after_status"] and (
+            (cc.get("screen") or {}).get("run") == data["run"]
+            or ((cc.get("screen_requeue") or {}).get("run") == data["run"] and cc.get("review_bucket") == BUCKET))
         if mine and store.update(e["id"], e["after_status"], e["before_status"], e["before_content"]):
             done += 1
         else:
@@ -284,13 +333,21 @@ def main():
     g.add_argument("--save")
     g.add_argument("--undo")
     g.add_argument("--find")
+    g.add_argument("--requeue", action="store_true")
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--part", default="")
     ap.add_argument("--file")
     ap.add_argument("--limit", type=int, default=LIMIT)
     args = ap.parse_args()
     store = make_store()
     if args.pending:
-        out, line = cmd_pending(store, args.limit)
+        part = tuple(int(x) for x in args.part.split("/")) if args.part else None
+        out, line = cmd_pending(store, args.limit, part=part)
         print(json.dumps(out, ensure_ascii=False))
+        print(line)
+        return
+    if args.requeue:
+        ok, line = cmd_requeue(store, args.apply)
         print(line)
         return
     if args.find:

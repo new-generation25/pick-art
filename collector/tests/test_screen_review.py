@@ -114,3 +114,23 @@ def test_validate_error_saves_nothing(tmp_path, monkeypatch):
     ok, line = sr.cmd_save(s, "run2", [{"id": IDS["ev"], "decision": "event", "reason": "x"},
                                        {"id": IDS["rej"], "decision": "reject", "reason": "코드 없음"}])
     assert not ok and s.rows[IDS["ev"]]["content"]["review_bucket"] == "screen"
+
+
+def test_requeue_and_parts(tmp_path, monkeypatch):
+    monkeypatch.setattr(sr, "LOG_DIR", str(tmp_path))
+    rs = [row("ev", "a", bucket="human"), row("rej", "b", bucket="consent"),
+          row("dup", "c", bucket="consent", consent_ask={"status": "sent"}),
+          row("art", "d", bucket="candidate", publish_approved_at="2026-12-04T00:00:00Z"),
+          row("noscreen", "e", bucket="human", review_moved_by="op", review_reason="admin_moved_from_candidate"),
+          row("old", "f", bucket="human", screen={"decision": "event"})]
+    s = FakeStore(rs)
+    ok, line = sr.cmd_requeue(s)
+    assert "2건" in line and all(r["content"]["review_bucket"] != "screen" for r in s.rows.values())
+    ok, line = sr.cmd_requeue(s, apply=True)
+    moved = {k for k in IDS if s.rows[IDS[k]]["content"]["review_bucket"] == "screen"}
+    assert moved == {"ev", "rej"}
+    parts = [sr.targets(s.review_rows(), (k, 2)) for k in (1, 2)]
+    assert sorted(r["id"] for p in parts for r in p) == sorted([IDS["ev"], IDS["rej"]])
+    log = [f for f in os.listdir(tmp_path) if f.startswith("requeue_")][0]
+    ok, line = sr.cmd_undo(s, os.path.join(tmp_path, log))
+    assert "되돌림 2" in line and s.rows[IDS["ev"]]["content"]["review_bucket"] == "human"
