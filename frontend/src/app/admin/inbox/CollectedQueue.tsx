@@ -80,6 +80,8 @@ export function kindOf(p: CollectedPost, today: string): Kind {
     // 쉬는 출처라 검사하지 않은 글이 공개 범위(오늘~60일) 밖이면 아직 판단할 때가 아니다 → «아직 검사 전»
     // (운영자 2026-12-05 «둘 다 고쳐» — 창원문화재단 2027년 공연 68건이 «검증에서 멈춤»에 있었다)
     if (r === "paused_source" && s > addDays(today, WINDOW_DAYS)) return "unchecked";
+    // 쉬는 출처인데 받아 둔 그림이 없으면(부산 공공데이터 API 다봄 자료) 승인해도 공개되지 않는다 → «포스터 없음»
+    if (r === "paused_source" && !(p.image_urls || []).length && !a.poster_url) return "poster";
     if (r) return "stuck";
     return s > addDays(today, WINDOW_DAYS) ? "unchecked" : "stuck";
 }

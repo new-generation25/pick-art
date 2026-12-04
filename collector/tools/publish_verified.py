@@ -372,6 +372,12 @@ async def main(date_from, date_to, dry, ids=None):
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
         # 쉬는 출처·막힌 누리집(하위 주소 포함, 예: classicbusan.busan.go.kr)의 원문은 링크도 열지 않는다(운영자 11/29 «부산 접속 금지»)
+        if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r) and not held_poster(r):
+            # 쉬는 출처인데 받아 둔 포스터도 없다(부산 공공데이터 API 다봄 자료는 그림 칸이 없다): 승인해도 공개되지 않으니
+            # «검증에서 멈춤»이 아니라 «포스터 없음»으로 둔다(운영자 2026-12-05 «이것들은 뭐야 이미지도 없는 다봄에서 가져온것»)
+            skipped["포스터없음"] += 1
+            hold(r, "no_poster", "포스터 없음 — 공공데이터 API(다봄 자료)에 그림이 없고, 쉬는 출처라 원문에서 받지 않음. 공식 포스터 주소를 넣거나 «반영 안 함»")
+            continue
         if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r):
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
             hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
