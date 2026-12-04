@@ -226,7 +226,7 @@ async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
         if await try_one(u):
             return u
     page = row.get("source_url")
-    if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄" \
+    if page and str(page).startswith("http") and row.get("source") not in ("부산문화포털 다봄", "공공데이터(부산 문화)") \
             and "instagram.com" not in page and not is_held(host_of(page), skip_hosts):
         u = await _page_poster(session, page)
         if u and u not in tried:
@@ -444,7 +444,7 @@ async def main(date_from, date_to, dry, ids=None):
                 if ((r.get("content") or {}).get("ai_suggestion") or {}).get("no_page"):
                     # 원문 페이지가 없는 공공데이터 행(경남 문화행사 API): 열 링크가 없다. 다른 출처가 없으면 사람 판단으로
                     ok, status = False, "원문 주소 없음"
-                elif r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
+                elif r.get("source") in ("부산문화포털 다봄", "공공데이터(부산 문화)") and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
                     ok, status = True, 200
                 elif admin_ok(r) and is_held(host_of(r.get("source_url")), no_fetch):
                     # 쉬는 출처(접속하지 않는 누리집)는 열지 않는다. 운영자가 원문을 보고 승인했으므로 그것을 링크 확인으로 본다

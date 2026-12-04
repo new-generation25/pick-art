@@ -32,7 +32,7 @@ def test_busan_post_matches_dabom_shape():
     det = {"showtime": "11:00~18:00", "rating": "초등학생 이상", "price": "성인 26,000원",
            "dabom_url": "http://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026110207"}
     p = pda.busan_post(it, det, "전시", "전시")
-    assert p["source"] == "부산문화포털 다봄" and p["source_id"] == "dabom_2026110207"
+    assert p["source"] == "공공데이터(부산 문화)" and p["source_id"] == "dabom_2026110207"
     assert p["source_url"].startswith("https://busandabom.net/") and p["image_urls"] == []
     a = p["content"]["ai_suggestion"]
     assert a["date_start"] == "2026-11-14" and a["price"] == "성인 26,000원" and a["link_ok_at"] and a["region"] == "부산"

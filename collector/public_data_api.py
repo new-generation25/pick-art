@@ -28,7 +28,10 @@ import aiohttp
 
 KST = timezone(timedelta(hours=9))
 BASE = "https://apis.data.go.kr"
-BUSAN_SOURCE = "부산문화포털 다봄"  # 다봄 화면 수집(dabom_scraper)과 같은 출처 이름·번호 → 중복 없이 이어진다
+# 2026-12-05 운영자 «공공데이터 api에는 이미지가 없다고? 그러면 출처를 공공데이터로 바꿔» — 다봄 화면에서 받은 것(그림 있음, 11/28까지)과
+# 공공데이터 API 로 받은 것(그림 칸 없음)을 출처 이름으로 가른다. 번호(dabom_<전시번호>)는 같게 두고 중복 검사는 두 이름 모두 본다
+BUSAN_SOURCE = "공공데이터(부산 문화)"
+DABOM_SOURCE = "부산문화포털 다봄"  # 다봄 화면 수집(dabom_scraper)
 GN_SOURCE = "경상남도 문화행사(공공데이터)"
 WINDOW_DAYS = 180   # 시작일이 이보다 먼 행사는 아직 받지 않는다(공개 단계는 60일 밖 글도 미리 검사한다)
 PAGE_ROWS = 100
@@ -243,7 +246,7 @@ class PublicDataScraper:
             found += len(items)
             for it in items:
                 sid = f"dabom_{it['res_no']}"
-                if self.db and self.db.check_duplicate_source(BUSAN_SOURCE, sid):
+                if self.db and (self.db.check_duplicate_source(BUSAN_SOURCE, sid) or self.db.check_duplicate_source(DABOM_SOURCE, sid)):
                     dup += 1; continue
                 if new >= MAX_NEW:
                     deferred += 1; continue
