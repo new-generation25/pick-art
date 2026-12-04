@@ -9,7 +9,10 @@
 //       날짜 없음 → 날짜 넣기 / 포스터 없음·받지 못함·안내 그림뿐 → 공식 포스터 주소 넣기 또는 «반영 안 함» /
 //       검증에서 멈춤(원본 링크 실패·극장 영화·쉬는 출처, 이유 기록 없음) → 실제 이유 / 아직 검사 전(60일 뒤, 검사 기록 없음)
 //   이미 끝난 것은 다음 정기 실행이 «만료»로 정리한다(한 줄 안내).
-// 이 화면은 바로 공개하지 않는다. 고친 것은 다음 정기 실행이 다시 검사한다(헌장 I). 인스타 후보의 «공개 승인»은 붙이지 않는다.
+// 이 화면은 바로 공개하지 않는다. 고친 것은 다음 정기 실행이 다시 검사한다(헌장 I).
+// 2026-12-05 운영자 «검증에서 멈춤은.. 왜 멈춰만 있는거야? 사람판단으로 공개승인도 못하게 되어있고»: 멈춘 글(대부분 «쉬는 출처» —
+// 접속하지 않기로 한 누리집이라 정기 실행이 원문 링크를 열지 못한다)과 날짜 없는 글에 «공개 승인»을 둔다. 운영자가 원문을 보고
+// 승인하면(content.publish_approved_at) 정기 실행이 쉬는 출처의 링크·그림 요청을 건너뛰고 날짜·중복만 검사해 공개한다.
 
 import { useMemo, useState } from "react";
 import { CheckCircle, XCircle } from "lucide-react";
@@ -84,7 +87,7 @@ const md = (day: string) => `${Number(day.slice(5, 7))}.${Number(day.slice(8, 10
 const HEAD: Record<Exclude<Kind, "ready" | "ended">, { title: string; todo: string }> = {
     nodate: { title: "날짜 없음", todo: "원문에서 시작일·끝나는 날을 확인해 넣으면 다음 정기 실행이 다시 검사합니다." },
     poster: { title: "포스터 없음·받지 못함", todo: "포스터 없는 행사는 공개하지 않습니다. 공식 포스터 주소를 넣거나 «반영 안 함»을 누르세요." },
-    stuck: { title: "검증에서 멈춤", todo: "아래 이유를 보고 원문을 확인해 주세요. 다음 정기 실행이 다시 검사합니다." },
+    stuck: { title: "검증에서 멈춤", todo: "원문을 열어 날짜·장소·포스터를 확인하고 «공개 승인»을 누르거나 «반영 안 함»을 누르세요. 쉬는 출처는 정기 실행이 원문을 열지 않아 승인 없이는 공개되지 않습니다." },
     unchecked: { title: "아직 검사 전(60일 뒤 행사)", todo: "다음 정기 실행이 링크·중복·포스터를 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다." },
 };
 
@@ -127,6 +130,33 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
         patchSuggestion({ poster_url: poster.trim(), poster_by: "admin" });
     };
 
+    const approved = typeof p.content?.publish_approved_at === "string" && !!p.content.publish_approved_at;
+    const approve = async () => {
+        if (!ISO.test(start) || !ISO.test(end)) { setMsg("공개하려면 시작일과 끝나는 날을 넣어 주세요."); return; }
+        if (end < start) { setMsg("끝나는 날이 시작일보다 앞입니다."); return; }
+        if (end < today) { setMsg("이미 끝난 날짜입니다."); return; }
+        if (!window.confirm(`«${p.content?.title || "제목 없음"}»을(를) 공개 승인할까요?
+
+원문(누리집)을 열어 날짜·장소·포스터를 확인했을 때만 승인해 주세요.
+다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다.`)) return;
+        setBusy(true); setMsg("");
+        const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
+        if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) { setBusy(false); setMsg("그사이 상태가 바뀌었습니다. 다시 읽어 주세요."); return; }
+        const c0 = (cur.content || {}) as Record<string, unknown>;
+        const prevSug = (c0.ai_suggestion || {}) as Record<string, string | undefined>;
+        const changes = [{ field: "date_start", before: prevSug.date_start, after: start }, { field: "date_end", before: prevSug.date_end, after: end }]
+            .filter(x => x.before !== x.after);
+        const edited = changes.length ? withEdits(c0, email || undefined, changes) : c0;
+        const content = {
+            ...edited, ai_suggestion: { ...prevSug, date_start: start, date_end: end, ...(changes.length ? { date_by: "admin" } : {}) },
+            publish_approved_at: new Date().toISOString(), publish_approved_by: email || undefined,
+        };
+        const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
+        setBusy(false);
+        if (error || !data?.length) { setMsg(`승인하지 못했습니다: ${error?.message || "권한 확인"}`); return; }
+        onDone(p.id, { ...p, content });
+    };
+
     const reject = async () => {
         const choice = await askReject(String(p.content?.title || "제목 없음"));
         if (!choice) return;
@@ -154,9 +184,10 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
             actions={<>
                 <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={reject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
                 {kind === "poster" && <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={savePoster} leftSection={<CheckCircle size={14} />}>포스터 주소 저장</Button>}
-                {(kind === "nodate" || kind === "stuck") && <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={saveDates} leftSection={<CheckCircle size={14} />}>날짜 저장</Button>}
+                {(kind === "nodate" || kind === "stuck") && !approved && <Button variant="light" color="teal" size="xs" radius="xl" disabled={busy} onClick={saveDates}>날짜 저장</Button>}
+                {(kind === "nodate" || kind === "stuck") && <Button color="teal" size="xs" radius="xl" disabled={busy || approved} onClick={approve} leftSection={<CheckCircle size={14} />}>{approved ? "승인됨" : "공개 승인"}</Button>}
             </>}
-            note={<Text size="xs" c={msg ? "red" : "dimmed"} role="status">{msg || HEAD[kind as keyof typeof HEAD]?.todo}</Text>}
+            note={<Text size="xs" c={msg ? "red" : approved ? "teal" : "dimmed"} role="status">{msg || (approved ? "승인됨 — 다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다." : HEAD[kind as keyof typeof HEAD]?.todo)}</Text>}
         />
     </>);
 }

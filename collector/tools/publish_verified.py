@@ -95,6 +95,23 @@ ONLY_IDS = set()
 ONLY_URLS = set()
 
 
+def admin_ok(row) -> bool:
+    """운영자가 «사람 판단»에서 원문을 보고 공개 승인한 수집분(COLLECTED·PENDING + content.publish_approved_at).
+    2026-12-05 운영자 «검증에서 멈춤은.. 왜 멈춰만 있는거야? 사람판단으로 공개승인도 못하게 되어있고» — 쉬는 출처(접속하지 않는
+    누리집)의 글은 링크를 열 수 없어 매 회차 «검증에서 멈춤»에 남았다. 승인한 것은 링크·그림 요청 없이 날짜·중복만 보고 공개한다"""
+    c = row.get("content") or {}
+    return row.get("status") in ("COLLECTED", "PENDING") and bool(c.get("publish_approved_at"))
+
+
+def held_poster(row):
+    """수집할 때 받아 둔 포스터 주소(그림을 다시 요청하지 않는다)"""
+    a = (row.get("content") or {}).get("ai_suggestion") or {}
+    for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
+        if u and str(u).startswith("http"):
+            return u
+    return None
+
+
 def is_approved_review(row) -> bool:
     """관리자가 «공개 후보»에서 승인한 인스타 후보(REVIEW + content.publish_approved_at)"""
     return row.get("status") == "REVIEW" and bool((row.get("content") or {}).get("publish_approved_at"))
@@ -335,7 +352,7 @@ async def main(date_from, date_to, dry, ids=None):
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
         # 쉬는 출처·막힌 누리집(하위 주소 포함, 예: classicbusan.busan.go.kr)의 원문은 링크도 열지 않는다(운영자 11/29 «부산 접속 금지»)
-        if is_held(host_of(r.get("source_url")), no_fetch):
+        if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r):
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
             hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
             continue
@@ -403,6 +420,9 @@ async def main(date_from, date_to, dry, ids=None):
                     ok, status = False, "원문 주소 없음"
                 elif r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
                     ok, status = True, 200
+                elif admin_ok(r) and is_held(host_of(r.get("source_url")), no_fetch):
+                    # 쉬는 출처(접속하지 않는 누리집)는 열지 않는다. 운영자가 원문을 보고 승인했으므로 그것을 링크 확인으로 본다
+                    ok, status = True, "운영자 확인(쉬는 출처)"
                 else:
                     ok, status, _ = await check_link(session, r["source_url"])
                 if ok:
@@ -421,7 +441,9 @@ async def main(date_from, date_to, dry, ids=None):
                 continue
             # 포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27). 같은 행사의 다른 출처에 포스터가 있으면 그것을 쓴다.
             # 수집분은 그대로 두므로 원문에 포스터가 올라오면 다음 실행에서 다시 본다
-            if await no_poster(session, chosen, placeholder_shas, no_fetch):
+            if admin_ok(chosen) and is_held(host_of(chosen.get("source_url")), no_fetch) and held_poster(chosen):
+                chosen["_poster"] = held_poster(chosen)   # 운영자가 승인한 쉬는 출처 글: 그림을 받지 않고 수집한 포스터 주소를 쓴다
+            elif await no_poster(session, chosen, placeholder_shas, no_fetch):
                 alt = None
                 for r in grp:
                     if r is not chosen and not await no_poster(session, r, placeholder_shas, no_fetch):
