@@ -323,7 +323,7 @@ export default function AdminPartnersPage() {
                         ["인스타그램", agreementHandle(a) ? <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor> : "—"],
                         // 담당자 이름은 2026-12-01부터 받는다(운영자 «협약하는 사람 이름도»). 그 전 신청은 «—»
                         ["담당자(비공개)", <b key="c">{a.contact_name || "—"} · {a.contact_private}</b>],
-                        ["공개 연락처", a.contact_public || "—"],
+                        ["연락처", a.contact_public || "—"],
                         ["이미지 사용", a.image_use === "yes" ? "포스터·사진 사용 동의" : "이미지 비동의(글만)"],
                         ["선택 항목", [a.extras?.monthly_report && "월간 정리 메일", a.extras?.grant_alerts && `지원사업 알림${a.extras.grant_profile ? `(${a.extras.grant_profile})` : ""}`].filter(Boolean).join(" · ") || "—"],
                         ["약관", a.terms_version],
