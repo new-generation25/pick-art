@@ -54,6 +54,25 @@ def similar(a: str, b: str) -> bool:
     return short == long_ or (len(short) >= 3 and short in long_)
 
 
+def words(title: str) -> frozenset:
+    """제목 낱말 묶음(순서 무시): [지역]·(괄호)·기호를 빼고 띄어쓰기로 가른다.
+    2026-11-26 「제82회 부산시립교향악단 기획음악회: 청소년 협주곡의 밤 [부산]」(KOPIS) vs
+    「부산시립교향악단 기획음악회 제82회 청소년 협주곡의 밤」(부산문화회관) — 낱말 순서만 달라 similar 로 못 잡았다"""
+    t = _strip_region_brackets(title)
+    t = re.sub(r"\([^)]*\)", " ", t).lower()
+    t = re.sub(r"(?<!\d)20\d\d(?!\d)", " ", t)
+    return frozenset(w for w in (re.sub(r"[^0-9a-z가-힣]", "", x) for x in t.split()) if w)
+
+
+def same_url(a: str, b: str) -> bool:
+    """원문 주소가 같은가: http/https·www·끝 / 차이는 무시한다(같은 기관 글을 KOPIS 와 기관 누리집이 함께 가리킨 경우)"""
+    def n(u):
+        u = (u or "").strip().lower()
+        u = re.sub(r"^https?://(www\.)?", "", u)
+        return u.rstrip("/")
+    return bool(n(a)) and n(a) == n(b)
+
+
 def is_bundle_and_day(a: dict, b: dict) -> bool:
     """묶음 축제와 그 안의 일자별 공연: 끝나는 날이 다르고, 한쪽 제목에 「(12.01)」 같은 날짜 꼬리가 있다"""
     if (a.get("event_date_end") or "") == (b.get("event_date_end") or ""):
@@ -69,7 +88,50 @@ def same_event(a: dict, b: dict) -> bool:
         return False
     if is_bundle_and_day(a, b):
         return False
-    return similar(loose(a.get("title")), loose(b.get("title")))
+    if similar(loose(a.get("title")), loose(b.get("title"))):
+        return True
+    # 낱말 순서만 다른 제목(낱말 3개 이상이 모두 같음)
+    wa, wb = words(a.get("title")), words(b.get("title"))
+    if len(wa) >= 3 and wa == wb:
+        return True
+    # 출처가 다른 두 행이 같은 원문 주소를 가리킴(KOPIS 와 기관 누리집). 같은 출처끼리는 보지 않는다 —
+    # 인스타·블로그 글 하나에 행사 여러 개가 실리면 주소가 같아도 다른 행사다(11/26 미리보기에서 확인)
+    if (a.get("source") or "") != (b.get("source") or ""):
+        return same_url(a.get("original_url"), b.get("original_url")) or same_show_other_source(a, b)
+    return False
+
+
+# 2026-12-05 운영자 «공개된 행사 중복 … 고쳐»: KOPIS 와 공연장 누리집·인스타가 같은 공연을 다른 제목으로 실어
+# («창원시립합창단 제202회 정기연주회» / «제202회 창원시립합창단 정기연주회: 헨델 오라토리오, 메시아») 둘 다 공개돼 있었다(14쌍).
+# 출처가 다르고 시작·끝나는 날·장소가 같으면, 제목에 6글자 넘게 겹치는 부분(일반 말 빼고)이 있을 때 같은 공연으로 본다.
+_GENERIC = {"정기연주회", "정기공연", "송년음악회", "신년음악회", "크리스마스", "기획공연", "초청공연", "부산국제", "음악회", "콘서트",
+            "특별공연", "갈라콘서트", "송년콘서트", "신년콘서트", "브런치콘서트"}
+_VENUE_NOISE = re.compile(r"\(재\)|재단법인|창원문화재단|문화재단|[^0-9a-z가-힣]")
+_VENUE_UNKNOWN = {"", "기타", "공연장소", "장소", "미정"}
+
+
+def _venue_key(v: str) -> str:
+    return _VENUE_NOISE.sub("", (v or "").lower())
+
+
+def same_venue(a: str, b: str) -> bool:
+    """장소가 같은가(한쪽이 비었거나 «기타»면 같다고 본다): 기호·«(재)»·«창원문화재단» 을 빼고 한쪽이 다른 쪽을 품거나 앞 4글자가 같다"""
+    ka, kb = _venue_key(a), _venue_key(b)
+    if ka in _VENUE_UNKNOWN or kb in _VENUE_UNKNOWN:
+        return True
+    return ka in kb or kb in ka or (len(ka) >= 4 and len(kb) >= 4 and ka[:4] == kb[:4])
+
+
+def same_show_other_source(a: dict, b: dict) -> bool:
+    from difflib import SequenceMatcher
+    if (a.get("event_date_end") or a.get("event_date_start")) != (b.get("event_date_end") or b.get("event_date_start")):
+        return False
+    if not same_venue(a.get("venue"), b.get("venue")):
+        return False
+    la, lb = loose(a.get("title")), loose(b.get("title"))
+    m = SequenceMatcher(None, la, lb, autojunk=False).find_longest_match(0, len(la), 0, len(lb))
+    common = la[m.a:m.a + m.size]
+    return m.size >= 6 and common not in _GENERIC
 
 
 def keep_rank(row: dict) -> int:
