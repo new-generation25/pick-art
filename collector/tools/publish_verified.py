@@ -14,8 +14,9 @@
   4. 이미 공개된 행사(events, 숨긴 행 포함): 위 제목+시작일이 같거나, 2026-11-26 보강 — 느슨한 제목
      (대괄호 [지역]·연극/뮤지컬 접두·〈〉<> 기호·공백·연도 제거, ×→x)이 같거나 서로 포함 관계이고 시작일·지역이 같으면 중복으로 본다
      (예: KOPIS 「더 드레서 [진주]」 ↔ 기관 「연극 <더 드레서>」). 순회공연은 날짜·지역이 달라 걸리지 않는다.
-  5. 포스터(2026-11-27 운영자 「포스터가 없는건 기본적으로 올리지 않는걸로」): 포스터가 없거나 받을 수 없거나 안내 그림
-     (placeholder_images 지문)이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다.
+  5. 포스터(2026-11-27 운영자 「포스터가 없는건 기본적으로 올리지 않는걸로」): 공개 전에 포스터를 찾는다(2026-11-29) —
+     수집한 그림들 → poster_url → 원문 페이지 대표 그림(og:image), 브라우저 User-Agent 로 두 번까지. 아이콘·로고·짧은 변 200px 미만 그림은 포스터로 치지 않는다. 그래도 없거나 안내 그림
+     (placeholder_images 지문)뿐이면 공개하지 않는다. 같은 행사의 다른 출처에 포스터가 있으면 그쪽을 쓴다.
      수집분은 그대로 두어 원문에 포스터가 올라오면 다음 실행에서 다시 본다(결과 JSON 「no_poster」)
 발행한 raw_posts 는 status='PUBLISHED' 로 바꾼다. 결과 목록을 JSON으로 남긴다.
 """
@@ -34,11 +35,11 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(".env.local")
 from database import Database  # noqa: E402
-from utils import check_link, process_and_upload_image  # noqa: E402
+from utils import LINK_HEADERS, check_link, process_and_upload_image  # noqa: E402
 from genre import is_theater_film, normalize_category  # noqa: E402
-from dedupe import loose, norm, similar  # noqa: E402,F401
+from dedupe import loose, norm, similar, words  # noqa: E402,F401
 from title_rules import clean_title, clean_venue as venue_rule  # noqa: E402
-from blocked_sites import host_of, paused_hosts  # noqa: E402
+from blocked_sites import held_hosts, host_of, is_held, paused_hosts  # noqa: E402
 from privacy import mask_event  # noqa: E402
 
 ISO = re.compile(r"^20\d\d-\d\d-\d\d$")
@@ -48,20 +49,67 @@ OUT_DIR = os.path.join("..", "docs")  # 결과 목록 JSON 자리(테스트는 �
 # norm·loose 는 collector/dedupe.py 로 옮겼다(2026-11-26 중복 검수 보완: [지역] 대괄호만 지우기). 여기서는 가져다 쓴다
 
 
+def region_of(r) -> str:
+    """공개할 행사의 지역. 수집분에 지역이 없으면 예전에는 무조건 «경남»으로 넣어, 인스타 승인 후보의 부산 행사가
+    «경남»으로 공개됐다(11/29 마른 혀·가드너스·크리스마스 라이즈, 11/30 부산원먼스). 주소 → 장소·제목·본문의 지명 순으로 정하고,
+    그래도 하나로 못 정할 때만 «경남»."""
+    a = r["content"].get("ai_suggestion") or {}
+    if (a.get("region") or "").strip():
+        return a["region"].strip()
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    from venue_region import hints_in, region_of_address
+    _, reg = region_of_address(a.get("address") or "")
+    if reg:
+        return reg
+    for text in (" ".join([a.get("venue") or "", a.get("address") or ""]),
+                 " ".join([r["content"].get("title") or "", (r["content"].get("description") or "")[:1500]])):
+        h = hints_in(text)
+        if len(h["in"]) == 1 and not h["out"]:
+            return h["in"][0]
+    return "경남"
+
+
 def same_as_published(title: str, start: str, region: str, by_day) -> bool:
     """느슨한 제목이 같거나 서로 포함 관계 + 시작일·지역 같음.
     포함은 짧은 쪽이 3글자 이상일 때만 본다(「쇼」 같은 한두 글자가 남의 제목에 들어가 걸리지 않게)."""
     a = loose(title)
-    return any(similar(a, b) for b in by_day.get((start, region), ()))
+    if any(similar(a, b) for b in by_day.get((start, region), ())):
+        return True
+    # 낱말 순서만 다른 제목(낱말 3개 이상이 모두 같음) — 공개 뒤 점검(dedupe_published, dedupe.same_event)과 같은 규칙.
+    # 2026-11-29 문화포털 «2026 송년음악회 부산시립합창단 : A Child of Our Time…» ↔ KOPIS «부산시립합창단 송년음악회: A Child…»
+    w = words(title)
+    return len(w) >= 3 and w in by_day.get(("words", start, region), ())
 
 
 def rank(row) -> int:
     s = row["source"]
-    return 0 if s == "KOPIS" else (2 if (row["content"].get("ai_suggestion") or {}).get("extracted_by") == "curated" else 1)
+    a = row["content"].get("ai_suggestion") or {}
+    if a.get("no_page"):  # 원문 주소가 없는 공공데이터(경남 문화행사 API): 같은 행사의 다른 출처를 먼저 쓴다
+        return 3
+    return 0 if s == "KOPIS" else (2 if a.get("extracted_by") == "curated" else 1)
 
 
 ONLY_IDS = set()
 ONLY_URLS = set()
+
+
+def admin_ok(row) -> bool:
+    """운영자가 «사람 판단»에서 원문을 보고 공개 승인한 수집분(COLLECTED·PENDING + content.publish_approved_at).
+    2026-12-05 운영자 «검증에서 멈춤은.. 왜 멈춰만 있는거야? 사람판단으로 공개승인도 못하게 되어있고» — 쉬는 출처(접속하지 않는
+    누리집)의 글은 링크를 열 수 없어 매 회차 «검증에서 멈춤»에 남았다. 승인한 것은 링크·그림 요청 없이 날짜·중복만 보고 공개한다"""
+    c = row.get("content") or {}
+    return row.get("status") in ("COLLECTED", "PENDING") and bool(c.get("publish_approved_at"))
+
+
+def held_poster(row):
+    """수집할 때 받아 둔 포스터 주소(그림을 다시 요청하지 않는다)"""
+    a = (row.get("content") or {}).get("ai_suggestion") or {}
+    for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
+        if u and str(u).startswith("http"):
+            return u
+    return None
 
 
 def is_approved_review(row) -> bool:
@@ -89,22 +137,153 @@ def mark_review_failed(db, row, reason, now):
     db.supabase.table("raw_posts").update({"content": c}).eq("id", row["id"]).eq("status", "REVIEW").execute()
 
 
-async def no_poster(session, row, placeholder_shas) -> bool:
-    """포스터가 없거나, 받을 수 없거나, 안내 그림(«공연 이미지 준비 중» 같은 그림, placeholder_images)이면 True.
+async def _poster_body(session, url):
+    """그림 한 장을 받는다. 브라우저처럼 User-Agent 를 붙이고(KOPIS 그림은 붙이지 않으면 400), 한 번 더 시도한다."""
+    for _ in range(2):
+        try:
+            async with session.get(url, headers=LINK_HEADERS, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                if resp.status >= 400:
+                    continue
+                return await resp.read()
+        except Exception:
+            continue
+    return None
+
+
+OG_IMAGE = re.compile(r"""<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>""", re.I)
+CONTENT = re.compile(r"""content=["']([^"']+)["']""", re.I)
+
+
+async def _page_poster(session, page_url):
+    """원문 페이지의 대표 그림(og:image·twitter:image) 주소. 없거나 못 열면 None"""
+    try:
+        async with session.get(page_url, headers=LINK_HEADERS, timeout=aiohttp.ClientTimeout(total=20)) as resp:
+            if resp.status >= 400:
+                return None
+            html = await resp.text(errors="ignore")
+    except Exception:
+        return None
+    for tag in OG_IMAGE.findall(html):
+        m = CONTENT.search(tag)
+        if m and m.group(1).startswith("http"):
+            return m.group(1)
+    return None
+
+
+NOT_POSTER_URL = re.compile(r"favicon|logo|noimg|no_img|no-image|/icon|apple-touch", re.I)
+MIN_POSTER_SIDE = 200  # 짧은 변이 이보다 작으면 포스터가 아니다(사이트 아이콘·16px 깨진 그림, 2026-11-29 부산문화회관 favicon)
+
+
+def _is_poster(body, url, placeholder_shas) -> bool:
+    """받은 그림이 포스터로 쓸 만한지: 안내 그림 지문이 아니고, 주소가 아이콘·로고가 아니고, 짧은 변이 200px 이상"""
+    if not body or hashlib.sha256(body).hexdigest() in placeholder_shas or NOT_POSTER_URL.search(url or ""):
+        return False
+    try:
+        from PIL import Image
+        import io
+        w, h = Image.open(io.BytesIO(body)).size
+    except Exception:
+        return False
+    return min(w, h) >= MIN_POSTER_SIDE
+
+
+async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
+    """공개 전에 포스터를 찾는다(운영자 2026-11-29 «공개전에 포스터 찾는 과정을 추가하고»). 찾은 그림 주소, 못 찾으면 None.
+    순서: 수집한 그림들(image_urls) → ai_suggestion.poster_url → 원문 페이지의 대표 그림(og:image).
+    안내 그림(placeholder_images 지문)·아이콘·로고·짧은 변 200px 미만은 건너뛴다. 다봄은 상세 페이지를 다시 열지 않는다(2026-11-28 회선 차단).
+    skip_hosts(막혔거나 쉬게 한 누리집)의 그림·페이지는 요청하지 않는다(2026-11-29 다봄 그림 61장을 회차마다 다시 받으려 했다).
+    못 찾으면 그 이유를 row["_poster_hold"] = (reason, detail) 에 남긴다:
+    no_poster(그림 주소 후보 없음) · poster_unreachable(주소는 있으나 받지 못함) · placeholder_only(받은 그림이 모두 안내 그림·아이콘·작은 그림)"""
+    a = (row.get("content") or {}).get("ai_suggestion") or {}
+    tried = []
+    for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
+        if u and str(u).startswith("http") and u not in tried:
+            tried.append(u)
+    got = skipped = 0
+
+    async def try_one(u):
+        nonlocal got, skipped
+        if is_held(host_of(u), skip_hosts):
+            skipped += 1
+            return False
+        body = await _poster_body(session, u)
+        if body:
+            got += 1
+        return _is_poster(body, u, placeholder_shas)
+
+    for u in tried:
+        if await try_one(u):
+            return u
+    page = row.get("source_url")
+    if page and str(page).startswith("http") and row.get("source") != "부산문화포털 다봄" \
+            and "instagram.com" not in page and not is_held(host_of(page), skip_hosts):
+        u = await _page_poster(session, page)
+        if u and u not in tried:
+            tried.append(u)
+            if await try_one(u):
+                return u
+    n = len(tried)
+    if not n:
+        row["_poster_hold"] = ("no_poster", "그림 주소 없음(수집한 그림·poster_url·원문 대표 그림 모두 없음)")
+    elif got:
+        row["_poster_hold"] = ("placeholder_only", f"받은 그림 {got}/{n}장이 모두 안내 그림·아이콘·작은 그림")
+    else:
+        row["_poster_hold"] = ("poster_unreachable", f"그림 {n}장을 받지 못함"
+                               + (f"(막힌 누리집이라 {skipped}장은 요청하지 않음)" if skipped else ""))
+    return None
+
+
+async def no_poster(session, row, placeholder_shas, skip_hosts=frozenset()) -> bool:
+    """포스터를 찾지 못하면 True(없음·받을 수 없음·안내 그림뿐). 찾았으면 row["_poster"] 에 그 주소를 남긴다.
     포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27 「포스터가 없는건 기본적으로 올리지 않는걸로」,
     예: 통영 「그리매 정기전」·「어린이집 학부모 참여 영유아예술제」). 인스타 승인 후보는 포스터 주소가 poster_url 에 있다"""
-    a = (row.get("content") or {}).get("ai_suggestion") or {}
-    poster = (row.get("image_urls") or [None])[0] or a.get("poster_url")
-    if not poster or not str(poster).startswith("http"):
-        return True
+    found = await find_poster(session, row, placeholder_shas, skip_hosts)
+    if found:
+        row["_poster"] = found
+    return not found
+
+
+def _latest_content(db, rid):
+    """jsonb content 는 다른 단계(판단·포스터 저장)도 고치므로, 쓰기 직전에 최신 값을 다시 읽는다"""
+    rows = db.supabase.table("raw_posts").select("id,content").eq("id", rid).execute().data or []
+    return json.loads(json.dumps((rows[0].get("content") if rows else None) or {}))
+
+
+def set_hold(db, rid, reason, detail, now, checked=False):
+    """공개하지 않은 이유를 content.publish_hold 에 남긴다(관리자 «자동 공개 대기» 화면이 읽는다, 2026-11-29).
+    같은 이유가 이미 있으면 처음 기록한 시각(at)을 지킨다. checked=True(60일 밖 글을 미리 검사함)면 checked_at 도 남긴다"""
+    c = _latest_content(db, rid)
+    old = c.get("publish_hold") or {}
+    if old.get("reason") == reason and old.get("detail") == detail and not checked:
+        return
+    new = {"reason": reason, "detail": detail,
+           "at": old.get("at") if old.get("reason") == reason and old.get("at") else now}
+    if checked:
+        new["checked_at"] = now
+    c["publish_hold"] = new
+    db.supabase.table("raw_posts").update({"content": c}).eq("id", rid).execute()
+
+
+FUTURE_GAP = 1.0  # 60일 밖 글을 미리 검사할 때 행사 사이 쉬는 초(첫 회차에 창원문화재단 69건 등을 한꺼번에 요청하지 않게)
+RECHECK_DAYS = 3  # 공개일 전(60일 밖) 글은 사흘에 한 번만 다시 검사한다 — 같은 누리집에 회차마다 수십 번 요청하지 않게
+
+
+def checked_recently(row, now_utc) -> bool:
+    """60일 밖 글을 RECHECK_DAYS 안에 이미 검사했으면 True(이번 회차는 요청하지 않고 기록을 그대로 둔다)"""
+    at = ((row.get("content") or {}).get("publish_hold") or {}).get("checked_at")
     try:
-        async with session.get(poster, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-            if resp.status >= 400:
-                return True
-            body = await resp.read()
-    except Exception:
-        return True
-    return hashlib.sha256(body).hexdigest() in placeholder_shas
+        return bool(at) and now_utc - datetime.fromisoformat(at) < timedelta(days=RECHECK_DAYS)
+    except ValueError:
+        return False
+
+
+def clear_hold(db, rid):
+    """공개됐거나 검증을 통과하면 publish_hold 를 지운다. 바꾼 content 를 돌려준다(없으면 None)"""
+    c = _latest_content(db, rid)
+    if "publish_hold" not in c:
+        return None
+    c.pop("publish_hold")
+    return c
 
 
 async def main(date_from, date_to, dry, ids=None):
@@ -129,6 +308,8 @@ async def main(date_from, date_to, dry, ids=None):
         risky = paused_hosts(db)
     except Exception:
         risky = set()
+    # 그림도 요청하지 않을 누리집: 쉬는 출처 + 막힌 기록이 남은 곳(3회째에 «위험 사이트»가 되며 횟수가 0으로 돌아간 다봄 포함)
+    no_fetch = set(risky) | held_hosts()
     # 오늘(한국 시간) 이전에 끝난 수집분은 '기간 지남'(EXPIRED)으로 돌려 인박스 검토 대기에서 뺀다.
     # 지우지 않으므로 같은 글을 다시 수집하지 않고 중복 판정에도 쓰인다. date_from 이 아니라 오늘 기준이다.
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
@@ -141,11 +322,22 @@ async def main(date_from, date_to, dry, ids=None):
         if not dry:
             mark_review_failed(db, r, reason, now_iso)
 
+    holds = {}  # 이유별 건수(결과 JSON «holds»)
+
+    def hold(r, reason, detail=""):
+        """공개하지 않은 이유를 남긴다(content.publish_hold). 60일 밖 글(r["_future"])은 검사한 시각도 남긴다"""
+        holds[reason] = holds.get(reason, 0) + 1
+        if not dry:
+            set_hold(db, r["id"], reason, detail, now_iso, checked=bool(r.get("_future")))
+
+    now_utc = datetime.now(timezone.utc)
+
     for r in rows:
         a = (r.get("content") or {}).get("ai_suggestion") or {}
         s, e = a.get("date_start", ""), a.get("date_end", "")
         if not (ISO.match(s or "") and ISO.match(e or "")):
             skipped["날짜없음/형식오류"] += 1
+            hold(r, "no_date", "시작일·끝나는 날(YYYY-MM-DD)이 없거나 형식이 다름")
             if r["status"] == "REVIEW":
                 fail_review(r, "날짜 없음/형식 오류(시작일·끝나는 날 YYYY-MM-DD 필요)")
             continue
@@ -155,16 +347,25 @@ async def main(date_from, date_to, dry, ids=None):
         if is_theater_film({"title": (r.get("content") or {}).get("title"), "venue": a.get("venue"),
                             "description": (r.get("content") or {}).get("description")}):
             skipped["극장영화"] += 1
+            hold(r, "movie", "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             if r["status"] == "REVIEW":
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
-        if host_of(r.get("source_url")) in risky:
+        # 쉬는 출처·막힌 누리집(하위 주소 포함, 예: classicbusan.busan.go.kr)의 원문은 링크도 열지 않는다(운영자 11/29 «부산 접속 금지»)
+        if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r):
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
+            hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
             continue
         if s > date_to or e < date_from:
             skipped["기간밖"] += 1
             if r["status"] == "REVIEW":
                 fail_review(r, f"공개 범위({date_from}~{date_to}) 밖, 다음 실행에서 다시 봄")
+                continue
+            # 60일 밖 글도 링크·중복·포스터를 미리 검사한다(운영자 2026-11-29 «자동 공개 대기는 준비가 다 됐다는 뜻»).
+            # 공개는 하지 않고, 통과하면 ready_waiting_date 를 남긴다. 사흘 안에 검사했으면 이번엔 건너뛴다
+            if s > date_to and not checked_recently(r, now_utc):
+                r["_future"] = True
+                cands.append(r)
             continue
         cands.append(r)
 
@@ -182,6 +383,7 @@ async def main(date_from, date_to, dry, ids=None):
     by_day = {}  # (시작일, 지역) → 느슨한 제목들 (2026-11-26: KOPIS 「제목 [지역]」 ↔ 기관 「연극 <제목>」 중복 15건)
     for e in ev_rows:
         by_day.setdefault((e["event_date_start"], e.get("region") or ""), []).append(loose(e["title"]))
+        by_day.setdefault(("words", e["event_date_start"], e.get("region") or ""), set()).add(words(e["title"]))
 
     if expired_ids and not dry:
         for i in range(0, len(expired_ids), 100):
@@ -195,9 +397,11 @@ async def main(date_from, date_to, dry, ids=None):
     report = {"published": [], "duplicates": [], "link_failed": [], "skipped": skipped}
     async with aiohttp.ClientSession() as session:
         for key, grp in groups.items():
+            if grp[0].get("_future"):
+                await asyncio.sleep(FUTURE_GAP)
             a0 = grp[0]["content"]["ai_suggestion"]
             loose_hit = key not in published and same_as_published(
-                grp[0]["content"]["title"], a0["date_start"], a0.get("region") or "경남", by_day)
+                grp[0]["content"]["title"], a0["date_start"], region_of(grp[0]), by_day)
             if key in published or loose_hit:
                 for r in grp:
                     report["duplicates"].append({"title": r["content"]["title"], "source": r["source"],
@@ -209,29 +413,55 @@ async def main(date_from, date_to, dry, ids=None):
             chosen = None
             link_bad = []
             for r in grp:
-                ok, status, _ = await check_link(session, r["source_url"])
+                # 다봄 문화달력: 수집할 때 상세 페이지가 열린 것을 확인했다(link_ok_at). 다시 열지 않는다
+                # (2026-11-28 링크 153개를 한꺼번에 다시 열다 다봄이 이 회선을 막음)
+                if ((r.get("content") or {}).get("ai_suggestion") or {}).get("no_page"):
+                    # 원문 페이지가 없는 공공데이터 행(경남 문화행사 API): 열 링크가 없다. 다른 출처가 없으면 사람 판단으로
+                    ok, status = False, "원문 주소 없음"
+                elif r.get("source") == "부산문화포털 다봄" and ((r.get("content") or {}).get("ai_suggestion") or {}).get("link_ok_at"):
+                    ok, status = True, 200
+                elif admin_ok(r) and is_held(host_of(r.get("source_url")), no_fetch):
+                    # 쉬는 출처(접속하지 않는 누리집)는 열지 않는다. 운영자가 원문을 보고 승인했으므로 그것을 링크 확인으로 본다
+                    ok, status = True, "운영자 확인(쉬는 출처)"
+                else:
+                    ok, status, _ = await check_link(session, r["source_url"])
                 if ok:
                     chosen = r; break
-                report["link_failed"].append({"title": r["content"]["title"], "url": r["source_url"], "status": status})
+                if status != "원문 주소 없음":
+                    report["link_failed"].append({"title": r["content"]["title"], "url": r["source_url"], "status": status})
                 link_bad.append((r, status))
             if not chosen:
                 for r, status in link_bad:  # 같은 행사의 다른 출처가 공개되면 그 줄은 아래에서 DUPLICATE 가 된다
+                    if status == "원문 주소 없음":
+                        hold(r, "no_original_link", "공공데이터에 원문 주소가 없음 — 사람 판단에서 원문을 찾아 공개")
+                        continue
+                    hold(r, "link_failed", f"원본 링크 열리지 않음(상태 {status})")
                     if r["status"] == "REVIEW":
                         fail_review(r, f"원본 링크 열리지 않음({status})")
                 continue
             # 포스터 없는 행사는 공개하지 않는다(운영자 2026-11-27). 같은 행사의 다른 출처에 포스터가 있으면 그것을 쓴다.
             # 수집분은 그대로 두므로 원문에 포스터가 올라오면 다음 실행에서 다시 본다
-            if await no_poster(session, chosen, placeholder_shas):
+            if admin_ok(chosen) and is_held(host_of(chosen.get("source_url")), no_fetch) and held_poster(chosen):
+                chosen["_poster"] = held_poster(chosen)   # 운영자가 승인한 쉬는 출처 글: 그림을 받지 않고 수집한 포스터 주소를 쓴다
+            elif await no_poster(session, chosen, placeholder_shas, no_fetch):
                 alt = None
                 for r in grp:
-                    if r is not chosen and not await no_poster(session, r, placeholder_shas):
+                    if r is not chosen and not await no_poster(session, r, placeholder_shas, no_fetch):
                         ok, _, _ = await check_link(session, r["source_url"])
                         if ok:
                             alt = r; break
                 if not alt:
                     skipped["포스터없음"] += 1
+                    reason, detail = chosen.get("_poster_hold") or ("no_poster", "")
                     report.setdefault("no_poster", []).append({"title": chosen["content"]["title"], "source": chosen["source"],
-                                                               "url": chosen["source_url"]})
+                                                               "url": chosen["source_url"], "reason": reason, "detail": detail})
+                    for r in grp:  # 같은 행사의 다른 출처도 각자 이유로(링크가 죽었으면 link_failed)
+                        if r is chosen:
+                            hold(r, reason, detail)
+                        elif any(r is b for b, _ in link_bad):
+                            hold(r, "link_failed", f"원본 링크 열리지 않음(상태 {next(s for b, s in link_bad if b is r)})")
+                        elif r.get("_poster_hold"):
+                            hold(r, *r["_poster_hold"])
                     if chosen["status"] == "REVIEW":
                         fail_review(chosen, "포스터 없음(없음·받을 수 없음·안내 그림)")
                     continue
@@ -241,8 +471,16 @@ async def main(date_from, date_to, dry, ids=None):
                     report["duplicates"].append({"title": r["content"]["title"], "source": r["source"], "kept": chosen["source"]})
                     if not dry:
                         db.supabase.table("raw_posts").update({"status": "DUPLICATE"}).eq("id", r["id"]).execute()
+            if chosen.get("_future"):
+                # 검사를 모두 통과했지만 아직 공개 범위(60일) 밖: 공개일이 되면 정기 실행이 링크·포스터를 한 번 더 보고 공개한다
+                s0 = chosen["content"]["ai_suggestion"]["date_start"]
+                open_day = (datetime.fromisoformat(s0) - timedelta(days=(datetime.fromisoformat(date_to) - datetime.fromisoformat(date_from)).days)).date().isoformat()
+                hold(chosen, "ready_waiting_date", f"검사 통과(링크·중복·포스터) — {s0} 시작, {open_day}쯤 자동 공개")
+                report.setdefault("ready_waiting_date", []).append({"title": chosen["content"]["title"], "source": chosen["source"],
+                                                                   "start": s0, "open": open_day})
+                continue
             a = chosen["content"]["ai_suggestion"]
-            poster = (chosen.get("image_urls") or [None])[0] or a.get("poster_url")
+            poster = chosen.get("_poster") or (chosen.get("image_urls") or [None])[0] or a.get("poster_url")
             # KOPIS 는 http://www.kopis.or.kr/... 를 준다. https 페이지에서 막히지 않게 https://kopis.or.kr/... 로 (같은 그림)
             if poster and re.match(r"^http://(www\.)?kopis\.or\.kr/", poster):
                 poster = re.sub(r"^http://(www\.)?kopis\.or\.kr/", "https://kopis.or.kr/", poster)
@@ -264,7 +502,7 @@ async def main(date_from, date_to, dry, ids=None):
                 "title": clean_title(chosen["content"]["title"])[0],  # 제목 노출 규칙(운영자 11/27, title_rules.py)
                 "description": "\n".join(p for p in desc_parts if p)[:4000],
                 "category": normalize_category(a.get("category")) or "행사",  # 체험·교육 → 체험 (specs/015)
-                "region": a.get("region") or "경남",
+                "region": region_of(chosen),
                 "venue": venue_rule(a.get("venue") or ""),  # [지역] 꼬리표 빼기(11/27)
                 "event_date_start": a["date_start"],
                 "event_date_end": a["date_end"],
@@ -288,6 +526,9 @@ async def main(date_from, date_to, dry, ids=None):
                 upd = {"status": "PUBLISHED"}
                 if new_images:
                     upd["image_urls"] = new_images
+                cleared = clear_hold(db, chosen["id"])  # 공개됐으니 공개 보류 이유를 지운다
+                if cleared is not None:
+                    upd["content"] = cleared
                 db.supabase.table("raw_posts").update(upd).eq("id", chosen["id"]).execute()
             report["published"].append({"title": event["title"], "category": event["category"], "region": event["region"],
                                         "start": event["event_date_start"], "end": event["event_date_end"],
@@ -296,7 +537,9 @@ async def main(date_from, date_to, dry, ids=None):
 
     if review_failed:
         report["review_failed"] = review_failed
-    tag = "_approved" if ids else ""
+    if holds:
+        report["holds"] = holds
+    tag ="_approved" if ids else ""
     out = os.path.join(OUT_DIR, f"publish_{date_from}_{date_to}{tag}{'_dryrun' if dry else ''}.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=1)
