@@ -37,9 +37,12 @@ class FakeStore:
         return True
 
 
-def row(rid, title, start="", end="", role="official", venue="문화회관", image_only=False, account="", **extra):
+def row(rid, title, start="", end="", role="official", venue="문화회관", image_only=False, account="", screened=True, **extra):
+    """screened=True: Claude 판별(screen_review)을 거쳐 «행사»로 본 줄(무더기 규칙 3~5 시험용). False 면 갓 수집한 줄"""
     c = {"title": title, "ai_suggestion": {"date_start": start, "date_end": end, "role": role, "venue": venue,
                                            "region": "김해", "image_only": image_only, "account": account}}
+    if screened:
+        c["screen"] = {"decision": "event", "by": "claude:screen"}
     c.update(extra)
     return {"id": rid, "status": "REVIEW", "content": c}
 
@@ -116,7 +119,7 @@ def test_dry_run_writes_nothing(tmp_path):
     assert {i["id"] for i in items} == {r["id"] for r in ROWS}
     assert all(set(i) >= {"id", "title", "rule", "result"} for i in items)
     line = tr.summary(decisions)
-    assert line == "✅ REVIEW 정리: 만료 3 · 중복 3 · 다루지 않음 5 · 동의 필요 3 · 공개 후보 5 · 사람 판단 6 (남은 REVIEW 14)"
+    assert line == "✅ REVIEW 정리: 만료 3 · 중복 3 · 다루지 않음 5 · 동의 필요 3 · 공개 후보 5 · 사람 판단 6 · 판별 대기 0 (남은 REVIEW 14)"
 
 
 def test_apply_then_undo(tmp_path):
@@ -338,7 +341,7 @@ def test_not_art_skips_rows_moved_by_admin():
             review_reason="admin_moved_from_candidate", review_moved_by="pick.art.pica@gmail.com")
     d = tr.classify(r, TODAY, tr.published_index([]))
     assert d["result"] is None and d["bucket"] == "human"
-    r2 = row("auto", "덕화 미식 모임", "2026-12-05", "2026-12-05")
+    r2 = row("auto", "덕화 미식 모임", "2026-12-05", "2026-12-05", screened=False)
     assert tr.classify(r2, TODAY, tr.published_index([]))["rule"] == "no_art"
 
 
@@ -352,3 +355,22 @@ def test_not_art_keeps_concerts_and_exhibitions_2026_12_04():
     ]:
         assert _ne(title, desc) is None, (title, _ne(title, desc))
     assert _ne("「객주, 장사의 시대」 어린이 전시해설 프로그램", "")[0] == "not_art"
+
+
+def test_new_rows_wait_for_claude_screen_2026_12_04():
+    """운영자 12/4 «키워드만 가지고 하면 안되고 네가(클로드앱)이 한번 더 해서 대기열로 넣어야지»"""
+    idx = tr.published_index([])
+    new = row("new", "극단 정기공연", "2026-12-05", "2026-12-06", screened=False)
+    assert (tr.classify(new, TODAY, idx)["rule"], tr.classify(new, TODAY, idx)["bucket"]) == ("needs_screen", "screen")
+    # 판별 대기 줄도 끝난 것·다루지 않는 글은 먼저 걸러진다
+    assert tr.classify(row("old", "지난 공연", "2026-11-01", "2026-11-02", screened=False), TODAY, idx)["result"] == "EXPIRED"
+    assert tr.classify(row("edu", "어린이 교육 프로그램", "2026-12-05", "2026-12-05", screened=False), TODAY, idx)["rule"] == "not_art"
+    # 이미 판별 대기에 있는 줄은 그대로(판별이 끝나야 무더기를 단다)
+    wait = row("wait", "극단 정기공연", "2026-12-05", "2026-12-06", screened=False, review_bucket="screen", review_reason="needs_screen")
+    assert tr.classify(wait, TODAY, idx)["rule"] == "kept"
+    # Claude 가 행사로 본 줄은 낱말 규칙(not_art)이 다시 빼지 않는다
+    ok = row("ok", "창작 판소리 체험 공연", "2026-12-05", "2026-12-06")
+    assert tr.classify(ok, TODAY, idx)["rule"] == "official_complete"
+    # 무더기가 이미 있던 줄(판별 전에 들어온 줄)은 옮기지 않는다
+    old = row("oldb", "극단 정기공연", "2026-12-05", "2026-12-06", screened=False, review_bucket="human", review_reason="no_venue")
+    assert tr.classify(old, TODAY, idx)["rule"] == "kept"
