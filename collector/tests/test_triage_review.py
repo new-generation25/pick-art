@@ -53,12 +53,12 @@ ROWS = [
     row("artist", "작가 개인전", "2026-12-01", "2026-12-20", role="artist"),
     row("group", "극단 정기공연", "2026-12-01", "2026-12-02", role="group", venue=""),
     row("official_ok", "기관 공연", "2026-12-01", "2026-12-02"),
-    row("official_novenue", "기관 행사", "2026-12-01", "2026-12-02", venue=""),
+    row("official_novenue", "기관 행사 공연", "2026-12-01", "2026-12-02", venue=""),
     row("official_placeholder", "기관 축제", "2026-12-01", "2026-12-02", venue="공연장소"),
-    row("official_nodate", "기관 날짜 없음", venue="문화회관"),
+    row("official_nodate", "기관 전시 날짜 없음", venue="문화회관"),
     row("informant", "제보 공연", "2026-12-01", "2026-12-02", role="informant"),
-    row("image_only", "포스터만", "2026-12-01", "2026-12-02", role="official", venue="", image_only=True),
-    row("kept", "사람이 고친 무더기", "2026-12-01", "2026-12-02", role="artist",
+    row("image_only", "포스터만 있는 공연", "2026-12-01", "2026-12-02", role="official", venue="", image_only=True),
+    row("kept", "사람이 고친 무더기 공연", "2026-12-01", "2026-12-02", role="artist",
         review_bucket="human", review_reason="manual"),
     row("kept_but_ended", "무더기 있는데 끝남", "2026-11-01", "2026-11-02", review_bucket="candidate"),
     row("empty_title", "", "2026-12-05", "2026-12-06"),
@@ -285,9 +285,6 @@ def test_not_event_rules_2026_12_01():
     assert _ne("울산 크리스마스 마켓", "🎄🔥 이번 주말 어디 갈까? ❄️ 12월 첫째 주 전국 축제 TOP 20 📅 2026.12.5")[0] == "roundup"
     assert _ne("발레축제", "#지난기록 2026 부산·경남발레축제")[0] == "recap"
     keep = [
-        ("함안박물관 성인 원데이 클래스 - 아라홍련 클레이 비누 만들기", ""),
-        ("사뿐사뿐 성산산성 트레킹", "참가자 모집 · 끝나고 설문조사에 참여해 주세요"),
-        ("웰니스 프로그램 〈뮤지엄 GYM〉 시즌 2", "참여 뒤 만족도 조사가 있습니다"),
         ("신카이 마코토 하이라이트 필름콘서트", ""),
         ("제11회 진주크리스마스트리 참빛문화축제", "12월 5일부터 진주성 일원"),
         ("극단 큰들 특별공연 〈하동 박치화〉", "관객 참가자 모집 중"),
@@ -295,3 +292,63 @@ def test_not_event_rules_2026_12_01():
     ]
     for title, desc in keep:
         assert _ne(title, desc) is None, (title, _ne(title, desc))
+
+
+def test_not_art_rules_2026_12_04():
+    """운영자 12/4 «행사도 아닌 것들이 왜 이렇게 많이 올라오는거야» — 11/25~12/3 운영자 반려 글에서 고른 규칙.
+    12/1 시험에서 남기던 원데이 클래스·트레킹·웰니스 프로그램은 세션 판단이었고, 운영자는 그 뒤 «원데이클래스 해당 아님»
+    «교육은 대상 아님» «투어는 대상 아님»으로 반려했다."""
+    hit = {
+        ("함안박물관 성인 원데이 클래스 - 아라홍련 클레이 비누 만들기", ""): "not_art",
+        ("객주, 장사의 시대 특별초청강연회", "강연 안내"): "not_art",
+        ("2026 고려대장경 판각체험학교 판각전시회", ""): "not_art",
+        ("2026 설천면주민자치센터 그림반 정기회원전", ""): "not_art",
+        ("낙동강따라 가을명산 스탬프투어", ""): "not_art",
+        ("2026 부림창작공예촌 입주예술인 모집", ""): "recruit",
+        ("사뿐사뿐 성산산성 트레킹", "참가자 모집 · 끝나고 설문조사에 참여해 주세요"): "no_art",
+        ("겨울철 안전위험요소, 안전신문고로!", ""): "not_art",
+        ("사천에 4,400세대 신도시 들어선다?!", "사천선인 공공주택지구"): "no_art",
+        ("❄️ 추운 겨울에도 따뜻하게 만나는 남해 이야기!", "바래길 인근 실내 여행지 3곳을 소개합니다"): "no_art",
+        ("넘버리스트 공개", "뮤지컬 블라인디드 아일랜드는 총 20개의 넘버"): "teaser",
+        ("블루: 만나다》 참여 작가님들의 작품을 소개드립니다💙", "블루아트 특별전"): "teaser",
+        ("공연 및 프로그램을 소개합니다. 💜", "한형석 자유아동극장의 2027년 1~3월 공연"): "roundup",
+        ("한글의 품 : 천갑녕", "전시 개막식 행사 진행으로 인해 아래와 같이 임시 휴관하오니"): "notice",
+        ("그동안 웁스를 찾아와 주시고", "웁스 시즌 1, 막을 내렸습니다!"): "recap",
+    }
+    for (title, desc), rule in hit.items():
+        got = _ne(title, desc)
+        assert got and got[0] == rule, (title, got)
+    # 운영자가 공개 승인한 글(12/1~12/3)은 걸리지 않는다
+    keep = [
+        ("베를린 천사의 시", "빔 벤더스의 걸작, 칸영화제 감독상 수상"),
+        ("12월 가치봄 상영작", "한글자막CC로 만나는 한국영화"),
+        ("Heritage Light Show’와 함께", "Light Show"),
+        ("2026 통영예술포럼 및 컨퍼런스", "통영의 다음을 이야기하다"),
+        ("버추얼팝업스페이스 12월 프로그램 오후의 필름레터×오리고 클래식", "클래식 공연"),
+        ("차 없는 거리 축제 리을눈꽃페스타가", "일정 변경 안내"),
+        ("광안리 M 드론 x 레이저쇼", ""),
+        ("덕화 미식 아카데미", "셰프와 함께하는 공연"),
+    ]
+    for title, desc in keep:
+        assert _ne(title, desc) is None, (title, _ne(title, desc))
+
+
+def test_not_art_skips_rows_moved_by_admin():
+    r = row("moved", "덕화 미식 모임", "2026-12-05", "2026-12-05", review_bucket="human",
+            review_reason="admin_moved_from_candidate", review_moved_by="pick.art.pica@gmail.com")
+    d = tr.classify(r, TODAY, tr.published_index([]))
+    assert d["result"] is None and d["bucket"] == "human"
+    r2 = row("auto", "덕화 미식 모임", "2026-12-05", "2026-12-05")
+    assert tr.classify(r2, TODAY, tr.published_index([]))["rule"] == "no_art"
+
+
+def test_not_art_keeps_concerts_and_exhibitions_2026_12_04():
+    """12/4 대기함 dry-run 에서 잘못 걸린 글"""
+    for title, desc in [
+        ("2026 김뜻돌 클럽 투어 [하나에게]", "라이브"),
+        ("바이올리니스트 이진클래스연주회", ""),
+        ("여성작가살이 부산전 《맨살의 우리》", "이번 전시는 … 참여 작가들은 ‘왜 나는 나인가?’라는 질문을"),
+        ("loading 하중", "2026 홍티아트센터 오픈라운지 《우연의 접점》 입주작가들의 작업 이야기와 스튜디오 공간을 공개합니다"),
+    ]:
+        assert _ne(title, desc) is None, (title, _ne(title, desc))
+    assert _ne("「객주, 장사의 시대」 어린이 전시해설 프로그램", "")[0] == "not_art"

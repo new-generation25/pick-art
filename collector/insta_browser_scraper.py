@@ -15,6 +15,10 @@ import re
 from datetime import date
 
 from naver_blog_scraper import extract_events, _norm
+import sys  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+# 대기함 정리(tools/triage_review.py)의 «다루지 않는 글» 규칙을 수집 때도 쓴다 — 2026-12-04 운영자 «최초에 가져올때 걸러져야 할것들이 대부분»
+from triage_review import not_event as review_not_event  # noqa: E402
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 SEEN_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "insta_seen.json")
@@ -301,6 +305,8 @@ async def collect_account(page, db, account, published, seen, max_age_days=21, d
             evs = [{"title": head[:80], "category": "행사", "venue": "", "start": "", "end": "",
                     "time": "", "url": url, "image_only": True}]
         evs = [e for e in evs if not e["end"] or date.fromisoformat(e["end"]).toordinal() >= stale]
+        # 행사 아닌 글(교육·강연·체험·모집·구청 소식·예고·모음 등)은 대기함에 올리지 않는다. 규칙과 근거는 tools/triage_review.py NOT_EVENT·NOT_ART_TITLE·ART_WORD
+        evs = [e for e in evs if not review_not_event({"title": e["title"], "description": cap}, {"account": handle, "venue": e["venue"]})]
         for i, e in enumerate(evs):
             n = _norm(e["title"])
             if e["start"] and any(n in p or p in n for p in published.get(e["start"], []) if p):
