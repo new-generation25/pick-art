@@ -22,15 +22,15 @@ a{color:var(--ac2)}
 .green{background:var(--oks);border:2px solid var(--okl);border-radius:14px;padding:18px 20px}.green h2{color:var(--ok)}
 </style>
 <main>
-<header><p class=soft>2026-11-29 기준 · 수집기 코드, 예약 작업 지시문, 관리자 앱 코드에서 확인</p>
+<header><p class=soft>2026-12-05 기준 · 수집기 코드, 예약 작업 지시문, 관리자 앱 코드(API 경로 포함)에서 확인 · 처음 11/29</p>
 <h1>피카 데이터가 들어오고, 공개되고, 올라가는 길</h1></header>
-<p><b>한 줄 요약:</b> 모든 행사는 먼저 <code>raw_posts</code>(대기함)에 쌓이고, 검증이나 운영자 승인을 거쳐 <code>events</code>(공개 행사)가 된다. 사이트·관리자 앱은 <code>events</code>를 그때그때 읽는다. 인스타 1회차는 책갈피·홈 피드에서 찾은 행사를 직접 <code>events</code>에 넣고, <code>events</code>에서 골라 올린다. 운영 숫자는 정기 수집과 1회차가 끝날 때 관리자 앱에 올라간다.</p>
-<div class=legend><span><span class="k py">py</span> 정해진 규칙으로 도는 스크립트 (AI 판단 없음)</span><span><span class="k cl">Claude</span> Claude 에이전트가 판단하며 스크립트를 부름 (브라우저 없음)</span><span><span class="k cic">CiC</span> Claude in Chrome 으로 @picka.news 브라우저를 조작</span></div>
+<p><b>한 줄 요약:</b> 모든 행사는 먼저 <code>raw_posts</code>(대기함)에 쌓이고, 검증이나 운영자 승인을 거쳐 <code>events</code>(공개 행사)가 된다. 대기함 글은 규칙으로 1차 거른 뒤 Claude 가 한 번 더 읽어(판별) 대기열에 놓고, 대기열에 넣거나 승인하기 전에 중복부터 본다. 사이트·관리자 앱은 <code>events</code>를 그때그때 읽는다. 인스타 1회차는 책갈피·홈 피드에서 찾은 행사를 직접 <code>events</code>에 넣고, <code>events</code>에서 골라 올린다. 운영 숫자는 정기 수집과 1회차가 끝날 때 관리자 앱에 올라간다.</p>
+<div class=legend><span><span class="k py">py</span> 정해진 규칙으로 도는 스크립트 (AI 판단 없음)</span><span><span class="k cl">Claude</span> Claude 에이전트가 판단하며 스크립트를 부름 (브라우저 없음)</span><span><span class="k cic">CiC</span> Claude in Chrome 으로 @picka.news 브라우저를 조작</span><span><span class="k cl">API</span> 관리자 사이트 서버가 Claude API 를 바로 부름 (버튼을 누른 그 자리에서)</span></div>
 
 <section><h2>1. 데이터 흐름 — 출처에서 사이트·인스타·관리자 앱까지</h2>
 <p class=soft>분홍 묶음이 인스타그램 쪽이다. 나머지는 웹(누리집·API·사이트) 쪽이다.</p>
 <figure><div class=fig>
-<svg viewBox="0 0 1100 650" role="img" aria-label="웹 출처 5곳은 정기 수집 스크립트와 제보 읽기를 거쳐, 인스타그램 출처 2곳은 인스타 계정 읽기와 1회차 수집을 거쳐 raw_posts의 COLLECTED 또는 REVIEW로 들어간다. 자동 공개 검증이나 운영자 승인을 거쳐 events가 된다. 사이트·관리자 앱은 events를 바로 읽고, 인스타 1회차는 책갈피·홈 피드 행사를 바로 공개한 뒤 events에서 골라 올린다. 인스타그램 쪽은 분홍 상자로 구분했다.">
+<svg viewBox="0 0 1100 650" role="img" aria-label="웹 출처 5곳은 정기 수집 스크립트와 관리자 사이트의 주소·리플렛 읽기 API를 거쳐, 인스타그램 출처 2곳은 인스타 계정 읽기와 1회차 수집을 거쳐 raw_posts의 COLLECTED 또는 REVIEW로 들어간다. 자동 공개 검증이나 운영자 승인을 거쳐 events가 된다. 사이트·관리자 앱은 events를 바로 읽고, 인스타 1회차는 책갈피·홈 피드 행사를 바로 공개한 뒤 events에서 골라 올린다. 인스타그램 쪽은 분홍 상자로 구분했다.">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker><marker id="arI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ig)"/></marker></defs>
 <rect x="8" y="262" width="436" height="124" rx="12" fill="var(--igs)" stroke="var(--ig)" stroke-width="1.2" stroke-dasharray="5 4"/>
 <text x="18" y="279" font-size="12" font-weight="700" fill="var(--ig)">인스타그램</text>
@@ -43,7 +43,7 @@ a{color:var(--ac2)}
  <rect x="496" y="80" width="188" height="70" rx="7"/>
  <rect x="496" y="226" width="188" height="96" rx="7"/>
  <rect x="750" y="80" width="150" height="70" rx="7"/>
- <rect x="750" y="226" width="150" height="70" rx="7"/>
+ <rect x="750" y="226" width="150" height="90" rx="7"/>
  <rect x="940" y="120" width="140" height="150" rx="11" stroke-width="2"/>
  <rect x="40" y="490" width="270" height="120" rx="11"/>
  <rect x="770" y="490" width="300" height="120" rx="11"/>
@@ -55,33 +55,34 @@ a{color:var(--ac2)}
 </g>
 <g fill="currentColor" font-size="12.5">
  <text x="105" y="61" text-anchor="middle">기관 누리집 36곳</text><text x="105" y="105" text-anchor="middle">KOPIS 공연 API</text>
- <text x="105" y="149" text-anchor="middle">공공데이터 API (부산·다봄 자료)</text><text x="105" y="193" text-anchor="middle">지자체 블로그 10곳</text>
- <text x="105" y="237" text-anchor="middle">제보·리플렛 (사이트)</text>
+ <text x="105" y="149" text-anchor="middle">공공데이터 API (부산·다봄 자료)</text><text x="105" y="193" text-anchor="middle">지자체·단체 블로그</text>
+ <text x="105" y="237" text-anchor="middle">제보·새 행사 주소·리플렛</text>
  <text x="105" y="311" text-anchor="middle">인스타 계정 611곳</text><text x="105" y="359" text-anchor="middle">책갈피·홈 피드</text>
  <text x="335" y="62" text-anchor="middle" font-weight="700">정기 수집 <tspan fill="var(--py)">py</tspan></text>
  <text x="335" y="84" text-anchor="middle" fill-opacity=".75">1회차 10:00 · 차례인 출처만</text>
  <text x="335" y="110" text-anchor="middle">웹·KOPIS·공공데이터·블로그</text>
- <text x="335" y="130" text-anchor="middle">규칙으로 읽기 (AI 없음)</text>
+ <text x="335" y="130" text-anchor="middle">규칙으로 읽기 (AI 없음)</text><text x="335" y="172" text-anchor="middle" fill-opacity=".75">블로그 낱개 글 → REVIEW</text>
  <text x="335" y="152" text-anchor="middle" fill-opacity=".75">부산 공공 누리집: 접속 안 함</text>
- <text x="335" y="237" text-anchor="middle">제보 폼 · 리플렛 읽기 <tspan fill="var(--ac2)">Claude</tspan></text>
+ <text x="335" y="237" text-anchor="middle">주소·리플렛 읽기 <tspan fill="var(--ac2)">API</tspan> (관리자 버튼)</text>
  <text x="335" y="311" text-anchor="middle">인스타 계정 읽기 <tspan fill="var(--py)">py</tspan> (1회차, 차례인 계정)</text>
  <text x="335" y="350" text-anchor="middle">1회차 수집 <tspan fill="var(--ac)">CiC</tspan></text>
  <text x="335" y="368" text-anchor="middle">→ 정리 <tspan fill="var(--ac2)">Claude</tspan></text>
  <text x="590" y="62" text-anchor="middle" font-weight="700">raw_posts (대기함)</text>
  <text x="590" y="108" text-anchor="middle" font-weight="700">COLLECTED</text><text x="590" y="130" text-anchor="middle">자동 공개 대기</text>
- <text x="590" y="250" text-anchor="middle" font-weight="700">REVIEW (판단 대기)</text>
- <text x="590" y="272" text-anchor="middle">공개 후보 · 동의 필요</text><text x="590" y="292" text-anchor="middle">· 사람 판단</text>
- <text x="590" y="312" text-anchor="middle" fill-opacity=".75">규칙으로 나눔 <tspan fill="var(--py)">py</tspan></text>
+ <text x="590" y="246" text-anchor="middle" font-weight="700">REVIEW (판단 대기)</text>
+ <text x="590" y="266" text-anchor="middle" fill-opacity=".75">규칙 1차 거름 <tspan fill="var(--py)">py</tspan> → 판별 대기</text>
+ <text x="590" y="286" text-anchor="middle">→ 판별 <tspan fill="var(--ac2)">Claude</tspan> (1·2회차)</text>
+ <text x="590" y="306" text-anchor="middle">공개 후보·동의 필요·사람 판단</text>
  <text x="590" y="398" text-anchor="middle" fill-opacity=".75">빠지는 곳: EXPIRED · DUPLICATE · REJECTED</text>
  <text x="825" y="108" text-anchor="middle" font-weight="700">자동 공개 <tspan fill="var(--py)">py</tspan></text><text x="825" y="130" text-anchor="middle">날짜·포스터·링크·중복</text>
- <text x="825" y="254" text-anchor="middle" font-weight="700">운영자 승인</text><text x="825" y="276" text-anchor="middle">관리자 «공개 판단»</text>
+ <text x="825" y="248" text-anchor="middle" font-weight="700">중복 먼저 → 승인</text><text x="825" y="268" text-anchor="middle">관리자 «공개 판단»</text><text x="825" y="288" text-anchor="middle">«자동판단» <tspan fill="var(--ac2)">API</tspan></text><text x="825" y="306" text-anchor="middle" fill-opacity=".75">허락 DM 답 → 세션 승인</text>
  <text x="1010" y="160" text-anchor="middle" font-weight="700" font-size="14">events</text>
  <text x="1010" y="184" text-anchor="middle">공개 행사</text><text x="1010" y="206" text-anchor="middle">PUBLISHED</text><text x="1010" y="226" text-anchor="middle">· HIDDEN</text>
  <text x="1010" y="252" text-anchor="middle" fill-opacity=".75">포스터=저장소</text>
  <text x="175" y="518" text-anchor="middle" font-weight="700">picka.news 사이트 · 관리자 앱</text>
  <text x="175" y="542" text-anchor="middle">열 때마다 events 를 바로 읽음</text>
  <text x="175" y="564" text-anchor="middle">«오늘» = 한국 시간</text>
- <text x="175" y="586" text-anchor="middle" fill-opacity=".75">관리자 «행사 › 진행 중» 596 (11/29 15:30)</text>
+ <text x="175" y="586" text-anchor="middle" fill-opacity=".75">관리자 «행사 › 진행 중» 643 (12/5 11:00)</text>
  <text x="540" y="518" text-anchor="middle" font-weight="700" fill="var(--ig)">인스타 @picka.news · 1회차 10시</text>
  <text x="540" y="542" text-anchor="middle">인스타 줄 CiC: 반응 → 수집 → 게시 → 허락 요청</text>
  <text x="540" y="564" text-anchor="middle">웹 줄 Claude: 코멘트 · 카드 · 정리 (동시에)</text>
@@ -99,7 +100,7 @@ a{color:var(--ac2)}
  <line x1="684" y1="115" x2="748" y2="115"/>
  <line x1="684" y1="270" x2="748" y2="262"/>
  <line x1="900" y1="115" x2="938" y2="150"/>
- <line x1="900" y1="262" x2="938" y2="240"/>
+ <line x1="900" y1="270" x2="938" y2="240"/>
  <path d="M1000 270 V420 H175 V488"/>
  <path d="M1000 420 H480 V488"/>
  <path d="M690 560 H768"/>
@@ -111,13 +112,14 @@ a{color:var(--ac2)}
 <g fill="none" stroke="var(--ig)" stroke-width="1.8" marker-end="url(#arI)"><path d="M430 362 H462 V452 H1040 V272"/></g>
 <g fill="currentColor" font-size="11.5" fill-opacity=".8">
  <text x="462" y="108" text-anchor="middle">저장</text><text x="462" y="226" text-anchor="middle">REVIEW</text>
- <text x="716" y="108" text-anchor="middle">통과</text><text x="716" y="290" text-anchor="middle">승인</text>
+ <text x="716" y="108" text-anchor="middle">통과</text><text x="716" y="290" text-anchor="middle">대기열</text>
+ <text x="825" y="334" text-anchor="middle">공개: 세션 승인은 즉시 · 관리자 승인은</text><text x="825" y="350" text-anchor="middle">정기 수집 첫머리(10:00·16:00)</text>
  <text x="300" y="414" text-anchor="middle">읽기 (실시간)</text>
  <text x="729" y="552" text-anchor="middle">기록 숫자</text>
 </g>
-<text x="1030" y="444" font-size="11.5" fill="var(--ig)" text-anchor="end">1회차 정리: 책갈피·홈 피드의 공공·협약·허락 행사 → 그 자리에서 공개</text>
+<text x="1030" y="444" font-size="11.5" fill="var(--ig)" text-anchor="end">1회차 정리: 책갈피·홈 피드의 공공·협약·허락 행사 → 그 자리에서 공개 · 허락 없는 소규모는 중복 검사 뒤 «동의 필요»</text>
 </svg></div>
-<figcaption>점선 상자 raw_posts 가 모든 출처의 입구다. 웹 출처(누리집·KOPIS·공공데이터 API·블로그)는 COLLECTED 로 들어가 자동 공개 검증만 통과하면 공개되고, 제보와 인스타 계정 글은 REVIEW 로 들어가 운영자 승인(또는 허락 기록)이 있어야 공개된다. 분홍 선은 인스타그램 쪽 두 번째 입구다: 1회차 「수집」이 책갈피·홈 피드에서 찾은 행사를 「정리」가 공공·협약·허락 여부로 나눠 그 자리에서 공개한다. 허락 없는 소규모 행사는 공개하지 않고 허락 요청으로 넘긴다.</figcaption></figure></section>
+<figcaption>점선 상자 raw_posts 가 모든 출처의 입구다. 웹 출처(누리집·KOPIS·공공데이터 API·블로그)는 COLLECTED 로 들어가 자동 공개 검증만 통과하면 공개되고, 제보·블로그 낱개 글·인스타 계정 글은 REVIEW 로 들어간다. REVIEW 는 규칙으로 1차 거른 뒤 «판별 대기»에 두고, 1·2회차 Claude 가 본문·포스터를 읽어 공개 후보·동의 필요·사람 판단으로 놓는다(12/4부터). 대기열에 넣거나 승인하기 전에 공개 행사·공개 전 수집분·승인한 글과 중복부터 본다(12/5). 운영자 승인(또는 허락 기록)이 있어야 공개되며, 관리자 «자동판단»과 «새 행사 주소 바로 실행»은 사이트 서버가 Claude API 로 그 자리에서 처리한다(주소는 바로 공개까지). 분홍 선은 인스타그램 쪽 두 번째 입구다: 1회차 「수집」이 책갈피·홈 피드에서 찾은 행사를 「정리」가 공공·협약·허락 여부로 나눠 그 자리에서 공개한다. 허락 없는 소규모 행사는 공개하지 않고 허락 요청으로 넘긴다.</figcaption></figure></section>
 
 <section><h2>2. 하루 시간표 — 하루 두 회차</h2>
 <figure><div class=fig>
@@ -245,18 +247,19 @@ a{color:var(--ac2)}
 </svg></div>
 <figcaption>위 줄 주황 상자는 Claude in Chrome 으로 브라우저를 조작하는 에이전트(CiC), 아래 줄 청록 상자는 브라우저 없이 판단하며 스크립트를 부르는 에이전트(Claude), 보라 상자는 스크립트만 도는 일(py)이다. 점선 상자는 그 요일에만 돈다. 주황 화살표가 에이전트끼리 넘기는 것이다. 기다리는 곳은 두 군데뿐이다: 「정리」는 「수집」과 「카드」가 끝난 뒤, 「게시」는 「정리」가 끝난 뒤.</figcaption></figure>
 
-<h3>에이전트 아홉 — 누가 무엇으로 도나</h3>
+<h3>에이전트 열 — 누가 무엇으로 도나</h3>
 <div class=tw><table>
 <tr><th>에이전트</th><th>방식</th><th>함께 도는 것</th><th>하는 일</th></tr>
+<tr><td>판별</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>정기 수집이 끝나면 바로(절약 모드에서도)</td><td>정기 수집이 넣은 «판별 대기» 글을 본문·포스터까지 읽고 행사·중복·다루지 않음을 정해 대기열(공개 후보·동의 필요·사람 판단)에 놓는다(<code>screen_review.py</code>, 12/4부터). 2회차도 한다</td></tr>
 <tr><td>반응</td><td><span class="k cic">CiC</span></td><td>코멘트·카드·(출처)·(릴스)와 동시</td><td>알림·DM함·요청함을 한 번 읽고 몰아서 처리. 허락 답은 임시동의로 기록</td></tr>
 <tr><td>코멘트</td><td><span class="k cl">Claude</span></td><td>반응과 동시</td><td>운영자가 판단 카드에 남긴 코멘트 중 안 읽은 것만 처리하고 읽음 표시 · «행사 › 새 행사»로 직접 등록한 행사의 포스터·원문 주소·날짜·지역 확인(빠지면 운영자 확인 필요로 보고)</td></tr>
 <tr><td>카드</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>반응·수집과 동시</td><td>DB 에서 운영자가 직접 등록한 새 행사 → 허락받은 소규모 → 협약 → 공공 순으로 피드 7·스토리 5 후보 카드를 만들고 게시 대기열을 씀</td></tr>
 <tr><td>출처 (수)</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>반응·수집과 동시</td><td>점검표 스크립트로 출처 상태를 보고 빈 분야·지역 해시태그를 제안. 월간엔 정리 후보를 운영자에게 알림(바꾸지 않음)</td></tr>
 <tr><td>릴스 (월·목)</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>반응·수집과 동시</td><td>「이번 주, 어디 가」 후보 영상 1편. 게시하지 않음</td></tr>
 <tr><td>수집</td><td><span class="k cic">CiC</span></td><td>웹 줄과 동시</td><td>새 책갈피(이미 본 것·DB 에 있는 것은 거름) → 홈 피드 30 → 찾은 목록. 찾기만 한다</td></tr>
-<tr><td>정리</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>— (브라우저 쉼)</td><td>찾은 목록을 DB 와 맞춰 공개 · 허락 요청 목록 · 출처 추가 · 책갈피 기록 · 대기열 맨 앞</td></tr>
+<tr><td>정리</td><td><span class="k cl">Claude</span> + <span class="k py">py</span></td><td>— (브라우저 쉼)</td><td>찾은 목록을 DB 와 맞춰 공개 · 허락 요청 목록 · 출처 추가 · 책갈피 기록 · 대기열 맨 앞 · 허락 없는 소규모는 «동의 필요»에 넣기 전에 중복 검사(공개 행사·공개 전 수집분·승인한 글과 같으면 넣지 않음, 12/5)</td></tr>
 <tr><td>게시</td><td><span class="k cic">CiC</span></td><td>—</td><td>대기열 위에서 피드 최대 8·스토리 5, 페북·스레드</td></tr>
-<tr><td>허락 요청</td><td><span class="k cic">CiC</span></td><td>—</td><td>허락 요청 목록 → 후보 → 팔로우 계정 → (모자라면) 해시태그 순으로 팔로우·좋아요·DM</td></tr>
+<tr><td>허락 요청</td><td><span class="k cic">CiC</span></td><td>—</td><td>대기함 «동의 필요» 글에만 좋아요 → 허락 DM 한 통(11/29부터 대상은 이 목록 하나). 넣을 때 이미 중복 검사를 거친 글이다(12/5). 21시 이후에는 보내지 않는다</td></tr>
 </table></div>
 <p class=soft style="margin-top:6px">동시 실행으로 기대하는 것: 카드 만들기·코멘트·출처 확인이 반응·수집 시간에 겹쳐 회차가 짧아지고, 인스타 에이전트는 브라우저 일만 해 맥락이 가볍다. 아직 실측은 없다(11/30 첫 실행).</p>
 
