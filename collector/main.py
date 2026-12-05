@@ -255,6 +255,11 @@ async def run_crawlers(specific_target=None):
             # 관리자 «공개 판단» 카드에 «포스터 없음»으로 보였다(운영자 2026-11-28). 실패해도 루틴은 계속한다
             posters = await run_tool("store_review_posters.py", timeout_min=15, args=["--apply"])
             review_line += "\n• 판단 대기 포스터: " + posters["summary"].replace("✅ ✅ ", "✅ ", 1).replace("✅ ⚠️ ", "⚠️ ", 1)
+            # 수집 직후 판별(specs/031 remote_screen.md, 운영자 2026-12-05 «수집 단계에서 충분히 검증하고 피카데이터로 가져와야지»):
+            # 판별 대기 글을 사이트 서버(/api/screen-judge)에 보내 Claude 판정만 받고 저장은 이 PC 가 한다.
+            # 서버가 없거나(배포 전) 비밀값이 없으면 건너뛰고(종료 코드 0) 루틴은 계속한다
+            screen = await run_tool("screen_remote.py", timeout_min=20)
+            review_line += "\n• 수집 직후 판별: " + screen["summary"].replace("✅ ✅ ", "✅ ", 1).replace("✅ ➖ ", "➖ ", 1)
             # 관리자가 인박스 «공개 후보»에서 승인한 것(content.publish_approved_at)만 같은 검증(날짜·링크·중복)을 거쳐
             # 공개한다. 검증에 걸리면 REVIEW 로 두고 review_reason 을 남긴다. AUTO_PUBLISH=off 면 함께 멈춘다
             if os.getenv("AUTO_PUBLISH", "on").lower() != "off":

@@ -818,8 +818,9 @@ def _asked_codes(dm):
 def cmd_consent_queue(a):
     """대기함 «동의 필요»에서 허락 DM 을 보낼 차례인 글을 계정별로 묶어 꺼낸다.
     빼는 것: 이미 그 글로 물은 것(dm.json 게시물 주소), 승인한 것, 끝났거나 3일 안에 끝나는 것, 날짜 없는 것,
-    철회한 계정, 오늘 이미 DM·댓글을 했거나 다른 에이전트가 맡은 계정.
-    순서: 한 번도 묻지 않은 계정 먼저(asked_before=false), 그다음 다른 글로 물어 답을 기다리는 계정. 같은 안에서는 시작일 순."""
+    철회한 계정, 오늘 이미 DM·댓글을 했거나 다른 에이전트가 맡은 계정,
+    앞서 물었는데 아직 답이 없는 계정(다른 행사라도 다시 묻지 않음, 2026-12-05), dm.json 에 no_dm 표시가 있는 계정.
+    순서: 한 번도 묻지 않은 계정 먼저(asked_before=false), 그다음 전에 허락한 계정의 새 행사. 같은 안에서는 시작일 순."""
     sb = _sb()
     rows = sb.table("raw_posts").select(
         "id,source_url,title:content->>title,bucket:content->>review_bucket,"
@@ -827,10 +828,16 @@ def cmd_consent_queue(a):
     dm = load("dm")
     asked_codes = _asked_codes(dm)
     asked_acc = {norm(r.get("account")) for r in dm}
+    # 2026-12-05 운영자 «응답없는 계정에 왜 3개나 연속으로 dm 보냈어? 이러면 너무 ai 동작이잖아»:
+    # 앞서 물은 DM·댓글에 아직 답이 없는 계정은 다른 행사라도 다시 묻지 않는다(답이 오면 «반응»이 처리한다).
+    # 한 번이라도 허락(yes·posted)한 계정만 새 행사로 다시 묻는다. no_dm 표시 계정은 아예 묻지 않는다.
+    answered = {norm(r.get("account")) for r in dm if r.get("status") in ("yes", "posted", "covered")}
+    waiting = asked_acc - answered
+    no_dm = {norm(r.get("account")) for r in dm if r.get("no_dm")}
     gone = _withdrawn_accounts(dm)
     taken = {norm(c["key"]) for c in claims_today() if c.get("kind") == "account"} | accounts_acted_today()
     soon = (date.today() + timedelta(days=3)).isoformat()
-    skipped = {"이미 물음": 0, "날짜 없음": 0, "끝났거나 곧 끝남": 0, "철회·오늘 처리": 0}
+    skipped = {"이미 물음": 0, "날짜 없음": 0, "끝났거나 곧 끝남": 0, "철회·오늘 처리": 0, "답 기다림·DM 제외": 0}
     by_acc = {}
     for r in rows:
         if r.get("bucket") != "consent" or r.get("appr"):
@@ -846,6 +853,8 @@ def cmd_consent_queue(a):
             skipped["끝났거나 곧 끝남"] += 1; continue
         if not acc or acc in gone or acc in taken:
             skipped["철회·오늘 처리"] += 1; continue
+        if acc in waiting or acc in no_dm:
+            skipped["답 기다림·DM 제외"] += 1; continue
         g = by_acc.setdefault(acc, {"account": acc, "asked_before": acc in asked_acc, "posts": []})
         g["posts"].append({"raw_id": r["id"], "post_url": r["source_url"], "title": r.get("title"),
                            "start": s, "end": e, "venue": ai.get("venue"), "region": ai.get("region")})
