@@ -7,7 +7,10 @@ from dotenv import load_dotenv
 from database import Database
 from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
-from naver_blog_scraper import scrape_blog
+from dabom_scraper import DabomScraper  # noqa: F401 — 정기 실행은 2026-11-29부터 public_data_api 로 대신한다(되돌릴 때 쓴다)
+from public_data_api import PublicDataScraper
+from naver_blog_scraper import scrape_blog, scrape_blog_posts
+from utils import process_and_upload_image
 from ai_extractor import AIExtractor
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from datetime import datetime, timezone, timedelta
@@ -66,15 +69,16 @@ def _kst_now():
 
 
 def instagram_due(now=None, mark_path=INSTAGRAM_MARK):
-    """오전 회차면 늘 돈다. 오후 회차는 그날(KST) 인스타 수집이 아직 성공하지 않았을 때만 돈다."""
+    """인스타 계정 읽기(최대 80분)는 1회차(10시)에서 한다(2026-11-29 운영자 «611개를 보는건 오전 1회차임», «2회차는 응대만 한다니까»).
+    1회차 인스타 @picka.news 작업은 이 정기 수집이 끝나길 기다렸다 시작하므로 같은 회선에서 겹치지 않는다.
+    2회차(16시)는 그날 아직 성공 기록이 없을 때만 돈다(1회차를 놓친 날의 보충). 오전·오후 모두 «오늘 성공했으면 건너뜀»."""
     now = now or _kst_now()
-    if now.hour < 12:
-        return True
     try:
         with open(mark_path, encoding="utf-8") as f:
-            return f.read().strip() != now.date().isoformat()
+            last = f.read().strip()
     except OSError:
-        return True
+        last = ""
+    return last != now.date().isoformat()
 
 
 def mark_instagram_done(now=None, mark_path=INSTAGRAM_MARK):
@@ -147,7 +151,8 @@ async def run_crawlers(specific_target=None):
                 configs.append({
                     'target_type': target_type,
                     'value': item['value'],
-                    'name': item.get('name', 'Whitelist Source')
+                    'name': item.get('name', 'Whitelist Source'),
+                    'schedule': item.get('schedule'),
                 })
 
         if not configs: return
@@ -157,14 +162,28 @@ async def run_crawlers(specific_target=None):
             public = PublicScraper(db)
             await public.scrape([specific_target])
         elif not specific_target:
-            # 루틴 실행 시: website만 수집한다. 나머지 유형은 건너뛴 것으로 센다
+            # 수집 주기(2026-11-29 운영자 «적용해», schedule_due.py): 웹(누리집·블로그·KOPIS·다봄)은 1회차(오전)에
+            # 그날 차례인 출처만 읽는다. 오전을 놓친 날만 2회차가 대신 읽는다. 차례가 아닌 출처는 열지 않는다
+            from schedule_due import is_due, web_run_due, mark_web_done, KOPIS_SCHEDULE, DABOM_SCHEDULE
+            web_now = web_run_due()
+            web_cfgs = [c for c in configs if c['target_type'] in ('website', 'naver_blog') and web_now and is_due(c.get('schedule'))]
+            resting = sum(1 for c in configs if c['target_type'] in ('website', 'naver_blog')) - len(web_cfgs)
             public = PublicScraper(db)
-            results = await public.scrape([c for c in configs if c['target_type'] == 'website'])
-            # KOPIS(공연 API)는 화이트리스트와 무관하게 정기 크롤마다 돈다
-            results.append(await KopisScraper(db).scrape())
+            results = await public.scrape([c for c in web_cfgs if c['target_type'] == 'website']) if web_now else []
+            # KOPIS(공연 API)·다봄 문화달력도 정해진 요일에만(기관 일정은 시작 2~3주 전에 올라온다)
+            if web_now and is_due(KOPIS_SCHEDULE):
+                results.append(await KopisScraper(db).scrape())
+            if web_now and is_due(DABOM_SCHEDULE):
+                # 다봄 자료는 다봄 화면(dabom_scraper) 대신 공공데이터포털 API(apis.data.go.kr)로 받는다 — 부산시 서버에
+                # 직접 붙지 않는다(2026-11-29, 11/28 다봄 대량 요청 뒤 부산시 서버 대역이 이 회선을 막음). 경남 문화행사 API 도 함께
+                results += await PublicDataScraper(db).scrape()
+            results.append({"name": "수집 주기", "status": "SUCCESS", "summary":
+                            (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {'읽음' if is_due(KOPIS_SCHEDULE) else '쉼'}"
+                             f" · 부산·경남 공공 API {'읽음' if is_due(DABOM_SCHEDULE) else '쉼'}") if web_now
+                            else "📅 웹 출처는 오늘 1회차에 읽음 — 이번 회차는 인스타 계정과 공개 처리만"})
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
-            for c in configs:
+            for c in web_cfgs:
                 if c['target_type'] != 'naver_blog':
                     continue
                 try:
@@ -172,15 +191,19 @@ async def run_crawlers(specific_target=None):
                     region = next((r for r in BLOG_REGIONS if r in c['name']), "경남")
                     res = await scrape_blog(blog_id, region, c['name'], db)
                     if not res['found'] and res.get('roundups') == 0:
-                        # 월간 「행사 모음」 글이 없는 블로그(단체·기관 블로그의 낱개 행사 글)는 이 수집 방식이 읽지 못한다.
-                        # 발견 0건 경고 대신 미구현으로 건너뛴 것으로 적는다(2026-11-27, 경고 19건 정리)
+                        # 월간 「행사 모음」 글이 없는 블로그(단체·예술인 블로그)는 글 하나를 행사 하나로 읽어
+                        # 관리자 «공개 후보»·«사람 판단»(REVIEW)에 쌓는다. 자동 공개로 보내지 않는다(specs/030)
+                        one = await scrape_blog_posts(blog_id, region, c['name'], db, upload=process_and_upload_image)
                         results.append({"name": c['name'], "status": "SUCCESS",
-                                        "summary": "⏭️ 블로그 건너뜀: 최근 50개 글에 월간 행사 모음 글이 없음 — 낱개 행사 글 수집은 미구현"})
+                                        "summary": f"✅ 블로그 낱개 글 {one['read']}개 읽음 → 행사 {len(one['found'])}건 "
+                                                   f"(새로 대기함 {one['new']}, 중복 {one['dup']})"})
                         continue
                     results.append({"name": c['name'], "status": "SUCCESS",
                                     "summary": f"✅ 블로그 행사 {len(res['found'])}건 (신규 {res['new']}, 중복 {res['dup']})"})
                 except Exception as e:
                     results.append({"name": c['name'], "status": "FAIL", "summary": f"❌ 블로그 수집 실패: {e}"})
+            if web_now:
+                mark_web_done()
             skipped = {}
             for c in configs:
                 if c['target_type'] not in ('website', 'naver_blog'):
@@ -195,6 +218,17 @@ async def run_crawlers(specific_target=None):
                     publish_line = "• 자동 공개: " + await publish_verified(today.isoformat(), (today + timedelta(days=60)).isoformat(), False)
                 except Exception as e:
                     publish_line = f"• 자동 공개 실패: {e}"
+            # 관리자가 승인한 공개 후보를 인스타 계정 읽기(최대 80분)보다 먼저 공개한다
+            # (2026-12-05 운영자 «공개 승인하면 바로 … 다음 회차에 공개 하도록 하지 말고»: 승인 글이 인스타 읽기 뒤로 밀려 1시간 넘게 기다렸다)
+            approved_line = ""
+            if os.getenv("AUTO_PUBLISH", "on").lower() != "off":
+                from tools.publish_verified import publish_approved
+                today = datetime.now(timezone(timedelta(hours=9))).date()
+                try:
+                    approved_line = "\n• 승인 후보 공개(인스타 읽기 전): " + await publish_approved(
+                        today.isoformat(), (today + timedelta(days=60)).isoformat())
+                except Exception as e:
+                    approved_line = f"\n• 승인 후보 공개(인스타 읽기 전) 실패: {e}"
             # 공공데이터(부산 문화)·다봄 글에 포스터 붙이기(API 에 그림이 없다). 운영자 2026-12-05 «회차마다 조금씩 받기»:
             # 한 회차 5건·15초 간격·차단 응답이면 7일 쉼. 공개는 하지 않는다(쉬는 출처라 관리자 공개 승인 뒤 공개). 실패해도 계속
             dabom = await run_tool("dabom_posters.py", timeout_min=10, args=["--apply"])
@@ -203,9 +237,11 @@ async def run_crawlers(specific_target=None):
             # 인스타그램(하루 한 번, 오전 루틴): 새 게시물 → raw_posts REVIEW(주간 검토로만 공개), 계정 재채점·탐색.
             # 이 PC의 로그인 프로필(collector/.cache/ig_profile)이 필요하고 오래 걸리므로 별도 프로세스로 돌리고,
             # 실패하거나 시간을 넘겨도 루틴은 계속한다. INSTAGRAM_DAILY=off 면 건너뛴다.
-            # 오전 회차를 놓친 날(08:20에 PC가 꺼져 있던 날 등)은 오후 회차가 대신 돈다: 그날 수집이 성공했는지는 표시 파일로 안다
+            # 인스타 계정 읽기는 1회차(10시). 1회차를 놓친 날(PC가 꺼져 있던 날 등)만 2회차가 대신 돈다: 그날 성공했는지는 표시 파일로 안다
             if os.getenv("INSTAGRAM_DAILY", "on").lower() != "off" and instagram_due():
-                for script in ("collect_instagram.py", "discover_instagram.py"):
+                from schedule_due import DISCOVER_SCHEDULE
+                # 계정 읽기는 그날 차례인 계정만(collect_instagram 이 whitelist.schedule 을 본다). 새 계정 자동 발견·재채점은 주 1회
+                for script in ("collect_instagram.py",) + (("discover_instagram.py",) if is_due(DISCOVER_SCHEDULE) else ()):
                     r = await run_tool(script, timeout_min=90)
                     results.append(r)
                     if script == "collect_instagram.py" and r["status"] == "SUCCESS":
@@ -214,7 +250,11 @@ async def run_crawlers(specific_target=None):
             # 인스타 후보(REVIEW) 정리(specs/003 R2): 끝난 것 EXPIRED·이미 공개된 것 DUPLICATE, 남은 것에 무더기
             # (공개 후보·동의 필요·사람 판단). 인스타 수집을 건너뛴 회차에도 돈다. 실패해도 루틴은 계속한다
             triage = await run_tool("triage_review.py", timeout_min=10, args=["--apply"])
-            review_line = "• REVIEW 정리: " + triage["summary"].replace("✅ ✅ REVIEW 정리: ", "✅ ", 1)
+            review_line = "• REVIEW 정리: " + triage["summary"].replace("✅ ✅ REVIEW 정리: ", "✅ ", 1) + approved_line
+            # 판단 대기 인스타 글의 포스터를 저장소에 미리 올린다: 인스타 그림 서버가 다른 사이트에서 띄우는 것을 막아
+            # 관리자 «공개 판단» 카드에 «포스터 없음»으로 보였다(운영자 2026-11-28). 실패해도 루틴은 계속한다
+            posters = await run_tool("store_review_posters.py", timeout_min=15, args=["--apply"])
+            review_line += "\n• 판단 대기 포스터: " + posters["summary"].replace("✅ ✅ ", "✅ ", 1).replace("✅ ⚠️ ", "⚠️ ", 1)
             # 관리자가 인박스 «공개 후보»에서 승인한 것(content.publish_approved_at)만 같은 검증(날짜·링크·중복)을 거쳐
             # 공개한다. 검증에 걸리면 REVIEW 로 두고 review_reason 을 남긴다. AUTO_PUBLISH=off 면 함께 멈춘다
             if os.getenv("AUTO_PUBLISH", "on").lower() != "off":
@@ -266,6 +306,13 @@ async def run_crawlers(specific_target=None):
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
 
+            # 출처의 지역·구·군 칸(whitelist.region·district)을 채운다: 관리자 «출처» 통계가 읽는다(운영자 2026-11-29)
+            region = await run_tool("fill_source_region.py", timeout_min=5)
+            backup_line += f"\n• 출처 지역: {region['summary']}"
+
+            # (등록단체 DB 페이지 sources_db.html 은 11/29 관리자 «출처 › 통계» 탭으로 옮겨 더 만들지 않는다.
+            #  필요하면 손으로: python tools/build_sources_page.py)
+
             # 새로 공개된 행사에 주최·주관 기관·단체를 잇는다(specs/012, orgs·event_orgs). 실패해도 루틴은 계속한다
             orgs = await run_tool("link_orgs.py", timeout_min=20, args=["--apply"])
             backup_line += f"\n• 단체 연결: {orgs['summary']}"
@@ -273,7 +320,7 @@ async def run_crawlers(specific_target=None):
             # 전체 종료 알림: 처리·실패·건너뜀을 숫자로 남긴다
             failed = [r for r in results if r['status'] != 'SUCCESS']
             n_blog = sum(1 for c in configs if c['target_type'] == 'naver_blog')
-            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 1 - n_blog} + KOPIS + 블로그 {n_blog}, 실패 {len(failed)})"]
+            lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 2 - n_blog} + KOPIS + 공공 API + 블로그 {n_blog}, 실패 {len(failed)})"]
             lines += [f"• {r['name']}: {r['summary']}" for r in results]
             for t, n in skipped.items():
                 lines.append(f"• {t} {n}곳 건너뜀 (미구현)")
