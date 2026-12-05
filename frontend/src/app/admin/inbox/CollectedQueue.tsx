@@ -22,6 +22,7 @@ import { todayKST } from "@/lib/utils";
 import { DateFields, JudgeCard } from "./JudgeCard";
 import { rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { publishNow, publishSummary } from "./publishNow";
 
 export interface CollectedPost {
     id: string;
@@ -143,7 +144,7 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
         if (!window.confirm(`«${p.content?.title || "제목 없음"}»을(를) 공개 승인할까요?
 
 원문(누리집)을 열어 날짜·장소·포스터를 확인했을 때만 승인해 주세요.
-다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다.`)) return;
+승인하면 바로 날짜·중복·포스터를 확인해 공개합니다. 걸리면 이유를 알려 드리고, 승인은 남아 다음 정기 실행이 다시 확인합니다.`)) return;
         setBusy(true); setMsg("");
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
         if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) { setBusy(false); setMsg("그사이 상태가 바뀌었습니다. 다시 읽어 주세요."); return; }
@@ -157,9 +158,15 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
             publish_approved_at: new Date().toISOString(), publish_approved_by: email || undefined,
         };
         const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
+        if (error || !data?.length) { setBusy(false); setMsg(`승인하지 못했습니다: ${error?.message || "권한 확인"}`); return; }
+        // 바로 공개(specs/031): 서버가 날짜·중복·포스터·링크를 보고 공개한다. 결과를 카드에 반영한다
+        let note = "";
+        try { note = publishSummary(await publishNow([p.id])); }
+        catch (e) { note = `승인은 저장했지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인합니다.`; }
+        const { data: after } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
         setBusy(false);
-        if (error || !data?.length) { setMsg(`승인하지 못했습니다: ${error?.message || "권한 확인"}`); return; }
-        onDone(p.id, { ...p, content });
+        alert(note);
+        onDone(p.id, { ...p, status: after?.status || p.status, content: (after?.content as CollectedPost["content"]) || content });
     };
 
     const reject = async () => {

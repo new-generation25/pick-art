@@ -110,9 +110,13 @@ function AdminInbox() {
     const onReviewChanged = (changes: ReviewChange[]) => {
         if (!changes.length) return;
         const by = new Map(changes.map(c => [c.id, c]));
-        const gone = review.filter(p => by.has(p.id) && by.get(p.id)!.status !== "REVIEW").map(p => ({ ...p, status: by.get(p.id)!.status, content: by.get(p.id)!.content }));
+        const left = review.filter(p => by.has(p.id) && by.get(p.id)!.status !== "REVIEW").map(p => ({ ...p, status: by.get(p.id)!.status, content: by.get(p.id)!.content }));
+        // 바로 공개된 글(specs/031)은 «반영 안 한 것»이 아니라 «최근 결과»로
+        const published = left.filter(p => p.status === "PUBLISHED");
+        const gone = left.filter(p => p.status !== "PUBLISHED");
         setReview(prev => prev.filter(p => !by.has(p.id) || by.get(p.id)!.status === "REVIEW").map(p => by.has(p.id) ? { ...p, content: by.get(p.id)!.content } : p));
         if (gone.length) { setRejected(prev => [...gone, ...prev]); setRejectedTotal(n => n + gone.length); }
+        if (published.length) setResults(prev => [...published, ...prev.filter(r => !published.some(x => x.id === r.id))]);
         // 공개 승인한 글은 «최근 결과» 맨 위로 (갈래 목록에서는 아래 bucket() 이 뺀다)
         const approved = review.filter(p => by.has(p.id) && by.get(p.id)!.status === "REVIEW" && approvalState(by.get(p.id)!.content) === "waiting" && approvalState(p.content) !== "waiting")
             .map(p => ({ ...p, content: by.get(p.id)!.content }));
@@ -121,7 +125,12 @@ function AdminInbox() {
     };
 
     const onCollectedChanged = (id: string, next: CollectedPost | null) => {
-        if (next) setCollected(prev => prev.map(p => p.id === id ? (next as Row) : p));
+        if (next && next.status !== "COLLECTED" && next.status !== "PENDING") {
+            // 바로 공개·중복·만료로 바뀐 수집분(specs/031): 목록에서 빼고, 공개된 것은 «최근 결과»로
+            setCollected(prev => prev.filter(p => p.id !== id));
+            if (next.status === "PUBLISHED") setResults(prev => [next as unknown as ResultRow, ...prev.filter(r => r.id !== id)]);
+            else { setRejected(prev => [next as unknown as Row, ...prev]); setRejectedTotal(n => n + 1); }
+        } else if (next) setCollected(prev => prev.map(p => p.id === id ? (next as Row) : p));
         else {
             const moved = collected.find(p => p.id === id);
             setCollected(prev => prev.filter(p => p.id !== id));
@@ -192,7 +201,7 @@ function AdminInbox() {
             <div className="flex items-end justify-between gap-3">
                 <div>
                     <h1 className="pica-display text-[25px] leading-tight text-ink">공개 판단</h1>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">승인하거나 고친 것은 다음 정기 실행이 날짜·링크·중복을 확인한 뒤 공개합니다.</p>
+                    <p className="mt-0.5 text-[13px] text-ink-soft">승인하면 그 자리에서 날짜·중복·포스터·링크를 확인해 공개합니다. 고치기만 한 것은 다음 정기 실행이 확인합니다.</p>
                 </div>
                 <button type="button" onClick={refresh} disabled={loading}
                     className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.12)] disabled:opacity-60">
