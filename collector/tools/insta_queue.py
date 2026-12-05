@@ -1,0 +1,291 @@
+"""인스타 업로드 대기열(DB insta_queue) — PC 쪽: 카드 올리기·자동 배정·그날 게시분·게시 결과 (specs/032-insta-upload-queue).
+
+운영자 2026-12-05 «인스타 업로드 대기열 기능을 피카에 넣어 거기서 검토하고 배정할수 있도록», 미배정은 «자동 배정, 바꿀 수 있게».
+운영자는 관리자 «인스타 › 업로드 대기열»에서 날짜·순서·캡션을 바꾸고 보류·반려한다. 운영자가 손댄 줄(assigned_by ≠ auto)은
+자동 배정이 옮기지 않는다.
+
+자동 배정 규칙: 피드 하루 8건(2026-12-02) · 스토리 하루 5건 · 같은 출처 계정 피드 7일에 1건(2026-12-05) ·
+행사 끝나는 날 뒤로는 배정 안 함(못 들어가면 hold + 사유) · 급한 순(끝나는 날 → 시작일 → 만든 순).
+
+사용 (collector 폴더에서, PYTHONIOENCODING=utf-8)
+  python tools/insta_queue.py push <queue.json> [--slug s1,s2]   카드 그림을 저장소에 올리고 대기열에 넣은 뒤 자동 배정
+  python tools/insta_queue.py arrange [--after-run]               자동 배정을 다시 맞춘다(--after-run: 오늘 게시가 끝났으면 내일부터)
+  python tools/insta_queue.py today [--date YYYY-MM-DD]          그날 올릴 줄(queued·approved, slot 순) — 1회차 「게시」가 이것만 올린다
+  python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유>
+"""
+import json
+import os
+import sys
+from datetime import date, datetime, timedelta
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "tools"))
+
+TABLE = "insta_queue"
+CAP = {"feed": 8, "story": 5}
+SOURCE_GAP_DAYS = 7
+HORIZON_DAYS = 14          # 오늘부터 이 날수 안에서만 배정한다
+LIVE = ("queued", "approved")
+
+
+def _d(x):
+    if not x:
+        return None
+    if isinstance(x, date):
+        return x
+    return date.fromisoformat(str(x)[:10])
+
+
+def norm(acc):
+    a = (acc or "").strip().lower()
+    return a if not a or a.startswith("@") else "@" + a
+
+
+def arrange(rows, today, ends, history=None, start_day=None):
+    """자동 배정. rows: 대기열 줄(dict). ends: {event_id: (start, end)}. history: [(날짜, 출처 계정)] 지난 피드 게시.
+    돌려주는 값: [(id, {바꿀 칸})] — 운영자가 손댄 줄·게시/반려 줄은 건드리지 않는다.
+    배정할 날이 없으면 status=hold, skipped_reason 에 이유."""
+    start_day = start_day or today
+    count = {}            # (kind, day) → 배정 수
+    used_src = []         # (day, source) 피드 출처 사용(지난 게시 + 고정 줄 + 이번 배정)
+    for d, s in history or []:
+        if d and s:
+            used_src.append((_d(d), norm(s)))
+    fixed, movable = [], []
+    for r in rows:
+        st = r.get("status")
+        if st in ("posted", "rejected"):
+            if st == "posted" and r.get("kind") == "feed" and r.get("posted_at"):
+                used_src.append((_d(r["posted_at"]), norm(r.get("source_account"))))
+            continue
+        pd = _d(r.get("planned_date"))
+        manual = (r.get("assigned_by") or "auto") != "auto"
+        if manual:
+            if st in LIVE and pd and pd >= today:
+                fixed.append(r)
+            continue          # 운영자가 손댄 줄(보류 포함)은 옮기지 않는다
+        if st in LIVE and pd and pd >= start_day:
+            fixed.append(r)   # 이미 앞으로의 날에 자동 배정된 줄은 그대로 둔다(매 회차 순서가 흔들리지 않게)
+        elif st in LIVE + ("skipped", "hold"):
+            movable.append(r)
+    for r in fixed:
+        k = (r.get("kind") or "feed", _d(r["planned_date"]))
+        count[k] = count.get(k, 0) + 1
+        if r.get("kind", "feed") == "feed":
+            used_src.append((k[1], norm(r.get("source_account"))))
+
+    def urgency(r):
+        s, e = ends.get(r.get("event_id"), (None, None))
+        e, s = _d(e), _d(s)
+        return (e or s or date.max, s or date.max, str(r.get("created_at") or ""))
+
+    out = []
+    for r in sorted(movable, key=urgency):
+        kind = r.get("kind") or "feed"
+        s, e = ends.get(r.get("event_id"), (None, None))
+        last = min(_d(e) or date.max, today + timedelta(days=HORIZON_DAYS))
+        src = norm(r.get("source_account"))
+        got, why = None, "행사가 끝났거나 배정할 날이 없음"
+        d = start_day
+        while d <= last:
+            if count.get((kind, d), 0) >= CAP[kind]:
+                why = f"{kind} 하루 {CAP[kind]}건이 끝날 때까지 찼음"
+            elif kind == "feed" and src and any(us == src and abs((ud - d).days) < SOURCE_GAP_DAYS for ud, us in used_src):
+                why = f"같은 출처 {src} 피드 7일 1건"
+            else:
+                got = d
+                break
+            d += timedelta(days=1)
+        if got:
+            count[(kind, got)] = count.get((kind, got), 0) + 1
+            if kind == "feed" and src:
+                used_src.append((got, src))
+            out.append((r["id"], {"planned_date": got.isoformat(), "slot": count[(kind, got)], "status": "queued",
+                                  "assigned_by": "auto", "skipped_reason": None}))
+        else:
+            out.append((r["id"], {"planned_date": None, "slot": None, "status": "hold", "assigned_by": "auto",
+                                  "skipped_reason": "자동 배정 못 함: " + why}))
+    return out
+
+
+# ---------- DB ----------
+def _sb():
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(HERE, ".env.local"))
+    from database import Database
+    return Database().supabase
+
+
+def _rows(sb):
+    return sb.table(TABLE).select("*").neq("status", "rejected").limit(2000).execute().data or []
+
+
+def _ends(sb, ids):
+    ids = [i for i in set(ids) if i]
+    out = {}
+    for i in range(0, len(ids), 200):
+        for e in sb.table("events").select("id,event_date_start,event_date_end").in_("id", ids[i:i + 200]).execute().data or []:
+            out[e["id"]] = (e.get("event_date_start"), e.get("event_date_end"))
+    return out
+
+
+def _history():
+    """지난 7일 피드 게시 출처(posted.json, insta_state.recent-sources 와 같은 기준)"""
+    import insta_state as st
+    since = (date.today() - timedelta(days=SOURCE_GAP_DAYS)).isoformat()
+    src = st._source_of_event()
+    out = []
+    for r in st.load("posted"):
+        if st.is_story(r) or (st.day_of(r) or "") < since:
+            continue
+        acc = src.get(r.get("event_id")) if r.get("event_id") else None
+        if acc:
+            out.append((st.day_of(r), acc))
+    return out
+
+
+def run_arrange(sb, after_run=False, today=None):
+    today = today or date.today()
+    rows = _rows(sb)
+    ends = _ends(sb, [r.get("event_id") for r in rows])
+    start = today + timedelta(days=1) if after_run else today
+    changes = arrange(rows, today, ends, _history(), start)
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    for rid, upd in changes:
+        upd["updated_at"], upd["updated_by"] = now, "auto"
+        sb.table(TABLE).update(upd).eq("id", rid).eq("assigned_by", "auto").execute()
+    held = sum(1 for _, u in changes if u["status"] == "hold")
+    return {"arranged": len(changes) - held, "hold": held}
+
+
+def consent_type(why):
+    """can-post 의 why → 동의 종류(관리자 화면 표시·우선순위 판단용, 운영자 12/5 «상시동의, 임시동의, 출처 등 … 같이 표시»)"""
+    w = why or ""
+    if w.startswith("운영자가 직접 등록"):
+        return "manual"          # 운영자 등록
+    if w.startswith("운영자 선택"):
+        return "operator_pick"   # 운영자 선택(공공 업로드 제안 등)
+    if w.startswith("상시 동의"):
+        return "standing"        # 상시 동의(/partners 협약 확정)
+    return "temporary"           # 임시 동의(DM·댓글 허락, 그 행사 한 건)
+
+
+def priority_info(ev, today=None):
+    """행사 기간으로 «남은 날» 설명을 만든다: 시작 전이면 D-n 시작, 진행 중이면 종료 D-n"""
+    today = today or date.today()
+    s, e = _d(ev.get("event_date_start")), _d(ev.get("event_date_end")) or _d(ev.get("event_date_start"))
+    if s and s > today:
+        return f"시작 D-{(s - today).days}", (s - today).days
+    if e:
+        return (f"오늘 끝남" if e == today else f"진행 중 · 종료 D-{(e - today).days}"), (e - today).days
+    return "기간 모름", 999
+
+
+def upload_cards(sb, files, day, slug):
+    """카드 그림을 저장소 posters 버킷 insta-cards/<날짜>/<slug>/NN.jpg 에 올리고 공개 주소 목록을 돌려준다"""
+    urls = []
+    for i, f in enumerate(files, 1):
+        path = f"insta-cards/{day}/{slug}/{i:02d}.jpg"
+        with open(f, "rb") as fh:
+            sb.storage.from_("posters").upload(path=path, file=fh.read(),
+                                                file_options={"content-type": "image/jpeg", "upsert": "true"})
+        urls.append(sb.storage.from_("posters").get_public_url(path).rstrip("?"))
+    return urls
+
+
+def push(sb, queue_file, slugs=None, by="제작 세션"):
+    import insta_state as st
+    q = json.load(open(queue_file, encoding="utf-8"))
+    day = os.path.basename(os.path.dirname(os.path.abspath(queue_file)))[:10]
+    live = {(r["event_id"], r.get("kind")): r for r in _rows(sb)}
+    res = {"added": [], "updated": [], "refused": []}
+    for item in q:
+        if slugs and item.get("slug") not in slugs:
+            continue
+        if item.get("skipped") or not item.get("event_id"):
+            continue
+        perm = st.post_permission(item["event_id"], sb)
+        if not perm.get("ok"):
+            res["refused"].append({"title": item.get("title"), "why": perm.get("why")})
+            continue
+        kind = "story" if item.get("format") == "story" else "feed"
+        files = item.get("feed_files") or []
+        if not files and item.get("feed_dir"):
+            jd = os.path.join(item["feed_dir"], "jpeg_for_api")
+            files = sorted(os.path.join(jd, f) for f in os.listdir(jd) if f.lower().endswith(".jpg") and "_story" not in f) \
+                if os.path.isdir(jd) else []
+        slug = item.get("slug") or os.path.basename(item.get("feed_dir") or "") or item["event_id"][:8]
+        urls = upload_cards(sb, files, day, slug) if files else []
+        src = (item.get("consent") or {}).get("account") or (item.get("mentions") or [None])[0] or perm.get("account")
+        ev = (sb.table("events").select("event_date_start,event_date_end,source,venue").eq("id", item["event_id"])
+              .limit(1).execute().data or [{}])[0]
+        when, _left = priority_info(ev)
+        row = {"event_id": item["event_id"], "kind": kind, "title": item.get("title"), "region": item.get("region"),
+               "source_account": norm(src), "mentions": item.get("mentions") or [], "caption": item.get("caption") or "",
+               "card_urls": urls, "why": item.get("why"), "consent_basis": perm.get("why"),
+               "consent_type": consent_type(perm.get("why")), "origin": ev.get("source"), "venue": ev.get("venue"),
+               "event_start": ev.get("event_date_start"), "event_end": ev.get("event_date_end"),
+               "scale": item.get("scale"), "urgency": when, "created_by": by}
+        old = live.get((item["event_id"], kind))
+        if old and old.get("status") in ("posted",):
+            res["refused"].append({"title": item.get("title"), "why": "이미 게시함"})
+            continue
+        if old:
+            if (old.get("updated_by") or "auto") != "auto":
+                row.pop("caption", None)   # 운영자가 고친 캡션은 덮어쓰지 않는다
+            sb.table(TABLE).update(row).eq("id", old["id"]).execute()
+            res["updated"].append(item.get("title"))
+        else:
+            row.update({"status": "queued", "assigned_by": "auto"})
+            sb.table(TABLE).insert(row).execute()
+            res["added"].append(item.get("title"))
+    res["arrange"] = run_arrange(sb)
+    return res
+
+
+def today_rows(sb, day=None):
+    day = (day or date.today()).isoformat()
+    rows = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
+    feed = [r for r in rows if r.get("kind") == "feed"]
+    story = [r for r in rows if r.get("kind") == "story"]
+    return {"date": day, "feed": feed, "story": story}
+
+
+def mark(sb, rid, posted=None, skipped=None):
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    upd = {"updated_at": now, "updated_by": "게시"}
+    if posted:
+        upd.update({"status": "posted", "posted_url": posted, "posted_at": now})
+    else:
+        upd.update({"status": "skipped", "skipped_reason": skipped or "건너뜀"})
+    sb.table(TABLE).update(upd).eq("id", rid).execute()
+    return upd
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return
+    cmd, rest = argv[0], argv[1:]
+    sb = _sb()
+    if cmd == "push":
+        slugs = rest[rest.index("--slug") + 1].split(",") if "--slug" in rest else None
+        out = push(sb, rest[0], slugs)
+    elif cmd == "arrange":
+        out = run_arrange(sb, after_run="--after-run" in rest)
+    elif cmd == "today":
+        d = _d(rest[rest.index("--date") + 1]) if "--date" in rest else None
+        out = today_rows(sb, d)
+    elif cmd == "mark":
+        rid = rest[0]
+        out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
+                   skipped=rest[rest.index("--skipped") + 1] if "--skipped" in rest else None)
+    else:
+        print(__doc__)
+        sys.exit(1)
+    print(json.dumps(out, ensure_ascii=False, default=str))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
