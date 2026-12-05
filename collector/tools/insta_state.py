@@ -9,12 +9,19 @@
   python tools/insta_state.py candidates --n 12           안 쓴 ok 후보(오늘 다른 에이전트가 맡은 계정 제외)
   python tools/insta_state.py recent-texts --days 7       지난 n일 피카가 쓴 댓글·답글 문장(되풀이 방지)
   python tools/insta_state.py approved                    허락(yes)받고 아직 안 올린 행사
+  python tools/insta_state.py consent-queue [--n 40]      대기함 «동의 필요»에서 허락 DM 보낼 차례(계정별, 안 물어본 계정 먼저)
+  python tools/insta_state.py add-consent <게시물 주소> --account @x --title .. --start YYYY-MM-DD --end YYYY-MM-DD [--venue --region --category --role group|artist --text 본문]
+                                                          인스타에서 찾은 DM 대상을 대기함 «동의 필요»에 넣기(DM 보내기 전에)
+  python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 중복 검사 → 공개 승인 → 바로 공개(--no-publish 면 다음 정기 실행)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
   python tools/insta_state.py standing-visited @계정 --found n  상시 동의 계정을 다녀온 기록
+  python tools/insta_state.py bookmarks-new <코드|주소> ...  책갈피 중 아직 확인 안 한 것(확인 기록·피카 DB 대조)
   python tools/insta_state.py post-done <게시물 주소>       이미 댓글·허락 댓글을 달았거나 소개한 게시물인지(댓글 전에 부른다)
-  python tools/insta_state.py standing                    상시 동의 계정, 상시 동의를 아직 안 물은 허락 계정
+  python tools/insta_state.py ask-mark <게시물 주소> --account @계정 [--status sent|yes|no]  허락 물은 글 표시(관리자 «답장 받는 중»)
+  python tools/insta_state.py template permission_dm   인스타 문안 원본(관리자 앱 «인스타 › 문안», DB insta_templates). all 이면 전부
+  python tools/insta_state.py standing                    상시 동의(앱 협약 확정) 계정 — DB whitelist.consent='standing'(협약은 앱에서만 받는다)
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
   python tools/insta_state.py liked-recently @계정         지난 7일 그 계정에 답례 좋아요를 했는지
   python tools/insta_state.py has-account candidates @계정 목록에 이미 있는지(feedback·engaged·dm·candidates)
@@ -55,7 +62,7 @@ BASE = os.environ.get("INSTA_DIR") or os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "docs", "insta"))
 FILES = {"posted": "posted.json", "engaged": "engaged.json", "dm": "dm.json",
          "feedback": "feedback.json", "candidates": "candidates.json", "stats": "stats.json",
-         "claims": "claims.json"}
+         "claims": "claims.json", "bookmarks": "bookmarks.json"}
 # 더할 때 반드시 있어야 하는 칸
 REQUIRED = {
     "posted": ["event_id", "title", "region", "posted_at", "post_url", "scale"],
@@ -64,7 +71,10 @@ REQUIRED = {
     "feedback": ["date", "kind", "account", "detail"],
     "candidates": ["account", "name", "found", "from", "region", "scale", "role", "status"],
     "stats": ["date"],
+    # 책갈피(운영자가 @picka.news 로 저장한 게시물)를 확인한 기록 — 행사가 아니었던 것도 남겨 매일 다시 열지 않는다(2026-11-29)
+    "bookmarks": ["date", "code", "result"],
 }
+BOOKMARK_RESULTS = ["공개", "대기함", "허락 요청 목록", "이미 있음", "출처 추가", "행사 아님", "끝난 행사", "부산·경남 아님"]
 # 각 파일의 들여쓰기(기존 모양 유지)
 INDENT = {"feedback": 2}
 # feedback.kind 에 쓰는 값(2026-11-25 한국어로 통일). 영어 값은 더할 때 한국어로 바꾼다.
@@ -201,7 +211,8 @@ def _approved(dm):
 
 
 def cmd_approved(a):
-    keep = ["date", "account", "name", "post_url", "event", "reply", "channel"]
+    # post_note: 다른 세션·운영자가 게시 회차에 넘기는 메모(카드 완성 여부·주의점). 2026-11-28 «4건 내일 올려»
+    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note"]
     out({"rows": [{k: r.get(k) for k in keep} for r in _approved(load("dm"))]})
 
 
@@ -210,14 +221,75 @@ def _withdrawn_accounts(dm=None):
     return {norm(r.get("account")) for r in (load("dm") if dm is None else dm) if r.get("withdrawn")}
 
 
+def _db_standing():
+    """앱 협약(/partners 확정)으로 상시 동의가 된 인스타 계정 — DB whitelist.consent='standing'.
+    협약은 앱에서만 받는다(2026-11-29 운영자). DB 에 못 닿으면 None."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        rows = Database().supabase.table("whitelist").select("value").eq("type", "instagram")             .eq("consent", "standing").execute().data or []
+    except Exception:
+        return None
+    return {norm(r["value"].rstrip("/").split("/")[-1]) for r in rows}
+
+
+def cmd_template(a):
+    """인스타 문안 원본(DB insta_templates, 관리자 앱 «인스타 › 문안»에서 고친다). 2026-11-29 운영자 «문안을 저장하고 … 수정 가능하도록».
+    〈행사명〉 자리는 보낼 때 그 행사의 실제 이름으로 바꾼다. DB 에 못 닿으면 실패(ok:false) — 문안을 지어 쓰지 말고 멈춘다."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        q = Database().supabase.table("insta_templates").select("key,title,body,note,updated_at,updated_by").order("sort")
+        rows = (q.eq("key", a.key) if a.key != "all" else q).execute().data or []
+    except Exception as e:
+        fail(f"문안을 DB 에서 읽지 못함: {e}")
+    if not rows:
+        fail(f"문안 없음: {a.key} (all 로 목록을 본다)")
+    out(rows[0] if a.key != "all" else {"templates": rows})
+
+
+def cmd_ask_mark(a):
+    """허락을 물은 글에 표시를 남긴다: raw_posts.content.consent_ask = {status, channel, at, account}
+    (2026-11-29 운영자 «DM보내도 답장없으면 리스트에서 답장 받는중 표시»). 관리자 «동의 필요»가 이 칸으로 «답장 받는 중»을 보인다.
+    status: sent(보냄·답 기다림) · yes(허락) · no(거절). 같은 게시물 코드의 REVIEW 글 모두에 쓴다."""
+    code = _short(a.url)
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        sb = Database().supabase
+        rows = sb.table("raw_posts").select("id,content,status").ilike("source_url", f"%{code}%").execute().data or []
+        n = 0
+        for r in rows:
+            c = r.get("content") or {}
+            prev = c.get("consent_ask") or {}
+            c["consent_ask"] = {"status": a.status, "channel": a.channel, "account": norm(a.account) if a.account else prev.get("account"),
+                                "first_at": prev.get("first_at") or datetime.now().astimezone().isoformat(timespec="seconds"),
+                                "at": datetime.now().astimezone().isoformat(timespec="seconds")}
+            sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+            n += 1
+    except Exception as e:
+        fail(f"DB 에 쓰지 못함: {e}")
+    out({"ok": True, "post": code, "rows": n, "status": a.status})
+
+
 def cmd_standing(a):
-    """상시 동의(앞으로 올릴 소식까지 허락) 계정과, 아직 상시 동의를 묻지 않은 옛 허락 계정. 철회한 계정은 뺀다."""
+    """상시 동의 계정 = 앱 협약을 확정한 계정(DB whitelist.consent='standing'). 철회한 계정은 뺀다.
+    DB 에 못 닿을 때만 옛 방식(dm.json 의 standing 표시)으로 센다."""
     dm = load("dm")
     gone = _withdrawn_accounts(dm)
-    yes = [r for r in dm if r.get("status") in ("yes", "posted") and norm(r.get("account")) not in gone]
-    standing = sorted({norm(r["account"]) for r in yes if r.get("standing")})
-    to_ask = sorted({norm(r["account"]) for r in yes if not r.get("standing") and not r.get("standing_asked")} - set(standing))
-    out({"standing": standing, "to_ask": to_ask, "withdrawn": sorted(gone)})
+    db = _db_standing()
+    if db is None:
+        yes = [r for r in dm if r.get("status") in ("yes", "posted") and norm(r.get("account")) not in gone]
+        standing, source = sorted({norm(r["account"]) for r in yes if r.get("standing")}), "dm.json (DB 못 닿음)"
+    else:
+        standing, source = sorted(db - gone), "앱 협약(DB)"
+    out({"standing": standing, "count": len(standing), "source": source, "withdrawn": sorted(gone)})
 
 
 def _short(u):
@@ -235,6 +307,44 @@ def cmd_post_done(a):
     out({"post": k, "done": bool(hits), "why": hits})
 
 
+def _db_hits(codes):
+    """게시물 코드 → 피카 DB에 있는 곳(행사·대기함). DB에 못 닿으면 None."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        sb = Database().supabase
+    except Exception:
+        return None
+    hits = {}
+    for c in codes:
+        try:
+            ev = sb.table("events").select("status,title").or_(
+                f"original_url.ilike.%{c}%,insta_post_url.ilike.%{c}%").limit(1).execute().data
+            if ev:
+                hits[c] = f"행사 {ev[0]['status']} {ev[0]['title']}"
+                continue
+            rp = sb.table("raw_posts").select("status").ilike("source_url", f"%{c}%").limit(1).execute().data
+            if rp:
+                hits[c] = f"대기함 {rp[0]['status']}"
+        except Exception:
+            return None
+    return hits
+
+
+def cmd_bookmarks_new(a):
+    """책갈피 화면에서 뽑은 게시물 코드(또는 주소) 중 아직 확인 안 한 것. 확인 기록(bookmarks)과 피카 DB 둘 다 본다."""
+    codes = list(dict.fromkeys(_short(x) for x in a.codes))
+    seen = {r.get("code") for r in load("bookmarks")}
+    left = [c for c in codes if c not in seen]
+    hits = _db_hits(left)
+    new = [c for c in left if not (hits or {}).get(c)]
+    out({"new": new, "in_db": hits or {}, "seen": [c for c in codes if c in seen],
+         "db_checked": hits is not None,
+         "note": "in_db 는 확인 끝 — add-many bookmarks 로 result «이미 있음» 기록" if hits else ""})
+
+
 def _visits():
     p = os.path.join(BASE, "standing_visits.json")
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
@@ -244,7 +354,9 @@ def cmd_standing_due(a):
     """상시 동의 계정 중 마지막 방문 뒤 30일이 지난(또는 아직 안 간) 계정. 오래된 순."""
     dm = load("dm")
     gone = _withdrawn_accounts(dm)
-    standing = sorted({norm(r["account"]) for r in dm if r.get("standing") and r.get("status") in ("yes", "posted")} - gone)
+    db = _db_standing()  # 앱 협약(DB)이 기준. DB 에 못 닿을 때만 dm.json 표시로
+    standing = sorted((db if db is not None else
+                       {norm(r["account"]) for r in dm if r.get("standing") and r.get("status") in ("yes", "posted")}) - gone)
     v = _visits()
     cut = (date.today() - timedelta(days=a.days)).isoformat()
     due = sorted([acc for acc in standing if (v.get(acc, {}).get("at") or "") < cut], key=lambda x: v.get(x, {}).get("at") or "")
@@ -397,6 +509,12 @@ def _check_new(file, rec, rows):
         return f"빠진 칸: {miss}"
     if "account" in rec:
         rec["account"] = norm(rec["account"])
+    if file == "bookmarks":
+        rec["code"] = _short(str(rec["code"]))
+        if rec["result"] not in BOOKMARK_RESULTS:
+            return f"result 는 {BOOKMARK_RESULTS} 중 하나"
+        if any(r.get("code") == rec["code"] for r in rows):
+            return "이미 확인한 책갈피"
     if file in ("engaged", "dm", "feedback") and not rec.get("at"):
         rec["at"] = datetime.now().astimezone().isoformat(timespec="seconds")  # 리포트에 실제 시각이 나오게
     if file == "posted" and not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", str(rec["event_id"])):
@@ -560,6 +678,195 @@ def cmd_update(a):
     out({"ok": True, "file": a.file, "row": hit[0]})
 
 
+# ---------- 대기함 «동의 필요» (2026-11-29 운영자 «dm목록을 먼저 읽어야지») ----------
+def _sb():
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+    from database import Database
+    return Database().supabase
+
+
+def _code(url):
+    m = re.search(r"/(?:p|reel)/([^/?#]+)", url or "")
+    return m.group(1) if m else None
+
+
+def _asked_codes(dm):
+    """허락을 이미 물은 게시물 코드. DM 으로 물었거나(앞선 대화로 갈음한 것 포함) 답(허락·거절)을 받은 것만 친다.
+    11/27 전에 댓글로만 묻고 답이 없던 글은 다시 DM 으로 물어야 한다
+    (2026-12-01 운영자 «'동의 필요' 6건 정도는 왜 dm 안보냈어?» — 댓글만 단 6건이 «이미 물음»으로 빠져 DM 이 안 나갔다)"""
+    return {_code(r.get("post_url")) for r in dm
+            if str(r.get("channel") or "").startswith("DM") or r.get("status") in ("yes", "no", "posted")} - {None}
+
+
+def cmd_consent_queue(a):
+    """대기함 «동의 필요»에서 허락 DM 을 보낼 차례인 글을 계정별로 묶어 꺼낸다.
+    빼는 것: 이미 그 글로 물은 것(dm.json 게시물 주소), 승인한 것, 끝났거나 3일 안에 끝나는 것, 날짜 없는 것,
+    철회한 계정, 오늘 이미 DM·댓글을 했거나 다른 에이전트가 맡은 계정.
+    순서: 한 번도 묻지 않은 계정 먼저(asked_before=false), 그다음 다른 글로 물어 답을 기다리는 계정. 같은 안에서는 시작일 순."""
+    sb = _sb()
+    rows = sb.table("raw_posts").select(
+        "id,source_url,title:content->>title,bucket:content->>review_bucket,"
+        "appr:content->>publish_approved_at,ai:content->ai_suggestion").eq("status", "REVIEW").limit(2000).execute().data or []
+    dm = load("dm")
+    asked_codes = _asked_codes(dm)
+    asked_acc = {norm(r.get("account")) for r in dm}
+    gone = _withdrawn_accounts(dm)
+    taken = {norm(c["key"]) for c in claims_today() if c.get("kind") == "account"} | accounts_acted_today()
+    soon = (date.today() + timedelta(days=3)).isoformat()
+    skipped = {"이미 물음": 0, "날짜 없음": 0, "끝났거나 곧 끝남": 0, "철회·오늘 처리": 0}
+    by_acc = {}
+    for r in rows:
+        if r.get("bucket") != "consent" or r.get("appr"):
+            continue
+        ai = r.get("ai") or {}
+        acc = norm(str(ai.get("account") or "").rstrip("/").split("/")[-1])
+        s, e = ai.get("date_start") or "", ai.get("date_end") or ai.get("date_start") or ""
+        if _code(r["source_url"]) in asked_codes:
+            skipped["이미 물음"] += 1; continue
+        if not re.match(r"^20\d\d-\d\d-\d\d$", s):
+            skipped["날짜 없음"] += 1; continue
+        if e < soon:
+            skipped["끝났거나 곧 끝남"] += 1; continue
+        if not acc or acc in gone or acc in taken:
+            skipped["철회·오늘 처리"] += 1; continue
+        g = by_acc.setdefault(acc, {"account": acc, "asked_before": acc in asked_acc, "posts": []})
+        g["posts"].append({"raw_id": r["id"], "post_url": r["source_url"], "title": r.get("title"),
+                           "start": s, "end": e, "venue": ai.get("venue"), "region": ai.get("region")})
+    groups = sorted(by_acc.values(), key=lambda g: (g["asked_before"], min(p["start"] for p in g["posts"])))
+    for g in groups:
+        g["posts"].sort(key=lambda p: p["start"])
+    out({"accounts": len(groups), "posts": sum(len(g["posts"]) for g in groups), "skipped": skipped,
+         "rows": groups[:a.n]})
+
+
+def _dup_check(sb, row, exclude_id=None):
+    """triage_review.dup_check(공개 행사·공개 전 수집분·승인한 글과 같은 행사인가). 그 모듈은 읽을 때 작업 폴더를 바꾸므로 되돌린다"""
+    cwd = os.getcwd()
+    sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+    try:
+        import triage_review
+    finally:
+        os.chdir(cwd)
+    return triage_review.dup_check(sb, row, exclude_id)
+
+
+def _publish_now(rid):
+    """승인한 글 하나를 바로 공개한다(2026-12-05 운영자 «공개 승인하면 바로 승인하면 되지, 다음 회차에 공개 하도록 하지 말고»).
+    정기 실행의 승인 후보 공개와 같은 검증(날짜·원문 링크·중복·포스터)을 publish_verified --ids 로 거친다. 마지막 줄을 돌려준다"""
+    import subprocess
+    here = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    today = datetime.now().astimezone().date()
+    p = subprocess.run([sys.executable, os.path.join(here, "tools", "publish_verified.py"), "--ids", rid,
+                        today.isoformat(), (today + timedelta(days=60)).isoformat()],
+                       cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    lines = [x for x in p.stdout.strip().splitlines() if x.strip()]
+    summary = next((x for x in reversed(lines) if "발행" in x), lines[-1] if lines else "")
+    return summary or ("공개 실패: " + (p.stderr.strip().splitlines() or ["알 수 없음"])[-1])
+
+
+def cmd_approve_review(a):
+    """허락을 받은 «동의 필요» 글을 공개 승인하고(content.publish_approved_at) 바로 공개한다.
+    승인 전에 중복을 먼저 본다: 공개 행사·공개 전 수집분·이미 승인한 글과 같으면 승인하지 않고 «중복»으로 닫는다
+    (2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»). 공개는 publish_verified 가 날짜·원문 링크·중복·포스터를 확인한 뒤 한다.
+    --no-publish 면 승인만 하고 공개는 다음 정기 실행에 맡긴다."""
+    code = _code(a.post_url)
+    if not code:
+        fail("인스타 게시물 주소가 아니다: " + a.post_url)
+    sb = _sb()
+    rows = sb.table("raw_posts").select("id,status,source_url,content").eq("status", "REVIEW")         .ilike("source_url", f"%{code}%").execute().data or []
+    if len(rows) != 1:
+        fail(f"대기함(REVIEW)에서 맞는 글이 {len(rows)}개다(1개여야 승인한다)")
+    r = rows[0]
+    c = dict(r.get("content") or {})
+    if c.get("publish_approved_at"):
+        out({"ok": True, "already": True, "raw_id": r["id"], "approved_at": c["publish_approved_at"]})
+    d = _dup_check(sb, r, exclude_id=r["id"])
+    now = datetime.now().astimezone().isoformat()
+    if d.get("dup_of"):
+        c.update({"review_reason": "published_same" if d["against"] == "event" else "pending_same",
+                  "review_note": f"승인 전 중복 검사: «{d['dup_of']}»와 같은 행사({ {'event': '공개 행사', 'collected': '공개 전 수집분', 'approved': '이미 승인한 글'}[d['against']] })"})
+        c.setdefault("admin_notes", []).append({"at": now, "by": "approve-review", "text": "[처리] 승인 전 중복 검사로 중복 — " + c["review_note"],
+                                                "bucket": c.get("review_bucket")})
+        sb.table("raw_posts").update({"status": "DUPLICATE", "content": c}).eq("id", r["id"]).eq("status", "REVIEW").execute()
+        out({"ok": True, "approved": False, "duplicate_of": d["dup_of"], "against": d["against"], "raw_id": r["id"]})
+    if d.get("same_place"):
+        # 같은 장소·같은 날 행사가 이미 있다: 같은 행사일 수 있으니 승인하지 않고 사람 판단으로 넘긴다
+        c.update({"review_bucket": "human", "review_reason": "same_place_date", "review_bucket_at": now,
+                  "review_note": f"승인 전 중복 검사: 같은 장소·같은 기간 행사 «{d['same_place']}» — 같은 행사면 «반영 안 함», 다르면 승인"})
+        sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+        out({"ok": True, "approved": False, "same_place": d["same_place"], "raw_id": r["id"], "moved": "사람 판단"})
+    c["publish_approved_at"] = now
+    c["publish_approved_by"] = a.by
+    sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+    published = "다음 정기 실행이 공개(--no-publish)" if a.no_publish else _publish_now(r["id"])
+    out({"ok": True, "raw_id": r["id"], "title": c.get("title"), "bucket": c.get("review_bucket"),
+         "approved_at": c["publish_approved_at"], "same_place": d.get("same_place"), "publish": published})
+
+
+def cmd_add_consent(a):
+    """인스타에서 찾은 허락 DM 대상 글을 대기함 «동의 필요»에 넣는다(운영자 2026-11-29 «dm 보낼 대상은 동의필요로 가는 거잖아» → «바꿔»).
+    DM 을 보내기 전에 부른다. 그래야 모든 DM 대상이 한 목록(동의 필요)에 모이고, 허락을 받으면 approve-review 로 같은 길을 간다.
+    이미 raw_posts 에 있으면 새로 넣지 않는다: REVIEW 의 사람 판단·미분류는 동의 필요로 옮기고, 그 밖(공개 후보·공개됨·중복·거절·만료)은 그대로 두고 알린다."""
+    code = _code(a.post_url)
+    if not code:
+        fail("인스타 게시물 주소가 아니다: " + a.post_url)
+    for d in (a.start, a.end):
+        if not re.match(r"^20\d\d-\d\d-\d\d$", d or ""):
+            fail("날짜는 YYYY-MM-DD 로: " + str(d))
+    if a.end < a.start:
+        fail("끝나는 날이 시작일보다 앞이다")
+    acc = norm(a.account).lstrip("@")
+    url = f"https://www.instagram.com/p/{code}/"
+    now = datetime.now().astimezone().isoformat()
+    sb = _sb()
+    have = sb.table("raw_posts").select("id,status,content").ilike("source_url", f"%{code}%").execute().data or []
+    if have:
+        r = have[0]
+        c = dict(r.get("content") or {})
+        bucket = c.get("review_bucket")
+        if r["status"] == "REVIEW" and bucket in (None, "", "human"):
+            c.update({"review_bucket": "consent", "review_reason": "small_needs_consent", "review_bucket_at": now,
+                      "review_note": "허락 DM 대상(인스타 작업이 옮김)"})
+            sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+            out({"ok": True, "raw_id": r["id"], "moved": f"{bucket or '미분류'} → consent"})
+        out({"ok": True, "raw_id": r["id"], "exists": True, "status": r["status"], "bucket": bucket,
+             "note": {"consent": "이미 동의 필요에 있음", "candidate": "공개 후보(허락 없이 앱 공개 가능)"}.get(bucket)
+             or ("이미 앱에 공개됨" if r["status"] == "PUBLISHED" else "대기함 밖(" + r["status"] + ") — 바꾸지 않음")})
+    row = {
+        "source": "인스타그램", "source_id": f"ig_{code}_0", "source_url": url, "image_urls": [], "status": "REVIEW",
+        "content": {
+            "title": a.title, "description": a.text or "",
+            "ai_suggestion": {"role": a.role, "account": acc, "author": acc, "category": a.category, "venue": a.venue or "",
+                              "region": a.region or "", "date_start": a.start, "date_end": a.end, "date_parsed": True,
+                              "image_only": False, "poster_url": f"https://www.instagram.com/p/{code}/media/?size=l",
+                              "extracted_by": "insta_dm_target"},
+            "review_bucket": "consent", "review_reason": "small_needs_consent", "review_bucket_at": now,
+            "review_note": "허락 DM 대상(인스타 작업이 넣음)"},
+    }
+    # 넣기 전에 중복부터(2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»): 이미 공개됐거나 공개 전 수집분·승인한 글과 같으면
+    # 대기함에 넣지 않는다 — 넣으면 허락 DM 을 보내고 승인까지 한 뒤에야 중복이 드러난다(12/4 어컴퍼니 〈파괴의 숭고〉)
+    d = _dup_check(sb, row)
+    if d.get("dup_of"):
+        out({"ok": True, "added": False, "duplicate_of": d["dup_of"], "against": d["against"],
+             "note": "이미 있는 행사 — 넣지 않음, 허락 DM 도 보내지 않는다"})
+    if d.get("same_place"):
+        row["content"].update({"review_bucket": "human", "review_reason": "same_place_date",
+                               "review_note": f"같은 장소·같은 기간 공개 행사: {d['same_place']} — 같은 행사면 «반영 안 함», 다르면 동의 필요로"})
+    res = sb.table("raw_posts").insert(row).execute()
+    rid = res.data[0]["id"]
+    # 관리자 카드에 포스터가 보이게 바로 저장소로 옮긴다(store_review_posters 첫머리: 손으로 넣은 직후 --ids 로)
+    import subprocess
+    here = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    p = subprocess.run([sys.executable, os.path.join(here, "tools", "store_review_posters.py"), "--apply", "--ids", rid],
+                       cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    last = (p.stdout.strip().splitlines() or [""])[-1]
+    out({"ok": True, "raw_id": rid, "added": True, "bucket": row["content"]["review_bucket"], "poster": last})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -570,11 +877,15 @@ def main():
     sub.add_parser("posted-ids").set_defaults(f=cmd_posted_ids)
     sub.add_parser("threads-today").set_defaults(f=cmd_threads_today)
     sub.add_parser("standing").set_defaults(f=cmd_standing)
+    p = sub.add_parser("ask-mark"); p.add_argument("url"); p.add_argument("--status", choices=["sent", "yes", "no"], default="sent")
+    p.add_argument("--channel", default="DM"); p.add_argument("--account", default=""); p.set_defaults(f=cmd_ask_mark)
+    p = sub.add_parser("template"); p.add_argument("key", help="permission_dm | permission_thanks | partners_followup | all"); p.set_defaults(f=cmd_template)
     p = sub.add_parser("standing-due"); p.add_argument("--n", type=int, default=3); p.add_argument("--days", type=int, default=30)
     p.set_defaults(f=cmd_standing_due)
     p = sub.add_parser("standing-visited"); p.add_argument("account"); p.add_argument("--found", type=int, default=0)
     p.set_defaults(f=cmd_standing_visited)
     p = sub.add_parser("post-done"); p.add_argument("url"); p.set_defaults(f=cmd_post_done)
+    p = sub.add_parser("bookmarks-new"); p.add_argument("codes", nargs="+"); p.set_defaults(f=cmd_bookmarks_new)
     p = sub.add_parser("find-ask"); p.add_argument("account"); p.set_defaults(f=cmd_find_ask)
     p = sub.add_parser("liked-recently"); p.add_argument("account"); p.set_defaults(f=cmd_liked_recently)
     p = sub.add_parser("liked-many"); p.add_argument("accounts", nargs="+"); p.set_defaults(f=cmd_liked_many)
@@ -590,8 +901,17 @@ def main():
     p = sub.add_parser("mark-used"); p.add_argument("account"); p.set_defaults(f=cmd_mark_used)
     p = sub.add_parser("withdraw"); p.add_argument("account"); p.add_argument("--reply", required=True, help="받은 철회 글")
     p.set_defaults(f=cmd_withdraw)
-    p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted"])
+    p = sub.add_parser("update"); p.add_argument("file", choices=["dm", "engaged", "candidates", "posted", "feedback"])  # feedback: 11/30 지어 적은 계정을 바로잡으려고
     p.add_argument("--match", required=True); p.add_argument("--set", required=True); p.set_defaults(f=cmd_update)
+    p = sub.add_parser("consent-queue"); p.add_argument("--n", type=int, default=40); p.set_defaults(f=cmd_consent_queue)
+    p = sub.add_parser("add-consent"); p.add_argument("post_url"); p.add_argument("--account", required=True)
+    p.add_argument("--title", required=True); p.add_argument("--start", required=True); p.add_argument("--end", required=True)
+    p.add_argument("--venue", default=""); p.add_argument("--region", default=""); p.add_argument("--category", default="행사")
+    p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
+    p.set_defaults(f=cmd_add_consent)
+    p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
+    p.add_argument("--no-publish", action="store_true", help="승인만 하고 공개는 다음 정기 실행에")
+    p.set_defaults(f=cmd_approve_review)
     a = ap.parse_args()
     if not os.path.isdir(BASE):
         fail("데이터 폴더 없음: " + BASE)

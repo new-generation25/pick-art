@@ -296,14 +296,12 @@ def acc_key(v):
     return v if not v or v.startswith("@") else "@" + v
 
 
-def classify(row, today, by_day, standing=frozenset(), extra=None):
-    """한 줄 판정 → dict(rule, result, status, bucket, dup_of). result 가 None 이면 바꾸지 않는다."""
+def find_dup(row, by_day, extra=None):
+    """공개 행사와 같은 행사인가 → (중복인 행사 제목, 같은 장소·기간 행사 제목). 둘 다 없으면 ("", "").
+    classify(정기 실행의 REVIEW 정리)와 dup_check(넣기 전·승인 전 한 줄 검사)가 같은 기준을 쓴다."""
     c = row.get("content") or {}
     a = c.get("ai_suggestion") or {}
     start, end = iso(a.get("date_start")), iso(a.get("date_end"))
-    last = end or start
-    if last and last < today:
-        return {"rule": "ended", "result": "EXPIRED", "status": "EXPIRED", "bucket": None}
     dup = same_as_published(c.get("title"), start, by_day)
     if not dup and extra:
         dup = extra["posts"].get(_post_code(row.get("source_url")), "")
@@ -316,8 +314,56 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
             # 같은 장소·같은 기간인 공개 행사의 이름이 글에 있으면 중복. 이름이 없으면 사람이 본다(같은 날 다른 공연일 수 있음)
             dup = next((t for t in same if _core(t) and _core(t) in text), "")
             if not dup and same:
-                return {"rule": "same_place_date", "result": "human", "status": "REVIEW", "bucket": "human",
-                        "dup_of": same[0], "note": f"같은 장소·같은 기간 공개 행사: {same[0]} — 같은 행사면 «반영 안 함»"}
+                return "", same[0]
+    return dup, ""
+
+
+def dup_check(sb, row, exclude_id=None):
+    """한 줄 중복 검사 — 대기함에 넣기 전(add-consent·hold), 공개 승인 전(approve-review)에 부른다
+    (2026-12-05 운영자 «먼저 중복 확인하고 승인하도록 해야하는거 아니야? 다음진행부터 중복확인을 먼저하도록 바꿔»).
+    견주는 것: 공개·숨김 행사(events) + 아직 공개 전인 수집분(COLLECTED·PENDING) + 이미 공개 승인한 대기함 글.
+    12/4 밤 승인한 인스타 글 2건이 같은 날 KOPIS 에 올라온 공연과 겹친 일 때문에 공개 전 수집분도 본다.
+    돌려주는 값: {"dup_of": 제목, "against": "event"|"collected"|"approved"} · {"same_place": 제목} · {}"""
+    store = Store(type("Db", (), {"supabase": sb})())
+    events = store.events()
+    dup, same = find_dup(row, published_index(events), published_extra(events))
+    if dup:
+        return {"dup_of": dup, "against": "event"}
+    pending = []
+    for st in ("COLLECTED", "PENDING", "REVIEW"):
+        q = sb.table("raw_posts").select("id,status,source_url,content").eq("status", st)
+        if st == "REVIEW":
+            q = q.not_.is_("content->>publish_approved_at", "null")
+        pending += [r for r in store._all(q.order("id")) if r["id"] != exclude_id]
+    pseudo = []
+    for r in pending:
+        c = r.get("content") or {}
+        a = c.get("ai_suggestion") or {}
+        if iso(a.get("date_start")):
+            pseudo.append({"title": c.get("title") or "", "event_date_start": a.get("date_start"),
+                           "event_date_end": iso(a.get("date_end")) or a.get("date_start"), "venue": a.get("venue") or "",
+                           "original_url": r.get("source_url"), "_kind": "approved" if r["status"] == "REVIEW" else "collected"})
+    dup2, same2 = find_dup(row, published_index(pseudo), published_extra(pseudo))
+    if dup2:
+        kind = next((p["_kind"] for p in pseudo if p["title"] == dup2), "collected")
+        return {"dup_of": dup2, "against": kind}
+    if same or same2:
+        return {"same_place": same or same2}
+    return {}
+
+
+def classify(row, today, by_day, standing=frozenset(), extra=None):
+    """한 줄 판정 → dict(rule, result, status, bucket, dup_of). result 가 None 이면 바꾸지 않는다."""
+    c = row.get("content") or {}
+    a = c.get("ai_suggestion") or {}
+    start, end = iso(a.get("date_start")), iso(a.get("date_end"))
+    last = end or start
+    if last and last < today:
+        return {"rule": "ended", "result": "EXPIRED", "status": "EXPIRED", "bucket": None}
+    dup, same = find_dup(row, by_day, extra)
+    if same:
+        return {"rule": "same_place_date", "result": "human", "status": "REVIEW", "bucket": "human",
+                "dup_of": same, "note": f"같은 장소·같은 기간 공개 행사: {same} — 같은 행사면 «반영 안 함»"}
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
     screened = (c.get("screen") or {}).get("decision") == "event"
