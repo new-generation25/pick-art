@@ -14,6 +14,8 @@
                                                           인스타에서 찾은 DM 대상을 대기함 «동의 필요»에 넣기(DM 보내기 전에)
   python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 중복 검사 → 공개 승인 → 바로 공개(--no-publish 면 다음 정기 실행)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
+  python tools/insta_state.py can-post <event_id>          이 행사를 피드·스토리에 올려도 되는지(허락·상시 동의·운영자 등록/선택). 카드 도구가 먼저 부른다
+  python tools/insta_state.py allow-post <event_id> --by "운영자 말"   운영자가 올리라고 고른 행사 적기(공공 업로드 제안에서 고른 것 등)
   python tools/insta_state.py recent-sources [--account @x]  지난 7일 피드에 올린 행사의 출처 계정(같은 계정은 7일에 1건) · --account 면 올려도 되는지(ok)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
@@ -418,6 +420,85 @@ def cmd_posted_ids(a):
     out({"ids": ids + recent, "roundup_recent": recent})
 
 
+PICKS = "post_picks"   # 운영자가 «이건 올려»라고 고른 행사(공공 업로드 제안에서 고른 것 등) — docs/insta/post_picks.json
+
+
+def _name_words(text):
+    """허락 기록과 행사 이름을 맞출 때 쓰는 낱말(한글 2자·영문 3자 이상, 흔한 낱말 제외)"""
+    generic = set("공연 전시 전시회 개인전 단체전 초대전 기획전 콘서트 음악회 연주회 독주회 축제 페스티벌 행사 부산 경남 함께 the and with".split())
+    return {w.lower() for w in re.findall(r"[가-힣]{2,}|[A-Za-z]{3,}", text or "")} - generic
+
+
+def post_permission(event_id, sb=None):
+    """이 행사를 @picka.news 피드·스토리에 올려도 되는가 → {"ok", "why", "account"}.
+    docs/INSTA_DAILY.md «올리는 대상: 허락받은 것만»(2026-11-28 운영자): 허락(DM·댓글 yes) · 상시 동의(협약) 계정 · 운영자가 직접
+    등록(events.source='manual')했거나 고른 행사(allow-post)만. 공공 행사도 허락·운영자 선택이 없으면 올리지 않는다.
+    카드 도구(make_insta_cards.py)가 카드를 만들기 전에 부른다(2026-12-05 운영자 «허락도 안받은 공공데이터로 카드뉴스를 만들지 않나»)."""
+    sb = sb or _sb()
+    ev = sb.table("events").select("id,title,source,original_url,raw_post_id,event_date_start,event_date_end").eq("id", event_id).execute().data
+    if not ev:
+        return {"ok": False, "why": "행사 번호가 DB 에 없음"}
+    ev = ev[0]
+    if ev.get("source") == "manual":
+        return {"ok": True, "why": "운영자가 직접 등록한 행사"}
+    p = os.path.join(BASE, PICKS + ".json")
+    if os.path.exists(p):
+        for r in json.load(open(p, encoding="utf-8")):
+            if r.get("event_id") == event_id:
+                return {"ok": True, "why": f"운영자 선택({r.get('date')}: {r.get('by')})"}
+    dm = load("dm")
+    gone = {g.lower() for g in _withdrawn_accounts(dm)}
+    standing = {x.lower() for x in (_db_standing() or set())} - gone
+    raw = None
+    if ev.get("raw_post_id"):
+        got = sb.table("raw_posts").select("source_url,content").eq("id", ev["raw_post_id"]).execute().data
+        raw = got[0] if got else None
+    c = (raw or {}).get("content") or {}
+    acc = norm((c.get("ai_suggestion") or {}).get("account") or "").lower()
+    if acc and acc in standing:
+        return {"ok": True, "why": f"상시 동의 {acc}", "account": acc}
+    if (c.get("consent_ask") or {}).get("status") == "yes":
+        return {"ok": True, "why": "대기함 «허락받음»", "account": acc}
+    codes = {_code(ev.get("original_url")), _code((raw or {}).get("source_url"))} - {None, ""}
+    words = _name_words(ev.get("title"))
+    by_name = None
+    for r in dm:
+        if r.get("status") not in ("yes", "posted") or norm(r.get("account")).lower() in gone:
+            continue
+        if r.get("event_id") == event_id or (_code(r.get("post_url")) in codes):
+            return {"ok": True, "why": f"허락 {r.get('account')} ({r.get('date')})", "account": r.get("account")}
+        # 허락은 인스타 글로 받았는데 행사는 다른 출처(KOPIS·다봄·웹)로 공개된 경우: 허락 줄의 행사 이름으로 맞춘다
+        hit = words & _name_words((r.get("event") or "") + " " + (r.get("permitted_event") or ""))
+        if not by_name and len(hit) >= 2 and sum(len(w) for w in hit) >= 6:
+            by_name = r
+    if by_name:
+        return {"ok": True, "why": f"허락 {by_name.get('account')} ({by_name.get('date')}, 행사 이름으로 맞춤 — dm 줄에 event_id 를 적어 두면 확실하다)",
+                "account": by_name.get("account")}
+    return {"ok": False, "why": f"허락 기록 없음 (출처 {ev.get('source')}" + (f", 계정 {acc}" if acc else "") + ")",
+            "next": "허락받은 행사면 그 dm 줄에 event_id 를 적는다(update dm --match … --set '{\"event_id\":\"…\"}') · 운영자가 올리라고 한 행사면 allow-post <event_id> --by \"운영자 말\" · 그 밖은 올리지 않는다(공공 행사는 업로드 제안 목록으로)"}
+
+
+def cmd_can_post(a):
+    out({"event_id": a.event_id, **post_permission(a.event_id)})
+
+
+def cmd_allow_post(a):
+    """운영자가 «이 행사는 올려»라고 한 행사를 적는다(공공 업로드 제안에서 고른 것 등). --by 에 운영자 말을 그대로 넣는다."""
+    if not re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", a.event_id):
+        fail("event_id 는 DB 행사 번호(UUID)")
+    if len(a.by.strip()) < 4:
+        fail("--by 에 운영자 말을 그대로 적는다")
+    p = os.path.join(BASE, PICKS + ".json")
+    rows = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else []
+    if not any(r.get("event_id") == a.event_id for r in rows):
+        rows.append({"event_id": a.event_id, "date": today(), "by": a.by.strip()})
+        fd, tmp = tempfile.mkstemp(dir=BASE, suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(rows, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, p)
+    out({"ok": True, "event_id": a.event_id, "picks": len(rows)})
+
+
 SOURCE_GAP_DAYS = 7   # 같은 출처 계정의 행사는 피드에 7일에 1건(2026-12-05 운영자 «출처 모퉁이극장 너무 많이 올리지마 … 한주에 1개만 올려»)
 
 
@@ -810,7 +891,8 @@ def _publish_now(rid):
 
 def cmd_approve_review(a):
     """허락을 받은 «동의 필요» 글을 공개 승인하고(content.publish_approved_at) 바로 공개한다.
-    승인 전에 중복을 먼저 본다: 공개 행사·공개 전 수집분·이미 승인한 글과 같으면 승인하지 않고 «중복»으로 닫는다
+    승인 전에 중복을 먼저 본다: 공개 행사·공개 전 수집분·이미 승인한 글과 같으면 승인하지 않고 «중복»으로 닫는다.
+    같은 장소·같은 기간 행사만 있으면(이름은 글에 없음) 승인하지 않고 알려 준다 — 부른 쪽이 견줘 보고 다른 행사면 --not-same
     (2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»). 공개는 publish_verified 가 날짜·원문 링크·중복·포스터를 확인한 뒤 한다.
     --no-publish 면 승인만 하고 공개는 다음 정기 실행에 맡긴다."""
     code = _code(a.post_url)
@@ -833,12 +915,11 @@ def cmd_approve_review(a):
                                                 "bucket": c.get("review_bucket")})
         sb.table("raw_posts").update({"status": "DUPLICATE", "content": c}).eq("id", r["id"]).eq("status", "REVIEW").execute()
         out({"ok": True, "approved": False, "duplicate_of": d["dup_of"], "against": d["against"], "raw_id": r["id"]})
-    if d.get("same_place"):
-        # 같은 장소·같은 날 행사가 이미 있다: 같은 행사일 수 있으니 승인하지 않고 사람 판단으로 넘긴다
-        c.update({"review_bucket": "human", "review_reason": "same_place_date", "review_bucket_at": now,
-                  "review_note": f"승인 전 중복 검사: 같은 장소·같은 기간 행사 «{d['same_place']}» — 같은 행사면 «반영 안 함», 다르면 승인"})
-        sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
-        out({"ok": True, "approved": False, "same_place": d["same_place"], "raw_id": r["id"], "moved": "사람 판단"})
+    if d.get("same_place") and not a.not_same:
+        # 같은 장소·같은 기간 행사가 이미 있다(이름은 글에 없음). 사람 판단으로 넘기지 않는다(2026-12-05 운영자 «중복검사를 먼저 해서
+        # 사람판단으로 오는거 아니야?») — 부른 쪽(Claude 회차)이 그 행사와 견줘 정한다: 같은 행사면 중복으로 닫고, 다르면 --not-same
+        out({"ok": True, "approved": False, "same_place": d["same_place"], "raw_id": r["id"],
+             "next": "같은 행사면: update 로 닫지 말고 «python tools/screen_review.py --find» 로 행사 id 를 찾아 중복 처리 · 다른 행사면 같은 명령에 --not-same 을 붙여 다시"})
     c["publish_approved_at"] = now
     c["publish_approved_by"] = a.by
     sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
@@ -893,9 +974,10 @@ def cmd_add_consent(a):
     if d.get("dup_of"):
         out({"ok": True, "added": False, "duplicate_of": d["dup_of"], "against": d["against"],
              "note": "이미 있는 행사 — 넣지 않음, 허락 DM 도 보내지 않는다"})
-    if d.get("same_place"):
-        row["content"].update({"review_bucket": "human", "review_reason": "same_place_date",
-                               "review_note": f"같은 장소·같은 기간 공개 행사: {d['same_place']} — 같은 행사면 «반영 안 함», 다르면 동의 필요로"})
+    if d.get("same_place") and not a.not_same:
+        # 같은 장소·같은 기간 행사가 있다(이름은 글에 없음). 사람 판단에 넣지 않고 부른 쪽이 정한다: 같은 행사면 넣지 않고, 다르면 --not-same
+        out({"ok": True, "added": False, "same_place": d["same_place"],
+             "next": "그 행사와 같은 행사면 넣지 않는다(책갈피 result «이미 있음») · 다른 행사면 같은 명령에 --not-same 을 붙여 다시"})
     res = sb.table("raw_posts").insert(row).execute()
     rid = res.data[0]["id"]
     # 관리자 카드에 포스터가 보이게 바로 저장소로 옮긴다(store_review_posters 첫머리: 손으로 넣은 직후 --ids 로)
@@ -916,6 +998,8 @@ def main():
     p = sub.add_parser("recent-texts"); p.add_argument("--days", type=int, default=7); p.set_defaults(f=cmd_recent_texts)
     sub.add_parser("approved").set_defaults(f=cmd_approved)
     sub.add_parser("posted-ids").set_defaults(f=cmd_posted_ids)
+    p = sub.add_parser("can-post"); p.add_argument("event_id"); p.set_defaults(f=cmd_can_post)
+    p = sub.add_parser("allow-post"); p.add_argument("event_id"); p.add_argument("--by", required=True); p.set_defaults(f=cmd_allow_post)
     p = sub.add_parser("recent-sources"); p.add_argument("--days", type=int, default=SOURCE_GAP_DAYS); p.add_argument("--account", default="")
     p.set_defaults(f=cmd_recent_sources)
     sub.add_parser("threads-today").set_defaults(f=cmd_threads_today)
@@ -951,9 +1035,11 @@ def main():
     p.add_argument("--title", required=True); p.add_argument("--start", required=True); p.add_argument("--end", required=True)
     p.add_argument("--venue", default=""); p.add_argument("--region", default=""); p.add_argument("--category", default="행사")
     p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
+    p.add_argument("--not-same", action="store_true", help="같은 장소·같은 기간 행사가 있지만 다른 행사임을 확인했다")
     p.set_defaults(f=cmd_add_consent)
     p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
     p.add_argument("--no-publish", action="store_true", help="승인만 하고 공개는 다음 정기 실행에")
+    p.add_argument("--not-same", action="store_true", help="같은 장소·같은 기간 행사가 있지만 다른 행사임을 확인했다")
     p.set_defaults(f=cmd_approve_review)
     a = ap.parse_args()
     if not os.path.isdir(BASE):

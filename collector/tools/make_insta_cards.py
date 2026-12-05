@@ -532,6 +532,15 @@ def main():
     if not a.event_id:
         ap.error("event_id 또는 --today 가 필요합니다")
     ev = db.supabase.table("events").select("*").eq("id", a.event_id).single().execute().data
+    # 허락 없는 행사는 카드를 만들지 않는다(2026-12-05 운영자 «허락도 안받은 공공데이터로 카드뉴스를 만들지 않나».
+    # docs/INSTA_DAILY.md «올리는 대상: 허락받은 것만» — 허락·상시 동의·운영자 등록/선택. 공공 행사는 업로드 제안 목록으로만)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import insta_state
+    perm = insta_state.post_permission(a.event_id, db.supabase)
+    if not perm["ok"]:
+        print(json.dumps({"ok": False, "error": "허락 없는 행사 — 카드를 만들지 않음", "event_id": a.event_id,
+                          "title": ev.get("title"), **perm}, ensure_ascii=False))
+        sys.exit(2)
     facts = {}
     if a.facts:
         with open(a.facts, encoding="utf-8") as fh:
