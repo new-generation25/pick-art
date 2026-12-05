@@ -46,6 +46,7 @@ type Ops = {
     events: OpsEvent[];
     inbox: number;
     review: number;
+    filtered: { screen: number; rejected7: number; dup7: number };   // 수집 단계에서 거름(운영자가 보기 전)
     venuesPending: number;
     reportsNew: number;
     partnersNew: number;
@@ -92,7 +93,8 @@ async function loadOps(): Promise<Ops> {
         safe(fetchAllEvents(), [] as OpsEvent[]),
         // «자동 공개 대기» = 검사를 통과하고 공개일만 기다리는 수집분(운영자 2026-11-29) — 공개 판단 탭과 같은 기준
         safe((async () => { const { count, error } = await supabase.from("raw_posts").select("id", { count: "exact", head: true }).in("status", ["COLLECTED", "PENDING"]).eq("content->publish_hold->>reason", "ready_waiting_date"); if (error) throw error; return count || 0; })(), 0),
-        safe(countOf("raw_posts", "status", "REVIEW"), 0),
+        // 인스타 후보 = 운영자가 볼 대기함 글. «판별 대기»(Claude 판별 전, 관리자 목록에 안 보임)는 빼고 아래 «수집 단계에서 거름»에 센다
+        safe((async () => { const { count, error } = await supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REVIEW").neq("content->>review_bucket", "screen"); if (error) throw error; return count || 0; })(), 0),
         safe(countOf("venues", "geo_status", "pending"), 0),
         safe(countOf("profiles"), 0),
         safe((async () => {
@@ -124,7 +126,18 @@ async function loadOps(): Promise<Ops> {
             return Object.fromEntries((data || []).map(v => [v.id as string, v.district as string]));
         })(), {} as Record<string, string>),
     ]);
+    // 수집 단계에서 거름(운영자 2026-12-05 «수집 단계에서 충분히 검증하고 피카데이터로 가져와야지»): 운영자가 보기 전에
+    // 판별 대기에 있거나, 판별(Claude)·규칙·정기 실행이 뺀(REJECTED, 반려자가 관리자 이메일이 아님)·중복으로 닫은 글. 최근 7일 수집분
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const cnt = async (q: PromiseLike<{ count: number | null; error: { message: string } | null }>) => { const { count, error } = await q; if (error) throw new Error(`수집 단계 거름: ${error.message}`); return count || 0; };
+    const [fScreen, fRej, fDup] = await Promise.all([
+        safe(cnt(supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REVIEW").eq("content->>review_bucket", "screen")), 0),
+        safe(cnt(supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REJECTED").gte("collected_at", since)
+            .or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*")), 0),
+        safe(cnt(supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "DUPLICATE").gte("collected_at", since)), 0),
+    ]);
     return {
+        filtered: { screen: fScreen, rejected7: fRej, dup7: fDup },
         loadedAt: new Date(), today: todayKST(), events, inbox, review, venuesPending, members, reportsNew, partnersNew,
         memberStamps, districts,
         lastRawAt: lastRaw, snapshots: Object.fromEntries(snaps.map(s => [s.name, s])), errors,
@@ -519,7 +532,9 @@ export default function AdminDashboard() {
                         </Group>
                         <SimpleGrid cols={2} spacing="sm">
                             <Tile label="자동 공개 대기" value={ops.inbox} sub="검사 통과·공개일만 기다림" href="/admin/inbox?tab=pending" />
-                            <Tile label="인스타 후보" value={ops.review} sub="공개 후보·동의 필요·사람 판단" href="/admin/inbox?tab=candidate" />
+                            <Tile label="인스타 후보" value={ops.review} sub="공개 후보·동의 필요·사람 판단(운영자가 볼 것)" href="/admin/inbox?tab=candidate" />
+                            <Tile label="수집 단계에서 거름" value={ops.filtered.rejected7 + ops.filtered.dup7}
+                                sub={`최근 7일 수집분 · 다루지 않음 ${ops.filtered.rejected7} · 중복 ${ops.filtered.dup7} · 판별 대기 ${ops.filtered.screen}`} href="/admin/inbox?tab=rejected" />
                             <Tile label="인스타 허락 답 대기" value={summary.find(r => r.id === "pending")?.value ?? "—"}
                                 sub={summary.find(r => r.id === "pending_over7") ? `7일 넘은 것 ${summary.find(r => r.id === "pending_over7")?.value}건` : "인스타 숫자 없음"} />
                         </SimpleGrid>
