@@ -98,7 +98,23 @@ function core(title: string): string {
 }
 const POST = /instagram\.com\/(?:[^/]+\/)?(?:p|reel)\/([^/?#]+)/;
 
-/** find_dup: [중복인 행사, 같은 장소·같은 기간 행사] */
+// 이름 낱말 맞춤(triage_review.py _GENERIC·_tokens·_flat·name_in_text, 2026-12-05 0d5f1ad)
+const GENERIC = new Set(`공연 전시 전시회 개인전 단체전 초대전 기획전 특별전 콘서트 음악회 연주회 독주회 정기연주회 축제 페스티벌 행사 프로그램
+안내 개최 부산 경남 경상남도 부산광역시 함께 우리 오늘 이번 올해 연말 송년 신년 기념 초청 특별 무료 관람 예매 티켓 일시 장소 문의
+그리고 있는 하는 열리는 만나는 즐기는 위한 대한 with the and for from live show concert exhibition festival`.split(/\s+/));
+export const tokens = (text: string) => new Set((s(text).match(/[가-힣]{2,}|[A-Za-z]{3,}|\d{3,}/g) || []).map(w => w.toLowerCase()).filter(w => !GENERIC.has(w)));
+export const flat = (text: string) => s(text).toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+
+/** 공개 행사 이름의 낱말이 글에 다 들어 있는가(순서·조사 상관없이). strong = 같은 장소·같은 기간 */
+export function nameInText(title: string, flatText: string, strong: boolean): boolean {
+    const t = [...tokens(title)];
+    const hit = t.filter(w => flatText.includes(w));
+    const n = hit.reduce((k, w) => k + w.length, 0);
+    if (strong) return t.length > 0 && ((hit.length === t.length && n >= 3) || (hit.length >= 2 && n >= 6));
+    return t.length >= 2 && hit.length === t.length && n >= 7;
+}
+
+/** find_dup: [중복인 행사, 같은 장소·같은 기간인데 이름이 글에 없는 행사(참고 — 중복으로 닫지 않는다)] */
 export function triageDup(r: RawRow, events: Ev[]): [Ev | null, Ev | null] {
     const c = r.content || {};
     const a = sug(c);
@@ -117,16 +133,51 @@ export function triageDup(r: RawRow, events: Ev[]): [Ev | null, Ev | null] {
         const hit = events.find(e => tnorm(e.title) === n && e.event_date_start && e.event_date_start <= st && st <= (e.event_date_end || e.event_date_start));
         if (hit) return [hit, null];
     }
+    const text = tnorm(title + " " + s(c.description));
+    const toks = flat(title + " " + s(c.description));
+    let same: Ev | null = null;
     const pl = place(s(a.venue));
     if (pl.length >= 3 && ISO.test(st)) {
-        const sameSpot = events.filter(e => place(s(e.venue)) === pl && e.event_date_start === st && (e.event_date_end || e.event_date_start) === en);
-        const text = tnorm(title + " " + s(c.description));
-        const named = sameSpot.find(e => core(e.title) && text.includes(core(e.title)));
+        const here = events.filter(e => place(s(e.venue)) === pl && e.event_date_start === st && (e.event_date_end || e.event_date_start) === en);
+        const named = here.find(e => (core(e.title) && text.includes(core(e.title))) || nameInText(e.title, toks, true));
         if (named) return [named, null];
-        if (sameSpot.length) return [null, sameSpot[0]];
+        same = here[0] || null;
     }
-    return [null, null];
+    if (ISO.test(st)) {
+        // 장소가 달리 적혔어도: 이 글의 시작일이 공개 행사 기간 안이고 그 행사 이름의 낱말이 글에 다 있으면 중복
+        const hit = events.find(e => e.event_date_start && e.event_date_start <= st && st <= (e.event_date_end || e.event_date_start) && nameInText(e.title, toks, false));
+        if (hit) return [hit, null];
+    }
+    return [null, same];
 }
+
+/** queue_dups 의 같은 행사: ① 같은 계정 + 기간 겹침(또는 한쪽 날짜 없음) + 이름 낱말 ② 같은 기간·같은 장소 + 이름 낱말 ③ 같은 기간 + 이름 낱말 전부 */
+export function queueSame(x: RawRow, y: RawRow): boolean {
+    const info = (r: RawRow) => {
+        const c = r.content || {}, a = sug(c);
+        const st = ISO.test(s(a.date_start)) ? s(a.date_start) : "", en = ISO.test(s(a.date_end)) ? s(a.date_end) : st;
+        return { st, en, acc: acc(s(a.account)), pl: place(s(a.venue)), title: s(c.title), fl: flat(s(c.title) + " " + s(c.description)) };
+    };
+    const p = info(x), q = info(y);
+    const both = !!(p.st && q.st);
+    if (p.acc && p.acc === q.acc) {
+        if (both && (p.st > q.en || q.st > p.en)) return false;
+        return nameInText(p.title, q.fl, true) || nameInText(q.title, p.fl, true);
+    }
+    if (!both || p.st !== q.st || p.en !== q.en) return false;
+    const near = p.pl.length >= 3 && p.pl === q.pl;
+    return nameInText(p.title, q.fl, near) || nameInText(q.title, p.fl, near);
+}
+
+/** queue_dups 의 남길 순서(작을수록 남김): 승인됨 → 공개 후보 → 허락받음 → 허락 물음 → 그 밖, 날짜 있는 글, 본문 긴 글 */
+export function queueRank(r: RawRow, bucket?: string): [number, number, number] {
+    const c = r.content || {};
+    const ask = s(((c.consent_ask || {}) as C).status);
+    const b = bucket || s(c.review_bucket);
+    return [c.publish_approved_at ? 0 : b === "candidate" ? 1 : ask === "yes" ? 2 : ask === "sent" ? 3 : 4,
+        ISO.test(s(sug(c).date_start)) ? 0 : 1, -s(c.description).length];
+}
+const rankLess = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
 
 const VENUE_PLACEHOLDERS = new Set(["공연장소", "장소", "행사장소", "전시장소", "미정", "장소미정", "추후공지", "추후안내"]);
 const acc = (v: string) => { const x = v.trim().toLowerCase(); return !x || x.startsWith("@") ? x : "@" + x; };
@@ -174,8 +225,8 @@ export function validateScreen(d: ScreenDecision): string[] {
 export const SCREEN_BY = "claude:screen_api";
 const PREFIX = "Claude 판별: ";
 
-/** 판별 결과 하나를 최신 줄에 반영한다 → 새 status·content·결과 이름. 못 하면 status 없이 이유 */
-export function applyScreen(d: ScreenDecision, cur: RawRow | null, now: string, today: string, events: Ev[], standing: Set<string>):
+/** 판별 결과 하나를 최신 줄에 반영한다 → 새 status·content·결과 이름. 못 하면 status 없이 이유. queue = 판별 대기가 아닌 다른 대기함 글 */
+export function applyScreen(d: ScreenDecision, cur: RawRow | null, now: string, today: string, events: Ev[], standing: Set<string>, queue: RawRow[] = []):
     { status?: string; content?: C; result: string } {
     if (!cur || cur.status !== "REVIEW") return { result: "이미 REVIEW 가 아님" };
     const c: C = JSON.parse(JSON.stringify(cur.content || {}));
@@ -218,14 +269,18 @@ export function applyScreen(d: ScreenDecision, cur: RawRow | null, now: string, 
     const st = s(a.date_start), en = s(a.date_end);
     const last = ISO.test(en) ? en : st;
     if (ISO.test(last) && last < today) { set("ended", null); return { status: "EXPIRED", content: c, result: "expired" }; }
-    const [dup, spot] = triageDup({ ...cur, content: c }, events);
-    if (spot) {
-        set("same_place_date", "human", `같은 장소·같은 기간 공개 행사: ${spot.title} — 같은 행사면 «반영 안 함»`);
-        c.dup_of = spot.title;
-        return { status: "REVIEW", content: c, result: "human" };
-    }
+    // 같은 장소·같은 기간인데 이름이 글에 없는 행사는 판별(Claude)이 이미 견줬다 — «사람 판단»으로 보내지 않는다(triage 0d5f1ad)
+    const [dup] = triageDup({ ...cur, content: c }, events);
     if (dup) { set("published_same", null); c.dup_of = dup.title; return { status: "DUPLICATE", content: c, result: "duplicate" }; }
     const b = bucketRule(c, standing);
+    // 대기함 글끼리 같은 행사(queue_dups): 이미 대기함에 있는 글이 남길 순서로 앞서면 이 글을 중복으로 닫는다
+    const me: RawRow = { ...cur, content: c };
+    const twin = queue.find(q => q.id !== cur.id && queueSame(me, q) && !rankLess(queueRank(me, b.bucket), queueRank(q)));
+    if (twin) {
+        set("queue_same", null, `대기함의 같은 행사 글과 중복: «${s(twin.content?.title)}» (${twin.id})`);
+        c.dup_of = s(twin.content?.title);
+        return { status: "DUPLICATE", content: c, result: "duplicate" };
+    }
     set(b.rule, b.bucket, b.note);
     return { status: "REVIEW", content: c, result: b.bucket };
 }

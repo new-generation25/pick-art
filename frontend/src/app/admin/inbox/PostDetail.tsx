@@ -17,7 +17,9 @@ import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XC
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
-import { BUCKET_LABEL, NOT_COVERED, reasonText, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
+import { BUCKET_LABEL, NOT_COVERED, dupChoice, reasonText, rejectMany, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
+import { useSameEvent } from "./sameEventContext";
+import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
 import { holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
 import { consentAskLabel } from "./JudgeCard";
@@ -59,7 +61,7 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
             return { head: "승인했지만 공개 검증에 걸림", lines: [reasonText(reason) || "검증 실패", "승인은 그대로 남아 있어 다음 정기 실행(10:00·16:00)이 다시 확인합니다. 날짜·원문 링크를 확인해 주세요."] };
         }
         if (!Number.isNaN(approved)) {
-            return { head: "승인됨 — 다음 정기 실행 대기", lines: [`${fmt(c.publish_approved_at)}에 승인했습니다. 다음 정기 실행(10:00·16:00)이 날짜·원문 링크·중복을 확인한 뒤 공개합니다.`] };
+            return { head: "승인됨 — 아직 공개 안 됨", lines: [`${fmt(c.publish_approved_at)}에 승인했지만 아직 공개되지 않았습니다. 다음 정기 실행(10:00·16:00)이 다시 확인합니다.`] };
         }
         const b = c.review_bucket as ReviewBucket | undefined;
         const detail = reason.startsWith("admin_moved") ? (b === "consent" ? "운영자가 사람 판단에서 동의 필요로 옮겼습니다." : "운영자가 직접 공개 후보로 옮겼습니다.") : REASON_DETAIL[reason] || (reason ? reasonText(reason) : "");
@@ -162,12 +164,15 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
     const [typed, setTyped] = useState({ start: "", end: "" });
     const typedOk = DAY.test(typed.start) && DAY.test(typed.end) && typed.start <= typed.end;
     const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
+    // 같은 행사 묶음(specs/029)의 대표면 나머지 게시물(목록의 대표 카드와 같은 묶음)
+    const others = useSameEvent().groupOf(post.id)?.others || [];
+    const othersNote = others.length ? `\n\n같은 행사의 다른 게시물 ${others.length}건은 «반영 안 함 · 중복»으로 정리합니다.` : "";
     const reviewAct = async (kind: "approve" | "consent" | "reject") => {
         const title = c.title || "제목 없음";
         // 반려는 이유를 고르는 창에서 확인한다(운영자 2026-11-29, rejectReason.tsx)
         const choice = kind === "reject" ? await askReject(title) : null;
         if (kind === "reject" && !choice) return;
-        const ask = kind === "approve" ? `${bucket === "consent" ? "작가·단체 계정 글입니다. 이 글을 소개해도 된다는 허락(댓글·DM)을 받았나요?\n\n" : ""}«${title}»을(를) 공개 승인할까요?${needDates ? `\n\n넣은 날짜: ${typed.start} ~ ${typed.end}` : ""}\n\n다음 정기 실행이 날짜·원문 링크·중복을 확인한 뒤 공개합니다.`
+        const ask = kind === "approve" ? `${bucket === "consent" ? "작가·단체 계정 글입니다. 이 글을 소개해도 된다는 허락(댓글·DM)을 받았나요?\n\n" : ""}«${title}»을(를) 공개 승인할까요?${needDates ? `\n\n넣은 날짜: ${typed.start} ~ ${typed.end}` : ""}\n\n${AFTER_APPROVE_NOW}${othersNote}`
             : kind === "consent" ? `«${title}»을(를) «동의 필요»로 옮길까요?\n\n작가·단체 계정 글이라 소개 허락을 받은 뒤 공개할 글이면 옮깁니다(아직 공개하지 않습니다).`
                 : `«${title}»을(를) 반영하지 않을까요?\n\n«반영 안 한 것»으로 갑니다. 거기서 되돌릴 수 있습니다.`;
         // 공개 승인 전 중복 확인(운영자 2026-11-28 «등록 하기 전에 중복확인 절차») — 목록의 «공개 승인»과 같은 기준(dupCheck)
@@ -217,7 +222,26 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
             .eq("id", post.id).eq("status", "REVIEW").select("id");
         setBusy(false);
         if (error || !data?.length) { setActMsg(`처리하지 못했습니다: ${error?.message || "관리자 권한 또는 상태 변경을 확인해 주세요"}`); return; }
-        onReview([{ id: post.id, status, content: next }]);
+        const changes: ReviewChange[] = [{ id: post.id, status, content: next }];
+        let note = "";
+        if (kind === "approve") {
+            // 같은 행사 묶음(specs/029): 대표를 승인하면 나머지 게시물은 «반영 안 함 · 중복» — 목록의 승인과 같다
+            setBusy(true); setActMsg("공개하는 중…");
+            if (others.length) {
+                const r = await rejectMany(others.map(o => o.id), () => dupChoice(post), actor || undefined);
+                changes.push(...r.changes);
+                if (r.failed.length) note += `묶음 정리 실패 ${r.failed.length}건: ${r.failed.slice(0, 3).join(", ")}\n\n`;
+            }
+            // 바로 공개(specs/031): 서버가 검증해 공개한다
+            try {
+                note += publishSummary(await publishNow([post.id]));
+                const { data: after } = await supabase.from("raw_posts").select("status,content").eq("id", post.id).maybeSingle();
+                if (after) changes[0] = { id: post.id, status: after.status, content: after.content as ReviewContent };
+            } catch (e) { note += `승인은 저장했지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인합니다.`; }
+            setBusy(false); setActMsg("");
+        }
+        onReview(changes);
+        if (note) alert(note);
         // 처리가 끝나면 창을 닫는다(운영자 2026-11-29, 문화정보 수집 세션이 전달). 목록은 onReview 로 이미 바뀌었다. 실패하면 위에서 닫지 않고 오류를 보인다
         onClose();
     };

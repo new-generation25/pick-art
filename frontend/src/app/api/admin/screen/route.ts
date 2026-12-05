@@ -23,6 +23,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const MAX_IMAGE = 3_700_000;
 const LIST = 30;
 const COLS = "id,status,source,source_url,content,image_urls,collected_at";
+const place = (v: string) => v.replace(/\([^)]*\)|@\S+/g, "").replace(/[^0-9a-zA-Z가-힣]/g, "").toLowerCase().slice(0, 6);
 type C = Record<string, unknown>;
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
@@ -44,6 +45,7 @@ const SYSTEM = `너는 피카(부산·경남 공연·전시·축제 안내 서�
    - no_date_venue: 날짜·장소를 글·포스터 어디에서도 읽을 수 없는 행사 글.
    - other: 그 밖(게시물이 지워짐 등).
 2. 중복 duplicate — 이미 공개된 행사와 같은 행사. dup_of 에 공개 행사 id(checks.dup_candidates 나 find_events 결과의 id). 제목이 조금 달라도 날짜·장소가 같으면 같은 행사다.
+   dup_candidates 가운데 why «같은 장소·기간»인 행사는 이름이 달라 기계가 못 정한 것이다 — 글·포스터의 공연 이름·출연·회차를 그 행사와 견줘 같은 행사면 duplicate, 같은 날 다른 공연이면 event 로 두고 reason 에 «같은 장소·기간 X와 다른 공연: 근거»를 적는다.
    행사로 보이는 글은 행사 이름의 핵심어로 find_events 를 한 번 불러 본다(날짜가 다르게 읽혔거나 제목이 조금 다른 같은 행사 찾기).
 3. 행사 event — 위에 해당하지 않는 부산·경남 문화예술 공연·전시·상영·축제·북토크. 영화 상영회·북토크·매주 하는 공연·예술 포럼도 행사다.
    칸을 바로잡는다(넣은 칸만 바뀐다. 근거는 evidence 에 본문·포스터 원문 그대로):
@@ -190,8 +192,14 @@ async function judge(sb: SupabaseClient, id: string) {
     if (iso(start)) {
         const { data: ev } = await sb.from("events").select("id,title,event_date_start,event_date_end,venue").lte("event_date_start", end).gte("event_date_end", start).limit(1000);
         const t = loose(s(c.title));
-        dups = (ev || []).filter(e => similar(t, loose(s(e.title))) || titleSimilarity(s(c.title), s(e.title)) >= 0.8).slice(0, 5)
-            .map(e => ({ id: e.id, title: e.title, start: e.event_date_start, end: e.event_date_end, venue: e.venue }));
+        const pick = (e: C, why?: string) => ({ id: e.id, title: e.title, start: e.event_date_start, end: e.event_date_end, venue: e.venue, ...(why ? { why } : {}) });
+        dups = (ev || []).filter(e => similar(t, loose(s(e.title))) || titleSimilarity(s(c.title), s(e.title)) >= 0.8).slice(0, 5).map(e => pick(e));
+        // 같은 장소에서 기간이 겹치는 공개 행사(why «같은 장소·기간», auto_judge.dup_candidates 0d5f1ad): 사람 판단으로 보내지 않고 여기서 견준다
+        const pl = place(s(a.venue));
+        if (pl.length >= 3) {
+            const seen = new Set(dups.map(x => x.id));
+            dups.push(...(ev || []).filter(e => !seen.has(e.id) && place(s(e.venue)) === pl).slice(0, 3).map(e => pick(e, "같은 장소·기간")));
+        }
     }
     const keep = ["date_start", "date_end", "region", "venue", "time", "price", "category", "account", "author", "role", "posted_at"];
     const item = {
@@ -209,7 +217,10 @@ async function judge(sb: SupabaseClient, id: string) {
     const st = d.date_start || start;
     const { data: evs } = await sb.from("events").select("id,title,event_date_start,event_date_end,venue,region,original_url,insta_post_url")
         .gte("event_date_end", iso(st) && st < today ? st : today).limit(3000);
-    const out = applyScreen(d, fresh as RawRow | null, new Date().toISOString(), today, (evs || []) as Ev[], await standing(sb));
+    // 대기함의 다른 글(판별 대기 아님)과 같은 행사인지(queue_dups) — 같은 시작일 근처 글만 읽는다
+    const { data: queue } = await sb.from("raw_posts").select("id,status,source,source_url,content").eq("status", "REVIEW").neq("id", id)
+        .neq("content->>review_bucket", "screen").limit(3000);
+    const out = applyScreen(d, fresh as RawRow | null, new Date().toISOString(), today, (evs || []) as Ev[], await standing(sb), (queue || []) as RawRow[]);
     if (!out.status) return { result: "skipped", note: out.result };
     const up = await sb.from("raw_posts").update({ status: out.status, content: out.content }).eq("id", id).eq("status", "REVIEW").select("id");
     if (up.error || !up.data?.length) return { result: "skipped", note: up.error ? `저장하지 못함: ${up.error.message}` : "쓰는 사이 상태가 바뀜" };

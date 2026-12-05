@@ -307,10 +307,11 @@ function AdminInbox() {
                             )
                 )}
             </div>
-            </SameEventContext.Provider>
 
+            {/* 자세히 창도 같은 행사 묶음을 안다(대표 승인 → 나머지 중복 정리, specs/029) */}
             <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved}
                 onReview={onReviewChanged} onCollected={onCollectedChanged} onRestore={p => restore(p as Row)} />
+            </SameEventContext.Provider>
             <CriteriaModal opened={criteria} onClose={() => setCriteria(false)} />
 
             <p className="mt-6 px-1 text-[12.5px] text-ink-soft">공개된 행사를 찾아 고치거나 숨기려면 <Link href="/admin/events" className="text-ink underline underline-offset-4">행사</Link> 메뉴로 가세요.</p>

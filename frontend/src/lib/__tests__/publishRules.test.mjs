@@ -97,3 +97,41 @@ test("공개할 행사 한 줄", () => {
     assert.equal(e.is_free, true); assert.equal(e.raw_post_id, "r1"); assert.match(e.description, /일시: 19:30/);
     assert.match(buildEvent(row({ description: "문의 010-1234-5678" }), "p", "n").description, /개인 연락처/);
 });
+
+// 2026-12-05 수집기 0d5f1ad 와 같은 사례(collector/tests/test_triage_review.py)
+import { nameInText, flat, queueSame } from "../publishRules.ts";
+const R = (id, title, st, en, venue, url, extra = {}) => ({ id, status: "REVIEW", source_url: url,
+    content: { title, description: extra.desc || "", review_bucket: extra.bucket || "consent", ai_suggestion: { date_start: st, date_end: en, venue, account: extra.account || "", role: "group" } } });
+
+test("이름 낱말이 순서가 달라도 중복(find_dup name_in_text)", () => {
+    const ev = [{ id: "e9", title: "온기(溫氣)365 — 한옥에서 즐기는 미리 크리스마스", event_date_start: "2026-12-25", event_date_end: "2026-12-25", venue: "김해한옥체험관 마당" }];
+    assert.equal(triageDup(R("r5", "한옥에서 즐기는 미리 크리스마스, 온기(溫氣)365", "2026-12-25", "2026-12-25", "김해한옥체험관 마당", "https://www.instagram.com/p/Aaa/"), ev)[0]?.id, "e9");
+    assert.equal(triageDup(R("r6", "크리스마스엔 한옥에서 — 온기 365 미리 즐기는 날", "2026-12-25", "2026-12-25", "", "https://www.instagram.com/p/Bbb/"), ev)[0]?.id, "e9");
+    assert.equal(triageDup(R("r7", "크리스마스 재즈의 밤", "2026-12-25", "2026-12-25", "부산 재즈클럽", "https://www.instagram.com/p/Ccc/"), ev)[0], null);
+    assert.ok(nameInText("모스힐 단독공연: One Last Doomsday!", flat("One Last Doomsday! with 모스힐"), true));
+});
+
+test("대기함 글끼리 같은 행사(queue_dups)", () => {
+    const q1 = R("q1", "바늘 그림 40년 — 김희숙 자수 개인전", "2026-12-14", "2026-12-25", "갤러리 봉선화", "u1");
+    const q2 = R("q2", "바늘 그림 40년", "2026-12-14", "2026-12-25", "갤러리 봉선화", "u2", { desc: "김희숙 작가의 자수 전시가 열립니다" });
+    const q4 = R("q4", "A LITTLE PEACE 전시", "2026-12-14", "2026-12-25", "갤러리 봉선화", "u4");
+    assert.ok(queueSame(q1, q2));
+    assert.ok(!queueSame(q1, q4));
+    const a = R("c1", "2026 초량천 버스킹 〈초스킹〉", "2026-12-04", "2026-12-05", "초량천 중앙다리 일대", "u5", { account: "fill.the.jeongdogi" });
+    const b = R("c2", "2026 초량천 버스킹 「초스킹」", "2026-12-04", "2026-12-05", "초량천 중앙광장", "u6", { account: "busan_donggu", bucket: "candidate" });
+    assert.ok(queueSame(a, b));
+});
+
+test("판별 반영: 같은 장소·기간만으로 사람 판단에 보내지 않고, 대기함에 앞선 같은 행사 글이 있으면 중복", () => {
+    const cur = R("00000000-0000-4000-8000-000000000001", "12월 공연", "2026-12-20", "2026-12-20", "김해문화의전당", "u7", { bucket: "screen" });
+    cur.content.ai_suggestion.role = "official";
+    const ev = [{ id: "e", title: "송년 콘서트", event_date_start: "2026-12-20", event_date_end: "2026-12-20", venue: "김해문화의전당" }];
+    const D2 = { decision: "event", reason: "다른 공연", code: "", dup_of: "", title: "", date_start: "", date_end: "", venue: "", region: "", category: "", evidence: "" };
+    let o = applyScreen(D2, cur, "now", TODAY, ev, new Set());
+    assert.equal(o.status, "REVIEW"); assert.equal(o.content.review_bucket, "candidate");
+    cur.content.title = "바늘 그림 40년 자수전";
+    const twin = R("q9", "바늘 그림 40년 — 김희숙 자수 개인전", "2026-12-20", "2026-12-20", "김해문화의전당", "u8", { bucket: "candidate" });
+    twin.content.publish_approved_at = "2026-12-05T00:00:00Z";
+    o = applyScreen(D2, cur, "now", TODAY, [], new Set(), [twin]);
+    assert.equal(o.status, "DUPLICATE"); assert.equal(o.content.review_reason, "queue_same");
+});
