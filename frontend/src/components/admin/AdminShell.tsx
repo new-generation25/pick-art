@@ -55,6 +55,7 @@ export const ADMIN_SECTIONS: Section[] = [
         key: "status", label: "현황", short: "현황", icon: Activity, pages: [
             { href: "/admin/status", label: "운영 현황", count: "alerts" },
             { href: "/admin/insta", label: "인스타그램" },
+            { href: "/admin/insta/queue", label: "인스타 업로드 대기열" },
             { href: "/admin/insta/templates", label: "인스타 문안" },
             { href: "/admin/flow", label: "수집·공개 흐름" },
             { href: "/admin/counts", label: "노출·클릭" },
