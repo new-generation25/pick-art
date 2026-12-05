@@ -14,9 +14,11 @@ Claude 가 포스터 장 번호를 고른다(«포스터 없음»이면 None). �
   python tools/ig_slides.py <게시물 주소>                       장을 받아 .cache/ig_slides/<글>/ 에 두고 서버에 고르게 한다(저장 안 함)
   python tools/ig_slides.py <게시물 주소> --raw <raw_posts.id>   고른 장을 그 글(공개됐으면 행사까지)의 포스터로 바꾼다
   python tools/ig_slides.py <게시물 주소> --raw <id> --use 2     사람이 본 장 번호(1부터)로 바꾼다
+  python tools/ig_slides.py <게시물 주소> --caption               캡션 전문(«더 보기»로 접힌 뒤쪽까지)을 JSON 으로
 """
 import asyncio
 import base64
+import json
 import os
 import re
 import sys
@@ -176,6 +178,20 @@ async def _main(argv):
     if not code:
         print("게시물 주소를 주세요(https://www.instagram.com/p/<글>/)")
         sys.exit(1)
+    if "--caption" in argv:
+        # 캡션 전문(«더 보기»로 접힌 뒤쪽까지). 운영자 2026-12-01 «인스타그램 텍스트 내용이 다 있는데 왜 다 못읽었어»
+        # — 클럽 나섭 12월 일정 9개 중 5개만 읽고 «본문 뒤쪽 일정은 읽지 못함»으로 공개됐다
+        sys.path.insert(0, HERE)
+        from insta_browser_scraper import fetch_caption
+        from playwright.async_api import async_playwright
+        async with async_playwright() as p:
+            ctx, page = await open_ctx(p)
+            try:
+                author, text = await fetch_caption(page, code)
+            finally:
+                await ctx.close()
+        print(json.dumps({"code": code, "author": author, "caption": text}, ensure_ascii=False))
+        return
     rid = argv[argv.index("--raw") + 1] if "--raw" in argv else None
     use = int(argv[argv.index("--use") + 1]) if "--use" in argv else None
     from playwright.async_api import async_playwright
