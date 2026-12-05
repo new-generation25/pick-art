@@ -14,6 +14,7 @@
                                                           인스타에서 찾은 DM 대상을 대기함 «동의 필요»에 넣기(DM 보내기 전에)
   python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 중복 검사 → 공개 승인 → 바로 공개(--no-publish 면 다음 정기 실행)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
+  python tools/insta_state.py recent-sources [--account @x]  지난 7일 피드에 올린 행사의 출처 계정(같은 계정은 7일에 1건) · --account 면 올려도 되는지(ok)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
   python tools/insta_state.py standing-visited @계정 --found n  상시 동의 계정을 다녀온 기록
@@ -415,6 +416,46 @@ def cmd_posted_ids(a):
             if (r.get("date") or (r.get("posted_at") or "")[:10]) >= since:
                 recent += [i for i in r.get("event_ids") or [] if i not in ids and i not in recent]
     out({"ids": ids + recent, "roundup_recent": recent})
+
+
+SOURCE_GAP_DAYS = 7   # 같은 출처 계정의 행사는 피드에 7일에 1건(2026-12-05 운영자 «출처 모퉁이극장 너무 많이 올리지마 … 한주에 1개만 올려»)
+
+
+def _source_of_event():
+    """event_id → 출처 계정(@소문자). 날짜 폴더의 queue.json 에서 consent.account, 없으면 mentions 첫 계정"""
+    out_map = {}
+    for d in sorted(os.listdir(BASE)):
+        p = os.path.join(BASE, d, "queue.json")
+        if not (re.match(r"^20\d\d-\d\d-\d\d$", d) and os.path.exists(p)):
+            continue
+        try:
+            rows = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for r in rows if isinstance(rows, list) else []:
+            eid = r.get("event_id")
+            acc = ((r.get("consent") or {}).get("account") or (r.get("mentions") or [""])[0] or "").strip().lower()
+            if eid and acc:
+                out_map[eid] = acc if acc.startswith("@") else "@" + acc
+    return out_map
+
+
+def cmd_recent_sources(a):
+    """지난 n일(기본 7) 피드에 올린 행사의 출처 계정. 같은 계정 행사는 그 기간에 피드로 다시 올리지 않는다.
+    --account @x 를 주면 그 계정을 지금 올려도 되는지(ok)만 답한다. 스토리는 세지 않는다."""
+    since = (date.today() - timedelta(days=a.days - 1)).isoformat()
+    src = _source_of_event()
+    acc_rows = {}
+    for r in load("posted"):
+        if is_story(r) or (r.get("posted_at") or "")[:10] < since:
+            continue
+        acc = src.get(r.get("event_id"))
+        if acc:
+            acc_rows.setdefault(acc, []).append({"date": (r.get("posted_at") or "")[:10], "title": r.get("title")})
+    if a.account:
+        acc = norm(a.account).lower()
+        out({"account": acc, "ok": acc not in acc_rows, "posted": acc_rows.get(acc, []), "days": a.days})
+    out({"days": a.days, "since": since, "accounts": acc_rows, "blocked": sorted(acc_rows)})
 
 
 def cmd_find_ask(a):
@@ -875,6 +916,8 @@ def main():
     p = sub.add_parser("recent-texts"); p.add_argument("--days", type=int, default=7); p.set_defaults(f=cmd_recent_texts)
     sub.add_parser("approved").set_defaults(f=cmd_approved)
     sub.add_parser("posted-ids").set_defaults(f=cmd_posted_ids)
+    p = sub.add_parser("recent-sources"); p.add_argument("--days", type=int, default=SOURCE_GAP_DAYS); p.add_argument("--account", default="")
+    p.set_defaults(f=cmd_recent_sources)
     sub.add_parser("threads-today").set_defaults(f=cmd_threads_today)
     sub.add_parser("standing").set_defaults(f=cmd_standing)
     p = sub.add_parser("ask-mark"); p.add_argument("url"); p.add_argument("--status", choices=["sent", "yes", "no"], default="sent")
