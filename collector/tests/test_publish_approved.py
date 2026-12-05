@@ -388,5 +388,6 @@ def test_region_of_keeps_given_and_address():
     assert pv.region_of(r) == "김해"
 
 
-def test_region_of_unknown_falls_back():
-    assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == "경남"
+def test_region_of_unknown_is_empty_not_gyeongnam():
+    # 2026-12-05: 지역을 못 정하면 «경남»으로 넣지 않는다(부산 행사가 경남으로 공개된 일). 빈 값 → 공개 보류(no_region)
+    assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == ""
