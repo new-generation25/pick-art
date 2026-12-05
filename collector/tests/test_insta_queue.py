@@ -73,3 +73,24 @@ def test_consent_type_and_urgency_text():
     assert iq.consent_type("운영자가 직접 등록한 행사") == "manual"
     assert iq.priority_info({"event_date_start": "2026-12-08"}, T)[0] == "시작 D-3"
     assert iq.priority_info({"event_date_start": "2026-12-01", "event_date_end": "2026-12-06"}, T)[0] == "진행 중 · 종료 D-1"
+
+
+def test_posted_rows_fill_the_day():
+    posted = [r(f"p{n}", src=f"@p{n}", status="posted", planned_date="2026-12-05", posted_at="2026-12-05T10:00:00+09:00") for n in range(9)]
+    rows = posted + [r("new", src="@new")]
+    ends = {x["event_id"]: (None, "2026-12-31") for x in rows}
+    ch = got(iq.arrange(rows, T, ends))
+    assert set(ch) == {"new"} and ch["new"][0] == "2026-12-06"
+
+
+def test_auto_row_on_full_day_is_moved():
+    posted = [r(f"p{n}", src=f"@p{n}", status="posted", planned_date="2026-12-05") for n in range(8)]
+    rows = posted + [r("old", src="@o", planned_date="2026-12-05", slot=1)]
+    ends = {x["event_id"]: (None, "2026-12-31") for x in rows}
+    ch = got(iq.arrange(rows, T, ends))
+    assert ch["old"][0] == "2026-12-06"
+
+
+def test_auto_row_with_room_stays():
+    rows = [r("a", src="@a", planned_date="2026-12-07", slot=1)]
+    assert iq.arrange(rows, T, {"ea": (None, "2026-12-31")}) == []

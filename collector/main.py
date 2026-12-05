@@ -260,6 +260,10 @@ async def run_crawlers(specific_target=None):
             # 서버가 없거나(배포 전) 비밀값이 없으면 건너뛰고(종료 코드 0) 루틴은 계속한다
             screen = await run_tool("screen_remote.py", timeout_min=20)
             review_line += "\n• 수집 직후 판별: " + screen["summary"].replace("✅ ✅ ", "✅ ", 1).replace("✅ ➖ ", "➖ ", 1)
+            # 인스타 업로드 대기열 자동 배정을 다시 맞춘다(specs/032, 운영자 2026-12-05 «자동 배정, 바꿀 수 있게»):
+            # 건너뛴 줄·지난 날짜 줄을 다음 빈 날로. 운영자가 손댄 줄은 옮기지 않는다. 실패해도 루틴은 계속한다
+            queue = await run_tool("insta_queue.py", timeout_min=5, args=["arrange"])
+            review_line += "\n• 인스타 업로드 대기열 배정: " + queue["summary"].replace("✅ ", "", 1)
             # 관리자가 인박스 «공개 후보»에서 승인한 것(content.publish_approved_at)만 같은 검증(날짜·링크·중복)을 거쳐
             # 공개한다. 검증에 걸리면 REVIEW 로 두고 review_reason 을 남긴다. AUTO_PUBLISH=off 면 함께 멈춘다
             if os.getenv("AUTO_PUBLISH", "on").lower() != "off":
