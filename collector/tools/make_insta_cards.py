@@ -403,9 +403,14 @@ def caption_text(f: dict, handle: str) -> str:
         lines += ["", f"⚠️ {f['notice']}"]
     if f["how"]:
         lines += ["", "✔️ 가는 법·예약"] + [f"- {html.unescape(_strip(x))}" for x in f["how"]]
-    if f["mentions"]:
-        lines += ["", "🏷 " + " ".join(m if m.startswith("@") else f"@{m}" for m in f["mentions"])]
-    lines += ["", "🔖 저장해 두고, 같이 갈 사람에게 보내 주세요.",
+    # 출처 계정 태그는 아래 «출처:» 줄 한 번만 쓴다. 게시할 때 출처 계정을 공동 작업자로 넣는다
+    # (2026-12-05 운영자 «게시물 내용에 태그를 2번이나 할필요없고, 출처 계정을 공동작업자로 추가해»). 출처 줄에 안 들어가는 계정(작가 등)만 🏷 로 남긴다
+    first = source_label(f).split()[-1] if source_label(f).split() else ""
+    rest = [m if m.startswith("@") else f"@{m}" for m in f["mentions"]]
+    rest = [m for m in rest if m != first]
+    if rest:
+        lines += ["", "🏷 " + " ".join(rest)]
+    lines += ["", "🔖 저장해 두고 같이 갈 사람을 태그하세요.",  # 2026-12-05 운영자 «수정> 저장해 두고 같이 갈 사람을 태그하세요.»
               "👉 이번 주 다른 공연·전시는 프로필 링크(피카 사이트)에서 지역별로 볼 수 있어요.",
               f"출처: {source_label(f)}",
               "방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.", "", " ".join(tags)]
