@@ -54,7 +54,7 @@ OUT_DIR = os.path.join("..", "docs")  # 결과 목록 JSON 자리(테스트는 �
 def region_of(r) -> str:
     """공개할 행사의 지역. 수집분에 지역이 없으면 예전에는 무조건 «경남»으로 넣어, 인스타 승인 후보의 부산 행사가
     «경남»으로 공개됐다(11/29 마른 혀·가드너스·크리스마스 라이즈, 11/30 부산원먼스). 주소 → 장소·제목·본문의 지명 순으로 정하고,
-    그래도 하나로 못 정할 때만 «경남»."""
+    그래도 못 정하면 "" (공개 보류, 2026-12-05)."""
     a = r["content"].get("ai_suggestion") or {}
     if (a.get("region") or "").strip():
         return a["region"].strip()
@@ -70,7 +70,9 @@ def region_of(r) -> str:
         h = hints_in(text)
         if len(h["in"]) == 1 and not h["out"]:
             return h["in"][0]
-    return "경남"
+    # 지역을 못 정했다. 예전에는 «경남»으로 넣어 부산 행사가 경남으로 공개됐다(12/2 〈자기연서〉, 12/5 〈백양시네마 Sounds Like Dance〉).
+    # 2026-12-05부터 빈 값을 돌려주고, 부르는 쪽(공개 걸러내기)이 «지역 없음»으로 공개를 보류한다
+    return ""
 
 
 def same_as_published(title: str, start: str, region: str, by_day) -> bool:
@@ -354,6 +356,13 @@ async def main(date_from, date_to, dry, ids=None):
             continue
         if e < today:
             skipped["기간지남"] += 1; expired_ids.append(r["id"]); continue
+        if not region_of(r):
+            # 지역(부산 또는 경남 시군)을 수집분·주소·장소·본문 어디서도 못 정했다 → 공개하지 않고 이유를 남긴다(경남으로 넣지 않는다)
+            skipped["지역없음"] = skipped.get("지역없음", 0) + 1
+            hold(r, "no_region", "지역 없음 — 장소·주소에서 부산·경남 시군을 못 정함. 지역을 채우면 공개")
+            if r["status"] == "REVIEW":
+                fail_review(r, "지역 없음(부산 또는 경남 시군을 채워야 공개)")
+            continue
         # 누리집·블로그 수집분의 «다루지 않는 글»(교육·강좌·체험·회원전·대회·공모전 등, 제목 기준) — 운영자 2026-12-05 «둘 다 고쳐».
         # KOPIS(공연만 싣는다)·인스타(대기함 정리·Claude 판별이 따로 본다)·운영자가 승인한 글은 보지 않는다
         if r["status"] in ("COLLECTED", "PENDING") and r.get("source") not in ("KOPIS", "인스타그램") and not admin_ok(r):

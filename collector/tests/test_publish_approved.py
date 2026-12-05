@@ -92,7 +92,9 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     db.tables["placeholder_images"] = []
     uploads = []
 
-    async def fake_no_poster(_session, row, _shas):  # 포스터를 실제로 받지 않는다: no_poster_ids 에 든 수집분만 «포스터 없음»
+    async def fake_no_poster(_session, row, _shas, _skip=frozenset()):  # 포스터를 실제로 받지 않는다: no_poster_ids 에 든 수집분만 «포스터 없음»
+        if row["id"] in no_poster_ids:
+            row["_poster_hold"] = ("no_poster", "시험")
         return row["id"] in no_poster_ids
 
     async def fake_link(_session, url):
@@ -106,6 +108,8 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     monkeypatch.setattr(pv, "check_link", fake_link)
     monkeypatch.setattr(pv, "process_and_upload_image", fake_upload)
     monkeypatch.setattr(pv, "no_poster", fake_no_poster)
+    monkeypatch.setattr(pv, "held_hosts", lambda: set())
+    monkeypatch.setattr(pv, "FUTURE_GAP", 0)  # 시험이 이 PC의 .cache/blocked_sites.json 을 읽지 않게
     monkeypatch.setattr(pv, "OUT_DIR", str(tmp_path))
     summary = asyncio.run(pv.main(RANGE[0], RANGE[1], False, ids=ids))
     return db, summary, uploads
@@ -129,6 +133,17 @@ def test_no_poster_falls_back_to_other_source_with_poster(monkeypatch, tmp_path)
     assert by_id(db, "p1")["status"] == "DUPLICATE"
 
 
+def _png(seed: str, size=(300, 420)) -> bytes:
+    """시험용 진짜 그림(주소마다 색이 달라 지문도 다르다)"""
+    import hashlib
+    import io
+    from PIL import Image
+    c = hashlib.md5(seed.encode()).digest()[:3]
+    buf = io.BytesIO()
+    Image.new("RGB", size, tuple(c)).save(buf, "PNG")
+    return buf.getvalue()
+
+
 def test_no_poster_detects_placeholder_by_fingerprint():
     """안내 그림(지문이 placeholder_images 에 있음)은 포스터 없음, 다른 그림은 포스터 있음, 주소 없음은 포스터 없음"""
     import hashlib
@@ -140,9 +155,9 @@ def test_no_poster_detects_placeholder_by_fingerprint():
         async def read(self): return self.body
 
     class Sess:
-        def get(self, url, timeout=None): return Resp(url.encode())
+        def get(self, url, timeout=None, headers=None): return Resp(_png(url))
 
-    ph = {hashlib.sha256(b"https://x/placeholder.jpg").hexdigest()}
+    ph = {hashlib.sha256(_png("https://x/placeholder.jpg")).hexdigest()}
     row = lambda u: {"image_urls": [u] if u else [], "content": {"ai_suggestion": {}}}  # noqa: E731
     assert asyncio.run(pv.no_poster(Sess(), row("https://x/placeholder.jpg"), ph)) is True
     assert asyncio.run(pv.no_poster(Sess(), row("https://x/real.jpg"), ph)) is False
@@ -223,3 +238,156 @@ def test_duplicate_beyond_first_1000_events(monkeypatch, tmp_path):
 def test_approved_review_ids(monkeypatch):
     db = FakeDB([raw("h", "승인"), raw("i", "미승인", approved=False), raw("j", "공개됨", status="PUBLISHED")], [])
     assert pv.approved_review_ids(db) == ["h"]
+
+
+def test_find_poster_tries_next_image_then_page_og_image():
+    """공개 전 포스터 찾기(2026-11-29): 첫 그림이 400 이면 다음 그림, 그림이 다 안 되면 원문 페이지의 og:image"""
+    class Resp:
+        def __init__(self, status, body): self.status, self.body = status, body
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def read(self): return self.body
+        async def text(self, errors=None): return self.body.decode()
+
+    pages = {"https://x/bad.jpg": (400, b""), "https://x/ok.jpg": (200, _png("ok")),
+             "https://x/tiny.jpg": (200, _png("tiny", (16, 16))),
+             "https://site/ev": (200, b'<html><meta property="og:image" content="https://site/poster.jpg"></html>'),
+             "https://site/poster.jpg": (200, _png("poster")),
+             "https://bscc/ev": (200, b'<meta property="og:image" content="https://bscc/img/favicon/favicon-310.png">'),
+             "https://bscc/img/favicon/favicon-310.png": (200, _png("fav", (310, 310)))}
+
+    class Sess:
+        def get(self, url, timeout=None, headers=None): return Resp(*pages.get(url, (404, b"")))
+
+    r1 = {"image_urls": ["https://x/bad.jpg", "https://x/ok.jpg"], "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r1, set())) is False and r1["_poster"] == "https://x/ok.jpg"
+    r2 = {"image_urls": ["https://x/bad.jpg"], "source_url": "https://site/ev", "source": "기관", "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r2, set())) is False and r2["_poster"] == "https://site/poster.jpg"
+    r3 = dict(r2, source="부산문화포털 다봄")  # 다봄은 상세 페이지를 다시 열지 않는다
+    r3.pop("_poster", None)
+    assert asyncio.run(pv.no_poster(Sess(), r3, set())) is True
+    # 사이트 아이콘(og:image 가 favicon)·16px 깨진 그림은 포스터가 아니다(2026-11-29 부산문화회관·진주 여중유진)
+    r4 = {"image_urls": ["https://x/tiny.jpg"], "source_url": "https://bscc/ev", "source": "기관", "content": {"ai_suggestion": {}}}
+    assert asyncio.run(pv.no_poster(Sess(), r4, set())) is True
+
+
+def test_find_poster_hold_reasons_and_skip_blocked_hosts():
+    """포스터를 못 찾은 이유(content.publish_hold, 2026-11-29): 주소 없음·받지 못함·안내 그림뿐을 가르고,
+    막힌 누리집(다봄 등)의 그림은 요청하지 않는다"""
+    import hashlib
+    asked = []
+
+    class Resp:
+        def __init__(self, status, body): self.status, self.body = status, body
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def read(self): return self.body
+
+    class Sess:
+        def get(self, url, timeout=None, headers=None):
+            asked.append(url)
+            return Resp(*{"https://x/ph.jpg": (200, _png("ph")), "https://x/dead.jpg": (404, b"")}.get(url, (404, b"")))
+
+    ph = {hashlib.sha256(_png("ph")).hexdigest()}
+    row = lambda *u: {"image_urls": list(u), "source": "부산문화포털 다봄", "content": {"ai_suggestion": {}}}  # noqa: E731
+    r = row()
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "no_poster"
+    r = row("https://x/dead.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "poster_unreachable"
+    r = row("https://x/ph.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph)) and r["_poster_hold"][0] == "placeholder_only"
+    asked.clear()
+    r = row("https://busandabom.net/images/contents/play_img_1.jpg")
+    assert asyncio.run(pv.no_poster(Sess(), r, ph, {"busandabom.net"}))
+    assert r["_poster_hold"][0] == "poster_unreachable" and "요청하지 않음" in r["_poster_hold"][1] and asked == []
+
+
+def test_publish_hold_written_for_collected_and_cleared_when_published(monkeypatch, tmp_path):
+    """COLLECTED 도 공개하지 않은 이유를 content.publish_hold 에 남기고, 공개되면 지운다(다른 content 키는 그대로)"""
+    np_row = raw("np", "포스터 없는 공연", status="COLLECTED", approved=False, url="https://a.example/np")
+    ok_row = raw("ok", "포스터 있는 공연", status="COLLECTED", approved=False, url="https://a.example/ok",
+                 publish_hold={"reason": "no_poster", "detail": "예전 회차", "at": "2026-11-28T00:00:00+00:00"})
+    db, summary, _ = run(monkeypatch, tmp_path, [np_row, ok_row], ids=["np", "ok"], no_poster_ids={"np"})
+    h = by_id(db, "np")["content"]["publish_hold"]
+    assert h["reason"] == "no_poster" and h["at"] and by_id(db, "np")["content"]["ai_suggestion"]["venue"] == "문화회관"
+    assert by_id(db, "ok")["status"] == "PUBLISHED" and "publish_hold" not in by_id(db, "ok")["content"]
+    # 같은 이유로 다시 돌면 처음 시각을 지킨다
+    at = h["at"]
+    db2, _, _ = run(monkeypatch, tmp_path, db.tables["raw_posts"], ids=["np"], no_poster_ids={"np"})
+    assert by_id(db2, "np")["content"]["publish_hold"]["at"] == at
+
+
+def test_link_failed_collected_gets_hold(monkeypatch, tmp_path):
+    row = raw("lf", "링크 죽은 기관 공연", status="COLLECTED", approved=False, url="https://a.example/dead")
+    db, _, _ = run(monkeypatch, tmp_path, [row], ids=["lf"], bad_links={"https://a.example/dead"})
+    h = by_id(db, "lf")["content"]["publish_hold"]
+    assert h["reason"] == "link_failed" and "404" in h["detail"] and by_id(db, "lf")["status"] == "COLLECTED"
+
+
+def test_future_rows_are_prechecked_not_published(monkeypatch, tmp_path):
+    """60일 밖 글도 링크·중복·포스터를 미리 검사하고 공개는 하지 않는다(운영자 2026-11-29 «자동 공개 대기 = 준비가 다 됐다»)"""
+    far2 = (TODAY + timedelta(days=202)).isoformat()
+    ok = raw("fo", "먼 기획 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fo")
+    np_ = raw("fn", "먼 포스터 없는 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fn")
+    bad = raw("fb", "먼 링크 죽은 공연", status="COLLECTED", approved=False, start=FAR, end=far2, url="https://a.example/fb")
+    db, summary, _ = run(monkeypatch, tmp_path, [ok, np_, bad], ids=["fo", "fn", "fb"],
+                         no_poster_ids={"fn"}, bad_links={"https://a.example/fb"})
+    assert db.tables["events"] == []
+    h = {rid: by_id(db, rid)["content"]["publish_hold"] for rid in ("fo", "fn", "fb")}
+    assert h["fo"]["reason"] == "ready_waiting_date" and FAR in h["fo"]["detail"] and h["fo"]["checked_at"]
+    assert h["fn"]["reason"] == "no_poster" and h["fn"]["checked_at"]
+    assert h["fb"]["reason"] == "link_failed" and h["fb"]["checked_at"]
+    assert all(by_id(db, rid)["status"] == "COLLECTED" for rid in ("fo", "fn", "fb"))
+
+
+def test_future_row_checked_recently_is_not_requested_again(monkeypatch, tmp_path):
+    far2 = (TODAY + timedelta(days=202)).isoformat()
+    recent = datetime.now(timezone.utc).isoformat()
+    row = raw("fr", "사흘 안에 검사한 먼 공연", status="COLLECTED", approved=False, start=FAR, end=far2,
+              url="https://a.example/fr", publish_hold={"reason": "ready_waiting_date", "detail": "d", "at": recent,
+                                                         "checked_at": recent})
+    db, _, _ = run(monkeypatch, tmp_path, [row], ids=["fr"], bad_links={"https://a.example/fr"})
+    assert by_id(db, "fr")["content"]["publish_hold"]["reason"] == "ready_waiting_date"  # 링크를 다시 보지 않았다
+
+
+def test_no_date_gets_hold(monkeypatch, tmp_path):
+    db, _, _ = run(monkeypatch, tmp_path, [raw("nd", "날짜 없는 글", status="COLLECTED", approved=False, end="")], ids=["nd"])
+    assert by_id(db, "nd")["content"]["publish_hold"]["reason"] == "no_date"
+
+
+def test_no_page_row_is_held_not_link_failed(monkeypatch, tmp_path):
+    """원문 주소가 없는 공공데이터 행(경남 문화행사 API)은 열지 않고 no_original_link 로 사람 판단에 남긴다"""
+    row = raw("gn", "합천 정기연주회", status="COLLECTED", approved=False, url="https://www.data.go.kr/data/15062536/openapi.do#entid=1")
+    row["content"]["ai_suggestion"]["no_page"] = True
+    db, summary, _ = run(monkeypatch, tmp_path, [row], ids=["gn"])
+    assert by_id(db, "gn")["content"]["publish_hold"]["reason"] == "no_original_link"
+    assert db.tables["events"] == [] and "링크실패 0" in summary
+
+
+def test_word_order_duplicate_of_published_is_caught(monkeypatch, tmp_path):
+    """낱말 순서만 다른 제목도 이미 공개된 행사와 같은 것으로 본다(2026-11-29 부산시립합창단 송년음악회)"""
+    ev = [{"id": "k1", "title": "부산시립합창단 송년음악회: A Child of Our Time 우리 시대의 아이", "event_date_start": D1, "region": "김해"}]
+    row = raw("cw", "2026 송년음악회 부산시립합창단 : A Child of Our Time 우리 시대의 아이", status="COLLECTED", approved=False,
+              url="https://a.example/cw")
+    db, _, _ = run(monkeypatch, tmp_path, [row], events=ev, ids=["cw"])
+    assert by_id(db, "cw")["status"] == "DUPLICATE" and len(db.tables["events"]) == 1
+
+
+# ---- 지역이 빈 수집분을 «경남»으로 넣던 문제 (2026-11-30) ----
+def test_region_of_busan_from_text():
+    r = {"content": {"title": "크리스마스 라이즈", "description": "장소ㅣ부산 전포와일드클럽 소극장",
+                     "ai_suggestion": {"venue": "전포와일드클럽 소극장"}}}
+    assert pv.region_of(r) == "부산"
+
+
+def test_region_of_keeps_given_and_address():
+    assert pv.region_of({"content": {"ai_suggestion": {"region": "진주"}}}) == "진주"
+    r = {"content": {"title": "x", "ai_suggestion": {"address": "부산광역시 금정구 개좌로 162"}}}
+    assert pv.region_of(r) == "부산"
+    r = {"content": {"title": "x", "ai_suggestion": {"address": "경상남도 김해시 가야로 1"}}}
+    assert pv.region_of(r) == "김해"
+
+
+def test_region_of_unknown_is_empty_not_gyeongnam():
+    # 2026-12-05: 지역을 못 정하면 «경남»으로 넣지 않는다(부산 행사가 경남으로 공개된 일). 빈 값 → 공개 보류(no_region)
+    assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == ""

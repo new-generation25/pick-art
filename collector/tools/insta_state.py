@@ -645,13 +645,6 @@ def _check_new(file, rec, rows):
         return "format 은 feed(생략 가능) 또는 story"
     if file == "posted" and "threads" in rec and not isinstance(rec["threads"], bool):
         return "threads 칸은 true 또는 false"
-    if file == "posted" and rec.get("threads") is True and str(rec["posted_at"])[:10] == today():
-        same = {r.get("post_url") for r in rows if r.get("threads") is True and not is_story(r)
-                and (r.get("posted_at") or "")[:10] == today()}
-        if rec.get("post_url") not in same and len(same) >= THREADS_PER_DAY:
-            # 이미 올라간 게시물이라 기록은 받는다(안 받으면 같은 행사가 다시 뽑힌다). 넘친 것만 표시해 보고에 나오게 한다
-            rec["threads_over_limit"] = True
-            print(f"[경고] 오늘 Threads 공유가 {THREADS_PER_DAY}개를 넘었다 — 보고에 적는다", file=sys.stderr)
     if file == "posted" and any(r.get("event_id") == rec["event_id"] and (r.get("posted_at") or "")[:10] == str(rec["posted_at"])[:10]
                                 for r in rows):
         return "같은 날 이미 피드나 스토리로 올린 행사(같은 날 겹쳐 올리지 않는다)"

@@ -211,7 +211,7 @@ def check(venue: str, text: str = "", account: str = "") -> dict:
 
 
 def cmd_hold(a):
-    """판정이 ambiguous·not_found 인 글을 대기함 «사람 판단»에 넣는다. insta_state.py add-consent 와 같은 모양의 줄."""
+    """판정이 ambiguous·not_found 인 글을 대기함 «판별 대기»에 넣는다(판별 뒤에 사람 판단·동의 필요로 간다). insta_state.py add-consent 와 같은 모양의 줄."""
     from database import Database
     m = re.search(r"/(?:p|reel)/([A-Za-z0-9_-]+)", a.post_url)
     if not m:
@@ -256,7 +256,9 @@ def cmd_hold(a):
                               "image_only": False, "poster_url": f"https://www.instagram.com/p/{code}/media/?size=l",
                               "extracted_by": "insta_bookmark"},
             "venue_check": v,
-            "review_bucket": "human", "review_reason": "venue_unclear", "review_bucket_at": now, "review_note": note},
+            # 사람 판단에 바로 넣지 않고 «판별 대기»에 둔다(2026-12-05: 12/5 오전 이 길로 사람 판단에 들어간 7건을 판별이 다시 보니
+            # 반려 4·중복 1·동의 필요 2였다). 판별(Claude)이 본문·포스터로 행사·중복·지역을 정한 뒤에만 사람 판단으로 간다
+            "review_bucket": "screen", "review_reason": "needs_screen", "review_bucket_at": now, "review_note": note},
     }
     res = sb.table("raw_posts").insert(row).execute()
     rid = res.data[0]["id"]

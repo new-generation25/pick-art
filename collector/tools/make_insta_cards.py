@@ -488,7 +488,19 @@ def render(pages: list, out_dir: str, slug: str, height: int = H, names: list = 
         pg.goto("file:///" + os.path.abspath(html_path).replace("\\", "/"), wait_until="networkidle")
         pg.evaluate("document.fonts.ready")
         title_font = "Gowun Batang" if THEME == "screen" else "Black Han Sans"
-        pg.wait_for_function(f"document.fonts.check(\"40px '{title_font}'\") && document.fonts.check(\"40px 'Pretendard Variable'\")", timeout=20000)
+        # 글꼴이 다 받아질 때까지 기다린다. 예전의 document.fonts.check() 는 Gowun Batang 의 라틴 조각(unicode-range) 하나가
+        # 안 받아지면 계속 false 라 20초 뒤 실패했다(12/1, 12/4 재즈파크 스토리 4번). 쓰는 글자로 load() 를 부르고,
+        # 그래도 15초 안에 안 끝나면 멈추지 않고 경고만 낸다(대체 글꼴로 그려질 수 있음 — 결과 그림을 눈으로 확인)
+        try:
+            pg.evaluate(f"""async () => {{
+                const text = document.body.innerText.slice(0, 3000) || '피카';
+                const wait = Promise.all(["700 40px '{title_font}'", "400 40px '{title_font}'", "400 40px 'Pretendard Variable'",
+                                          "700 40px 'Pretendard Variable'"].map(f => document.fonts.load(f, text)));
+                await Promise.race([wait, new Promise(r => setTimeout(r, 15000))]);
+                await document.fonts.ready;
+            }}""")
+        except Exception as e:  # noqa: BLE001
+            print(f"[경고] 글꼴 확인 실패 — 대체 글꼴로 그려졌을 수 있다: {e}", file=sys.stderr)
         for i, el in enumerate(pg.query_selector_all(".slide"), 1):
             png = os.path.join(out_dir, f"{slug}_{names[i - 1]}.png" if names else f"{slug}_{i:02d}.png")
             el.screenshot(path=png)
