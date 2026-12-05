@@ -158,10 +158,42 @@ def naver(query: str) -> list:
     return res
 
 
+# 글에 적힌 도로명·지번 주소: «부산 연제구 중앙대로 1079», «경남 진주시 촉석로190번길 3», «서울 마포구 와우산로 12»
+ADDR = re.compile(r"(서울특별시|서울|부산광역시|부산|대구광역시|대구|인천광역시|인천|광주광역시|대전광역시|대전|울산광역시|울산|세종특별자치시|"
+                  r"경기도|경기|강원특별자치도|강원도|강원|충청북도|충북|충청남도|충남|전북특별자치도|전라북도|전북|전라남도|전남|"
+                  r"경상북도|경북|경상남도|경남|제주특별자치도|제주)\s+([가-힣]{1,6}(?:시|군|구))(?:\s+[가-힣]{1,6}구)?\s+"
+                  r"[가-힣0-9]{1,12}(?:로|길|동|읍|면|리)(?:\s*\d+(?:번길|길)?)?\s*\d")
+SIDO_ALIAS = {"서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시", "대전": "대전광역시", "울산": "울산광역시",
+              "경기": "경기도", "강원": "강원도", "충북": "충청북도", "충남": "충청남도", "전북": "전라북도", "전남": "전라남도",
+              "경북": "경상북도", "경남": "경상남도", "제주": "제주특별자치도"}
+
+
+def address_in(text: str):
+    """글·장소 칸에 적힌 주소 → (주소 글, 시도, 피카 지역 또는 None). 없으면 None.
+    운영자 2026-12-01 «장소가 스페이스 장천인데. 왜 다른 이름으로 검색해?» — 캡션에 «주소 : 부산 연제구 중앙대로 1079» 가
+    있었는데 이름 검색이 다른 이름으로 빗나갔다. 글에 주소가 있으면 검색보다 먼저 그 주소로 정한다."""
+    found = []
+    for m in ADDR.finditer(text or ""):
+        full = SIDO_ALIAS.get(m.group(1), m.group(1))
+        sido, reg = region_of_address(f"{full} {m.group(2)}")
+        found.append((m.group(0), sido, reg))
+    if not found:
+        return None
+    # 순회 공연처럼 주소가 여럿이면 부산·경남 주소를 먼저 쓴다(다른 도시 주소 하나로 빼지 않는다)
+    return next((f for f in found if f[2]), found[0])
+
+
 def check(venue: str, text: str = "", account: str = "") -> dict:
     venue = (venue or "").strip()
     if not venue:
         return {"venue": venue, "verdict": "no_venue"}
+    got = address_in(f"{venue} {text}")
+    if got:
+        addr, sido, reg = got
+        if reg:
+            return {"venue": venue, "verdict": "in", "region": reg, "by": "글에 적힌 주소", "evidence": [{"address": addr}]}
+        if sido not in ("부산", "경남"):
+            return {"venue": venue, "verdict": "out", "sido": [sido], "by": "글에 적힌 주소", "evidence": [{"address": addr}]}
     kv = known_venue(venue)
     if kv and kv.get("region"):
         return {"venue": venue, "verdict": "in", "region": kv["region"], "by": "피카 장소 표",

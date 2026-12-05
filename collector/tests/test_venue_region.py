@@ -50,3 +50,14 @@ def test_busan_branch_is_in(monkeypatch):
 def test_other_names_only_is_still_not_found(monkeypatch):
     v = run(monkeypatch, "MIDDLE MAN THRU", [("미들맨", "대구광역시 중구 어딘가 1")])
     assert v["verdict"] == "not_found"
+
+
+def test_caption_address_decides_before_search():
+    """운영자 12/1 «장소가 스페이스 장천인데 왜 다른 이름으로 검색해?» — 글에 주소가 있으면 검색 전에 그 주소로 정한다"""
+    import venue_region as vr
+    r = vr.check("스페이스 장천(화승 장천빌딩)", "▪ 주　소 : 부산 연제구 중앙대로 1079")
+    assert r["verdict"] == "in" and r["region"] == "부산" and r["by"] == "글에 적힌 주소"
+    assert vr.check("메자닌", "서울 마포구 와우산로 12 메자닌")["verdict"] == "out"
+    assert vr.check("진주문화제작소", "경남 진주시 촉석로190번길 3")["region"] == "진주"
+    # 순회: 서울 주소와 부산 주소가 함께 있으면 부산으로
+    assert vr.address_in("서울 마포구 와우산로 12 / 부산 연제구 중앙대로 1079")[2] == "부산"
