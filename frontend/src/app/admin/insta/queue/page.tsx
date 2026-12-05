@@ -12,11 +12,11 @@ import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { todayKST } from "@/lib/utils";
 import {
-    FEED_CAP, STORY_CAP, PENDING, dayRows, moveSlot, nextDays, nextSlot, warningsOf, ymd,
-    type QEvent, type QRow, type QStatus,
+    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextDays, nextSlot, remain, warningsOf, ymd,
+    type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
-const COLS = "id,event_id,kind,title,region,source_account,mentions,caption,card_urls,why,consent_basis,status,planned_date,slot,assigned_by,note,skipped_reason,posted_url,posted_at,created_by,created_at,updated_at,updated_by";
+const COLS = "id,event_id,kind,title,region,source_account,mentions,caption,card_urls,why,consent_basis,status,planned_date,slot,assigned_by,note,skipped_reason,posted_url,posted_at,created_by,created_at,updated_at,updated_by,consent_type,origin,venue,event_start,event_end,scale,urgency";
 const STATUS_LABEL: Record<QStatus, string> = { queued: "자동 배정 · 검토 전", approved: "승인", hold: "보류", rejected: "반려", posted: "게시함", skipped: "건너뜀" };
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
@@ -39,8 +39,8 @@ function Slides({ urls, title }: { urls: string[]; title: string }) {
     );
 }
 
-function QueueCard({ r, ev, rows, today, act }: {
-    r: QRow; ev?: QEvent; rows: QRow[]; today: string;
+function QueueCard({ r, ev, rows, all, today, act, canMove = true }: {
+    r: QRow; ev?: QEvent; rows: QRow[]; all: QRow[]; today: string; canMove?: boolean;
     act: (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 }) {
     const [open, setOpen] = useState<"" | "caption" | "reject">("");
@@ -51,7 +51,9 @@ function QueueCard({ r, ev, rows, today, act }: {
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const warns = warningsOf(r, rows, ev, today);
     const pending = PENDING.includes(r.status);
-    const start = ymd(ev?.event_date_start), end = ymd(ev?.event_date_end);
+    const start = ymd(r.event_start) || ymd(ev?.event_date_start), end = ymd(r.event_end) || ymd(ev?.event_date_end);
+    const left = remain(start, end, today);
+    const lastPost = r.kind === "feed" ? lastFeedPost(all, r.source_account, r.id) : null;
     const period = start ? (end && end !== start ? `${md(start)}~${md(end)}` : md(start)) : "";
     const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued" } }], `${md(d)}로 옮겼습니다`);
 
@@ -64,10 +66,16 @@ function QueueCard({ r, ev, rows, today, act }: {
                     {r.assigned_by !== "auto" && r.status !== "posted" ? ` · ${who(r.assigned_by)} 배정` : ""}
                 </p>
                 <h3 className="mt-0.5 text-[15.5px] font-bold leading-snug text-ink">{r.title || ev?.title || "(제목 없음)"}</h3>
-                <p className="text-[13px] text-ink-soft">{[r.region || ev?.region, period, ev?.venue].filter(Boolean).join(" · ")}</p>
+                <p className="text-[13px] text-ink-soft">{[r.region || ev?.region, period, r.venue || ev?.venue].filter(Boolean).join(" · ")}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold">
+                    {r.consent_type && <span className={`rounded-full px-2 py-0.5 ${r.consent_type === "standing" ? "bg-accent text-on-accent" : "bg-paper text-ink"}`}>{CONSENT_LABEL[r.consent_type]}</span>}
+                    {r.scale && <span className="rounded-full bg-paper px-2 py-0.5 text-ink">{r.scale}</span>}
+                    {left && <span className={`rounded-full px-2 py-0.5 ${left.urgent ? "bg-[#f6ead9] text-[#9a4b12]" : "bg-paper text-ink-soft"}`}>{left.text}</span>}
+                </p>
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px] leading-snug">
-                <dt className="text-ink-soft">출처</dt><dd className="break-all text-ink">{r.source_account || "—"}</dd>
+                <dt className="text-ink-soft">출처</dt><dd className="break-all text-ink">{r.source_account || "—"}{r.kind === "feed" && r.source_account ? <span className="text-ink-soft"> · 마지막 피드 {lastPost ? md(lastPost) : "기록 없음"}</span> : null}</dd>
+                {r.origin && <><dt className="text-ink-soft">행사 출처</dt><dd className="text-ink">{r.origin}</dd></>}
                 <dt className="text-ink-soft">근거</dt><dd className="text-ink">{r.consent_basis || "—"}</dd>
                 {r.why && <><dt className="text-ink-soft">한 줄</dt><dd className="text-ink">{r.why}</dd></>}
                 {r.skipped_reason && <><dt className="text-ink-soft">건너뜀</dt><dd className="text-ink">{r.skipped_reason}</dd></>}
@@ -86,7 +94,7 @@ function QueueCard({ r, ev, rows, today, act }: {
                         <input type="date" min={today} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)}
                             className="h-8 rounded-[8px] border border-line bg-card px-1.5 text-[13px] text-ink" />
                     </label>
-                    {pending && <>
+                    {pending && canMove && <>
                         <button type="button" disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기" className={`${btn} bg-paper text-ink`}><ArrowUp size={14} aria-hidden /></button>
                         <button type="button" disabled={busy} onClick={() => run(moveSlot(rows, r.id, 1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 내리기" className={`${btn} bg-paper text-ink`}><ArrowDown size={14} aria-hidden /></button>
                     </>}
@@ -138,6 +146,10 @@ export default function InstaQueuePage() {
     const today = todayKST();
     const [rows, setRows] = useState<QRow[] | null>(null);
     const [past, setPast] = useState<QRow[]>([]);
+    const [all, setAll] = useState<QRow[]>([]);
+    const [fConsent, setFConsent] = useState<"" | ConsentType>("");
+    const [fRegion, setFRegion] = useState("");
+    const [sort, setSort] = useState<"slot" | "urgent">("slot");
     const [events, setEvents] = useState<Record<string, QEvent>>({});
     const [err, setErr] = useState("");
     const [msg, setMsg] = useState("");
@@ -157,6 +169,7 @@ export default function InstaQueuePage() {
         }
         setErr("");
         setRows((live.data || []) as QRow[]);
+        setAll(all);
         setPast(((done.data || []) as QRow[]).filter(r => r.status !== "posted" || !r.planned_date || r.planned_date < today));
     }, [today]);
     useEffect(() => { (async () => { await load(); })(); }, [load]);
@@ -183,9 +196,19 @@ export default function InstaQueuePage() {
         };
     }, [rows, days, today]);
 
+    const regions = useMemo(() => [...new Set((rows || []).map(r => r.region).filter(Boolean))].sort() as string[], [rows]);
+    // 보기만 거른다(하루 건수 n/8 은 거르기 전 숫자). 급한 순은 남은 날(시작·종료가 가까운 것)부터, 같으면 배정 순서
+    const view = (list: QRow[]) => {
+        const out = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion));
+        if (sort === "urgent") {
+            const key = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return remain(ymd(r.event_start) || ymd(ev?.event_date_start), ymd(r.event_end) || ymd(ev?.event_date_end), today)?.key ?? 1e7; };
+            return [...out].sort((a, b) => key(a) - key(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
+        }
+        return out;
+    };
     const head = "mb-2 mt-7 px-1 text-[16px] font-bold text-ink";
     const grid = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-    const card = (r: QRow) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} today={today} act={act} />;
+    const card = (r: QRow) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} all={all} today={today} act={act} canMove={sort === "slot"} />;
 
     return (
         <div className="pt-4">
@@ -197,6 +220,24 @@ export default function InstaQueuePage() {
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
             {msg && <p className="mt-2 text-[13px] font-semibold text-accent" role="status">{msg}</p>}
             {!rows && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>}
+            {rows && !err && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]" aria-label="거르기·정렬">
+                    <select value={fConsent} onChange={e => setFConsent(e.currentTarget.value as "" | ConsentType)} aria-label="동의 종류" className="h-9 rounded-full border border-line bg-card px-3 text-ink">
+                        <option value="">동의 종류 전체</option>
+                        {(Object.keys(CONSENT_LABEL) as ConsentType[]).map(k => <option key={k} value={k}>{CONSENT_LABEL[k]}</option>)}
+                    </select>
+                    <select value={fRegion} onChange={e => setFRegion(e.currentTarget.value)} aria-label="지역" className="h-9 rounded-full border border-line bg-card px-3 text-ink">
+                        <option value="">지역 전체</option>
+                        {regions.map(x => <option key={x} value={x}>{x}</option>)}
+                    </select>
+                    <div className="inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="group" aria-label="정렬">
+                        {([["slot", "배정 순서"], ["urgent", "급한 순"]] as const).map(([k, label]) => (
+                            <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`h-9 px-3.5 font-bold ${sort === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                        ))}
+                    </div>
+                    {sort === "urgent" && <span className="text-ink-soft">급한 순으로 볼 때는 순서 올리기·내리기를 숨깁니다.</span>}
+                </div>
+            )}
 
             {rows && !err && days.map(d => {
                 const feed = dayRows(rows, d, "feed"), story = dayRows(rows, d, "story");
@@ -209,24 +250,26 @@ export default function InstaQueuePage() {
                         </h2>
                         {feed.length + story.length === 0
                             ? <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">배정된 카드가 없습니다.</p>
-                            : <div className={grid}>{[...feed, ...story].map(card)}</div>}
+                            : view([...feed, ...story]).length === 0
+                                ? <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">거른 조건에 맞는 카드가 없습니다.</p>
+                                : <div className={grid}>{(sort === "urgent" ? view([...feed, ...story]) : [...view(feed), ...view(story)]).map(card)}</div>}
                     </section>
                 );
             })}
 
             {rows && !err && groups.later.length > 0 && (
-                <section aria-label="그 뒤 배정"><h2 className={head}>그 뒤 배정 <span className="text-[13px] font-semibold text-ink-soft">{groups.later.length}건</span></h2><div className={grid}>{groups.later.map(card)}</div></section>
+                <section aria-label="그 뒤 배정"><h2 className={head}>그 뒤 배정 <span className="text-[13px] font-semibold text-ink-soft">{groups.later.length}건</span></h2><div className={grid}>{view(groups.later).map(card)}</div></section>
             )}
             {rows && !err && (
                 <section aria-label="보류·배정 못 함">
                     <h2 className={head}>보류·배정 못 함 <span className="text-[13px] font-semibold text-ink-soft">{groups.stuck.length}건</span></h2>
-                    {groups.stuck.length ? <div className={grid}>{groups.stuck.map(card)}</div> : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">없습니다.</p>}
+                    {groups.stuck.length ? <div className={grid}>{view(groups.stuck).map(card)}</div> : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">없습니다.</p>}
                 </section>
             )}
             {rows && !err && (
                 <section aria-label="지난 게시">
                     <h2 className={head}>지난 게시 <span className="text-[13px] font-semibold text-ink-soft">최근 {past.length}건</span></h2>
-                    {past.length ? <div className={grid}>{past.map(r => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows} today={today} act={act} />)}</div>
+                    {past.length ? <div className={grid}>{past.map(r => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows} all={all} today={today} act={act} />)}</div>
                         : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">아직 없습니다.</p>}
                 </section>
             )}

@@ -14,6 +14,14 @@ create table if not exists public.insta_queue (
     card_urls       text[] not null default '{}', -- posters 버킷 insta-cards/<만든 날>/<slug>/NN.jpg 공개 주소, 순서대로
     why             text,                       -- 만든 쪽 한 줄
     consent_basis   text,                       -- 올려도 되는 근거(insta_state.py can-post 의 why)
+    -- 게시 우선순위를 정하는 정보(운영자 12/5 «상시동의, 임시동의, 출처 등. 게시 우선순위를 정하기 위한 정보도 같이 표시», spec 71f9816)
+    consent_type    text check (consent_type is null or consent_type in ('standing', 'temporary', 'operator_pick', 'manual')),
+    origin          text,                       -- 행사 출처(events.source)
+    venue           text,
+    event_start     date,
+    event_end       date,
+    scale           text,                       -- 소규모·공공
+    urgency         text,                       -- 남은 날 설명(«시작 D-3» 등). 화면은 event_start/end 로 다시 센다
     status          text not null default 'queued'
                     check (status in ('queued', 'approved', 'hold', 'rejected', 'posted', 'skipped')),
     planned_date    date,

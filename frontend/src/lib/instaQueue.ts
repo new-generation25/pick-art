@@ -13,7 +13,11 @@ export type QRow = {
     status: QStatus; planned_date: string | null; slot: number | null; assigned_by: string; note: string | null;
     skipped_reason: string | null; posted_url: string | null; posted_at: string | null;
     created_by: string | null; created_at: string; updated_at: string; updated_by: string | null;
+    consent_type: ConsentType | null; origin: string | null; venue: string | null;
+    event_start: string | null; event_end: string | null; scale: string | null; urgency: string | null;
 };
+export type ConsentType = "standing" | "temporary" | "operator_pick" | "manual";
+export const CONSENT_LABEL: Record<ConsentType, string> = { standing: "상시 동의", temporary: "임시 동의", operator_pick: "운영자 선택", manual: "운영자 등록" };
 export type QEvent = { id: string; title: string | null; event_date_start: string | null; event_date_end: string | null; region: string | null; venue: string | null };
 
 /** 날짜 칸에 자리를 차지하는 상태(게시 예정·게시함) */
@@ -86,4 +90,27 @@ export function moveSlot(rows: QRow[], id: string, dir: -1 | 1): { id: string; s
 /** 다른 날로 옮길 때 그날 맨 뒤 slot */
 export function nextSlot(rows: QRow[], date: string, kind: QRow["kind"], exceptId?: string): number {
     return dayRows(rows, date, kind).filter(x => x.id !== exceptId).reduce((m, x) => Math.max(m, x.slot ?? 0), 0) + 1;
+}
+
+/** 남은 날(시작 D-n · 진행 중 · 종료 D-n · 오늘 끝남 · 끝남). 이틀 안에 시작하거나 끝나면 urgent. key 는 급한 순 정렬값(작을수록 급함) */
+export function remain(start: string | null, end: string | null, today: string): { text: string; urgent: boolean; key: number } | null {
+    const st = ymd(start), en = ymd(end) || st;
+    if (!st || !en) return null;
+    if (en < today) return { text: "끝남", urgent: false, key: 1e6 };
+    if (st > today) { const d = daysBetween(today, st); return { text: `시작 D-${d}`, urgent: d <= 2, key: d }; }
+    const left = daysBetween(today, en);
+    return left === 0 ? { text: "오늘 끝남", urgent: true, key: 0 } : { text: `진행 중 · 종료 D-${left}`, urgent: left <= 2, key: left };
+}
+
+/** 같은 출처 계정의 마지막 피드 게시일(대기열에 게시함으로 적힌 줄 기준) */
+export function lastFeedPost(rows: QRow[], account: string | null, exceptId?: string): string | null {
+    const acc = normAccount(account);
+    if (!acc) return null;
+    let best: string | null = null;
+    for (const x of rows) {
+        if (x.id === exceptId || x.kind !== "feed" || x.status !== "posted" || normAccount(x.source_account) !== acc) continue;
+        const d = x.posted_at ? new Date(Date.parse(x.posted_at) + 9 * 3600e3).toISOString().slice(0, 10) : x.planned_date;
+        if (d && (!best || d > best)) best = d;
+    }
+    return best;
 }
