@@ -218,6 +218,17 @@ async def run_crawlers(specific_target=None):
                     publish_line = "• 자동 공개: " + await publish_verified(today.isoformat(), (today + timedelta(days=60)).isoformat(), False)
                 except Exception as e:
                     publish_line = f"• 자동 공개 실패: {e}"
+            # 관리자가 승인한 공개 후보를 인스타 계정 읽기(최대 80분)보다 먼저 공개한다
+            # (2026-12-05 운영자 «공개 승인하면 바로 … 다음 회차에 공개 하도록 하지 말고»: 승인 글이 인스타 읽기 뒤로 밀려 1시간 넘게 기다렸다)
+            approved_line = ""
+            if os.getenv("AUTO_PUBLISH", "on").lower() != "off":
+                from tools.publish_verified import publish_approved
+                today = datetime.now(timezone(timedelta(hours=9))).date()
+                try:
+                    approved_line = "\n• 승인 후보 공개(인스타 읽기 전): " + await publish_approved(
+                        today.isoformat(), (today + timedelta(days=60)).isoformat())
+                except Exception as e:
+                    approved_line = f"\n• 승인 후보 공개(인스타 읽기 전) 실패: {e}"
             # 공공데이터(부산 문화)·다봄 글에 포스터 붙이기(API 에 그림이 없다). 운영자 2026-12-05 «회차마다 조금씩 받기»:
             # 한 회차 5건·15초 간격·차단 응답이면 7일 쉼. 공개는 하지 않는다(쉬는 출처라 관리자 공개 승인 뒤 공개). 실패해도 계속
             dabom = await run_tool("dabom_posters.py", timeout_min=10, args=["--apply"])
@@ -239,7 +250,7 @@ async def run_crawlers(specific_target=None):
             # 인스타 후보(REVIEW) 정리(specs/003 R2): 끝난 것 EXPIRED·이미 공개된 것 DUPLICATE, 남은 것에 무더기
             # (공개 후보·동의 필요·사람 판단). 인스타 수집을 건너뛴 회차에도 돈다. 실패해도 루틴은 계속한다
             triage = await run_tool("triage_review.py", timeout_min=10, args=["--apply"])
-            review_line = "• REVIEW 정리: " + triage["summary"].replace("✅ ✅ REVIEW 정리: ", "✅ ", 1)
+            review_line = "• REVIEW 정리: " + triage["summary"].replace("✅ ✅ REVIEW 정리: ", "✅ ", 1) + approved_line
             # 판단 대기 인스타 글의 포스터를 저장소에 미리 올린다: 인스타 그림 서버가 다른 사이트에서 띄우는 것을 막아
             # 관리자 «공개 판단» 카드에 «포스터 없음»으로 보였다(운영자 2026-11-28). 실패해도 루틴은 계속한다
             posters = await run_tool("store_review_posters.py", timeout_min=15, args=["--apply"])
