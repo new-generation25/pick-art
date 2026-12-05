@@ -70,6 +70,10 @@ function AdminInbox() {
     const [collected, setCollected] = useState<Row[]>([]);
     const [rejected, setRejected] = useState<Row[]>([]);
     const [rejectedTotal, setRejectedTotal] = useState(0);
+    // «수집 단계에서 거름»(판별·규칙·정기 실행이 뺀 것)은 운영자가 뺀 것과 따로 센다(운영자 2026-12-05 «수집 단계에서 충분히 검증하고 …»)
+    const [autoRejected, setAutoRejected] = useState<Row[]>([]);
+    const [autoRejectedTotal, setAutoRejectedTotal] = useState(0);
+    const [rejKind, setRejKind] = useState<"op" | "auto">("op");
     const [results, setResults] = useState<ResultRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -78,12 +82,16 @@ function AdminInbox() {
 
     const load = useCallback(async () => {
         try {
-            const [rv, col, rej, res] = await Promise.all([
+            const [rv, col, rej, res, auto] = await Promise.all([
                 readAll(from => supabase.from("raw_posts").select("*").eq("status", "REVIEW").order("collected_at", { ascending: false }).range(from, from + 999)),
                 readAll(from => supabase.from("raw_posts").select("*").in("status", ["COLLECTED", "PENDING"]).order("collected_at", { ascending: false }).range(from, from + 999)),
-                supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").order("collected_at", { ascending: false }).limit(60),
+                // 운영자가 뺀 것: rejected_by 가 관리자 이메일
+                supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").like("content->>rejected_by", "%@%").order("collected_at", { ascending: false }).limit(60),
                 supabase.from("raw_posts").select("*").not("content->>publish_approved_at", "is", null).order("collected_at", { ascending: false }).limit(200),
+                // 수집 단계에서 거름: Claude 판별(claude:*)·정기 실행 규칙(collector:*, 기록 없음)
+                supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*").order("collected_at", { ascending: false }).limit(60),
             ]);
+            setAutoRejected((auto.data || []) as Row[]); setAutoRejectedTotal(auto.count || 0);
             setReview(rv); setCollected(col);
             setRejected((rej.data || []) as Row[]); setRejectedTotal(rej.count || 0);
             const approved = ((res.data || []) as ResultRow[])
@@ -150,18 +158,19 @@ function AdminInbox() {
             restored_at: new Date().toISOString(), restored_by: email || null };
         const { data, error: err } = await supabase.from("raw_posts").update({ status: back, content }).eq("id", p.id).eq("status", "REJECTED").select("id");
         if (err || !data?.length) { setError(`되돌리지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
-        setRejected(prev => prev.filter(x => x.id !== p.id)); setRejectedTotal(n => Math.max(0, n - 1));
+        if (autoRejected.some(x => x.id === p.id)) { setAutoRejected(prev => prev.filter(x => x.id !== p.id)); setAutoRejectedTotal(n => Math.max(0, n - 1)); }
+        else { setRejected(prev => prev.filter(x => x.id !== p.id)); setRejectedTotal(n => Math.max(0, n - 1)); }
         if (back === "REVIEW") setReview(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]); else setCollected(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]);
         reloadCounts();
     };
 
     // 자세히 보기: 어느 목록에 있든 id 로 찾는다(코멘트를 쓰면 목록의 content 가 바뀌므로 창도 함께 바뀐다)
-    const detail = useMemo(() => detailId ? [...review, ...collected, ...rejected, ...results].find(p => p.id === detailId) || null : null,
-        [detailId, review, collected, rejected, results]);
+    const detail = useMemo(() => detailId ? [...review, ...collected, ...rejected, ...autoRejected, ...results].find(p => p.id === detailId) || null : null,
+        [detailId, review, collected, rejected, autoRejected, results]);
     const open = (p: { id: string }) => setDetailId(p.id);
     const onNoteSaved = (id: string, content: ReviewContent) => {
         const put = <T extends Row>(list: T[]): T[] => list.map(p => p.id === id ? ({ ...p, content } as T) : p);
-        setReview(put); setCollected(put); setRejected(put); setResults(put);
+        setReview(put); setCollected(put); setRejected(put); setAutoRejected(put); setResults(put);
     };
 
     // 갈래 목록에는 아직 판단하지 않은 글만 둔다: 공개 승인해 다음 정기 실행을 기다리는 글은 «최근 결과»로 간다
@@ -285,16 +294,29 @@ function AdminInbox() {
                             )
                 )}
 
-                {tab === "rejected" && (
+                {tab === "rejected" && (<>
+                    {/* 운영자가 뺀 것 / 수집 단계에서 거름(판별·규칙) — 섞지 않는다 */}
+                    <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="반영 안 한 것 갈래">
+                        {([["op", "운영자가 뺀 것", rejectedTotal], ["auto", "수집 단계에서 거름", autoRejectedTotal]] as const).map(([k, label, n]) => (
+                            <button key={k} type="button" role="tab" aria-selected={rejKind === k} onClick={() => setRejKind(k)}
+                                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${rejKind === k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
+                                {label}<span className="pica-num text-[12px]">{loading ? "…" : n}</span>
+                            </button>
+                        ))}
+                    </div>
+                    {(() => { const list = rejKind === "op" ? rejected : autoRejected; const total = rejKind === "op" ? rejectedTotal : autoRejectedTotal; return (
                     loading ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
-                        : rejected.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">반영하지 않은 것이 없습니다.</p>
+                        : list.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">반영하지 않은 것이 없습니다.</p>
                             : (
                                 <>
                                     <p className="px-1 text-[13px] text-ink-soft">
-                                        «반영 안 함»으로 뺀 수집분입니다({rejectedTotal}건 중 최근 {rejected.length}건). 지우지 않고 남겨 두어 같은 글이 다시 수집되지 않습니다. 잘못 뺐으면 되돌리세요.
+                                        {rejKind === "op"
+                                            ? <>운영자가 «반영 안 함»으로 뺀 수집분입니다({total}건 중 최근 {list.length}건).</>
+                                            : <>운영자가 보기 전에 수집 단계에서 걸러진 글입니다 — Claude 판별·다루지 않는 글 규칙·정기 실행({total}건 중 최근 {list.length}건).</>}
+                                        {" "}지우지 않고 남겨 두어 같은 글이 다시 수집되지 않습니다. 잘못 뺐으면 되돌리세요.
                                     </p>
                                     <div className="mt-3 grid gap-4">
-                                        {rejected.map(p => (
+                                        {list.map(p => (
                                             <JudgeCard key={p.id} post={p} onOpen={() => open(p)}
                                                 reason={NOT_COVERED[String(p.content?.review_reason || "")]
                                                     ? { text: `다루지 않음: ${NOT_COVERED[String(p.content?.review_reason)]} — 정기 실행이 자동으로 뺌${p.content?.review_note ? ` (${String(p.content.review_note)})` : ""}`, label: "뺀 이유" }
@@ -304,8 +326,8 @@ function AdminInbox() {
                                         ))}
                                     </div>
                                 </>
-                            )
-                )}
+                            )); })()}
+                </>)}
             </div>
 
             {/* 자세히 창도 같은 행사 묶음을 안다(대표 승인 → 나머지 중복 정리, specs/029) */}
