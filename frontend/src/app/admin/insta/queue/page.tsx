@@ -12,8 +12,8 @@ import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextDays, nextSlot, remain, warningsOf, ymd,
-    type ConsentType, type QEvent, type QRow, type QStatus,
+    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextDays, nextSlot, postedGroups, remain, warningsOf, ymd,
+    type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
 const COLS = "id,event_id,kind,title,region,source_account,mentions,caption,card_urls,why,consent_basis,status,planned_date,slot,assigned_by,note,skipped_reason,posted_url,posted_at,created_by,created_at,updated_at,updated_by,consent_type,origin,venue,event_start,event_end,scale,urgency";
@@ -24,6 +24,12 @@ const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00
 const who = (s: string | null) => (!s ? "" : s === "auto" ? "자동 배정" : s.split("@")[0]);
 const fmtAt = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 const btn = "h-8 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50";
+type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null };
+type NoCard = { raw: AskedRaw; ev?: QEvent & { status?: string } };
+const periodOf = (ev: QEvent | undefined, dend: string | null) => {
+    const s = ymd(ev?.event_date_start), e = ymd(ev?.event_date_end) || ymd(dend);
+    return s ? (e && e !== s ? `${md(s)}~${md(e)}` : md(s)) : e ? `~${md(e)}` : "";
+};
 
 function Slides({ urls, title }: { urls: string[]; title: string }) {
     const [i, setI] = useState(0);
@@ -39,8 +45,14 @@ function Slides({ urls, title }: { urls: string[]; title: string }) {
     );
 }
 
-function QueueCard({ r, ev, rows, all, today, act, canMove = true }: {
-    r: QRow; ev?: QEvent; rows: QRow[]; all: QRow[]; today: string; canMove?: boolean;
+const CH_LABEL: Record<string, string> = { DM: "DM", dm: "DM", comment: "댓글" };
+/** 허락 받은 때 한 줄(운영자 2026-12-05 «대기열에는 언제 dm허락 받았는지») */
+const consentLine = (c?: Consent) => c?.status === "yes" && c.at
+    ? `${CH_LABEL[c.channel || ""] || c.channel || "허락"} ${fmtAt(c.at)}${c.first_at && c.first_at.slice(0, 10) !== c.at.slice(0, 10) ? ` (물은 때 ${fmtAt(c.first_at)})` : ""}`
+    : "";
+
+function QueueCard({ r, ev, rows, all, today, act, canMove = true, consent }: {
+    r: QRow; ev?: QEvent; rows: QRow[]; all: QRow[]; today: string; canMove?: boolean; consent?: Consent;
     act: (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 }) {
     const [open, setOpen] = useState<"" | "caption" | "reject">("");
@@ -77,6 +89,7 @@ function QueueCard({ r, ev, rows, all, today, act, canMove = true }: {
                 <dt className="text-ink-soft">출처</dt><dd className="break-all text-ink">{r.source_account || "—"}{r.kind === "feed" && r.source_account ? <span className="text-ink-soft"> · 마지막 피드 {lastPost ? md(lastPost) : "기록 없음"}</span> : null}</dd>
                 {r.origin && <><dt className="text-ink-soft">행사 출처</dt><dd className="text-ink">{r.origin}</dd></>}
                 <dt className="text-ink-soft">근거</dt><dd className="text-ink">{r.consent_basis || "—"}</dd>
+                {consentLine(consent) && <><dt className="text-ink-soft">허락</dt><dd className="font-semibold text-ink">{consentLine(consent)}</dd></>}
                 {r.why && <><dt className="text-ink-soft">한 줄</dt><dd className="text-ink">{r.why}</dd></>}
                 {r.skipped_reason && <><dt className="text-ink-soft">건너뜀</dt><dd className="text-ink">{r.skipped_reason}</dd></>}
                 {r.posted_url && <><dt className="text-ink-soft">게시</dt><dd><a href={r.posted_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent">{fmtAt(r.posted_at) || "게시물"} <ExternalLink size={12} aria-hidden /></a></dd></>}
@@ -151,26 +164,61 @@ export default function InstaQueuePage() {
     const [fRegion, setFRegion] = useState("");
     const [sort, setSort] = useState<"slot" | "urgent">("slot");
     const [events, setEvents] = useState<Record<string, QEvent>>({});
+    const [consents, setConsents] = useState<Record<string, Consent>>({}); // raw_post_id → 허락 기록
+    const [noCard, setNoCard] = useState<NoCard[]>([]);
     const [err, setErr] = useState("");
     const [msg, setMsg] = useState("");
 
     const load = useCallback(async () => {
-        const [live, done] = await Promise.all([
+        const [live, done, inQueue, asked] = await Promise.all([
             supabase.from("insta_queue").select(COLS).in("status", ["queued", "approved", "hold", "posted"]).or(`status.neq.posted,planned_date.gte.${today}`),
-            supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("updated_at", { ascending: false }).limit(30),
+            supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
+            supabase.from("insta_queue").select("event_id"),
+            // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
+            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end")
+                .filter("content->consent_ask->>status", "eq", "yes").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
         ]);
         const e = live.error || done.error;
         if (e) { setErr(/insta_queue/.test(e.message) && /exist|find/.test(e.message) ? "대기열 표(insta_queue)가 아직 DB 에 없습니다. 마이그레이션 적용 뒤에 보입니다." : `대기열을 읽지 못했습니다: ${e.message}`); setRows([]); return; }
         const all = [...(live.data || []), ...(done.data || [])] as QRow[];
+        const askedRows = (asked.data || []) as unknown as AskedRaw[];
         const ids = [...new Set(all.map(r => r.event_id).filter(Boolean))] as string[];
-        if (ids.length) {
-            const { data } = await supabase.from("events").select("id,title,event_date_start,event_date_end,region,venue").in("id", ids);
-            setEvents(Object.fromEntries(((data || []) as QEvent[]).map(x => [x.id, x])));
+        const evs: Record<string, QEvent> = {};
+        const [byId, byRaw] = await Promise.all([
+            ids.length ? supabase.from("events").select("id,title,event_date_start,event_date_end,region,venue,raw_post_id").in("id", ids) : Promise.resolve({ data: [] }),
+            askedRows.length ? supabase.from("events").select("id,title,event_date_start,event_date_end,region,venue,raw_post_id,status").in("raw_post_id", askedRows.map(a => a.id)) : Promise.resolve({ data: [] }),
+        ]);
+        for (const x of [...((byId.data || []) as QEvent[]), ...((byRaw.data || []) as QEvent[])]) evs[x.id] = x;
+        setEvents(evs);
+        // 대기열 카드의 허락 시각: 행사의 raw_post_id → raw_posts.content.consent_ask
+        const rawIds = [...new Set(Object.values(evs).map(x => x.raw_post_id).filter(Boolean))] as string[];
+        const cons: Record<string, Consent> = {};
+        for (const a of askedRows) if (a.consent) cons[a.id] = a.consent;
+        const missing = rawIds.filter(id => !cons[id]);
+        if (missing.length) {
+            const { data } = await supabase.from("raw_posts").select("id,consent:content->consent_ask").in("id", missing);
+            for (const x of (data || []) as unknown as { id: string; consent: Consent | null }[]) if (x.consent) cons[x.id] = x.consent;
         }
+        setConsents(cons);
+        // 허락은 받았는데 대기열(카드)에 아직 없는 것
+        const queued = new Set(((inQueue.data || []) as { event_id: string | null }[]).map(x => x.event_id).filter(Boolean));
+        const evByRaw = new Map(((byRaw.data || []) as (QEvent & { status?: string })[]).map(x => [x.raw_post_id, x]));
+        const nc: NoCard[] = [];
+        for (const a of askedRows) {
+            const ev = evByRaw.get(a.id);
+            if (ev && queued.has(ev.id)) continue;
+            const end = ymd(ev?.event_date_end) || ymd(ev?.event_date_start) || ymd(a.dend);
+            if (end && end < today) continue;
+            nc.push({ raw: a, ev });
+        }
+        nc.sort((x, y) => (ymd(x.ev?.event_date_end) || ymd(x.raw.dend) || "9999").localeCompare(ymd(y.ev?.event_date_end) || ymd(y.raw.dend) || "9999"));
+        setNoCard(nc);
         setErr("");
         setRows((live.data || []) as QRow[]);
         setAll(all);
-        setPast(((done.data || []) as QRow[]).filter(r => r.status !== "posted" || !r.planned_date || r.planned_date < today));
+        // 게시함은 오늘 것까지 모두 맨 뒤 «게시함»에(운영자 2026-12-05 «인스타 업로드 된 것은 뒤쪽으로 순서대로 배치»). 건너뜀은 «보류·배정 못 함»에
+        const seen = new Set<string>();
+        setPast(all.filter(r => (r.status === "posted" || r.status === "skipped") && !seen.has(r.id) && seen.add(r.id)));
     }, [today]);
     useEffect(() => { (async () => { await load(); })(); }, [load]);
 
@@ -192,9 +240,11 @@ export default function InstaQueuePage() {
         const last = days[days.length - 1];
         return {
             later: r.filter(x => PENDING.includes(x.status) && x.planned_date && x.planned_date > last).sort((a, b) => a.planned_date!.localeCompare(b.planned_date!) || (a.slot ?? 0) - (b.slot ?? 0)),
-            stuck: r.filter(x => x.status === "hold" || (PENDING.includes(x.status) && (!x.planned_date || x.planned_date < today))),
+            stuck: [...r.filter(x => x.status === "hold" || (PENDING.includes(x.status) && (!x.planned_date || x.planned_date < today))), ...past.filter(x => x.status === "skipped")],
+            posted: postedGroups(past.filter(x => x.status === "posted")),
         };
-    }, [rows, days, today]);
+    }, [rows, days, today, past]);
+    const consentOf = (r: QRow) => { const raw = r.event_id ? events[r.event_id]?.raw_post_id : null; return raw ? consents[raw] : undefined; };
 
     const regions = useMemo(() => [...new Set((rows || []).map(r => r.region).filter(Boolean))].sort() as string[], [rows]);
     // 보기만 거른다(하루 건수 n/8 은 거르기 전 숫자). 급한 순은 남은 날(시작·종료가 가까운 것)부터, 같으면 배정 순서
@@ -208,7 +258,8 @@ export default function InstaQueuePage() {
     };
     const head = "mb-2 mt-7 px-1 text-[16px] font-bold text-ink";
     const grid = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-    const card = (r: QRow) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} all={all} today={today} act={act} canMove={sort === "slot"} />;
+    const card = (r: QRow) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} all={all} today={today} act={act} canMove={sort === "slot"} consent={consentOf(r)} />;
+    const pend = (list: QRow[]) => list.filter(x => PENDING.includes(x.status));
 
     return (
         <div className="pt-4">
@@ -239,20 +290,41 @@ export default function InstaQueuePage() {
                 </div>
             )}
 
+            {rows && !err && (
+                <section aria-label="허락 받음 · 카드 아직">
+                    <h2 className={head}>허락 받음 · 카드 아직 <span className="text-[13px] font-semibold text-ink-soft">{noCard.length}건</span></h2>
+                    {noCard.length ? (
+                        <ul className="divide-y divide-line overflow-hidden rounded-[14px] bg-card text-[13.5px]">
+                            {noCard.map(({ raw, ev }) => (
+                                <li key={raw.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-4 py-2.5">
+                                    <span className="font-bold text-ink">{ev?.title || raw.title || "(제목 없음)"}</span>
+                                    <span className="text-ink-soft">{[raw.consent?.account, ev?.region, periodOf(ev, raw.dend)].filter(Boolean).join(" · ")}</span>
+                                    <span className="font-semibold text-ink">허락 {consentLine(raw.consent || undefined) || "—"}</span>
+                                    <span className="text-ink-soft">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 카드 만들 차례" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</span>
+                                    {raw.source_url && <a href={raw.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent">원 게시물 <ExternalLink size={12} aria-hidden /></a>}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">없습니다 — 허락받은 행사는 모두 카드가 있습니다.</p>}
+                </section>
+            )}
+
             {rows && !err && days.map(d => {
                 const feed = dayRows(rows, d, "feed"), story = dayRows(rows, d, "story");
+                const pf = pend(feed), ps = pend(story), done = feed.length + story.length - pf.length - ps.length;
                 return (
                     <section key={d} aria-label={dayLabel(d, today)}>
                         <h2 className={head}>
-                            {dayLabel(d, today)}
+                            {dayLabel(d, today)} 올릴 것
                             <span className={`pica-num ml-2 text-[13px] font-semibold ${feed.length > FEED_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>피드 {feed.length}/{FEED_CAP}</span>
                             <span className={`pica-num ml-1.5 text-[13px] font-semibold ${story.length > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>· 스토리 {story.length}/{STORY_CAP}</span>
+                            {done > 0 && <span className="ml-1.5 text-[13px] font-semibold text-ink-soft">(이미 올림 {done}건은 아래 «게시함»)</span>}
                         </h2>
-                        {feed.length + story.length === 0
-                            ? <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">배정된 카드가 없습니다.</p>
-                            : view([...feed, ...story]).length === 0
+                        {pf.length + ps.length === 0
+                            ? <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">{done ? "남은 카드가 없습니다." : "배정된 카드가 없습니다."}</p>
+                            : view([...pf, ...ps]).length === 0
                                 ? <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">거른 조건에 맞는 카드가 없습니다.</p>
-                                : <div className={grid}>{(sort === "urgent" ? view([...feed, ...story]) : [...view(feed), ...view(story)]).map(card)}</div>}
+                                : <div className={grid}>{(sort === "urgent" ? view([...pf, ...ps]) : [...view(pf), ...view(ps)]).map(card)}</div>}
                     </section>
                 );
             })}
@@ -267,10 +339,17 @@ export default function InstaQueuePage() {
                 </section>
             )}
             {rows && !err && (
-                <section aria-label="지난 게시">
-                    <h2 className={head}>지난 게시 <span className="text-[13px] font-semibold text-ink-soft">최근 {past.length}건</span></h2>
-                    {past.length ? <div className={grid}>{past.map(r => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows} all={all} today={today} act={act} />)}</div>
-                        : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">아직 없습니다.</p>}
+                <section aria-label="게시함">
+                    <h2 className={head}>게시함 <span className="text-[13px] font-semibold text-ink-soft">최근 날부터 · 같은 날은 올린 순서</span></h2>
+                    {groups.posted.length ? groups.posted.map(g => (
+                        <div key={g.day} className="mb-4">
+                            <h3 className="mb-1.5 px-1 text-[14px] font-bold text-ink">
+                                {dayLabel(g.day, today)}
+                                <span className="pica-num ml-2 text-[13px] font-semibold text-ink-soft">피드 {g.rows.filter(x => x.kind === "feed").length} · 스토리 {g.rows.filter(x => x.kind === "story").length}</span>
+                            </h3>
+                            <div className={grid}>{g.rows.map(r => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows} all={all} today={today} act={act} consent={consentOf(r)} />)}</div>
+                        </div>
+                    )) : <p className="rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft">아직 없습니다.</p>}
                 </section>
             )}
         </div>

@@ -17,6 +17,7 @@
 """
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta
 
@@ -291,6 +292,8 @@ def backfill(sb, days=SOURCE_GAP_DAYS):
         at = r.get("posted_at") or day
         if len(str(at)) == 10:
             at = f"{at}T12:00:00+09:00"
+        elif not re.search(r"(Z|[+-]\d\d:?\d\d)$", str(at)):
+            at = f"{at}+09:00"  # posted.json 의 시각은 한국 시각(시간대 없이 적힌 줄이 있다 — UTC 로 들어가 9시간 늦게 보였다, 2026-12-05)
         row = {"event_id": eid, "kind": kind, "title": r.get("title"), "region": r.get("region"), "scale": r.get("scale"),
                "source_account": norm(acc) or None, "status": "posted", "posted_url": r.get("post_url") or r.get("url"),
                "posted_at": at, "planned_date": day, "assigned_by": "auto", "created_by": "기록 옮김(posted.json)",

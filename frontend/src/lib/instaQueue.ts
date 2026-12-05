@@ -18,7 +18,22 @@ export type QRow = {
 };
 export type ConsentType = "standing" | "temporary" | "operator_pick" | "manual";
 export const CONSENT_LABEL: Record<ConsentType, string> = { standing: "상시 동의", temporary: "임시 동의", operator_pick: "운영자 선택", manual: "운영자 등록" };
-export type QEvent = { id: string; title: string | null; event_date_start: string | null; event_date_end: string | null; region: string | null; venue: string | null };
+export type QEvent = { id: string; title: string | null; event_date_start: string | null; event_date_end: string | null; region: string | null; venue: string | null; raw_post_id?: string | null };
+/** raw_posts.content.consent_ask — 허락 DM·댓글 기록(at = 허락 받은 때, first_at = 처음 물은 때) */
+export type Consent = { status?: string; at?: string; first_at?: string; channel?: string; account?: string };
+
+/** 게시한 날(한국 날짜). posted_at 이 없으면 배정일 */
+export function postedDay(r: Pick<QRow, "posted_at" | "planned_date">): string {
+    return r.posted_at ? new Date(Date.parse(r.posted_at) + 9 * 3600e3).toISOString().slice(0, 10) : (r.planned_date || "");
+}
+
+/** 게시함: 최근 날부터, 같은 날 안에서는 올린 순서대로 */
+export function postedGroups(rows: QRow[]): { day: string; rows: QRow[] }[] {
+    const by = new Map<string, QRow[]>();
+    for (const r of rows) { const d = postedDay(r); by.set(d, [...(by.get(d) || []), r]); }
+    return [...by.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([day, list]) => ({ day, rows: list.sort((a, b) => (a.posted_at || "").localeCompare(b.posted_at || "") || (a.slot ?? 0) - (b.slot ?? 0)) }));
+}
 
 /** 날짜 칸에 자리를 차지하는 상태(게시 예정·게시함) */
 export const OCCUPIES: QStatus[] = ["queued", "approved", "posted"];

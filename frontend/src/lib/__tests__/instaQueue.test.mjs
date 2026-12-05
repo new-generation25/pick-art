@@ -76,3 +76,14 @@ test("같은 출처 계정의 마지막 피드 게시일", () => {
     assert.equal(lastFeedPost([a, b, st, me], "@x.Y", me.id), "2026-12-02", "한국 시각으로 센다");
     assert.equal(lastFeedPost([me], "x.y", me.id), null);
 });
+
+import { postedDay, postedGroups } from "../instaQueue.ts";
+test("게시함: 한국 날짜로 묶고 최근 날부터, 같은 날은 올린 순서", () => {
+    const a = row({ status: "posted", planned_date: "2026-12-04", posted_at: "2026-12-04T13:45:00+00:00" }); // 12/4 22:45 KST
+    const b = row({ status: "posted", planned_date: "2026-12-05", posted_at: "2026-12-05T05:31:00+00:00" });
+    const c = row({ status: "posted", planned_date: "2026-12-05", posted_at: "2026-12-05T02:21:00+00:00" });
+    assert.equal(postedDay(a), "2026-12-04");
+    const g = postedGroups([a, b, c]);
+    assert.deepEqual(g.map(x => x.day), ["2026-12-05", "2026-12-04"]);
+    assert.deepEqual(g[0].rows.map(x => x.id), [c.id, b.id]);
+});
