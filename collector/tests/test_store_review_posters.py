@@ -57,6 +57,6 @@ def test_store_only_given_ids(monkeypatch):
             return types.SimpleNamespace(data=[{"id": self.f.get("id")}])
 
     sb = types.SimpleNamespace(table=lambda name: Q())
-    saved, failed, skipped, left = asyncio.run(srp.store(sb, limit=200, only_ids=["b"]))
+    saved, failed, skipped, left = asyncio.run(srp.store(sb, limit=200, only_ids=["b"], slides=False))
     assert (saved, failed, skipped, left) == (1, 0, 0, 0)
     assert calls == [srp.storage_key("b")] and updates[0][0] == "b"

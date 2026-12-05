@@ -208,6 +208,11 @@ async def find_poster(session, row, placeholder_shas, skip_hosts=frozenset()):
     못 찾으면 그 이유를 row["_poster_hold"] = (reason, detail) 에 남긴다:
     no_poster(그림 주소 후보 없음) · poster_unreachable(주소는 있으나 받지 못함) · placeholder_only(받은 그림이 모두 안내 그림·아이콘·작은 그림)"""
     a = (row.get("content") or {}).get("ai_suggestion") or {}
+    if a.get("poster_pick") == "none" and not (row.get("image_urls") or []):
+        # 사진 장을 모두 보고 «포스터 장 없음»으로 판정한 인스타 글: 대표 그림(첫 장)으로 되돌아가지 않는다
+        # (2026-12-05 드리운 스튜디오 — 첫 장 관람후기 모음이 포스터로 공개됐다. tools/ig_slides.py)
+        row["_poster_hold"] = ("no_poster", "사진 장 중 포스터 없음: " + str(a.get("poster_pick_note") or "")[:80])
+        return None
     tried = []
     for u in list(row.get("image_urls") or []) + [a.get("poster_url")]:
         if u and str(u).startswith("http") and u not in tried:
