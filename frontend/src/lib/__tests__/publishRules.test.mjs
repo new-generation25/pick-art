@@ -137,7 +137,7 @@ test("판별 반영: 같은 장소·기간만으로 사람 판단에 보내지 �
 });
 
 // specs/031 remote_screen.md — PC 가 부르는 판별 경로의 공유 비밀값 검사
-import { checkSecret } from "../sharedSecret.ts";
+import { checkSecret } from "../pcAuth.ts";
 test("공유 비밀값: 맞음 200 · 틀림 401 · 서버에 없음 503", () => {
     assert.equal(checkSecret("abc123", "abc123"), 200);
     assert.equal(checkSecret("abc124", "abc123"), 401);
