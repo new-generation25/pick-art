@@ -128,13 +128,24 @@ def targets(rows):
     return out
 
 
-def dup_candidates(title, start, events):
+def dup_candidates(title, start, events, venue="", end=""):
+    """중복 후보: ① 같은 시작일 + 비슷한 제목 ② 같은 장소(이름 앞 6글자)에서 기간이 겹치는 공개 행사(why=«같은 장소·기간»).
+    ②는 2026-12-05부터: 같은 장소·같은 기간 글을 «사람 판단»으로 보내지 않고 판별이 견줘 중복·다른 행사를 정한다"""
     from dedupe import loose, similar
     if not ISO.match(start or ""):
         return []
     a = loose(title or "")
-    return [{"id": e["id"], "title": e["title"], "start": e["event_date_start"], "end": e.get("event_date_end"), "venue": e.get("venue")}
-            for e in events if e.get("event_date_start") == start and similar(a, loose(e.get("title") or ""))][:3]
+    pick = lambda e, why=None: {"id": e["id"], "title": e["title"], "start": e["event_date_start"], "end": e.get("event_date_end"),
+                                "venue": e.get("venue"), **({"why": why} if why else {})}
+    out = [pick(e) for e in events if e.get("event_date_start") == start and similar(a, loose(e.get("title") or ""))][:3]
+    place = lambda v: re.sub(r"[^0-9a-zA-Z가-힣]", "", re.sub(r"\([^)]*\)|@\S+", "", v or "")).lower()[:6]
+    pl, last = place(venue), (end if ISO.match(end or "") else start)
+    if len(pl) >= 3:
+        seen = {x["id"] for x in out}
+        out += [pick(e, "같은 장소·기간") for e in events
+                if e["id"] not in seen and place(e.get("venue")) == pl and e.get("event_date_start")
+                and e["event_date_start"] <= last and (e.get("event_date_end") or e["event_date_start"]) >= start][:3]
+    return out
 
 
 def fetch_poster(rid, urls):
@@ -189,7 +200,7 @@ def item_of(r, events, placeholders, fetch=fetch_poster):
         "checks": {
             "ended": bool(ISO.match(last or "")) and last < today_kst(),
             "has_dates": bool(ISO.match(start or "")) and bool(ISO.match(end or "")),
-            "dup_candidates": dup_candidates(c.get("title"), start, events),
+            "dup_candidates": dup_candidates(c.get("title"), start, events, a.get("venue"), end),
             "has_poster": bool(path),
             "placeholder_poster": bool(sha and sha in placeholders),
         },

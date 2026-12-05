@@ -253,9 +253,23 @@ def test_same_venue_and_dates_with_event_name_in_text_is_duplicate():
     assert d["result"] == "DUPLICATE" and d["dup_of"] == "하우스 오픈"
 
 
-def test_same_venue_and_dates_without_event_name_goes_to_human_with_note():
+def test_same_venue_and_dates_without_event_name_waits_for_screen_not_human():
+    # 2026-12-05 운영자 «중복검사를 먼저 해서 사람판단으로 오는거 아니야?»: 같은 장소·같은 기간이라는 이유만으로 사람 판단에 보내지 않는다
     d = tr.plan([_row("r4", "바람이 전하는 말", "2026-12-26", "2026-12-26", "백양문화예술회관", "https://www.instagram.com/p/Yyy/")], EV2, TODAY)[0]
-    assert d["bucket"] == "human" and d["rule"] == "same_place_date" and "하우스 오픈" in d["note"]
+    assert d["bucket"] != "human" and d["rule"] != "same_place_date"
+
+
+def test_event_name_words_in_other_order_is_duplicate_2026_12_05():
+    ev = [{"id": "e9", "title": "온기(溫氣)365 — 한옥에서 즐기는 미리 크리스마스", "event_date_start": "2026-12-25", "event_date_end": "2026-12-25",
+           "venue": "김해한옥체험관 마당", "original_url": "https://example.org/1", "insta_post_url": None}]
+    d = tr.plan([_row("r5", "한옥에서 즐기는 미리 크리스마스, 온기(溫氣)365", "2026-12-25", "2026-12-25", "김해한옥체험관 마당", "https://www.instagram.com/p/Aaa/")], ev, TODAY)[0]
+    assert d["status"] == "DUPLICATE"
+    # 장소가 달리 적혀도 이름의 낱말이 글에 다 있고 기간 안이면 중복
+    d = tr.plan([_row("r6", "크리스마스엔 한옥에서 — 온기 365 미리 즐기는 날", "2026-12-25", "2026-12-25", "", "https://www.instagram.com/p/Bbb/")], ev, TODAY)[0]
+    assert d["status"] == "DUPLICATE"
+    # 낱말 하나만 겹치면(장소도 다름) 중복이 아니다
+    d = tr.plan([_row("r7", "크리스마스 재즈의 밤", "2026-12-25", "2026-12-25", "부산 재즈클럽", "https://www.instagram.com/p/Ccc/")], ev, TODAY)[0]
+    assert d["status"] != "DUPLICATE"
 
 
 def test_same_venue_other_dates_is_not_duplicate():
@@ -392,3 +406,27 @@ def test_web_not_event_2026_12_05():
     for t in ["안전기지 Safe Base", "콘크리트 심포니 이혜빈 작곡 발표회", "제49회 경상남도미술대전 입상작 전시",
               "진성쑈", "솔향의 8050", "창원시립교향악단 제381회 정기연주회", "「꽃을 사랑한 화가, 미셸 앙리」展"]:
         assert tr.web_not_event(t) is None, (t, tr.web_not_event(t))
+
+
+def test_queue_rows_about_same_event_keep_one_2026_12_05():
+    rows = [_row("q1", "바늘 그림 40년 — 김희숙 자수 개인전", "2026-12-14", "2026-12-25", "갤러리 봉선화", "https://www.instagram.com/p/Q1/"),
+            _row("q2", "바늘 그림 40년", "2026-12-14", "2026-12-25", "갤러리 봉선화", "https://www.instagram.com/p/Q2/", desc="김희숙 작가의 자수 전시가 열립니다"),
+            _row("q3", "김희숙 자수 개인전 〈바늘 그림 40년〉", "", "", "갤러리 봉선화", "https://www.instagram.com/p/Q3/"),   # 날짜를 못 읽은 글
+            _row("q4", "A LITTLE PEACE 전시", "2026-12-14", "2026-12-25", "갤러리 봉선화", "https://www.instagram.com/p/Q4/")]   # 같은 곳의 다른 전시
+    for r in rows:
+        r["content"]["review_bucket"] = "consent"
+    ds = {d["id"]: d for d in tr.plan(rows, [], TODAY)}
+    closed = sorted(k for k, d in ds.items() if d["status"] == "DUPLICATE")
+    # 세 글 가운데 하나만 남는다(날짜가 있고 본문이 긴 글). 날짜 없는 q3 는 남기지 않는다
+    assert len(closed) == 2 and "q3" in closed and "q4" not in closed
+    assert all(ds[k]["rule"] == "queue_same" and "대기함의 같은 행사" in ds[k]["note"] for k in closed)
+    assert ds["q4"]["status"] == "REVIEW"
+
+
+def test_queue_same_keeps_official_candidate_over_consent_row():
+    a = _row("c1", "2026 초량천 버스킹 〈초스킹〉", "2026-12-04", "2026-12-05", "초량천 중앙다리 일대", "https://www.instagram.com/p/C1/")
+    b = _row("c2", "2026 초량천 버스킹 「초스킹」", "2026-12-04", "2026-12-05", "초량천 중앙광장", "https://www.instagram.com/p/C2/")
+    a["content"]["review_bucket"] = "consent"; a["content"]["ai_suggestion"]["account"] = "fill.the.jeongdogi"
+    b["content"]["review_bucket"] = "candidate"; b["content"]["ai_suggestion"]["account"] = "busan_donggu"
+    ds = {d["id"]: d for d in tr.plan([a, b], [], TODAY)}
+    assert ds["c1"]["status"] == "DUPLICATE" and ds["c2"]["status"] == "REVIEW"
