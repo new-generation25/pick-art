@@ -1,7 +1,8 @@
 "use client";
 
 // 인스타 후보(raw_posts.status='REVIEW')를 무더기(content.review_bucket)별로 보여 주고 처리한다 (specs/003 R2, FR-008).
-//   공개 후보: 골라서 «공개 승인» → content.publish_approved_at. 다음 정기 실행이 publish_verified 로 검증 뒤 공개한다
+//   공개 후보: 골라서 «공개 승인» → content.publish_approved_at, 그 자리에서 서버(/api/admin/publish-approved)가 검증 뒤 공개한다(specs/031).
+//              서버가 못 한 것은 승인이 남아 다음 정기 실행(publish_verified)이 보충한다
 //              (검증에 걸리면 REVIEW 로 남고 review_reason 이 «publish_failed: …»로 바뀐다)
 //   사람 판단: 카드에서 바로 «공개 승인»(운영자 2026-11-28 «사람판단에서 바로 등록»). 날짜가 없는 글은 카드에 넣은
 //              시작일·끝나는 날을 ai_suggestion 에 함께 써서 승인한다(공개 검증은 두 날짜가 있어야 통과한다)
@@ -21,6 +22,7 @@ import { Box, Button, Group, Stack, Text, Title, Badge, Checkbox } from "@mantin
 import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, Layers } from "lucide-react";
 import { DateFields, JudgeCard } from "./JudgeCard";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
+import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
 
 export type ReviewBucket = "candidate" | "consent" | "human";
 
@@ -65,7 +67,7 @@ export const BUCKET_LABEL: Record<ReviewBucket, string> = {
 };
 
 const BUCKET_NOTE: Record<ReviewBucket, string> = {
-    candidate: "기관 계정이고 날짜·장소가 있는 후보입니다. 골라서 승인하면 다음 정기 실행(10:00·16:00)에서 날짜·링크·중복을 확인한 뒤 공개합니다.",
+    candidate: "기관 계정이고 날짜·장소가 있는 후보입니다. 골라서 승인하면 그 자리에서 날짜·중복·포스터·링크를 확인한 뒤 공개합니다.",
     consent: "작가·단체 계정 글입니다. 소개 허락(댓글·DM)을 받았으면 바로 «공개 승인»을 누르세요.",
     human: "제보 계정·날짜 없음·장소 없음 글입니다. 원본을 보고 공개할 만하면 바로 «공개 승인»을 누르세요. 날짜가 없는 글은 시작일·끝나는 날을 넣어야 승인됩니다. 작가·단체 글이라 허락이 필요하면 «동의 필요로 옮기기»를 누르세요.",
 };
@@ -204,7 +206,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const selectable = view.filter((p) => approvalState(p.content) !== "waiting").map((p) => p.id);
     const picked = selected.filter((id) => selectable.includes(id));
 
-    const AFTER_APPROVE = "다음 정기 실행에서 날짜·원본 링크·중복을 확인한 뒤 공개합니다. 확인에 걸리면 이 목록에 «검증 실패»로 남습니다.";
+    const AFTER_APPROVE = AFTER_APPROVE_NOW;
 
     // 공개 승인: 고른 여러 건(위 단추) 또는 카드 하나(카드의 «공개 승인» — 운영자 2026-11-28 «카드 밖에서도 반영 버튼 만들어»)
     const approveIds = async (ids: string[], ask: string, dates?: { start: string; end: string }) => {
@@ -273,9 +275,25 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
         } catch (e) {
             failed.push(errMsg(e));
         }
+        // 4) 바로 공개(specs/031): 승인한 글을 서버가 검증해 공개한다. 결과(공개·중복·공개 안 함)를 목록에 반영한다
+        const approvedIds = changes.filter(ch => ch.status === "REVIEW" && ch.content.publish_approved_at === now).map(ch => ch.id);
+        let note = "";
+        if (approvedIds.length) {
+            try {
+                note = publishSummary(await publishNow(approvedIds));
+                const { data: rows } = await supabase.from("raw_posts").select("id,status,content").in("id", approvedIds);
+                for (const r of (rows || []) as ReviewChange[]) {
+                    const i = changes.findIndex(ch => ch.id === r.id);
+                    if (i >= 0) changes[i] = { id: r.id, status: r.status, content: r.content };
+                }
+            } catch (e) {
+                note = `승인은 저장했지만 바로 공개하지 못했습니다(${errMsg(e)}). 다음 정기 실행이 확인한 뒤 공개합니다.`;
+            }
+        }
         onChanged(changes);
         setSelected((s) => s.filter((x) => !ids.includes(x)));
         setBusy(false);
+        if (note) alert(note);
         if (failed.length) alert(`처리 ${changes.length}건, 실패 ${failed.length}건\n\n${failed.slice(0, 10).join("\n")}`);
     };
     const dupNote = (ids: string[]) => {
@@ -438,7 +456,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                                     )}
                                     {state === "waiting" && (
                                         <Badge color="teal" variant="light" size="lg" radius="md" leftSection={<Clock size={12} />} style={{ alignSelf: "flex-start", textTransform: "none" }}>
-                                            승인됨({fmtTime(c.publish_approved_at)}), 다음 정기 실행에서 검증 뒤 공개
+                                            승인됨({fmtTime(c.publish_approved_at)}), 바로 공개하지 못함 — 다음 정기 실행이 다시 확인
                                         </Badge>
                                     )}
                                     {state === "failed" && (
