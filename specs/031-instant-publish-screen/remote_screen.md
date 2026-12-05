@@ -63,3 +63,28 @@
 
 ## 운영자가 한 번 할 일
 PC 의 `collector/.env.local` 에 있는 `SCREEN_SHARED_SECRET=` 뒤의 값을 Vercel pick-art 프로젝트 › Settings › Environment Variables 에 같은 이름으로 넣는다(Production). 그다음 배포.
+
+## 포스터 장 고르기 (2026-12-05 추가)
+운영자 «관람후기를 왜 메시지 보냈어?» → «둘 다 해». 인스타 대표 그림 주소(`/p/<글>/media/?size=l`)는 장 번호를 붙여도 언제나 첫 장만 준다.
+첫 장이 관람후기·안내문·사진이고 포스터가 뒤 장에 있으면 엉뚱한 그림이 포스터가 된다(12/5 드리운 스튜디오: 첫 장 «마술공연 후기» 모음이 공개 행사 포스터로 들어감).
+
+PC: `tools/ig_slides.py` 가 정기 수집 프로필 브라우저로 게시물의 사진 장을 모두 받고(최대 8장), 장이 둘 이상이면 서버에 보내 포스터 장을 고른다.
+`tools/store_review_posters.py` 가 이 결과로 저장소에 올린다(한 회차 30글). 결과는 `content.ai_suggestion.poster_slide`(1부터)·`poster_pick`(checked·unchecked·none)·`poster_pick_note`.
+`poster_pick=none` 이면 공개 단계(`publish_verified.find_poster`)가 첫 장으로 되돌아가지 않고 «포스터 없음»으로 둔다.
+
+### 서버 경로 (frontend, 「피카 앱 개선」)
+`POST /api/poster-pick` — 인증은 `/api/screen-judge` 와 같다(`x-pica-secret` = `SCREEN_SHARED_SECRET`, 없으면 503, 틀리면 401). DB 에 쓰지 않는다.
+
+요청(한 번에 1~3건):
+```json
+{"items": [{"id": "<raw_posts.id>", "title": "…", "text": "본문 앞 800자",
+            "slides_b64": ["<JPEG base64, 긴 변 1100px 이하>", "…"]}]}
+```
+응답 200:
+```json
+{"results": [{"id": "…", "poster_index": 1, "reason": "2번째 장이 공연 포스터(제목·날짜·장소)"}], "errors": []}
+```
+- `poster_index` 는 0부터. 행사(공연·전시·축제) 포스터·전단처럼 행사 이름과 날짜·장소가 디자인된 장을 고른다.
+- 포스터가 아닌 것: 관람후기·리뷰 모음, 공지·안내문, 캘린더만 있는 장, 사람·현장 사진, 굿즈·메뉴. 포스터 장이 하나도 없으면 `poster_index: null`.
+- 포스터가 여럿이면(공연 두 개를 묶은 글 등) 글 제목에 가장 맞는 장, 같으면 앞 장.
+- PC 는 서버가 없거나(404) 비밀값이 없으면(503·401) 첫 장을 쓰고 `poster_pick=unchecked` 로 남긴다.
