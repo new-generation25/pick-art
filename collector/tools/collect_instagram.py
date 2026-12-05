@@ -89,6 +89,25 @@ async def main(dry):
         start += 1000
     for a in accounts:
         a["known"] = known.get(a["handle"].lower(), set())
+    # 넣기 전 중복 색인: 공개 행사 + 공개 전 수집분 + 대기함 글(운영자 2026-12-05 «수집 단계에서 충분히 검증하고 피카데이터로 가져와야지»)
+    from tools.triage_review import DupIndex
+    evs, pend, start = [], [], 0
+    while True:
+        page_rows = (db.supabase.table("events").select("id,title,event_date_start,event_date_end,venue,original_url,insta_post_url")
+                     .order("id").range(start, start + 999).execute().data or [])
+        evs += page_rows
+        if len(page_rows) < 1000:
+            break
+        start += 1000
+    start = 0
+    while True:
+        page_rows = (db.supabase.table("raw_posts").select("id,source_url,content").in_("status", ["COLLECTED", "PENDING", "REVIEW"])
+                     .order("id").range(start, start + 999).execute().data or [])
+        pend += page_rows
+        if len(page_rows) < 1000:
+            break
+        start += 1000
+    dup_index = DupIndex(evs, pend)
     seen = load_seen()
     total_new = total_found = 0
     # 가장 오래 안 본 계정부터(처음 보는 계정이 맨 앞). 시간 상한에 걸려도 다음 회차가 이어서 본다
@@ -112,7 +131,7 @@ async def main(dry):
                 print(f"⏱️ 시간 상한 {budget/60:.0f}분 — 남은 계정 {len(accounts) - done}개는 다음 회차가 오래된 순서로 이어서 본다")
                 break
             try:
-                n_new, n_found, found = await collect_account(page, None if dry else db, a, published, seen, dry=dry)
+                n_new, n_found, found = await collect_account(page, None if dry else db, a, published, seen, dry=dry, dup=dup_index)
             except Exception as e:  # 한 계정이 막혀도 나머지는 계속
                 print(f"❌ @{a['handle']}: {e}")
                 fails += 1
@@ -138,7 +157,10 @@ async def main(dry):
     if not dry:
         save_seen(seen)
         save_visits(visits)
-    print(f"\n계정 {done}/{len(accounts)}개(오늘 차례, 쉬는 계정 {resting}개) → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)")
+    sk_end = sum((a.get("skipped") or {}).get("ended", 0) for a in accounts)
+    sk_dup = sum((a.get("skipped") or {}).get("dup", 0) for a in accounts)
+    print(f"\n계정 {done}/{len(accounts)}개(오늘 차례, 쉬는 계정 {resting}개) → 새 게시물 {total_new}, 행사 후보 {total_found} (status=REVIEW)"
+          f" · 넣기 전에 거름: 이미 끝남 {sk_end} · 중복 {sk_dup}")
     # 넣은 글의 포스터를 바로 저장소로 옮긴다: 인스타 그림 주소는 picka.news 에서 안 보여 관리자 카드가 «포스터 없음»이 된다
     # (운영자 2026-11-28 «수집할 때 바로 포스터도 옮기게» → «그렇게 해»). 실패해도 수집 결과는 그대로, 다음 회차가 다시 본다
     if not dry and total_found:

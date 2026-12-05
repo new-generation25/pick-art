@@ -270,14 +270,19 @@ def third_party_roundup(lines, author, handle):
     return sum(1 for ln in lines if DATE_LINE.search(ln) and not SIGNUP.search(ln)) >= 3
 
 
-async def collect_account(page, db, account, published, seen, max_age_days=21, dry=False):
-    """한 계정의 새 게시물을 읽어 행사 후보를 REVIEW 로 쌓는다. 반환: (새 게시물 수, 후보 수, 후보 목록)"""
+async def collect_account(page, db, account, published, seen, max_age_days=21, dry=False, dup=None):
+    """한 계정의 새 게시물을 읽어 행사 후보를 REVIEW 로 쌓는다. 반환: (새 게시물 수, 후보 수, 후보 목록)
+    넣기 전에 여기서 거른다(2026-12-05 운영자 «수집 단계에서 충분히 검증하고 피카데이터로 가져와야지(중복, 행사아닌것 등).
+    일단 가져와서 처리를 하면 비효율 적이잖아»): 이미 끝난 행사 · 다루지 않는 글(낱말 규칙) · 중복(공개 행사·공개 전 수집분·대기함 글,
+    dup = tools/collect_instagram.py 가 만든 색인). 거른 수는 account["skipped"] 에 센다. 11/30~12/5 에는 이 길로 683건이 들어와
+    150건이 수집 때 이미 끝난 행사였고 94건이 중복이었다."""
     handle, role, region = account["handle"], account.get("role") or "", account.get("region") or ""
     done = set(seen.get(handle, []))
     known = account.setdefault("known", set())   # 이 계정이 이미 올린 행사 (정리한 제목, 시작일). 같은 행사 글은 다시 쌓지 않는다
     posts = await list_posts(page, handle)
     found, n_new = [], 0
-    stale = (date.today().toordinal() - 31)  # 끝난 지 한 달 넘은 행사는 후보로 쌓지 않는다
+    stale = date.today().toordinal()  # 이미 끝난 행사는 쌓지 않는다(예전에는 끝난 지 한 달 안이면 쌓고 대기함 정리가 «만료»로 닫았다)
+    skipped = account.setdefault("skipped", {"ended": 0, "dup": 0})
     for idx, (code, posted) in enumerate(posts):
         if code in done:
             continue
@@ -304,15 +309,27 @@ async def collect_account(page, db, account, published, seen, max_age_days=21, d
             head = next((ln for ln in lines if len(re.sub(r"[^\w가-힣]", "", ln)) >= 4), "")
             evs = [{"title": head[:80], "category": "행사", "venue": "", "start": "", "end": "",
                     "time": "", "url": url, "image_only": True}]
+        n_before = len(evs)
         evs = [e for e in evs if not e["end"] or date.fromisoformat(e["end"]).toordinal() >= stale]
+        skipped["ended"] += n_before - len(evs)
         # 행사 아닌 글(교육·강연·체험·모집·구청 소식·예고·모음 등)은 대기함에 올리지 않는다. 규칙과 근거는 tools/triage_review.py NOT_EVENT·NOT_ART_TITLE·ART_WORD
         evs = [e for e in evs if not review_not_event({"title": e["title"], "description": cap}, {"account": handle, "venue": e["venue"]})]
         for i, e in enumerate(evs):
             n = _norm(e["title"])
             if e["start"] and any(n in p or p in n for p in published.get(e["start"], []) if p):
+                skipped["dup"] += 1
                 continue
             if e["start"] and (n, e["start"]) in known:
+                skipped["dup"] += 1
                 continue   # 같은 계정이 같은 행사를 이미 올렸다(대기함·반영 안 함 어디에 있든). 2026-11-27 겹치는 글 59건 정리 뒤 추가
+            if dup is not None:
+                # 공개 행사·공개 전 수집분·대기함 글과 같은 행사면 넣지 않는다(이름 낱말·같은 장소와 기간까지 본다, tools/triage_review.find_dup)
+                hit = dup.same(url, e["title"], cap, e["start"], e["end"], e["venue"])
+                if hit:
+                    skipped["dup"] += 1
+                    print(f"   (중복이라 넣지 않음) {e['title'][:30]} = {hit[:40]}")
+                    continue
+                dup.add(url, e["title"], e["start"], e["end"], e["venue"])
             if e["start"]:
                 known.add((n, e["start"]))
             e.update({"code": code, "account": handle, "author": author, "role": role, "posted": posted.isoformat() if posted else "",
