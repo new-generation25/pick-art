@@ -171,13 +171,17 @@ body { background: #888; }
 .pad { position: absolute; left: 72px; right: 72px; }
 
 /* 1. 표지 */
-.cover .poster { position: absolute; right: 18px; top: 165px; transform: rotate(3deg);
+/* 표지는 세로로 칸을 나눈다(2026-12-05 겹침 정리): 칩 줄 아래부터 제목 띠 위까지가 포스터 칸, 왼쪽 380px 은 훅 칸.
+   포스터는 그 칸 안에서 비율대로 줄어들어(2:3·4:5·1:1 모두) 띠·훅·칩과 겹치지 않고 전체가 보인다. */
+.cover .stage { position: absolute; left: 0; right: 0; top: 232px; bottom: 96px; display: flex; flex-direction: column; }
+.cover .pbox { flex: 1 1 auto; min-height: 0; margin: 0 44px 36px 488px; display: flex; align-items: center; justify-content: center; }
+.cover .poster { display: block; max-width: 100%%; max-height: 100%%; width: auto; height: auto; transform: rotate(3deg);
   border: 4px solid %(ink)s; box-shadow: 14px 14px 0 %(blue)s; background: #fff; }
-.cover .poster img { display: block; height: 925px; width: auto; max-width: 760px; object-fit: contain; }
-.cover .hook { position: absolute; left: 72px; top: 250px; width: 420px; font-size: 76px; line-height: 1.08; }
+.cover .hook { position: absolute; left: 72px; top: 250px; width: 380px; font-size: 76px; line-height: 1.08;
+  word-break: keep-all; overflow-wrap: anywhere; }
 .cover .chips { position: absolute; left: 72px; top: 150px; display: flex; gap: 14px; z-index: 3; }
 .cover .sticker { position: absolute; right: 70px; top: 960px; z-index: 3; transform: rotate(-5deg); background: %(pink)s; border: 4px solid %(ink)s; padding: 12px 22px; font-size: 32px; font-weight: 900; }
-.cover .titlebox { position: absolute; left: 0; right: 0; bottom: 96px; padding: 24px 72px; }
+.cover .titlebox { position: relative; flex: 0 0 auto; padding: 24px 72px; }
 .cover .titlebox .t { font-size: 44px; font-weight: 900; line-height: 1.22; }
 .cover .titlebox .s { font-size: 30px; margin-top: 6px; opacity: .92; font-weight: 600; }
 .cover .swipe { position: absolute; left: 72px; top: 720px; font-size: 30px; font-weight: 800; background: %(ink)s; color: %(paper)s; padding: 10px 20px; }
@@ -277,11 +281,11 @@ def slides_html(f: dict, poster: str, handle: str) -> list:
     out.append(f"""
 <div class="slide cover"><div class="top">{brand}</div>
   <div class="chips"><span class="chip pink">{esc(f['chip'])}</span><span class="chip">{esc(f['kicker'])}</span></div>
-  {f'<div class="poster"><img src="{poster}"></div>' if poster else ''}
+  <div class="stage"><div class="pbox">{f'<img class="poster" src="{poster}">' if poster else ''}</div>
+  <div class="titlebox band"><div class="t">{esc(f['title'])}</div>
+    <div class="s">{esc(' · '.join(x for x in [f['time'], f['venue']] if x))}</div></div></div>
   {f'<div class="sticker">{esc(f["cover_note"])}</div>' if f["cover_note"] else ''}
   <div class="hook disp print">{esc(f['hook'])}</div>
-  <div class="titlebox band"><div class="t">{esc(f['title'])}</div>
-    <div class="s">{esc(' · '.join(x for x in [f['time'], f['venue']] if x))}</div></div>
   <div class="swipe">넘겨서 보기 →</div>
   {credit}
 </div>""")
@@ -441,7 +445,7 @@ SCREEN_CSS = """
 .what .poster2 { border: none; border-radius: 12px; box-shadow: 0 6px 20px rgba(30,26,21,.2); }
 .what li, .what li:first-child { border-color: #E3DBCD; }
 .how li::before { font-family: 'Space Grotesk', sans-serif; font-weight: 700; border-radius: 50%; box-shadow: none; }
-.cover .hook { font-size: 62px; line-height: 1.18; width: 400px; }
+.cover .hook { font-size: 62px; line-height: 1.18; width: 380px; }
 .story .hook { font-size: 78px; }
 .cta .big { text-shadow: none; }
 .cta .brand b { color: #E6EFE9; }
