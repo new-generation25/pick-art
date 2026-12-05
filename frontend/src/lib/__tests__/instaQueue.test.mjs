@@ -2,7 +2,7 @@
 // specs/032: 업로드 대기열 경고(같은 출처 7일·하루 상한·행사 끝난 뒤·근거 없음)와 순서 바꾸기
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { moveSlot, nextDays, nextSlot, warningsOf, ymd } from "../instaQueue.ts";
+import { lastFeedPost, moveSlot, nextDays, nextSlot, remain, warningsOf, ymd } from "../instaQueue.ts";
 
 const TODAY = "2026-12-05";
 let n = 0;
@@ -57,4 +57,22 @@ test("순서 올리기·내리기는 그날 같은 kind 안에서 1부터 다시
     assert.deepEqual(moveSlot(rows, a.id, 1), [{ id: b.id, slot: 1 }, { id: a.id, slot: 2 }, { id: c.id, slot: 3 }]);
     assert.equal(nextSlot(rows, TODAY, "feed"), 6);
     assert.equal(nextSlot(rows, "2026-12-06", "story"), 1);
+});
+
+test("남은 날", () => {
+    assert.deepEqual(remain("2026-12-08", "2026-12-20", TODAY), { text: "시작 D-3", urgent: false, key: 3 });
+    assert.deepEqual(remain("2026-12-07", null, TODAY), { text: "시작 D-2", urgent: true, key: 2 });
+    assert.deepEqual(remain("2026-12-01", "2026-12-06", TODAY), { text: "진행 중 · 종료 D-1", urgent: true, key: 1 });
+    assert.deepEqual(remain("2026-12-01", "2026.12.05", TODAY), { text: "오늘 끝남", urgent: true, key: 0 });
+    assert.equal(remain("2026-11-01", "2026-11-30", TODAY).text, "끝남");
+    assert.equal(remain(null, null, TODAY), null);
+});
+
+test("같은 출처 계정의 마지막 피드 게시일", () => {
+    const a = row({ status: "posted", source_account: "@X.y", posted_at: "2026-12-01T15:30:00Z", planned_date: "2026-12-01" });
+    const b = row({ status: "posted", source_account: "x.y", posted_at: null, planned_date: "2026-11-28" });
+    const st = row({ status: "posted", kind: "story", source_account: "x.y", planned_date: "2026-12-04" });
+    const me = row({ source_account: "x.y" });
+    assert.equal(lastFeedPost([a, b, st, me], "@x.Y", me.id), "2026-12-02", "한국 시각으로 센다");
+    assert.equal(lastFeedPost([me], "x.y", me.id), null);
 });
