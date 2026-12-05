@@ -41,6 +41,7 @@ STORY_H = 1920
 WEEK = "월화수목금토일"
 # 인스타그램은 2025-12 부터 게시물·릴스 캡션의 해시태그를 5개까지로 줄이고 있다
 MAX_TAGS = 5
+BRAND_TAGS = ("#피카", "#피카문화")  # 고정 해시태그 2개(2026-12-05 운영자). 나머지 3개는 행사 태그
 
 # frontend/src/app/globals.css 의 .pica-public[data-pica-theme="riso"] 값
 RISO = {
@@ -120,8 +121,7 @@ def build_facts(ev: dict, facts: dict) -> dict:
         "what": [], "how": [], "contact": "", "notice": "", "cover_note": "",
         "source_name": ev.get("source") or "", "source_url": ev.get("original_url") or "",
         "poster_credit": "",
-        "hashtags": ([f"#{region}가볼만한곳", f"#{region}{cat}", title_tag, f"#{region}주말"]
-                     if region else [title_tag, f"#{cat}"]) + ["#픽아트"],
+        "hashtags": ([f"#{region}{cat}", title_tag] if region else [title_tag, f"#{cat}"]) + list(BRAND_TAGS),
         "hashtags_pool": [],
         "caption_lead": "", "mentions": [],
     }
@@ -390,8 +390,21 @@ def story_html(f: dict, poster: str, handle: str) -> str:
 </div>"""
 
 
+def brand_hashtags(tags) -> list:
+    """해시태그 5개 = 행사 태그 3(지역+분야 · 단체·공간 · 공연·전시 이름) + 고정 #피카 #피카문화.
+    (2026-12-05 운영자 «#피카 해시태그 추가» → «추천대로 바꿔»: 옛 «분야 1»을 빼고 #피카를 넣음. 인스타 5개 한도)
+    facts 가 옛 5개 틀(… 분야 · #피카문화)로 와도 앞의 행사 태그 3개만 남기고 고정 2개를 붙인다."""
+    tags = [t if t.startswith("#") else f"#{t}" for t in (tags or []) if str(t).strip()]
+    own = [t for t in tags if t not in BRAND_TAGS]
+    seen = []
+    for t in own:
+        if t not in seen:
+            seen.append(t)
+    return seen[:MAX_TAGS - len(BRAND_TAGS)] + list(BRAND_TAGS)
+
+
 def caption_text(f: dict, handle: str) -> str:
-    tags = [t if t.startswith("#") else f"#{t}" for t in f["hashtags"]][:MAX_TAGS]
+    tags = brand_hashtags(f["hashtags"])
     pool = [t if t.startswith("#") else f"#{t}" for t in f["hashtags_pool"] if t not in tags]
     hook_line = f["caption_lead"] or f["hook"].replace("\n", " ")
     lines = [hook_line, "", f"📌 {f['title']}", f"🗓 {f['date_label']}" + (f" {f['time']}" if f["time"] else "")]
