@@ -396,6 +396,41 @@ def dup_check(sb, row, exclude_id=None):
     return {}
 
 
+class DupIndex:
+    """수집기가 넣기 전에 쓰는 중복 색인(2026-12-05 운영자 «수집 단계에서 충분히 검증하고 … 가져와야지»).
+    공개·숨김 행사 + 공개 전 수집분(COLLECTED·PENDING) + 대기함 글(REVIEW)을 한 번 읽어 두고, 이번 회차에 새로 넣은 글도 더해 가며 견준다.
+    판정은 find_dup 과 같다(같은 게시물 · 같은 시작일 제목 포함 · 기간 안 같은 제목 · 같은 장소와 기간 + 이름 낱말 · 기간 안 이름 낱말 전부)."""
+
+    def __init__(self, events, pending_rows=()):
+        self.items = [dict(e) for e in events if e.get("event_date_start")]
+        for r in pending_rows:
+            c = r.get("content") or {}
+            a = c.get("ai_suggestion") or {}
+            if iso(a.get("date_start")):
+                self.items.append({"title": c.get("title") or "", "event_date_start": a["date_start"],
+                                   "event_date_end": iso(a.get("date_end")) or a["date_start"], "venue": a.get("venue") or "",
+                                   "original_url": r.get("source_url")})
+        self._build()
+
+    def _build(self):
+        self.by_day = published_index(self.items)
+        self.extra = published_extra(self.items)
+
+    def same(self, url, title, text, start, end, venue):
+        """같은 행사가 이미 있으면 그 제목, 없으면 ''"""
+        row = {"source_url": url, "content": {"title": title, "description": text or "",
+                                             "ai_suggestion": {"date_start": start or None, "date_end": end or start or None, "venue": venue or ""}}}
+        return find_dup(row, self.by_day, self.extra)[0]
+
+    def add(self, url, title, start, end, venue):
+        """이번 회차에 넣은 글을 색인에 더한다(같은 회차에 다른 계정이 같은 행사를 올린 글을 잡으려고)"""
+        if not iso(start):
+            return
+        self.items.append({"title": title or "", "event_date_start": start, "event_date_end": iso(end) or start,
+                           "venue": venue or "", "original_url": url})
+        self._build()
+
+
 def classify(row, today, by_day, standing=frozenset(), extra=None):
     """한 줄 판정 → dict(rule, result, status, bucket, dup_of). result 가 None 이면 바꾸지 않는다."""
     c = row.get("content") or {}
