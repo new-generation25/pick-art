@@ -23,7 +23,9 @@ const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 
 type C = Record<string, unknown>;
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 
-export type PublishResult = { id: string; title: string; state: "published" | "duplicate" | "held" | "skipped"; reason: string; event_id?: string };
+export type AskEvent = { id: string; title: string; start: string | null; end: string | null; venue: string | null };
+export type PublishResult = { id: string; title: string; state: "published" | "duplicate" | "held" | "skipped" | "ask"; reason: string; event_id?: string; ask?: AskEvent };
+type Answers = { same_as?: Record<string, string>; not_same?: Record<string, string[]> };
 
 function admin(token: string) {
     return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "", {
@@ -101,7 +103,7 @@ async function hold(sb: SupabaseClient, r: RawRow, reason: string, fail: boolean
     await sb.from("raw_posts").update({ content: c }).eq("id", r.id).eq("status", cur.status);
 }
 
-async function publishOne(sb: SupabaseClient, id: string, ctx: { held: string[]; placeholders: Set<string>; today: string }): Promise<PublishResult> {
+async function publishOne(sb: SupabaseClient, id: string, ctx: { held: string[]; placeholders: Set<string>; today: string }, ans: Answers = {}): Promise<PublishResult> {
     const now = new Date().toISOString();
     const r = await latest(sb, id);
     if (!r) return { id, title: "", state: "skipped", reason: "글이 없음" };
@@ -110,6 +112,23 @@ async function publishOne(sb: SupabaseClient, id: string, ctx: { held: string[];
     if (r.status === "PUBLISHED") return { id, title, state: "skipped", reason: "이미 공개됨" };
     if (!approved(r)) return { id, title, state: "skipped", reason: "공개 승인 기록이 없음(또는 이미 처리됨)" };
     const out = (state: PublishResult["state"], reason: string, extra: Partial<PublishResult> = {}): PublishResult => ({ id, title, state, reason, ...extra });
+
+    // 0) 운영자가 «같은 장소·같은 기간 행사와 같은 행사입니까?»에 답한 것(아래 4)
+    const sameAs = ans.same_as?.[id];
+    if (sameAs) {
+        const { data: ev } = await sb.from("events").select("id,title").eq("id", sameAs).maybeSingle();
+        if (ev) {
+            const nc: C = { ...c, dup_of: ev.id, review_note: `운영자 확인: 이미 공개된 «${ev.title}»과 같은 행사`, publish_now: { at: now, result: "duplicate", event_id: ev.id, by: "api" } };
+            await sb.from("raw_posts").update({ status: "DUPLICATE", content: nc }).eq("id", id).eq("status", r.status);
+            return out("duplicate", `운영자 확인: 이미 공개된 행사와 같음 — ${ev.title}`, { event_id: ev.id });
+        }
+    }
+    const answeredNot = ans.not_same?.[id] || [];
+    if (answeredNot.length) {
+        const prev = ((c.dup_checked_by_admin || {}) as C);
+        c.dup_checked_by_admin = { ...prev, at: now, not_same_as: [...new Set([...((prev.not_same_as as string[]) || []), ...answeredNot])] };
+        await sb.from("raw_posts").update({ content: c }).eq("id", id).eq("status", r.status);
+    }
 
     // 1) 승인·허락·날짜·지역
     const chk = checkApproved(r, ctx.today);
@@ -149,17 +168,12 @@ async function publishOne(sb: SupabaseClient, id: string, ctx: { held: string[];
         await hold(sb, r, why, true, now);
         return out("held", why);
     }
-    // 4) 같은 장소·같은 기간 공개 행사(이름이 다름): 사람이 본다. 사람 판단에서 승인한 것은 운영자가 이미 본 것으로 둔다
+    // 4) 같은 장소·같은 기간 공개 행사(이름이 글에 없음): 사람 판단으로 돌려보내지 않고, 승인한 운영자에게 그 자리에서 묻는다
+    //    (운영자 2026-12-05 «종복검사를 먼저 하지 않고 사람확인으로 계속 올리지 않나»). 아무것도 바꾸지 않고 물음만 돌려준다
     const spot = triageDup(r, events)[1];
-    if (spot && c.review_bucket !== "human") {
-        const why = `같은 장소·같은 기간 공개 행사: ${spot.title} — 같은 행사면 «반영 안 함», 다르면 사람 판단에서 다시 승인`;
-        if (r.status === "REVIEW") {
-            const cur = await latest(sb, id);
-            const nc: C = { ...(cur?.content || c), review_bucket: "human", review_reason: "same_place_date", review_note: why, review_bucket_at: now, publish_now: { at: now, result: "held", reason: why, by: "api" } };
-            delete nc.publish_approved_at; delete nc.publish_approved_by;
-            await sb.from("raw_posts").update({ content: nc }).eq("id", id).eq("status", "REVIEW");
-        } else await hold(sb, r, why, true, now);
-        return out("held", why);
+    if (spot) {
+        return out("ask", `같은 장소·같은 기간에 공개된 행사가 있음: ${spot.title}`,
+            { ask: { id: spot.id, title: spot.title, start: spot.event_date_start, end: spot.event_date_end, venue: spot.venue || null } });
     }
 
     // 5) 포스터 → 6) 원문 링크
@@ -189,7 +203,7 @@ export async function POST(request: Request) {
     const { data: prof } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (prof?.role !== "admin") return NextResponse.json({ error: "관리자만 쓸 수 있습니다" }, { status: 403 });
 
-    const body = await request.json().catch(() => ({})) as { ids?: unknown };
+    const body = await request.json().catch(() => ({})) as { ids?: unknown; same_as?: Answers["same_as"]; not_same?: Answers["not_same"] };
     const ids = Array.isArray(body.ids) ? [...new Set(body.ids.filter((x): x is string => typeof x === "string"))].slice(0, MAX_IDS) : [];
     if (!ids.length) return NextResponse.json({ error: "ids 가 없습니다" }, { status: 400 });
     const [{ data: paused }, { data: ph }] = await Promise.all([
@@ -199,7 +213,7 @@ export async function POST(request: Request) {
     const ctx = { held: (paused || []).map(p => hostOf(String(p.value))).filter(Boolean), placeholders: new Set((ph || []).map(p => String(p.sha256))), today: todayKST() };
     const results: PublishResult[] = [];
     for (const id of ids) {   // 하나씩: 앞에서 공개한 행사가 뒤 글의 중복 검사에 들어가게
-        try { results.push(await publishOne(sb, id, ctx)); }
+        try { results.push(await publishOne(sb, id, ctx, { same_as: body.same_as, not_same: body.not_same })); }
         catch (e) { results.push({ id, title: "", state: "held", reason: `처리 중 오류: ${e instanceof Error ? e.message.slice(0, 200) : "알 수 없음"}` }); }
     }
     return NextResponse.json({ results });

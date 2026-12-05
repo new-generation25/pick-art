@@ -149,7 +149,7 @@ async function writeContent(id: string, content: ReviewContent) {
 }
 
 /** 고른 이유로 REVIEW 인 글들을 REJECTED 로. 승인 표시는 지운다(휴지통에서 되돌렸을 때 승인 없이 공개되지 않게) */
-async function rejectMany(ids: string[], choiceFor: (id: string) => RejectChoice, actor: string | undefined): Promise<{ changes: ReviewChange[]; failed: string[] }> {
+export async function rejectMany(ids: string[], choiceFor: (id: string) => RejectChoice, actor: string | undefined): Promise<{ changes: ReviewChange[]; failed: string[] }> {
     const changes: ReviewChange[] = [], failed: string[] = [];
     const fresh = await freshContents(ids);
     for (const id of ids) {
@@ -167,7 +167,7 @@ async function rejectMany(ids: string[], choiceFor: (id: string) => RejectChoice
 }
 
 /** 같은 행사 묶음의 나머지 글을 «중복»으로 반려하는 이유 */
-const dupChoice = (rep: ReviewPost): RejectChoice => ({ code: "duplicate", comment: `같은 행사 다른 게시물 — 대표 글 ${rep.source_url}` });
+export const dupChoice = (rep: ReviewPost): RejectChoice => ({ code: "duplicate", comment: `같은 행사 다른 게시물 — 대표 글 ${rep.source_url}` });
 
 const fmtRange = (p: ReviewPost) => {
     const a = p.content?.ai_suggestion || {};
