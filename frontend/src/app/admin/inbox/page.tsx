@@ -21,6 +21,7 @@ import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
+import { ScreenRunner } from "./ScreenRunner";
 import { withEdits } from "./rejectReason";
 import { Badge, Button, Group, Text } from "@mantine/core";
 import { groupSameEvent } from "@/lib/sameEvent";
@@ -208,6 +209,9 @@ function AdminInbox() {
                     <RefreshCw size={14} aria-hidden className={loading ? "animate-spin" : ""} />다시 읽기
                 </button>
             </div>
+
+            {/* 판별(specs/031 B): 새로 수집한 «판별 대기» 글을 서버 Claude API 가 읽고 갈래에 넣는다. 화면을 열면 바로 돈다 */}
+            <ScreenRunner waiting={review.filter(p => p.content?.review_bucket === "screen").length} loading={loading} onDone={refresh} />
 
             {/* 자동판단(specs/025): 제목 아래·갈래 탭 위. 판단 대상 수는 갈래 목록과 같은 기준(승인 대기 뺌) */}
             <AutoJudge counts={{ candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length }}
