@@ -224,6 +224,20 @@ def cmd_hold(a):
         out({"ok": True, "raw_id": r["id"], "exists": True, "status": r["status"],
              "bucket": (r.get("content") or {}).get("review_bucket"), "note": "이미 대기함·DB에 있음 — 바꾸지 않음"})
         return
+    # 넣기 전에 중복부터(2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»): 공개 행사·공개 전 수집분·승인한 글과 같으면 넣지 않는다
+    cwd = os.getcwd()
+    sys.path.insert(0, os.path.join(HERE, "tools"))
+    try:
+        import triage_review
+    finally:
+        os.chdir(cwd)
+    d = triage_review.dup_check(sb, {"source_url": f"https://www.instagram.com/p/{code}/",
+                                     "content": {"title": a.title, "description": a.text or "",
+                                                 "ai_suggestion": {"venue": a.venue or "", "date_start": a.start or None,
+                                                                   "date_end": a.end or a.start or None}}})
+    if d.get("dup_of"):
+        out({"ok": True, "added": False, "duplicate_of": d["dup_of"], "against": d["against"], "note": "이미 있는 행사 — 넣지 않음"})
+        return
     v = check(a.venue, a.text, a.account)
     if v["verdict"] == "out":  # 부산·경남 밖이 확실 → 사람 판단에 올리지 않는다(운영자 2026-12-01)
         out({"ok": True, "added": False, "verdict": "out", "sido": v.get("sido"), "note": "부산·경남 밖 장소 — 넣지 않음"})

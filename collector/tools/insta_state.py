@@ -12,7 +12,7 @@
   python tools/insta_state.py consent-queue [--n 40]      대기함 «동의 필요»에서 허락 DM 보낼 차례(계정별, 안 물어본 계정 먼저)
   python tools/insta_state.py add-consent <게시물 주소> --account @x --title .. --start YYYY-MM-DD --end YYYY-MM-DD [--venue --region --category --role group|artist --text 본문]
                                                           인스타에서 찾은 DM 대상을 대기함 «동의 필요»에 넣기(DM 보내기 전에)
-  python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 공개 승인(다음 정기 실행이 검증 뒤 공개)
+  python tools/insta_state.py approve-review <게시물 주소> --by 허락DM  허락받은 «동의 필요» 글을 중복 검사 → 공개 승인 → 바로 공개(--no-publish 면 다음 정기 실행)
   python tools/insta_state.py threads-today               오늘 Threads 로도 공유한 피드 수와 남은 수(하루 3개)
   python tools/insta_state.py posted-ids                  올린 event_id + 최근 7일 묶음·릴스에 든 event_id(게시 후보에서 뺀다)
   python tools/insta_state.py standing-due [--n 3]        한 달 넘게 안 가 본 상시 동의 계정(오래된 순)
@@ -741,9 +741,37 @@ def cmd_consent_queue(a):
          "rows": groups[:a.n]})
 
 
+def _dup_check(sb, row, exclude_id=None):
+    """triage_review.dup_check(공개 행사·공개 전 수집분·승인한 글과 같은 행사인가). 그 모듈은 읽을 때 작업 폴더를 바꾸므로 되돌린다"""
+    cwd = os.getcwd()
+    sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+    try:
+        import triage_review
+    finally:
+        os.chdir(cwd)
+    return triage_review.dup_check(sb, row, exclude_id)
+
+
+def _publish_now(rid):
+    """승인한 글 하나를 바로 공개한다(2026-12-05 운영자 «공개 승인하면 바로 승인하면 되지, 다음 회차에 공개 하도록 하지 말고»).
+    정기 실행의 승인 후보 공개와 같은 검증(날짜·원문 링크·중복·포스터)을 publish_verified --ids 로 거친다. 마지막 줄을 돌려준다"""
+    import subprocess
+    here = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    today = datetime.now().astimezone().date()
+    p = subprocess.run([sys.executable, os.path.join(here, "tools", "publish_verified.py"), "--ids", rid,
+                        today.isoformat(), (today + timedelta(days=60)).isoformat()],
+                       cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    lines = [x for x in p.stdout.strip().splitlines() if x.strip()]
+    summary = next((x for x in reversed(lines) if "발행" in x), lines[-1] if lines else "")
+    return summary or ("공개 실패: " + (p.stderr.strip().splitlines() or ["알 수 없음"])[-1])
+
+
 def cmd_approve_review(a):
-    """허락을 받은 «동의 필요» 글을 대기함에서 «공개 승인»한 것과 같게 만든다(content.publish_approved_at).
-    공개는 다음 정기 실행(publish_verified)이 날짜·원문 링크·중복·포스터를 확인한 뒤 한다."""
+    """허락을 받은 «동의 필요» 글을 공개 승인하고(content.publish_approved_at) 바로 공개한다.
+    승인 전에 중복을 먼저 본다: 공개 행사·공개 전 수집분·이미 승인한 글과 같으면 승인하지 않고 «중복»으로 닫는다
+    (2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»). 공개는 publish_verified 가 날짜·원문 링크·중복·포스터를 확인한 뒤 한다.
+    --no-publish 면 승인만 하고 공개는 다음 정기 실행에 맡긴다."""
     code = _code(a.post_url)
     if not code:
         fail("인스타 게시물 주소가 아니다: " + a.post_url)
@@ -755,11 +783,27 @@ def cmd_approve_review(a):
     c = dict(r.get("content") or {})
     if c.get("publish_approved_at"):
         out({"ok": True, "already": True, "raw_id": r["id"], "approved_at": c["publish_approved_at"]})
-    c["publish_approved_at"] = datetime.now().astimezone().isoformat()
+    d = _dup_check(sb, r, exclude_id=r["id"])
+    now = datetime.now().astimezone().isoformat()
+    if d.get("dup_of"):
+        c.update({"review_reason": "published_same" if d["against"] == "event" else "pending_same",
+                  "review_note": f"승인 전 중복 검사: «{d['dup_of']}»와 같은 행사({ {'event': '공개 행사', 'collected': '공개 전 수집분', 'approved': '이미 승인한 글'}[d['against']] })"})
+        c.setdefault("admin_notes", []).append({"at": now, "by": "approve-review", "text": "[처리] 승인 전 중복 검사로 중복 — " + c["review_note"],
+                                                "bucket": c.get("review_bucket")})
+        sb.table("raw_posts").update({"status": "DUPLICATE", "content": c}).eq("id", r["id"]).eq("status", "REVIEW").execute()
+        out({"ok": True, "approved": False, "duplicate_of": d["dup_of"], "against": d["against"], "raw_id": r["id"]})
+    if d.get("same_place"):
+        # 같은 장소·같은 날 행사가 이미 있다: 같은 행사일 수 있으니 승인하지 않고 사람 판단으로 넘긴다
+        c.update({"review_bucket": "human", "review_reason": "same_place_date", "review_bucket_at": now,
+                  "review_note": f"승인 전 중복 검사: 같은 장소·같은 기간 행사 «{d['same_place']}» — 같은 행사면 «반영 안 함», 다르면 승인"})
+        sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+        out({"ok": True, "approved": False, "same_place": d["same_place"], "raw_id": r["id"], "moved": "사람 판단"})
+    c["publish_approved_at"] = now
     c["publish_approved_by"] = a.by
     sb.table("raw_posts").update({"content": c}).eq("id", r["id"]).execute()
+    published = "다음 정기 실행이 공개(--no-publish)" if a.no_publish else _publish_now(r["id"])
     out({"ok": True, "raw_id": r["id"], "title": c.get("title"), "bucket": c.get("review_bucket"),
-         "approved_at": c["publish_approved_at"]})
+         "approved_at": c["publish_approved_at"], "same_place": d.get("same_place"), "publish": published})
 
 
 def cmd_add_consent(a):
@@ -802,6 +846,15 @@ def cmd_add_consent(a):
             "review_bucket": "consent", "review_reason": "small_needs_consent", "review_bucket_at": now,
             "review_note": "허락 DM 대상(인스타 작업이 넣음)"},
     }
+    # 넣기 전에 중복부터(2026-12-05 운영자 «먼저 중복 확인하고 승인하도록»): 이미 공개됐거나 공개 전 수집분·승인한 글과 같으면
+    # 대기함에 넣지 않는다 — 넣으면 허락 DM 을 보내고 승인까지 한 뒤에야 중복이 드러난다(12/4 어컴퍼니 〈파괴의 숭고〉)
+    d = _dup_check(sb, row)
+    if d.get("dup_of"):
+        out({"ok": True, "added": False, "duplicate_of": d["dup_of"], "against": d["against"],
+             "note": "이미 있는 행사 — 넣지 않음, 허락 DM 도 보내지 않는다"})
+    if d.get("same_place"):
+        row["content"].update({"review_bucket": "human", "review_reason": "same_place_date",
+                               "review_note": f"같은 장소·같은 기간 공개 행사: {d['same_place']} — 같은 행사면 «반영 안 함», 다르면 동의 필요로"})
     res = sb.table("raw_posts").insert(row).execute()
     rid = res.data[0]["id"]
     # 관리자 카드에 포스터가 보이게 바로 저장소로 옮긴다(store_review_posters 첫머리: 손으로 넣은 직후 --ids 로)
@@ -811,7 +864,7 @@ def cmd_add_consent(a):
                        cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     last = (p.stdout.strip().splitlines() or [""])[-1]
-    out({"ok": True, "raw_id": rid, "added": True, "poster": last})
+    out({"ok": True, "raw_id": rid, "added": True, "bucket": row["content"]["review_bucket"], "poster": last})
 
 
 def main():
@@ -857,6 +910,7 @@ def main():
     p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
     p.set_defaults(f=cmd_add_consent)
     p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
+    p.add_argument("--no-publish", action="store_true", help="승인만 하고 공개는 다음 정기 실행에")
     p.set_defaults(f=cmd_approve_review)
     a = ap.parse_args()
     if not os.path.isdir(BASE):
