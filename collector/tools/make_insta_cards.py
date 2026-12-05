@@ -108,10 +108,12 @@ def build_facts(ev: dict, facts: dict) -> dict:
     region = ev.get("region") or ""
     cat = ev.get("category") or "행사"
     title_tag = "#" + re.sub(r"[^0-9A-Za-z가-힣]", "", ev["title"])
+    # «오늘»은 카드를 만드는 날이 행사 기간 안일 때만 쓴다(2026-12-05: 12/13 행사 표지 기본값에 «오늘 12.13(일)»이 찍혔다 — 틀린 사실)
+    now_word = "오늘 " if (s and e and s <= date.today().isoformat() <= e) else ""
     f = {
         "title": ev["title"],
         "kicker": f"{region} · {cat}" if region else cat,
-        "hook": f"오늘 {region}에서\n{cat} 한 편 어때요?" if region else f"오늘\n{cat} 한 편 어때요?",
+        "hook": f"{now_word}{region}에서\n{cat} 한 편 어때요?" if region else f"{now_word.strip() or '이번에'}\n{cat} 한 편 어때요?",
         "date_label": date_label,
         "time": "", "venue": ev.get("venue") or "", "address": "",
         "price": price, "audience": "",
@@ -127,7 +129,7 @@ def build_facts(ev: dict, facts: dict) -> dict:
     # "-" 는 DB 기본값을 지우고 칸을 뺀다 (공식 안내에 없는 값을 DB 추정으로 채우지 않게)
     f.update({k: "" for k, v in facts.items() if v == "-"})
     if not f.get("chip"):
-        f["chip"] = f"오늘 {f['date_label']}"
+        f["chip"] = f"{now_word}{f['date_label']}"
     if not f["poster_credit"]:
         f["poster_credit"] = f"포스터 출처: {f['source_name']}" if f["source_name"] else ""
     f["region"], f["category"] = region, cat
