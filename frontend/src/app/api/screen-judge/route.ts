@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { checkSecret } from "@/lib/sharedSecret";
+import { checkSecret } from "@/lib/pcAuth";
 import { askScreen, claudeError } from "@/lib/screenJudge";
 
 export const runtime = "nodejs";
