@@ -1,0 +1,75 @@
+"""tools/insta_queue.py 자동 배정 (specs/032, 운영자 12/5 «자동 배정, 바꿀 수 있게»). 실행: python -m pytest collector/tests -q"""
+import os
+import sys
+from datetime import date
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import insta_queue as iq  # noqa: E402
+
+T = date(2026, 12, 5)
+
+
+def r(i, src="@a", kind="feed", **kw):
+    base = {"id": i, "event_id": "e" + i, "kind": kind, "status": "queued", "assigned_by": "auto",
+            "source_account": src, "planned_date": None, "created_at": i}
+    base.update(kw)
+    return base
+
+
+def got(changes):
+    return {i: (u["planned_date"], u["slot"], u["status"]) for i, u in changes}
+
+
+def test_daily_cap_8_moves_ninth_to_next_day():
+    rows = [r(f"{n:02d}", src=f"@s{n}") for n in range(9)]
+    ends = {x["event_id"]: ("2026-12-01", "2026-12-31") for x in rows}
+    g = got(iq.arrange(rows, T, ends))
+    days = sorted(v[0] for v in g.values())
+    assert days.count("2026-12-05") == 8 and days.count("2026-12-06") == 1
+
+
+def test_same_source_one_feed_per_7_days():
+    rows = [r("1", src="@corner"), r("2", src="@corner")]
+    ends = {"e1": (None, "2026-12-31"), "e2": (None, "2026-12-31")}
+    g = got(iq.arrange(rows, T, ends))
+    assert g["1"][0] == "2026-12-05" and g["2"][0] == "2026-12-12"
+
+
+def test_history_blocks_source_and_ended_event_goes_to_hold():
+    rows = [r("1", src="@corner"), r("2", src="@b")]
+    ends = {"e1": (None, "2026-12-08"), "e2": (None, "2026-12-04")}
+    g = dict(iq.arrange(rows, T, ends, history=[("2026-12-03", "@corner")]))
+    assert g["1"]["status"] == "hold" and "같은 출처" in g["1"]["skipped_reason"]
+    assert g["2"]["status"] == "hold"
+
+
+def test_operator_assigned_rows_stay_and_take_slots():
+    fixed = [r(f"m{n}", src=f"@m{n}", assigned_by="운영자", planned_date="2026-12-05", slot=n + 1) for n in range(8)]
+    rows = fixed + [r("x", src="@x")]
+    ends = {x["event_id"]: (None, "2026-12-31") for x in rows}
+    ch = got(iq.arrange(rows, T, ends))
+    assert set(ch) == {"x"} and ch["x"][0] == "2026-12-06"
+
+
+def test_urgent_first_and_after_run_starts_tomorrow():
+    rows = [r("late", src="@l", created_at="1"), r("soon", src="@s", created_at="2")]
+    ends = {"elate": (None, "2026-12-31"), "esoon": (None, "2026-12-06")}
+    ch = iq.arrange(rows, T, ends, start_day=date(2026, 12, 6))
+    assert [i for i, _ in ch] == ["soon", "late"]
+    assert all(u["planned_date"] == "2026-12-06" for _, u in ch)
+
+
+def test_stories_cap_5_and_no_source_rule():
+    rows = [r(f"s{n}", src="@same", kind="story") for n in range(6)]
+    ends = {x["event_id"]: (None, "2026-12-31") for x in rows}
+    days = [u["planned_date"] for _, u in iq.arrange(rows, T, ends)]
+    assert days.count("2026-12-05") == 5 and days.count("2026-12-06") == 1
+
+
+def test_consent_type_and_urgency_text():
+    assert iq.consent_type("상시 동의 @corner_theater") == "standing"
+    assert iq.consent_type("허락 @a (2026-12-05)") == "temporary"
+    assert iq.consent_type("운영자 선택(2026-12-05: 올려)") == "operator_pick"
+    assert iq.consent_type("운영자가 직접 등록한 행사") == "manual"
+    assert iq.priority_info({"event_date_start": "2026-12-08"}, T)[0] == "시작 D-3"
+    assert iq.priority_info({"event_date_start": "2026-12-01", "event_date_end": "2026-12-06"}, T)[0] == "진행 중 · 종료 D-1"
