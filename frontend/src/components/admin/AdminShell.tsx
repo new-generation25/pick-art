@@ -27,7 +27,13 @@ type Section = { key: SectionKey; label: string; short: string; icon: LucideIcon
 
 export const ADMIN_SECTIONS: Section[] = [
     // 하위 갈래(공개 후보·사람 판단·동의 필요·자동 공개 대기·최근 결과·반영 안 한 것)는 화면 안의 탭이다
-    { key: "publish", label: "공개 판단", short: "공개 판단", icon: ListChecks, pages: [{ href: "/admin/inbox", label: "공개 판단" }] },
+    // 인스타 업로드 대기열은 현황에서 공개 판단으로 옮김(운영자 2026-12-05 «인스타 업로드 대기열 메뉴를 공개판단 으로 이동시켜»)
+    {
+        key: "publish", label: "공개 판단", short: "공개 판단", icon: ListChecks, pages: [
+            { href: "/admin/inbox", label: "공개 판단" },
+            { href: "/admin/insta/queue", label: "인스타 업로드 대기열" },
+        ],
+    },
     {
         key: "received", label: "받은 것", short: "받은 것", icon: Inbox, pages: [
             { href: "/admin/leaflets", label: "리플렛", count: ["leaflets"] },
@@ -55,7 +61,6 @@ export const ADMIN_SECTIONS: Section[] = [
         key: "status", label: "현황", short: "현황", icon: Activity, pages: [
             { href: "/admin/status", label: "운영 현황", count: "alerts" },
             { href: "/admin/insta", label: "인스타그램" },
-            { href: "/admin/insta/queue", label: "인스타 업로드 대기열" },
             { href: "/admin/insta/templates", label: "인스타 문안" },
             { href: "/admin/flow", label: "수집·공개 흐름" },
             { href: "/admin/counts", label: "노출·클릭" },
