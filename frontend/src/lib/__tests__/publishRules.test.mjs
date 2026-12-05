@@ -135,3 +135,15 @@ test("판별 반영: 같은 장소·기간만으로 사람 판단에 보내지 �
     o = applyScreen(D2, cur, "now", TODAY, [], new Set(), [twin]);
     assert.equal(o.status, "DUPLICATE"); assert.equal(o.content.review_reason, "queue_same");
 });
+
+// specs/031 remote_screen.md — PC 가 부르는 판별 경로의 공유 비밀값 검사
+import { checkSecret } from "../sharedSecret.ts";
+test("공유 비밀값: 맞음 200 · 틀림 401 · 서버에 없음 503", () => {
+    assert.equal(checkSecret("abc123", "abc123"), 200);
+    assert.equal(checkSecret("abc124", "abc123"), 401);
+    assert.equal(checkSecret("abc12", "abc123"), 401);
+    assert.equal(checkSecret("", "abc123"), 401);
+    assert.equal(checkSecret(null, "abc123"), 401);
+    assert.equal(checkSecret("abc123", ""), 503);
+    assert.equal(checkSecret("abc123", undefined), 503);
+});
