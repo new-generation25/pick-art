@@ -13,6 +13,7 @@
                                                                               ·teaser·not_art·no_art
      (2026-11-29·12-01·12-04 운영자 코멘트·반려. 공개 승인된 글은 건너뜀. 이미 무더기가 있는 줄에도 적용.
       같은 규칙을 수집(insta_browser_scraper.collect_account)에서도 써서 처음부터 대기함에 올리지 않는다)
+  2-1b. 대기함 글끼리 같은 행사(같은 날짜 + 이름 낱말이 겹침) → 하나만 남기고 status DUPLICATE   queue_same
   2-2. 무더기가 없고 Claude 판별(content.screen)을 아직 안 받은 새 글 → bucket screen   needs_screen
        (2026-12-04 운영자 «키워드만 가지고 하면 안되고 네가(클로드앱)이 한번 더 해서 대기열로 넣어야지».
         관리자 대기함에는 보이지 않는다. tools/screen_review.py 가 Claude 판별 결과로 3~5 를 단다)
@@ -274,7 +275,7 @@ def published_extra(events):
         # ③ 같은 제목이고 이 글의 시작일이 공개 행사 기간 안 (2026-11-29 «차트»: 글은 12/21 «공연 없음»을 시작일로 읽었다)
         if s and _norm(ev.get("title")):
             titles.setdefault(_norm(ev.get("title")), []).append((s, e, ev.get("title") or ""))
-    return {"posts": posts, "places": places, "titles": titles}
+    return {"posts": posts, "places": places, "titles": titles, "tokens": published_tokens(events)}
 
 
 def same_as_published(title, start, by_day):
@@ -296,26 +297,69 @@ def acc_key(v):
     return v if not v or v.startswith("@") else "@" + v
 
 
+# 행사 이름에서 뜻이 없는 낱말(이것만 겹쳐서는 같은 행사로 보지 않는다)
+_GENERIC = set("""공연 전시 전시회 개인전 단체전 초대전 기획전 특별전 콘서트 음악회 연주회 독주회 정기연주회 축제 페스티벌 행사 프로그램
+안내 개최 부산 경남 경상남도 부산광역시 함께 우리 오늘 이번 올해 연말 송년 신년 기념 초청 특별 무료 관람 예매 티켓 일시 장소 문의
+그리고 있는 하는 열리는 만나는 즐기는 위한 대한 with the and for from live show concert exhibition festival""".split())
+
+
+def _tokens(text):
+    """이름 비교용 낱말: 한글 2자 이상·영문 3자 이상·숫자 3자 이상, 흔한 낱말은 뺀다(소문자)"""
+    return {w.lower() for w in re.findall(r"[가-힣]{2,}|[A-Za-z]{3,}|\d{3,}", text or "")} - _GENERIC
+
+
+def _flat(text):
+    """낱말 찾기용: 글자·숫자만 남기고 소문자로 붙인다(조사가 붙은 «크리스마스엔»에서도 «크리스마스»를 찾게)"""
+    return re.sub(r"[^0-9a-z가-힣]", "", (text or "").lower())
+
+
+def name_in_text(title, flat_text, strong):
+    """공개 행사 이름의 낱말이 글(제목+본문)에 다 들어 있는가 — 낱말 순서가 달라도 같은 행사로 본다
+    (2026-12-05 운영자 «종복검사를 먼저 하지 않고 사람확인으로 계속 올리지 않나»: «온기365 — 한옥에서 즐기는 미리 크리스마스» vs
+    «한옥에서 즐기는 미리 크리스마스, 온기365», «무대 위 과학자들: TO THE MOON» vs 계정 글 «달 탐사 … 과학문화 페스티벌»).
+    flat_text = _flat(글). strong = 같은 장소·같은 기간. 아니면 낱말 2개 이상이 다 있고 글자 수 합 7 이상이어야 한다."""
+    t = _tokens(title)
+    hit = [w for w in t if w in flat_text]
+    n = sum(len(w) for w in hit)
+    if strong:
+        # 같은 장소·같은 기간: 이름 낱말이 다 있거나(3글자 이상), 긴 이름이면 낱말 2개 이상(글자 수 합 6 이상)만 겹쳐도 같은 행사
+        # («부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!» vs 글 «One Last Doomsday! with 모스힐»)
+        return bool(t) and ((len(hit) == len(t) and n >= 3) or (len(hit) >= 2 and n >= 6))
+    return len(t) >= 2 and len(hit) == len(t) and n >= 7
+
+
+def published_tokens(events):
+    """기간이 겹치는 공개 행사를 찾는 색인: [(시작, 끝, 제목)] — 이름 낱말 비교용"""
+    return [(ev["event_date_start"], ev.get("event_date_end") or ev["event_date_start"], ev.get("title") or "")
+            for ev in events if ev.get("event_date_start") and ev.get("title")]
+
+
 def find_dup(row, by_day, extra=None):
     """공개 행사와 같은 행사인가 → (중복인 행사 제목, 같은 장소·기간 행사 제목). 둘 다 없으면 ("", "").
-    classify(정기 실행의 REVIEW 정리)와 dup_check(넣기 전·승인 전 한 줄 검사)가 같은 기준을 쓴다."""
+    classify(정기 실행의 REVIEW 정리)와 dup_check(넣기 전·승인 전 한 줄 검사)가 같은 기준을 쓴다.
+    두 번째 값(같은 장소·같은 기간인데 이름이 글에 없음)은 참고용이다 — 같은 날 다른 공연일 수 있어 중복으로 닫지 않는다."""
     c = row.get("content") or {}
     a = c.get("ai_suggestion") or {}
     start, end = iso(a.get("date_start")), iso(a.get("date_end"))
     dup = same_as_published(c.get("title"), start, by_day)
+    same = ""
     if not dup and extra:
         dup = extra["posts"].get(_post_code(row.get("source_url")), "")
         if not dup and start:
             dup = next((t for s, e, t in extra.get("titles", {}).get(_norm(c.get("title")), ()) if s <= start <= (e or s)), "")
+        text = _norm((c.get("title") or "") + " " + (c.get("description") or ""))
+        toks = _flat((c.get("title") or "") + " " + (c.get("description") or ""))
         pl = _place(a.get("venue"))
         if not dup and len(pl) >= 3 and start:
-            same = extra["places"].get((pl, start, end or start), [])
-            text = _norm((c.get("title") or "") + " " + (c.get("description") or ""))
-            # 같은 장소·같은 기간인 공개 행사의 이름이 글에 있으면 중복. 이름이 없으면 사람이 본다(같은 날 다른 공연일 수 있음)
-            dup = next((t for t in same if _core(t) and _core(t) in text), "")
-            if not dup and same:
-                return "", same[0]
-    return dup, ""
+            here = extra["places"].get((pl, start, end or start), [])
+            # 같은 장소·같은 기간인 공개 행사의 이름이 글에 있으면 중복(이름 전체 또는 이름의 낱말 전부)
+            dup = next((t for t in here if (_core(t) and _core(t) in text) or name_in_text(t, toks, True)), "")
+            if not dup and here:
+                same = here[0]
+        if not dup and start:
+            # 장소가 달리 적혔어도: 이 글의 시작일이 공개 행사 기간 안이고 그 행사 이름의 낱말이 글에 다 있으면 중복
+            dup = next((t for s, e, t in extra.get("tokens", ()) if s <= start <= e and name_in_text(t, toks, False)), "")
+    return dup, ("" if dup else same)
 
 
 def dup_check(sb, row, exclude_id=None):
@@ -361,9 +405,8 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
     if last and last < today:
         return {"rule": "ended", "result": "EXPIRED", "status": "EXPIRED", "bucket": None}
     dup, same = find_dup(row, by_day, extra)
-    if same:
-        return {"rule": "same_place_date", "result": "human", "status": "REVIEW", "bucket": "human",
-                "dup_of": same, "note": f"같은 장소·같은 기간 공개 행사: {same} — 같은 행사면 «반영 안 함»"}
+    # 같은 장소·같은 기간 행사가 있지만 이름이 글에 없는 경우(same): 2026-12-05부터 «사람 판단»으로 보내지 않는다
+    # (운영자 «중복검사를 먼저 해서 사람판단으로 오는거 아니야?»). 아래 판별(Claude)이 그 행사와 견줘 중복·다른 행사를 정한다.
     if dup:
         return {"rule": "published_same", "result": "DUPLICATE", "status": "DUPLICATE", "bucket": None, "dup_of": dup}
     screened = (c.get("screen") or {}).get("decision") == "event"
@@ -417,7 +460,58 @@ def plan(rows, events, today, standing=frozenset()):
         d = classify(r, today, by_day, standing, extra)
         d.update(id=r["id"], title=(r.get("content") or {}).get("title") or "", row=r)
         out.append(d)
+    queue_dups(out)
     return out
+
+
+def _rank(d):
+    """대기함 안 같은 행사 글 가운데 남길 글의 순서(작을수록 남긴다): 승인됨 → 공개 후보(기관) → 허락받음 → 허락 물음 → 그 밖"""
+    c = d["row"].get("content") or {}
+    ask = (c.get("consent_ask") or {}).get("status")
+    bucket = d.get("bucket") or c.get("review_bucket")
+    a = c.get("ai_suggestion") or {}
+    return (0 if c.get("publish_approved_at") else 1 if bucket == "candidate" else 2 if ask == "yes" else 3 if ask == "sent" else 4,
+            0 if iso(a.get("date_start")) else 1,   # 날짜를 읽은 글을 남긴다(날짜 없는 글은 공개할 수 없다)
+            -len(c.get("description") or ""), str(d["id"]))
+
+
+def queue_dups(decisions):
+    """대기함 글끼리 같은 행사면 하나만 남기고 나머지를 중복으로 닫는다(2026-12-05 운영자 «종복검사를 먼저 하지 않고 사람확인으로
+    계속 올리지 않나» — 그때 대기함에 «바늘 그림 40년» 4줄·«이지민 개인전 CLOVER» 2줄·«초스킹» 2줄이 따로 있었다. 지금까지는 공개
+    행사와만 견줬다). 같다고 보는 조건: ① 같은 계정 + 기간이 겹침(또는 한쪽에 날짜 없음) + 이름 낱말이 겹침 ② 시작일·끝나는 날이
+    같고 같은 장소 + 이름 낱말이 겹침 ③ 시작일·끝나는 날이 같고 이름의 낱말이 다 들어 있음(계정·장소가 달라도).
+    남기는 글은 _rank 순. 이름이 안 겹치면 닫지 않는다(같은 갤러리의 다른 전시)."""
+    live = sorted((d for d in decisions if d["status"] == "REVIEW"), key=_rank)
+    info = {}
+    for d in live:
+        c = d["row"].get("content") or {}
+        a = c.get("ai_suggestion") or {}
+        s, e = iso(a.get("date_start")), iso(a.get("date_end"))
+        info[d["id"]] = (s, (e or s), acc_key(a.get("account")), _place(a.get("venue")), c.get("title") or "",
+                         _flat((c.get("title") or "") + " " + (c.get("description") or "")))
+
+    def same_event(x, y):
+        xs, xe, xacc, xpl, xtitle, xflat = info[x["id"]]
+        ys, ye, yacc, ypl, ytitle, yflat = info[y["id"]]
+        both = bool(xs and ys)
+        if xacc and xacc == yacc:
+            # 같은 계정: 기간이 겹치거나 한쪽에 날짜가 없으면(추출이 놓친 글) 이름 낱말만 본다
+            if both and (xs > ye or ys > xe):
+                return False
+            return name_in_text(xtitle, yflat, True) or name_in_text(ytitle, xflat, True)
+        if not both or (xs, xe) != (ys, ye):
+            return False
+        near = len(xpl) >= 3 and xpl == ypl
+        return name_in_text(xtitle, yflat, near) or name_in_text(ytitle, xflat, near)
+
+    kept = []
+    for d in live:
+        same = next((k for k in kept if same_event(d, k)), None)
+        if same is None:
+            kept.append(d)
+        else:
+            d.update(rule="queue_same", result="DUPLICATE", status="DUPLICATE", bucket=None, dup_of=same["title"],
+                     note=f"대기함의 같은 행사 글과 중복: «{same['title']}» ({same['id']})")
 
 
 # ---------- 요약 ----------
