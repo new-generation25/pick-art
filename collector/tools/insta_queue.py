@@ -9,8 +9,10 @@
 
 사용 (collector 폴더에서, PYTHONIOENCODING=utf-8)
   python tools/insta_queue.py push <queue.json> [--slug s1,s2]   카드 그림을 저장소에 올리고 대기열에 넣은 뒤 자동 배정
+  python tools/insta_queue.py backfill                            지난 7일 게시(posted.json)를 posted 줄로 옮긴다(한 번)
   python tools/insta_queue.py arrange [--after-run]               자동 배정을 다시 맞춘다(--after-run: 오늘 게시가 끝났으면 내일부터)
-  python tools/insta_queue.py today [--date YYYY-MM-DD]          그날 올릴 줄(queued·approved, slot 순) — 1회차 「게시」가 이것만 올린다
+  python tools/insta_queue.py today [--date YYYY-MM-DD] [--download]  그날 올릴 줄(queued·approved, slot 순) — 1회차 「게시」가 이것만 올린다.
+                                                                  --download: 카드 그림을 .cache/insta_queue/<id>/ 에 받아 card_files 로 준다
   python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유>
 """
 import json
@@ -52,12 +54,17 @@ def arrange(rows, today, ends, history=None, start_day=None):
     for d, s in history or []:
         if d and s:
             used_src.append((_d(d), norm(s)))
-    fixed, movable = [], []
+    fixed, keep, movable = [], [], []
     for r in rows:
         st = r.get("status")
         if st in ("posted", "rejected"):
-            if st == "posted" and r.get("kind") == "feed" and r.get("posted_at"):
-                used_src.append((_d(r["posted_at"]), norm(r.get("source_account"))))
+            if st == "posted":
+                # 이미 올린 것도 그날 칸을 차지한다(12/5: 오늘 피드가 8건을 넘었는데 새 카드를 오늘로 배정했다)
+                pday = _d(r.get("planned_date")) or _d(r.get("posted_at"))
+                k = (r.get("kind") or "feed", pday)
+                count[k] = count.get(k, 0) + 1
+                if r.get("kind", "feed") == "feed":
+                    used_src.append((pday, norm(r.get("source_account"))))
             continue
         pd = _d(r.get("planned_date"))
         manual = (r.get("assigned_by") or "auto") != "auto"
@@ -66,7 +73,7 @@ def arrange(rows, today, ends, history=None, start_day=None):
                 fixed.append(r)
             continue          # 운영자가 손댄 줄(보류 포함)은 옮기지 않는다
         if st in LIVE and pd and pd >= start_day:
-            fixed.append(r)   # 이미 앞으로의 날에 자동 배정된 줄은 그대로 둔다(매 회차 순서가 흔들리지 않게)
+            keep.append(r)    # 이미 앞으로의 날에 자동 배정된 줄은 칸이 남으면 그대로 둔다(매 회차 순서가 흔들리지 않게)
         elif st in LIVE + ("skipped", "hold"):
             movable.append(r)
     for r in fixed:
@@ -74,6 +81,18 @@ def arrange(rows, today, ends, history=None, start_day=None):
         count[k] = count.get(k, 0) + 1
         if r.get("kind", "feed") == "feed":
             used_src.append((k[1], norm(r.get("source_account"))))
+    for r in sorted(keep, key=lambda x: (str(x.get("planned_date")), x.get("slot") or 99)):
+        # 그날 칸이 이미 찼거나(게시·운영자 배정이 먼저) 같은 출처가 겹치면 다시 배정한다
+        kind = r.get("kind") or "feed"
+        k = (kind, _d(r["planned_date"]))
+        src = norm(r.get("source_account"))
+        clash = kind == "feed" and src and any(us == src and abs((ud - k[1]).days) < SOURCE_GAP_DAYS for ud, us in used_src)
+        if count.get(k, 0) >= CAP[kind] or clash:
+            movable.append(r)
+            continue
+        count[k] = count.get(k, 0) + 1
+        if kind == "feed" and src:
+            used_src.append((k[1], src))
 
     def urgency(r):
         s, e = ends.get(r.get("event_id"), (None, None))
@@ -184,9 +203,12 @@ def priority_info(ev, today=None):
 
 def upload_cards(sb, files, day, slug):
     """카드 그림을 저장소 posters 버킷 insta-cards/<날짜>/<slug>/NN.jpg 에 올리고 공개 주소 목록을 돌려준다"""
+    import re
+    # 저장소 경로는 영문·숫자만 받는다(«q1_드리운» → «q1»). 같은 날 같은 앞글자가 겹치지 않게 호출하는 쪽이 행사 번호를 붙인다
+    safe = re.sub(r"[^A-Za-z0-9_-]+", "", slug).strip("_-") or "card"
     urls = []
     for i, f in enumerate(files, 1):
-        path = f"insta-cards/{day}/{slug}/{i:02d}.jpg"
+        path = f"insta-cards/{day}/{safe}/{i:02d}.jpg"
         with open(f, "rb") as fh:
             sb.storage.from_("posters").upload(path=path, file=fh.read(),
                                                 file_options={"content-type": "image/jpeg", "upsert": "true"})
@@ -199,11 +221,15 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
     q = json.load(open(queue_file, encoding="utf-8"))
     day = os.path.basename(os.path.dirname(os.path.abspath(queue_file)))[:10]
     live = {(r["event_id"], r.get("kind")): r for r in _rows(sb)}
+    posted_ids = {r.get("event_id") for r in st.load("posted") if r.get("event_id") and not st.is_story(r)}
     res = {"added": [], "updated": [], "refused": []}
     for item in q:
         if slugs and item.get("slug") not in slugs:
             continue
         if item.get("skipped") or not item.get("event_id"):
+            continue
+        if item["event_id"] in posted_ids:
+            res["refused"].append({"title": item.get("title"), "why": "이미 게시함(posted.json)"})
             continue
         perm = st.post_permission(item["event_id"], sb)
         if not perm.get("ok"):
@@ -216,13 +242,13 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
             files = sorted(os.path.join(jd, f) for f in os.listdir(jd) if f.lower().endswith(".jpg") and "_story" not in f) \
                 if os.path.isdir(jd) else []
         slug = item.get("slug") or os.path.basename(item.get("feed_dir") or "") or item["event_id"][:8]
-        urls = upload_cards(sb, files, day, slug) if files else []
+        urls = upload_cards(sb, files, day, f"{slug}_{item['event_id'][:8]}") if files else []
         src = (item.get("consent") or {}).get("account") or (item.get("mentions") or [None])[0] or perm.get("account")
         ev = (sb.table("events").select("event_date_start,event_date_end,source,venue").eq("id", item["event_id"])
               .limit(1).execute().data or [{}])[0]
         when, _left = priority_info(ev)
         row = {"event_id": item["event_id"], "kind": kind, "title": item.get("title"), "region": item.get("region"),
-               "source_account": norm(src), "mentions": item.get("mentions") or [], "caption": item.get("caption") or "",
+               "source_account": norm(src) or None, "mentions": item.get("mentions") or [], "caption": item.get("caption") or "",
                "card_urls": urls, "why": item.get("why"), "consent_basis": perm.get("why"),
                "consent_type": consent_type(perm.get("why")), "origin": ev.get("source"), "venue": ev.get("venue"),
                "event_start": ev.get("event_date_start"), "event_end": ev.get("event_date_end"),
@@ -245,9 +271,65 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
     return res
 
 
-def today_rows(sb, day=None):
+def backfill(sb, days=SOURCE_GAP_DAYS):
+    """대기열 이전에 올린 게시(docs/insta/posted.json, 지난 days 일)를 status=posted 줄로 옮긴다.
+    관리자 화면의 «출처 계정 마지막 피드 게시일»과 7일 규칙 경고가 처음부터 맞게(대기열 이전 게시는 «기록 없음»이 됐다)."""
+    import insta_state as st
+    since = (date.today() - timedelta(days=days)).isoformat()
+    src = st._source_of_event()
+    have = {(r.get("event_id"), r.get("kind")) for r in _rows(sb)}
+    added = []
+    for r in st.load("posted"):
+        day = st.day_of(r) or ""
+        eid = r.get("event_id")
+        if day < since or not eid:
+            continue
+        kind = "story" if st.is_story(r) else "feed"
+        if (eid, kind) in have:
+            continue
+        acc = src.get(eid) or st.post_permission(eid, sb).get("account")
+        at = r.get("posted_at") or day
+        if len(str(at)) == 10:
+            at = f"{at}T12:00:00+09:00"
+        row = {"event_id": eid, "kind": kind, "title": r.get("title"), "region": r.get("region"), "scale": r.get("scale"),
+               "source_account": norm(acc) or None, "status": "posted", "posted_url": r.get("post_url") or r.get("url"),
+               "posted_at": at, "planned_date": day, "assigned_by": "auto", "created_by": "기록 옮김(posted.json)",
+               "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"), "updated_by": "auto"}
+        try:
+            sb.table(TABLE).insert(row).execute()
+            have.add((eid, kind))
+            added.append(r.get("title"))
+        except Exception as e:  # noqa: BLE001  (행사가 지워졌거나 같은 줄이 이미 있음)
+            print(f"   (옮기지 못함) {r.get('title')}: {str(e)[:80]}")
+    return {"backfilled": len(added)}
+
+
+def download_cards(rows, base=None):
+    """게시 단계용: 줄마다 card_urls 를 .cache/insta_queue/<id>/NN.jpg 로 받아 card_files 에 넣는다(게시 브라우저가 올릴 PC 파일)"""
+    import requests
+    base = base or os.path.join(HERE, ".cache", "insta_queue")
+    for r in rows:
+        d = os.path.join(base, r["id"])
+        os.makedirs(d, exist_ok=True)
+        files = []
+        for i, u in enumerate(r.get("card_urls") or [], 1):
+            fn = os.path.join(d, f"{i:02d}.jpg")
+            if not os.path.exists(fn):
+                resp = requests.get(u, timeout=60)
+                if resp.status_code != 200:
+                    continue
+                with open(fn, "wb") as fh:
+                    fh.write(resp.content)
+            files.append(fn)
+        r["card_files"] = files
+    return rows
+
+
+def today_rows(sb, day=None, download=False):
     day = (day or date.today()).isoformat()
     rows = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
+    if download:
+        download_cards(rows)
     feed = [r for r in rows if r.get("kind") == "feed"]
     story = [r for r in rows if r.get("kind") == "story"]
     return {"date": day, "feed": feed, "story": story}
@@ -273,11 +355,13 @@ def main(argv):
     if cmd == "push":
         slugs = rest[rest.index("--slug") + 1].split(",") if "--slug" in rest else None
         out = push(sb, rest[0], slugs)
+    elif cmd == "backfill":
+        out = backfill(sb)
     elif cmd == "arrange":
         out = run_arrange(sb, after_run="--after-run" in rest)
     elif cmd == "today":
         d = _d(rest[rest.index("--date") + 1]) if "--date" in rest else None
-        out = today_rows(sb, d)
+        out = today_rows(sb, d, download="--download" in rest)
     elif cmd == "mark":
         rid = rest[0]
         out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
