@@ -231,9 +231,10 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
         if old and old.get("status") in ("posted",):
             res["refused"].append({"title": item.get("title"), "why": "이미 게시함"})
             continue
+        row["updated_at"], row["updated_by"] = datetime.now().astimezone().isoformat(timespec="seconds"), "auto"
         if old:
-            if (old.get("updated_by") or "auto") != "auto":
-                row.pop("caption", None)   # 운영자가 고친 캡션은 덮어쓰지 않는다
+            if (old.get("assigned_by") or "auto") != "auto":
+                row.pop("caption", None)   # 운영자가 손댄 줄(assigned_by ≠ auto)의 캡션은 덮어쓰지 않는다
             sb.table(TABLE).update(row).eq("id", old["id"]).execute()
             res["updated"].append(item.get("title"))
         else:
