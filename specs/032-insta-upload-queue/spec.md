@@ -1,7 +1,8 @@
 # 인스타 업로드 대기열 — 피카 관리자에서 검토·배정 (specs/032)
 
 운영자 2026-12-05 «인스타 업로드 대기열 기능을 피카에 넣어 거기서 검토하고 배정할수 있도록».
-미배정 카드 처리: 운영자 선택 «자동 배정, 바꿀 수 있게» — 만든 쪽이 날짜·순서를 미리 채우고, 운영자가 화면에서 바꾸거나 빼지 않으면 그대로 올라간다.
+미배정 카드 처리: 운영자 선택 «자동 배정, 바꿀 수 있게» — 만든 쪽이 날짜·순서를 미리 채우고, 운영자가 화면에서 바꾸거나 뺄 수 있다.
+**2026-12-06 운영자 «승인한 줄만 게시»**: 「게시」는 운영자가 «승인»한 줄(`approved`)만 올린다. 자동 배정만 된 줄(`queued`)은 날짜가 와도 올라가지 않는다(12/6 호랑소가 대기열에 들어간 지 13분 만에 승인 없이 올라갔다).
 
 ## 지금(바꾸기 전)
 - 카드는 제작 세션·1회차 「카드」가 `make_insta_cards.py` 로 PC 에 만들고, 대기열은 `docs/insta/<날짜>/queue.json`(PC 전용, git 제외)에만 있다.
@@ -31,7 +32,7 @@
 | venue text, event_start date, event_end date | 장소·행사 기간 |
 | scale text | 소규모·공공 |
 | urgency text | 남은 날 설명(«시작 D-3», «진행 중 · 종료 D-1», «오늘 끝남») — 화면은 event_start/end 로 다시 계산해도 된다 |
-| status text | `queued`(자동 배정, 검토 전) · `approved`(운영자 확인) · `hold`(보류, 배정 없음) · `rejected` · `posted` · `skipped` |
+| status text | `queued`(자동 배정, 검토 전 — 게시 안 됨) · `approved`(운영자 승인 — 이것만 게시) · `hold`(보류, 배정 없음) · `rejected` · `posted` · `skipped` |
 | planned_date date, slot int | 배정한 날과 그날 순서(1부터) |
 | assigned_by text | `auto` 또는 운영자. 운영자가 바꾸면 PC 자동 배정이 다시 건드리지 않는다 |
 | note text | 운영자 메모 |
@@ -60,7 +61,7 @@
 
 ## PC 쪽 (「문화정보 수집」)
 - `insta_state.py queue-push <queue.json> [--slug …]`: 카드 그림을 저장소에 올리고 줄을 넣은 뒤 자동 배정. can-post 가 ok 가 아니면 넣지 않는다.
-- `insta_state.py queue-today [--date]`: 그날 배정분(`queued`·`approved`, slot 순). 「게시」가 이것만 올린다.
+- `insta_state.py queue-today [--date]`: 그날 배정분 가운데 `approved` 만(slot 순). 「게시」가 이것만 올린다. 그날 `queued` 줄은 `unapproved` 에 제목만(보고용).
 - `insta_state.py queue-mark <id> --posted <주소> | --skipped <사유>`.
 - `queue-arrange`: 매 회차 자동 재배정(위 규칙).
 - 1회차 지시문(SKILL.md)의 「카드」「게시」를 DB 대기열 기준으로 바꾼다. queue.json 은 만든 쪽의 작업 파일로만 남는다.

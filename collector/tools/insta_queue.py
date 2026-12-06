@@ -11,7 +11,9 @@
   python tools/insta_queue.py push <queue.json> [--slug s1,s2]   카드 그림을 저장소에 올리고 대기열에 넣은 뒤 자동 배정
   python tools/insta_queue.py backfill                            지난 7일 게시(posted.json)를 posted 줄로 옮긴다(한 번)
   python tools/insta_queue.py arrange [--after-run]               자동 배정을 다시 맞춘다(--after-run: 오늘 게시가 끝났으면 내일부터)
-  python tools/insta_queue.py today [--date YYYY-MM-DD] [--download]  그날 올릴 줄(queued·approved, slot 순) — 1회차 「게시」가 이것만 올린다.
+  python tools/insta_queue.py today [--date YYYY-MM-DD] [--download]  그날 올릴 줄(운영자가 승인한 approved 만, slot 순) — 1회차 「게시」가 이것만 올린다.
+                                                                  승인 안 된 그날 줄(queued)은 unapproved 에 제목만 준다(올리지 않음, 보고용).
+                                                                  2026-12-06 운영자 «승인한 줄만 게시» — 12/6 호랑소가 대기열에 들어간 지 13분 만에 승인 없이 올라갔다.
                                                                   --download: 카드 그림을 .cache/insta_queue/<id>/ 에 받아 card_files 로 준다
   python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유>
 """
@@ -30,6 +32,7 @@ CAP = {"feed": 8, "story": 5}
 SOURCE_GAP_DAYS = 7
 HORIZON_DAYS = 14          # 오늘부터 이 날수 안에서만 배정한다
 LIVE = ("queued", "approved")
+POSTABLE = "approved"       # 게시는 운영자가 승인한 줄만(2026-12-06 운영자 «승인한 줄만 게시»)
 
 
 def _d(x):
@@ -330,12 +333,14 @@ def download_cards(rows, base=None):
 
 def today_rows(sb, day=None, download=False):
     day = (day or date.today()).isoformat()
-    rows = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
+    every = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
+    rows = [r for r in every if r.get("status") == POSTABLE]
     if download:
         download_cards(rows)
     feed = [r for r in rows if r.get("kind") == "feed"]
     story = [r for r in rows if r.get("kind") == "story"]
-    return {"date": day, "feed": feed, "story": story}
+    unapproved = [{"id": r["id"], "kind": r.get("kind"), "title": r.get("title")} for r in every if r.get("status") != POSTABLE]
+    return {"date": day, "feed": feed, "story": story, "unapproved": unapproved}
 
 
 def mark(sb, rid, posted=None, skipped=None):
