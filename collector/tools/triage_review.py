@@ -468,6 +468,16 @@ def classify(row, today, by_day, standing=frozenset(), extra=None):
     if role in ("artist", "group") and account in standing and start:
         return {"rule": "standing_consent", "result": "candidate", "status": "REVIEW", "bucket": "candidate",
                 "note": f"상시 동의 {account}"}
+    # 2026-12-06 운영자 «사람판단도 1차적으로 선별이 되서 올라와야지 … 동의필요로 보내고 dm을 보내야지»: 제보 계정이 옮긴
+    # 소규모 팀(작가·단체)의 행사는 공연하는 쪽 허락이 필요하다. Claude 판별이 읽어 둔 공연자 계정(performer)으로 «동의 필요»에 보낸다
+    performer = acc_key(a.get("performer"))
+    p_role = (a.get("performer_role") or "").strip().lower()
+    if role == "informant" and performer and p_role in ("artist", "group"):
+        if performer in standing and start:
+            return {"rule": "standing_consent", "result": "candidate", "status": "REVIEW", "bucket": "candidate",
+                    "note": f"상시 동의 {performer}(제보 계정 글)"}
+        return {"rule": "informant_needs_consent", "result": "consent", "status": "REVIEW", "bucket": "consent",
+                "note": f"공연자 {performer} 허락 필요(제보 계정 글)"}
     if role in ("artist", "group"):
         rule, bucket = "small_needs_consent", "consent"
     elif role == "official" and start and has_venue:

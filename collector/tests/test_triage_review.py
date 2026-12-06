@@ -430,3 +430,23 @@ def test_queue_same_keeps_official_candidate_over_consent_row():
     b["content"]["review_bucket"] = "candidate"; b["content"]["ai_suggestion"]["account"] = "busan_donggu"
     ds = {d["id"]: d for d in tr.plan([a, b], [], TODAY)}
     assert ds["c1"]["status"] == "DUPLICATE" and ds["c2"]["status"] == "REVIEW"
+
+
+def test_informant_small_performer_goes_to_consent():
+    """2026-12-06 운영자 «사람판단도 1차적으로 선별이 되서 올라와야지 … 동의필요로 보내고 dm을 보내야지»"""
+    rows = [
+        row("inf_band", "밴드 쇼케이스", "2026-12-19", "2026-12-19", role="informant", account="busan_indie"),
+        row("inf_official", "시립 공연", "2026-12-19", "2026-12-19", role="informant", account="busan_indie"),
+        row("inf_none", "누가 하는지 모름", "2026-12-19", "2026-12-19", role="informant", account="busan_indie"),
+        row("inf_standing", "상시 동의 팀 공연", "2026-12-20", "2026-12-20", role="informant", account="busan_indie"),
+    ]
+    perf = {"inf_band": ("@pandagetdummy", "group"), "inf_official": ("@city_hall", "official"),
+            "inf_standing": ("@corner_theater", "artist")}
+    for r in rows:
+        if r["id"] in perf:
+            r["content"]["ai_suggestion"]["performer"], r["content"]["ai_suggestion"]["performer_role"] = perf[r["id"]]
+    got = {d["id"]: (d["rule"], d["result"], d.get("note")) for d in tr.plan(rows, [], TODAY, frozenset({"@corner_theater"}))}
+    assert got["inf_band"] == ("informant_needs_consent", "consent", "공연자 @pandagetdummy 허락 필요(제보 계정 글)")
+    assert got["inf_official"][:2] == ("informant", "human")
+    assert got["inf_none"][:2] == ("informant", "human")
+    assert got["inf_standing"][:2] == ("standing_consent", "candidate")

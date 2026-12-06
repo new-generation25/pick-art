@@ -134,3 +134,22 @@ def test_requeue_and_parts(tmp_path, monkeypatch):
     log = [f for f in os.listdir(tmp_path) if f.startswith("requeue_")][0]
     ok, line = sr.cmd_undo(s, os.path.join(tmp_path, log))
     assert "되돌림 2" in line and s.rows[IDS["ev"]]["content"]["review_bucket"] == "human"
+
+
+def test_informant_with_small_performer_goes_to_consent(tmp_path, monkeypatch):
+    """2026-12-06 운영자 «사람판단도 1차적으로 선별이 되서 올라와야지 … 동의필요로 보내고 dm을 보내야지»"""
+    monkeypatch.setattr(sr, "LOG_DIR", str(tmp_path))
+    s = FakeStore([row("ev", "밴드 쇼케이스", role="informant"), row("rej", "누가 하는지 모름", role="informant")])
+    bad = sr.validate([{"id": IDS["ev"], "decision": "event", "reason": "x", "performer": "pandagetdummy"},
+                       {"id": IDS["rej"], "decision": "reject", "code": "other", "reason": "x", "performer": "@a", "performer_role": "group"}])
+    errs = " ".join(bad)
+    assert "«@계정»" in errs and "performer_role" in errs and "event 일 때만" in errs
+    ok, line = sr.cmd_save(s, "run3", [
+        {"id": IDS["ev"], "decision": "event", "reason": "pandagetdummy 정규앨범 발매 공연", "performer": "@pandagetdummy",
+         "performer_role": "group"},
+        {"id": IDS["rej"], "decision": "event", "reason": "공연자 계정이 글에 없음"}])
+    assert ok, line
+    c = s.rows[IDS["ev"]]["content"]
+    assert c["review_bucket"] == "consent" and c["review_reason"] == "informant_needs_consent"
+    assert c["ai_suggestion"]["performer"] == "@pandagetdummy" and c["ai_suggestion"]["account"] == "@x"
+    assert s.rows[IDS["rej"]]["content"]["review_bucket"] == "human"
