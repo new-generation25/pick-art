@@ -15,6 +15,9 @@
                                                                   승인 안 된 그날 줄(queued)은 unapproved 에 제목만 준다(올리지 않음, 보고용).
                                                                   2026-12-06 운영자 «승인한 줄만 게시» — 12/6 호랑소가 대기열에 들어간 지 13분 만에 승인 없이 올라갔다.
                                                                   --download: 카드 그림을 .cache/insta_queue/<id>/ 에 받아 card_files 로 준다
+  python tools/insta_queue.py prepare <id>                      올리기 직전 한 줄: DB 를 다시 읽어 승인 여부·지금 캡션·카드 파일을 준다.
+                                                                  카드가 오전 뒤에 바뀌었으면 새로 받는다(cards_changed:true). ok:false 면 올리지 않는다.
+                                                                  2026-12-06 무필무묵이 미리 받아 둔 옛 카드로 올라가 지우고 다시 올렸다.
   python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유>
 """
 import json
@@ -311,14 +314,29 @@ def backfill(sb, days=SOURCE_GAP_DAYS):
 
 
 def download_cards(rows, base=None):
-    """게시 단계용: 줄마다 card_urls 를 .cache/insta_queue/<id>/NN.jpg 로 받아 card_files 에 넣는다(게시 브라우저가 올릴 PC 파일)"""
+    """게시 단계용: 줄마다 card_urls 를 .cache/insta_queue/<id>/NN.jpg 로 받아 card_files 에 넣는다(게시 브라우저가 올릴 PC 파일).
+
+    받은 주소 목록을 urls.json 에 함께 적어 두고, 다음에 부를 때 DB 의 card_urls 가 그것과 다르면 옛 그림을 지우고 다시 받는다.
+    2026-12-06 무필무묵: 11:36 에 받아 둔 카드가 11:53 교체 뒤에도 그대로 남아 12:13 에 옛 포스터로 올라갔다(지우고 다시 올림).
+    r["cards_changed"] = True 면 이번에 새 그림으로 바꿔 받은 것이다."""
     import requests
     base = base or os.path.join(HERE, ".cache", "insta_queue")
     for r in rows:
         d = os.path.join(base, r["id"])
         os.makedirs(d, exist_ok=True)
+        urls = list(r.get("card_urls") or [])
+        man = os.path.join(d, "urls.json")
+        try:
+            had = json.load(open(man, encoding="utf-8"))
+        except (OSError, ValueError):
+            had = None
+        changed = had is not None and had != urls
+        if had != urls:  # 처음 받거나(목록 없음) 카드가 바뀌었다 → 남은 그림을 비우고 새로 받는다
+            for fn in os.listdir(d):
+                if fn.endswith(".jpg"):
+                    os.remove(os.path.join(d, fn))
         files = []
-        for i, u in enumerate(r.get("card_urls") or [], 1):
+        for i, u in enumerate(urls, 1):
             fn = os.path.join(d, f"{i:02d}.jpg")
             if not os.path.exists(fn):
                 resp = requests.get(u, timeout=60)
@@ -327,8 +345,33 @@ def download_cards(rows, base=None):
                 with open(fn, "wb") as fh:
                     fh.write(resp.content)
             files.append(fn)
+        if len(files) == len(urls):
+            json.dump(urls, open(man, "w", encoding="utf-8"), ensure_ascii=False)
+        elif os.path.exists(man):
+            os.remove(man)  # 덜 받았으면 다음에 처음부터 다시 받는다
         r["card_files"] = files
+        r["cards_changed"] = changed
     return rows
+
+
+def prepare(sb, rid):
+    """올리기 직전 한 줄: DB 에서 그 줄을 다시 읽어 지금 상태·캡션·카드를 준다.
+
+    오전에 today --download 로 받아 둔 뒤 운영자·다른 세션이 카드나 캡션을 바꿨거나 승인을 거뒀을 수 있다.
+    승인(approved)이 아니면 ok:false. 카드가 바뀌었으면 새로 받아 card_files 를 바꾸고 cards_changed:true 를 준다."""
+    rows = sb.table(TABLE).select("*").eq("id", rid).execute().data or []
+    if not rows:
+        return {"ok": False, "id": rid, "reason": "대기열에 없는 줄"}
+    r = rows[0]
+    if r.get("status") != POSTABLE:
+        return {"ok": False, "id": rid, "title": r.get("title"), "status": r.get("status"),
+                "reason": f"지금 상태가 {r.get('status')} — 승인(approved) 줄만 올린다"}
+    download_cards([r])
+    if len(r["card_files"]) != len(r.get("card_urls") or []) or not r["card_files"]:
+        return {"ok": False, "id": rid, "title": r.get("title"), "reason": "카드 그림을 다 받지 못함", "card_files": r["card_files"]}
+    return {"ok": True, "id": rid, "title": r.get("title"), "kind": r.get("kind"), "event_id": r.get("event_id"),
+            "source_account": r.get("source_account"), "caption": r.get("caption"),
+            "card_files": r["card_files"], "cards_changed": r["cards_changed"]}
 
 
 def today_rows(sb, day=None, download=False):
@@ -370,6 +413,8 @@ def main(argv):
     elif cmd == "today":
         d = _d(rest[rest.index("--date") + 1]) if "--date" in rest else None
         out = today_rows(sb, d, download="--download" in rest)
+    elif cmd == "prepare":
+        out = prepare(sb, rest[0])
     elif cmd == "mark":
         rid = rest[0]
         out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
