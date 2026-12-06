@@ -214,3 +214,25 @@ export function orgNormName(name: string): string {
     const s = (name || "").replace(/\((재|사|주|유|합|사단|재단)\)|㈜|㈔|재단법인|사단법인|주식회사|유한회사/g, "");
     return s.replace(/[^0-9A-Za-z가-힣]/g, "").toLowerCase();
 }
+
+/** 관리자 «협약 신청» 목록을 묶는 날(한국 날짜, 운영자 2026-12-06 «협약 날짜 별로 묶어서 보여줘»).
+ *  확인·반려·철회한 신청은 처리한 날(협약 확인이면 협약을 맺은 날), 아직 처리 전이면 신청한 날 */
+export function agreementDay(a: { status: string; created_at: string; handled_at: string | null }): string {
+    const iso = a.status !== "new" && a.handled_at ? a.handled_at : a.created_at;
+    return new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(0, 10);
+}
+
+/** 날짜별 묶음: 최근 날부터, 같은 날 안에서는 받은 순서 그대로. confirmed = 그날 협약 확인 건수 */
+export function groupByAgreementDay<T extends { status: string; created_at: string; handled_at: string | null }>(rows: T[]): { day: string; rows: T[]; confirmed: number }[] {
+    const by = new Map<string, T[]>();
+    for (const r of rows) { const d = agreementDay(r); by.set(d, [...(by.get(d) || []), r]); }
+    return [...by.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([day, list]) => ({ day, rows: list, confirmed: list.filter(r => r.status === "confirmed").length }));
+}
+
+/** 상태별 건수(협약 확인·검토 대기·반려·철회) — 목록 위 «협약 완료 n곳» 줄 */
+export function statusCounts(rows: { status: string }[]): Record<"new" | "confirmed" | "rejected" | "withdrawn", number> {
+    const c = { new: 0, confirmed: 0, rejected: 0, withdrawn: 0 };
+    for (const r of rows) if (r.status in c) c[r.status as keyof typeof c]++;
+    return c;
+}
