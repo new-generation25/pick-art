@@ -278,7 +278,10 @@ def cmd_ask_mark(a):
             n += 1
     except Exception as e:
         fail(f"DB 에 쓰지 못함: {e}")
-    out({"ok": True, "post": code, "rows": n, "status": a.status})
+    res = {"ok": True, "post": code, "rows": n, "status": a.status}
+    if a.status == "yes" and a.account:
+        res["source_consent"] = _sync_source_consent(a.account)
+    out(res)
 
 
 def cmd_standing(a):
@@ -790,7 +793,21 @@ def cmd_update(a):
             fail(f"맞는 줄이 {len(hit)}개다(1개여야 고친다)")
         hit[0].update(sets)
         save(a.file, rows)
-    out({"ok": True, "file": a.file, "row": hit[0]})
+    res = {"ok": True, "file": a.file, "row": hit[0]}
+    if a.file == "dm" and sets.get("status") in ("yes", "posted"):
+        res["source_consent"] = _sync_source_consent(hit[0].get("account"))
+    out(res)
+
+
+def _sync_source_consent(account):
+    """허락을 적으면 출처(whitelist)의 동의 단계도 임시로 맞춘다(2026-12-06 운영자 «채워» — 화면 «댓글로 받은 허락»이
+    26곳만 보이던 일. tools/consent_sync.py). 실패해도 허락 기록은 그대로 두고 이유만 돌려준다"""
+    try:
+        import consent_sync
+        r = consent_sync.sync(apply=True, only=account)
+        return {"updated": r["updated"], "inserted": r["inserted"]}
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"출처 동의 단계를 못 맞춤: {e}"}
 
 
 # ---------- 대기함 «동의 필요» (2026-11-29 운영자 «dm목록을 먼저 읽어야지») ----------
