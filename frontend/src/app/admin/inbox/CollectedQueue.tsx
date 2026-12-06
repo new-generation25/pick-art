@@ -220,24 +220,38 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
     if (loading) return <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>;
     const head = "mb-2 mt-6 px-1 text-[14px] font-bold text-ink";
 
+    // «아직 검사 전(60일 뒤 행사)»은 사람 판단에서 빼고 이 탭 아래 접힌 묶음에 둔다(운영자 2026-12-06 «자동공개 대기 아래.»)
+    const row = (p: CollectedPost, right: string) => {
+        const s = p.content.ai_suggestion?.date_start || "";
+        return (
+            <li key={p.id} className="flex items-baseline gap-2 text-[13.5px] text-ink">
+                <span className="pica-num w-[52px] shrink-0 text-ink-soft">{md(s)}</span>
+                {onOpen
+                    ? <button type="button" onClick={() => onOpen(p)} className="min-w-0 flex-1 truncate text-left text-ink hover:underline">{p.content.title || "제목 없음"}</button>
+                    : <span className="min-w-0 flex-1 truncate">{p.content.title || "제목 없음"}</span>}
+                <span className="shrink-0 text-[12px] text-ink-soft">{right}</span>
+            </li>
+        );
+    };
     if (mode === "ready") {
         return (
             <div>
                 {groups.ready.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">공개일을 기다리는 글이 없습니다.</p> : (
                     <ul className="mt-3 list-none space-y-1.5 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                        {groups.ready.map(p => {
-                            const s = p.content.ai_suggestion?.date_start || "";
-                            return (
-                                <li key={p.id} className="flex items-baseline gap-2 text-[13.5px] text-ink">
-                                    <span className="pica-num w-[52px] shrink-0 text-ink-soft">{md(s)}</span>
-                                    {onOpen
-                                        ? <button type="button" onClick={() => onOpen(p)} className="min-w-0 flex-1 truncate text-left text-ink hover:underline">{p.content.title || "제목 없음"}</button>
-                                        : <span className="min-w-0 flex-1 truncate">{p.content.title || "제목 없음"}</span>}
-                                    <span className="shrink-0 text-[12px] text-ink-soft">{md(addDays(s, -WINDOW_DAYS))}쯤 공개</span>
-                                </li>
-                            );
-                        })}
+                        {groups.ready.map(p => row(p, `${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 공개`))}
                     </ul>
+                )}
+                {groups.unchecked.length > 0 && (
+                    <details className="mt-6 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
+                        <summary className="cursor-pointer text-[14px] font-bold text-ink">
+                            {HEAD.unchecked.title} <span className="pica-num text-accent">{groups.unchecked.length}</span>
+                            <span className="ml-2 text-[12.5px] font-normal text-ink-soft">펼쳐 보기 · 할 일 없음</span>
+                        </summary>
+                        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{HEAD.unchecked.todo}</p>
+                        <ul className="mt-2 list-none space-y-1.5">
+                            {groups.unchecked.map(p => row(p, holdOf(p)?.reason === "paused_source" ? `쉬는 출처 · ${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 검사` : `${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 검사`))}
+                        </ul>
+                    </details>
                 )}
             </div>
         );
@@ -256,7 +270,7 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
                     <div className="grid gap-4">{groups[k].map(p => <Card key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>
                 </div>
             ))}
-            {groups.unchecked.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">아직 검사 전(60일 뒤 행사) {groups.unchecked.length}건은 사람 판단에서 뺐습니다 — 공개 범위(60일)에 들어오면 정기 실행이 검사해 «자동 공개 대기»나 여기로 보냅니다.</p>}
+            {groups.unchecked.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">아직 검사 전(60일 뒤 행사) {groups.unchecked.length}건은 사람 판단에서 빼 «자동 공개 대기» 탭 아래 접힌 묶음에 두었습니다 — 공개 범위(60일)에 들어오면 정기 실행이 검사해 «자동 공개 대기»나 여기로 보냅니다.</p>}
             {groups.ended.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">이미 끝난 것 {groups.ended.length}건은 다음 정기 실행이 «만료»로 정리합니다.</p>}
         </section>
     );
