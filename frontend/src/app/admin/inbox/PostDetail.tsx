@@ -74,7 +74,7 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
         const r = kindOf(p as unknown as CollectedPost, today);
         if (r === "ready") return { head: "자동 공개 대기 — 공개일만 기다림", lines: [holdText(holdOf(p)), "링크·중복·포스터 검사를 통과했습니다. 시작 60일 전이 되면 정기 실행이 그대로 공개합니다. 할 일이 없습니다."] };
         if (r === "nodate") return { head: "사람 판단 — 날짜 없음", lines: ["시작일·끝나는 날을 읽지 못해 자동으로 공개되지 않습니다.", "원문에서 날짜를 확인해 적으면 다음 정기 실행이 날짜·원문 링크·중복·포스터를 다시 검사합니다."] };
-        if (r === "unchecked") return { head: "사람 판단 — 아직 검사 전", lines: ["60일 뒤 행사인데 아직 링크·중복·포스터 검사 기록이 없습니다.", "다음 정기 실행이 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다."] };
+        if (r === "unchecked") return { head: "아직 검사 전(사람 판단에서 뺌)", lines: ["60일 뒤 행사인데 아직 링크·중복·포스터 검사 기록이 없습니다.", "다음 정기 실행이 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다."] };
         if (r === "ended") return { head: "이미 끝난 행사", lines: ["다음 정기 실행이 «만료»로 정리합니다."] };
         if (r === "poster") return { head: "사람 판단 — 포스터 없음", lines: [holdText(holdOf(p)), "포스터 없는 행사는 공개하지 않습니다(운영자 11/27). 공식 포스터 주소를 넣거나 «반영 안 함»을 누르세요. 원문에 포스터가 올라오면 다음 정기 실행이 다시 검사합니다."] };
         // 이유는 정기 실행이 남긴 content.publish_hold 를 그대로 보인다(없으면 «기록 없음» — 짐작한 이유를 쓰지 않는다)

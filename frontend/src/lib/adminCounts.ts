@@ -39,12 +39,16 @@ async function reviewBucket(bucket: string): Promise<Counted> {
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
 }
 
-/** 사람 판단에 들어가는 웹·블로그·KOPIS 수집분: 공개일만 기다리는 것(ready_waiting_date)과 이미 끝난 것은 빼고 */
+/** 사람 판단에 들어가는 웹·블로그·KOPIS 수집분: 공개일만 기다리는 것(ready_waiting_date)·이미 끝난 것·아직 검사 전(60일 뒤 행사)은 빼고
+ *  (화면 inbox/CollectedQueue.tsx kindOf·needsHuman 과 같은 기준, 운영자 2026-12-06) */
 async function collectedHuman(today: string): Promise<Counted> {
+    const edge = new Date(Date.parse(`${today}T00:00:00Z`) + 60 * 86400000).toISOString().slice(0, 10);   // 공개 범위 끝(오늘+60일)
     const { data, count, error } = await supabase.from("raw_posts").select("collected_at", { count: "exact" })
         .in("status", ["COLLECTED", "PENDING"])
         .or("content->publish_hold->>reason.is.null,content->publish_hold->>reason.neq.ready_waiting_date")
         .or(`content->ai_suggestion->>date_end.is.null,content->ai_suggestion->>date_end.gte.${today}`)
+        // 아직 검사 전 = 시작이 60일 뒤이고 멈춘 이유가 없거나 «쉬는 출처»
+        .or(`content->ai_suggestion->>date_start.is.null,content->ai_suggestion->>date_start.lte.${edge},and(content->publish_hold->>reason.not.is.null,content->publish_hold->>reason.neq.paused_source)`)
         .order("collected_at", { ascending: true }).limit(1);
     if (error) throw new Error(error.message);
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
@@ -119,7 +123,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
 
     const items: QueueItem[] = [
         { key: "candidate", group: "publish", label: "공개 후보", hint: "인스타 · 기관 계정이고 날짜·장소가 있는 것", ...candidate, href: "/admin/inbox?tab=candidate" },
-        { key: "human", group: "publish", label: "사람 판단", hint: "인스타 글(날짜 없음·정보 계정)과 자동으로 공개되지 않는 누리집·블로그·KOPIS 수집분(날짜 없음·포스터 없음·검증에서 멈춤)", ...human, href: "/admin/inbox?tab=human" },
+        { key: "human", group: "publish", label: "사람 판단", hint: "인스타 글(날짜 없음·정보 계정)과 자동으로 공개되지 않는 누리집·블로그·KOPIS 수집분(날짜 없음·포스터 없음·검증에서 멈춤). 60일 뒤 행사(아직 검사 전)는 세지 않음", ...human, href: "/admin/inbox?tab=human" },
         { key: "consent", group: "publish", label: "동의 필요", hint: "소규모 단체·예술인 게시물 — 허락을 받아야 실림", ...consent, href: "/admin/inbox?tab=consent" },
         { key: "collected", group: "publish", label: "자동 공개 대기", hint: "검사를 통과하고 공개일만 기다리는 것 — 할 일 없음", ...collected, href: "/admin/inbox?tab=pending" },
         { key: "leaflets", group: "received", label: "리플렛", hint: "사이트·카카오톡으로 받은 리플렛", ...leaflets, href: "/admin/leaflets" },

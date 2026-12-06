@@ -86,8 +86,10 @@ export function kindOf(p: CollectedPost, today: string): Kind {
     if (r) return "stuck";
     return s > addDays(today, WINDOW_DAYS) ? "unchecked" : "stuck";
 }
-/** 사람 판단에 들어가는 수집분인가(자동 공개 대기·끝난 것 빼고) */
-export const needsHuman = (k: Kind) => k !== "ready" && k !== "ended";
+/** 사람 판단에 들어가는 수집분인가(자동 공개 대기·끝난 것·아직 검사 전 빼고).
+ *  «아직 검사 전(60일 뒤 행사)»은 공개 범위 밖이라 사람이 할 일이 없다 — 운영자 2026-12-06 «사람판단도 1차적으로 선별이 되서 올라와야지»
+ *  (사람 판단 72건 가운데 66건이 창원문화재단 2027년 공연 같은 «아직 검사 전»이었다). 같은 기준을 lib/adminCounts.ts collectedHuman 이 쓴다 */
+export const needsHuman = (k: Kind) => k !== "ready" && k !== "ended" && k !== "unchecked";
 
 const md = (day: string) => `${Number(day.slice(5, 7))}.${Number(day.slice(8, 10))}`;
 const HEAD: Record<Exclude<Kind, "ready" | "ended">, { title: string; todo: string }> = {
@@ -241,7 +243,7 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
         );
     }
 
-    const human = (["nodate", "poster", "stuck", "unchecked"] as const);
+    const human = (["nodate", "poster", "stuck"] as const);
     const total = human.reduce((n, k) => n + groups[k].length, 0);
     return (
         <section aria-label="자동으로 공개되지 않는 수집분" className="mt-8">
@@ -254,6 +256,7 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
                     <div className="grid gap-4">{groups[k].map(p => <Card key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>
                 </div>
             ))}
+            {groups.unchecked.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">아직 검사 전(60일 뒤 행사) {groups.unchecked.length}건은 사람 판단에서 뺐습니다 — 공개 범위(60일)에 들어오면 정기 실행이 검사해 «자동 공개 대기»나 여기로 보냅니다.</p>}
             {groups.ended.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">이미 끝난 것 {groups.ended.length}건은 다음 정기 실행이 «만료»로 정리합니다.</p>}
         </section>
     );
