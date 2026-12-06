@@ -3,7 +3,7 @@
 // 현황 › 인스타 업로드 대기열 (specs/032, 운영자 2026-12-05 «인스타 업로드 대기열 기능을 피카에 넣어 거기서 검토하고 배정할수 있도록»,
 // 문화정보 수집 세션이 전달). 표 insta_queue(관리자만 읽고 고침, 마이그레이션 20261205120000).
 // PC(insta_state.py queue-push)가 카드를 올리고 날짜·순서를 자동 배정(assigned_by='auto')한다. 여기서 바꾸면 assigned_by=운영자가 되어
-// PC 자동 배정이 다시 건드리지 않는다. 1회차 「게시」는 그날 queued·approved 를 slot 순으로만 올린다.
+// PC 자동 배정이 다시 건드리지 않는다. 1회차 「게시」는 그날 approved(승인한 줄)만 slot 순으로 올린다(2026-12-06 운영자 «승인한 줄만 게시»).
 // 카드 그림은 보기만 한다(디자인은 make_insta_cards.py 몫). 경고 계산은 lib/instaQueue.ts.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -17,7 +17,7 @@ import {
 } from "@/lib/instaQueue";
 
 const COLS = "id,event_id,kind,title,region,source_account,mentions,caption,card_urls,why,consent_basis,status,planned_date,slot,assigned_by,note,skipped_reason,posted_url,posted_at,created_by,created_at,updated_at,updated_by,consent_type,origin,venue,event_start,event_end,scale,urgency";
-const STATUS_LABEL: Record<QStatus, string> = { queued: "자동 배정 · 검토 전", approved: "승인", hold: "보류", rejected: "반려", posted: "게시함", skipped: "건너뜀" };
+const STATUS_LABEL: Record<QStatus, string> = { queued: "검토 전 · 승인해야 올라감", approved: "승인", hold: "보류", rejected: "반려", posted: "게시함", skipped: "건너뜀" };
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00:00:00Z`).getUTCDay()]})${d === today ? " 오늘" : ""}`;
