@@ -386,7 +386,10 @@ async def main(date_from, date_to, dry, ids=None):
                 fail_review(r, "극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않음")
             continue
         # 쉬는 출처·막힌 누리집(하위 주소 포함, 예: classicbusan.busan.go.kr)의 원문은 링크도 열지 않는다(운영자 11/29 «부산 접속 금지»)
-        if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r) and not held_poster(r):
+        # 단, 공개 범위(60일) 밖이면 아직 판단할 때가 아니다 → 아래 paused_source(관리자 «아직 검사 전»)로 둔다.
+        # 2026-12-06 운영자 «사람판단도 1차적으로 선별이 되서 올라와야지 … 사람판단에 남은 것도 다시 판별해»:
+        # 창원문화재단 2027년 2~6월 공연 65건이 «포스터 없음»으로 사람 판단에 몇 달 일찍 올라와 있었다(12/5 «둘 다 고쳐»와 같은 기준)
+        if is_held(host_of(r.get("source_url")), no_fetch) and not admin_ok(r) and not held_poster(r) and s <= date_to:
             # 쉬는 출처인데 받아 둔 포스터도 없다(부산 공공데이터 API 다봄 자료는 그림 칸이 없다): 승인해도 공개되지 않으니
             # «검증에서 멈춤»이 아니라 «포스터 없음»으로 둔다(운영자 2026-12-05 «이것들은 뭐야 이미지도 없는 다봄에서 가져온것»)
             skipped["포스터없음"] += 1

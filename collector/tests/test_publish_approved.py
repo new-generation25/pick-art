@@ -87,7 +87,7 @@ def raw(rid, title, status="REVIEW", start=D1, end=D2, approved=True, url=None, 
             "status": status, "image_urls": [], "content": c}
 
 
-def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poster_ids=()):
+def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poster_ids=(), held=()):
     db = FakeDB(rows, list(events))
     db.tables["placeholder_images"] = []
     uploads = []
@@ -108,7 +108,7 @@ def run(monkeypatch, tmp_path, rows, events=(), ids=None, bad_links=(), no_poste
     monkeypatch.setattr(pv, "check_link", fake_link)
     monkeypatch.setattr(pv, "process_and_upload_image", fake_upload)
     monkeypatch.setattr(pv, "no_poster", fake_no_poster)
-    monkeypatch.setattr(pv, "held_hosts", lambda: set())
+    monkeypatch.setattr(pv, "held_hosts", lambda: set(held))
     monkeypatch.setattr(pv, "FUTURE_GAP", 0)  # 시험이 이 PC의 .cache/blocked_sites.json 을 읽지 않게
     monkeypatch.setattr(pv, "OUT_DIR", str(tmp_path))
     summary = asyncio.run(pv.main(RANGE[0], RANGE[1], False, ids=ids))
@@ -391,3 +391,18 @@ def test_region_of_keeps_given_and_address():
 def test_region_of_unknown_is_empty_not_gyeongnam():
     # 2026-12-05: 지역을 못 정하면 «경남»으로 넣지 않는다(부산 행사가 경남으로 공개된 일). 빈 값 → 공개 보류(no_region)
     assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == ""
+
+
+def test_held_source_without_poster_far_future_is_not_human_yet(monkeypatch, tmp_path):
+    """쉬는 출처 + 포스터 없음: 공개 범위(60일) 안이면 «포스터 없음», 밖이면 «아직 검사 전»(paused_source).
+    2026-12-06 운영자 «사람판단에 남은 것도 다시 판별해» — 창원문화재단 2027년 공연 65건이 몇 달 일찍 사람 판단에 있었다"""
+    def held_raw(rid, start, end):
+        r = raw(rid, rid + " 정기연주회", status="COLLECTED", approved=False, start=start, end=end,
+                url=f"https://www.cwcf.or.kr/show/{rid}")
+        r["content"]["ai_suggestion"].pop("poster_url", None)
+        return r
+    rows = [held_raw("near", D1, D2), held_raw("far", FAR, FAR)]
+    db, _, _ = run(monkeypatch, tmp_path, rows, ids=["near", "far"], held={"cwcf.or.kr"})
+    assert by_id(db, "near")["content"]["publish_hold"]["reason"] == "no_poster"
+    assert by_id(db, "far")["content"]["publish_hold"]["reason"] == "paused_source"
+    assert db.tables["events"] == []
