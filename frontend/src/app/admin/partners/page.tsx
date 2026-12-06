@@ -7,7 +7,7 @@ import { opensDetail } from "@/app/admin/inbox/notes";
 import { supabase } from "@/lib/supabase";
 import { appendOrgNote } from "@/lib/orgNotes";
 import { todayKST } from "@/lib/utils";
-import { APPLICANT_LABEL, STATUS_LABEL, orgNormName } from "@/lib/partnerAgreement";
+import { APPLICANT_LABEL, STATUS_LABEL, groupByAgreementDay, orgNormName, statusCounts } from "@/lib/partnerAgreement";
 import { agreementHandle, instaHandle, setSourceConsent } from "@/lib/siteConsent";
 import { useAdmin } from "@/components/admin/AdminShell";
 
@@ -109,6 +109,12 @@ const NEW_ORG = "__new__";
 function when(iso: string) {
     const d = new Date(iso);
     return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+const WEEK = "일월화수목금토";
+/** 묶음 제목 «12/5 (금)» */
+function dayLabel(d: string) {
+    const t = new Date(`${d}T00:00:00Z`);
+    return `${t.getUTCMonth() + 1}/${t.getUTCDate()} (${WEEK[t.getUTCDay()]})`;
 }
 const safeUrl = (u?: string | null) => (u && /^https?:\/\//.test(u) ? u : null);
 
@@ -220,14 +226,16 @@ export default function AdminPartnersPage() {
     const [open, setOpen] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);   // 방금 한 처리의 결과(출처 동의 단계 포함)
     const [detailId, setDetailId] = useState<string | null>(null);   // 자세히 보기 창에 띄운 신청
+    const [counts, setCounts] = useState<ReturnType<typeof statusCounts> | null>(null);   // 보기와 상관없이 전체 상태별 건수
     const detail = rows?.find(r => r.id === detailId) || null;
 
     const load = useCallback(async () => {
         let q = supabase.from("partner_agreements").select("*, orgs(name)").order("created_at", { ascending: false }).limit(200);
         if (filter === "todo") q = q.or("status.eq.new,and(withdraw_requested_at.not.is.null,status.neq.withdrawn)");
-        const { data, error } = await q;
+        const [{ data, error }, all] = await Promise.all([q, supabase.from("partner_agreements").select("status").limit(2000)]);
         if (error) setError(error.message);
         setRows((data || []) as Agreement[]);
+        if (!all.error) setCounts(statusCounts(all.data || []));
     }, [filter]);
 
     useEffect(() => { load(); }, [load]);
@@ -271,18 +279,36 @@ export default function AdminPartnersPage() {
                         /partners 맨 아래 «동의하고 파트너십 맺기»에서 단체가 보낸 정보 제공 협약 신청. 공식 누리집·SNS로 단체를 확인한 뒤 단체(orgs)에 연결해 «협약 확인»합니다.
                         확인하면 그 인스타 계정의 출처 동의 단계가 «상시 동의»로 바뀌어, 다음 정기 실행부터 그 계정 게시물이 동의 받은 것으로 처리됩니다.
                         철회 요청은 7일 안에 «철회 처리»하고 단체 행사 정보를 내립니다(출처 동의 단계는 «철회»로 바뀝니다).
+                        목록은 날짜별로 묶습니다 — 처리한 신청은 처리한 날, 아직 처리 전이면 신청한 날.
                     </Text>
                 </div>
-                <SegmentedControl value={filter} onChange={v => setFilter(v as "todo" | "all")} data={[{ label: "할 것", value: "todo" }, { label: "전체", value: "all" }]} />
+                <SegmentedControl value={filter} onChange={v => setFilter(v as "todo" | "all")} data={[
+                    { label: counts ? `할 것 ${counts.new}` : "할 것", value: "todo" },
+                    { label: counts ? `전체 ${counts.new + counts.confirmed + counts.rejected + counts.withdrawn}` : "전체", value: "all" },
+                ]} />
             </Group>
+            {/* 운영자 2026-12-06 «협약완료된 전체에도 완료 건수를 표시해줘» — 보기(할 것·전체)와 상관없이 늘 보인다 */}
+            {counts && (
+                <p className="mb-4 text-[14px] text-ink" role="status">
+                    <b>협약 완료 <span className="pica-num text-accent">{counts.confirmed}</span>곳</b>
+                    <span className="text-ink-soft"> · 확인 대기 {counts.new} · 반려 {counts.rejected} · 철회 {counts.withdrawn}</span>
+                </p>
+            )}
             {error && <Text className="pica-err" mb="md">{error}</Text>}
             {notice && <p className="pica-info mb-4" role="status">{notice}</p>}
             {rows === null ? <Loader size="sm" /> : rows.length === 0 ? (
                 <Text c="dimmed">{filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Text>
             ) : (
-                <Stack gap="md">
+                <Stack gap="xl">
+                    {/* 날짜별 묶음(운영자 2026-12-06 «협약 날짜 별로 묶어서 보여줘»): 처리한 신청은 처리한 날, 처리 전은 신청한 날 */}
+                    {groupByAgreementDay(rows).map(g => (
+                    <section key={g.day} aria-label={`${dayLabel(g.day)} 협약 신청`}>
+                    <h2 className="mb-2 text-[14px] font-bold text-ink">
+                        {dayLabel(g.day)} <span className="font-normal text-ink-soft">· {g.rows.length}건{g.confirmed ? ` · 협약 완료 ${g.confirmed}` : ""}</span>
+                    </h2>
+                    <Stack gap="md">
                     {/* 목록은 요약 카드: 누르면 자세히 보기 창에서 신청 내용 전부를 보고 처리한다 (운영자 2026-11-28 «클릭하면 카드형태로 자세히 볼수 있어야 하는데. 클릭이 안됨») */}
-                    {rows.map(a => (
+                    {g.rows.map(a => (
                         <Paper key={a.id} withBorder p="md" radius="md" style={{ cursor: "pointer" }}
                             onClick={e => { if (opensDetail(e)) setDetailId(a.id); }}>
                             <Group justify="space-between" mb={6} wrap="wrap">
@@ -305,6 +331,9 @@ export default function AdminPartnersPage() {
                                 {a.admin_note && <Text size="xs" c="dimmed" lineClamp={1} style={{ flex: 1, minWidth: 0 }}>메모: {a.admin_note}</Text>}
                             </Group>
                         </Paper>
+                    ))}
+                    </Stack>
+                    </section>
                     ))}
                 </Stack>
             )}
