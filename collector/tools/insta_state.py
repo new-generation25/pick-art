@@ -457,7 +457,9 @@ def post_permission(event_id, sb=None):
         got = sb.table("raw_posts").select("source_url,content").eq("id", ev["raw_post_id"]).execute().data
         raw = got[0] if got else None
     c = (raw or {}).get("content") or {}
-    acc = norm((c.get("ai_suggestion") or {}).get("account") or "").lower()
+    ai = c.get("ai_suggestion") or {}
+    # 제보 계정 글이면 허락 주체는 공연자(performer, 2026-12-06)
+    acc = norm(ai.get("performer") or ai.get("account") or "").lower()
     if acc and acc in standing:
         return {"ok": True, "why": f"상시 동의 {acc}", "account": acc}
     if (c.get("consent_ask") or {}).get("status") == "yes":
@@ -860,7 +862,8 @@ def cmd_consent_queue(a):
         if r.get("bucket") != "consent" or r.get("appr"):
             continue
         ai = r.get("ai") or {}
-        acc = norm(str(ai.get("account") or "").rstrip("/").split("/")[-1])
+        # 제보 계정 글(2026-12-06 운영자 «동의필요로 보내고 dm을 보내야지»): 허락 DM 은 글쓴이가 아니라 공연자(performer)에게
+        acc = norm(str(ai.get("performer") or ai.get("account") or "").rstrip("/").split("/")[-1])
         s, e = ai.get("date_start") or "", ai.get("date_end") or ai.get("date_start") or ""
         if _code(r["source_url"]) in asked_codes:
             skipped["이미 물음"] += 1; continue
@@ -874,6 +877,7 @@ def cmd_consent_queue(a):
             skipped["답 기다림·DM 제외"] += 1; continue
         g = by_acc.setdefault(acc, {"account": acc, "asked_before": acc in asked_acc, "posts": []})
         g["posts"].append({"raw_id": r["id"], "post_url": r["source_url"], "title": r.get("title"),
+                           **({"via_informant": norm(str(ai.get("account") or ""))} if ai.get("performer") else {}),
                            "start": s, "end": e, "venue": ai.get("venue"), "region": ai.get("region")})
     groups = sorted(by_acc.values(), key=lambda g: (g["asked_before"], min(p["start"] for p in g["posts"])))
     for g in groups:

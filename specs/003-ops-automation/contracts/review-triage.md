@@ -18,6 +18,7 @@ python tools/triage_review.py --undo <목록 파일>  # 그 적용에서 바꾼 
 | 2 | 공개된 행사와 같음(시작일 같고 제목 한쪽이 다른 쪽을 포함 — `review_instagram.py`의 기존 판정 재사용) | status `DUPLICATE` | `published_same` |
 | 3 | role `artist`·`group` | bucket `consent` | `small_needs_consent` |
 | 4 | role `official` + 날짜 있음 + 장소 있음 | bucket `candidate` | `official_complete` |
+| 4-1 | 제보 계정 글 + Claude 판별이 적은 공연자(`performer_role` artist·group), 2026-12-06 운영자 «동의필요로 보내고 dm을 보내야지» | bucket `consent` (공연자가 상시 동의면 `candidate`) | `informant_needs_consent` |
 | 5 | 그 밖(제보 계정, 날짜 없음, 포스터만) | bucket `human` | `informant` · `no_date` · `image_only` |
 
 - 이미 bucket이 있는 REVIEW는 규칙 1·2만 다시 본다(끝났거나 공개된 것 정리). bucket은 사람이 바꾼 것을 덮어쓰지 않는다.

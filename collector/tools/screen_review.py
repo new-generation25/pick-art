@@ -7,7 +7,9 @@
 
 결정 (글마다 하나)
   event      행사다 → 제목·날짜·장소·지역·갈래를 바로잡아(넣은 것만) 대기함 정리 규칙으로 무더기를 단다
-             (작가·단체 → 동의 필요, 기관 + 날짜·장소 → 공개 후보, 그 밖 → 사람 판단). 끝났거나 이미 공개된 행사면 만료·중복
+             (작가·단체 → 동의 필요, 기관 + 날짜·장소 → 공개 후보, 그 밖 → 사람 판단). 끝났거나 이미 공개된 행사면 만료·중복.
+             제보 계정 글이면 performer(공연·전시를 하는 쪽 @계정)·performer_role(group·artist·official)을 넣는다:
+             작가·단체면 동의 필요(허락 DM 은 그 계정에), 2026-12-06 운영자 «사람판단도 1차적으로 선별이 되서 올라와야지»
   reject     다루지 않는 글 → REJECTED(code: not_event·out_of_region·ended·no_poster·no_date_venue·other)
   duplicate  이미 공개된 행사(dup_of: events.id) → DUPLICATE
 
@@ -16,7 +18,8 @@
       판별 대기 글을 오래된 것부터 내준다: {"run": "<실행 id>", "today", "total", "items": [...]}. 항목마다 포스터를
       .cache/auto_judge/<id>.jpg 로 받아 poster_file 로 준다. checks = 끝남·날짜 있음·중복 후보(같은 시작일 비슷한 제목)·포스터
   python tools/screen_review.py --save <실행 id> --file <결정 JSON>
-      [{id, decision, reason, code?, dup_of?, title?, date_start?, date_end?, venue?, region?, category?, evidence?}] 를
+      [{id, decision, reason, code?, dup_of?, title?, date_start?, date_end?, venue?, region?, category?, evidence?,
+        performer?, performer_role?}] 를
       엄격히 검사하고(틀리면 하나도 저장 안 함) 글마다 최신 행을 다시 읽어 반영한다. 기록 logs/screen/applied_<시각>.json
   python tools/screen_review.py --pending --part 2/4
       판별 대기를 글 id 로 네 몫으로 나눈 것 중 두 번째만 내준다(여러 에이전트가 겹치지 않게 나눠 판별)
@@ -51,7 +54,10 @@ BY = "claude:screen"
 BUCKET = "screen"
 DECISIONS = ("event", "reject", "duplicate")
 CODES = ("not_event", "out_of_region", "ended", "no_poster", "no_date_venue", "other")
-KEYS = {"id", "decision", "reason", "code", "dup_of", "title", "date_start", "date_end", "venue", "region", "category", "evidence"}
+KEYS = {"id", "decision", "reason", "code", "dup_of", "title", "date_start", "date_end", "venue", "region", "category", "evidence",
+        "performer", "performer_role"}
+HANDLE = re.compile(r"^@[A-Za-z0-9._]{1,30}$")
+PERFORMER_ROLES = ("group", "artist", "official")
 CATEGORIES = ("공연", "전시", "축제", "행사", "체험")
 PREFIX = "Claude 판별: "
 
@@ -186,6 +192,13 @@ def validate(decisions):
             errs.append(f"{tag} 날짜·장소를 넣으면 evidence(본문·포스터에서 읽은 근거 글)가 필요")
         if d.get("category") not in (None, "") and d["category"] not in CATEGORIES:
             errs.append(f"{tag} category 는 {'·'.join(CATEGORIES)} 중 하나")
+        if d.get("performer") or d.get("performer_role"):
+            if dec != "event":
+                errs.append(f"{tag} performer 는 event 일 때만")
+            if not HANDLE.match(str(d.get("performer") or "")):
+                errs.append(f"{tag} performer 는 «@계정»(인스타 계정 하나)")
+            if d.get("performer_role") not in PERFORMER_ROLES:
+                errs.append(f"{tag} performer 에는 performer_role({'·'.join(PERFORMER_ROLES)})")
     return errs
 
 
@@ -232,6 +245,10 @@ def apply_one(d, cur, run, now, ctx):
             a[k] = v
     if d.get("date_start"):
         a["date_parsed"] = True
+    # 제보 계정 글의 공연·전시를 하는 쪽(2026-12-06): 소규모면 대기함 정리가 «동의 필요»로 보내고 허락 DM 은 이 계정에 간다
+    if d.get("performer"):
+        changed["performer"] = [a.get("performer"), d["performer"]]
+        a["performer"], a["performer_role"] = d["performer"], d["performer_role"]
     c["ai_suggestion"] = a
     if changed:
         rec["changed"] = changed
