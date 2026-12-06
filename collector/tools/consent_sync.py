@@ -8,6 +8,8 @@
 - 출처에 있고 동의 단계가 none 이면 temporary 로(consent_at = 처음 허락한 날, 근거 = 허락한 행사·경로).
 - 출처에 없으면 인스타 출처로 새로 넣고 temporary 로. 지역은 근거 글의 시·군 이름으로 tools/fill_source_region.py 가 채운다.
 - 이미 temporary·standing·withdrawn 이면 건드리지 않는다(상시는 협약에서만, 철회는 운영자 몫). 철회한 계정(dm.json withdrawn)은 넣지 않는다.
+- 아직 안 올린 허락(status yes)의 대기함 글(raw_posts)에 consent_ask=yes 를 적는다 — 관리자 «인스타 업로드 대기열 › ① 허락 받음·카드 아직»이
+  이 칸을 읽는다(raw_plan).
 
 사용(collector 폴더, PYTHONIOENCODING=utf-8)
   python tools/consent_sync.py                 무엇을 바꿀지 보기만
@@ -22,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import insta_state as st  # noqa: E402
 
 YES = ("yes", "posted")
+CLOSED = ("REJECTED", "DUPLICATE", "EXPIRED")
 
 
 def handle(v):
@@ -78,16 +81,58 @@ def plan(sb, perm):
     return upd, ins, keep
 
 
+def raw_plan(sb, dm, only=None):
+    """허락(dm.json status=yes, 아직 안 올린 것)을 받은 글의 대기함 줄(raw_posts)에 consent_ask=yes 가 없으면 적을 목록.
+    운영자 2026-12-06 «① 허락 받음·카드 아직 칸이 PC 허락 기록까지 보이게» → «고쳐». 관리자 대기열 ① 칸은 raw_posts.content.consent_ask
+    만 읽는데, 「반응」이 DM 답을 dm.json 에만 적으면(ask-mark 를 거치지 않으면) 그 칸에 안 보였다(12/6 허락 9건 가운데 1건만 보임).
+    찾는 길: 줄의 event_id → events.raw_post_id, 게시물 주소 코드 → raw_posts.source_url. 이미 yes 인 줄·철회 계정은 건드리지 않는다."""
+    gone = {handle(a) for a in st._withdrawn_accounts(dm)}
+    out, seen = [], set()
+    for r in dm:
+        h = handle(r.get("account"))
+        if r.get("status") != "yes" or r.get("posted_url") or not h or h in gone or (only and h != only):
+            continue
+        ids = []
+        if r.get("event_id"):
+            ev = sb.table("events").select("raw_post_id").eq("id", r["event_id"]).execute().data or []
+            ids += [e["raw_post_id"] for e in ev if e.get("raw_post_id")]
+        code = st._code(r.get("post_url"))
+        rows = []
+        if ids:
+            rows += sb.table("raw_posts").select("id,status,content").in_("id", ids).execute().data or []
+        if code:
+            rows += sb.table("raw_posts").select("id,status,content").ilike("source_url", f"%{code}%").execute().data or []
+        for x in rows:
+            if x["id"] in seen or x.get("status") in CLOSED:  # 닫힌 글은 ① 칸이 보지 않는다
+                continue
+            seen.add(x["id"])
+            prev = (x.get("content") or {}).get("consent_ask") or {}
+            if prev.get("status") == "yes":
+                continue
+            out.append((x, {"status": "yes", "channel": "comment" if r.get("channel") == "comment" else "DM", "account": "@" + h,
+                            "first_at": prev.get("first_at") or r.get("partners_dm", "")[:10] or r.get("date"),
+                            "at": r.get("at") or r.get("date"), "from": "docs/insta/dm.json"}))
+    return out
+
+
 def sync(apply=False, only=None):
     sb = st._sb()
-    upd, ins, keep = plan(sb, permitted(st.load("dm"), handle(only) if only else None))
+    dm = st.load("dm")
+    only = handle(only) if only else None
+    upd, ins, keep = plan(sb, permitted(dm, only))
+    marks = raw_plan(sb, dm, only)
     if apply:
         for wid, _, patch in upd:
             sb.table("whitelist").update(patch).eq("id", wid).eq("consent", "none").execute()
         for row in ins:
             sb.table("whitelist").insert(row).execute()
+        for x, ask in marks:
+            c = dict(x.get("content") or {})
+            c["consent_ask"] = ask
+            sb.table("raw_posts").update({"content": c}).eq("id", x["id"]).execute()
     return {"apply": apply, "updated": [h for _, h, _ in upd], "inserted": [handle(r["value"]) for r in ins],
-            "unchanged": len(keep), "unchanged_by_consent": {c: sum(1 for _, x in keep if x == c) for c in {x for _, x in keep}}}
+            "unchanged": len(keep), "unchanged_by_consent": {c: sum(1 for _, x in keep if x == c) for c in {x for _, x in keep}},
+            "raw_marked": [{"id": x["id"], "account": a["account"], "title": (x.get("content") or {}).get("title")} for x, a in marks]}
 
 
 if __name__ == "__main__":

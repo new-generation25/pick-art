@@ -807,7 +807,7 @@ def _sync_source_consent(account):
     try:
         import consent_sync
         r = consent_sync.sync(apply=True, only=account)
-        return {"updated": r["updated"], "inserted": r["inserted"]}
+        return {"updated": r["updated"], "inserted": r["inserted"], "raw_marked": len(r["raw_marked"])}
     except Exception as e:  # noqa: BLE001
         return {"error": f"출처 동의 단계를 못 맞춤: {e}"}
 
