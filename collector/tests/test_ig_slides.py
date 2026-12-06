@@ -104,3 +104,61 @@ def test_publish_does_not_fall_back_to_first_slide_when_none():
                                                            "poster_url": "https://www.instagram.com/p/X/media/?size=l"}}}
     assert asyncio.run(pv.find_poster(None, row, set())) is None
     assert row["_poster_hold"][0] == "no_poster"
+
+
+class _Resp:
+    def __init__(self, status, body):
+        self.status, self._b = status, body
+
+    async def body(self):
+        return self._b
+
+
+class _Page:
+    """영상(릴스) 글: 본문 그림 없음 + 영상 있음(2026-12-06 @busan_indie pandagetdummy 쇼케이스 글)"""
+    def __init__(self, shot_ok=True):
+        self.shot_ok = shot_ok
+
+    async def goto(self, url, wait_until=None):
+        return _Resp(200, b"")
+
+    async def wait_for_timeout(self, ms):
+        return None
+
+    async def evaluate(self, js):
+        return {"imgs": [], "video": True}
+
+    async def query_selector(self, sel):
+        if sel == "main video" and self.shot_ok:
+            class V:
+                async def screenshot(self, path, type=None, quality=None):
+                    open(path, "wb").write(b"\xff\xd8\xff shot")
+            return V()
+        return None
+
+
+class _Ctx:
+    def __init__(self, status, body):
+        self.request = types.SimpleNamespace(get=self._get)
+        self.urls, self.status, self.body = [], status, body
+
+    async def _get(self, url):
+        self.urls.append(url)
+        return _Resp(self.status, self.body)
+
+
+def test_video_post_uses_cover_not_other_posts(tmp_path):
+    ctx = _Ctx(200, b"\xff\xd8\xff cover")
+    paths = asyncio.run(ig.fetch_slides(ctx, _Page(), "DgZq7hbNDT_", out_dir=str(tmp_path)))
+    assert ctx.urls == ["https://www.instagram.com/p/DgZq7hbNDT_/media/?size=l"]
+    assert len(paths) == 1 and open(paths[0], "rb").read() == b"\xff\xd8\xff cover"
+
+
+def test_video_cover_falls_back_to_screenshot(tmp_path):
+    paths = asyncio.run(ig.fetch_slides(_Ctx(200, b"<html>login</html>"), _Page(), "X", out_dir=str(tmp_path)))
+    assert len(paths) == 1 and open(paths[0], "rb").read() == b"\xff\xd8\xff shot"
+    assert asyncio.run(ig.fetch_slides(_Ctx(404, b""), _Page(shot_ok=False), "Y", out_dir=str(tmp_path / "y"))) == []
+
+
+def test_slide_js_skips_images_linking_to_other_posts():
+    assert "includes('/p/')" in ig.SLIDE_JS and "video" in ig.SLIDE_JS

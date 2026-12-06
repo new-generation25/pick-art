@@ -31,16 +31,21 @@ MAX_SLIDES = 8          # 서버로 보내는 장 수 한도(그림이 커서 �
 DEFAULT_PICK_URL = "https://picka.news/api/poster-pick"
 SKIP_CODES = (0, 401, 403, 404, 503)   # 서버가 없거나 비밀값이 안 맞음 → 첫 장으로 두고 «확인 안 함»
 
-# 게시물 본문의 사진 장만 읽는다(아래 «더 보기» 격자의 다른 글 그림은 빼려고 «다음» 단추가 든 묶음 안의 ul li img 만 본다)
+# 게시물 본문의 사진 장만 읽는다(아래 «더 보기» 격자의 다른 글 그림은 빼려고 «다음» 단추가 든 묶음 안의 ul li img 만 본다).
+# 2026-12-06: 영상(릴스) 글은 본문에 그림이 없어 예전 대비책(main img[object-fit])이 «더 보기» 칸의 다른 글 그림을 집었다
+# (@busan_indie 의 pandagetdummy 쇼케이스 영상 글에 〈소공연02〉 포스터가 붙음, 운영자 «포스터도 없고»). 다른 글로 가는 링크 안의
+# 그림은 빼고, 영상이 있으면 video=true 로 알려 표지를 따로 받는다(fetch_slides)
 SLIDE_JS = """() => {
+  const other = el => { const a = el.closest('a[href]'); const h = a ? (a.getAttribute('href') || '') : ''; return h.includes('/p/') || h.includes('/reel/'); };
   const b = document.querySelector('button[aria-label="다음"],button[aria-label="Next"],button[aria-label="돌아가기"],button[aria-label="Go back"]');
   let root = b; while (root && !root.querySelector('ul')) root = root.parentElement;
-  let imgs = root ? [...root.querySelectorAll('ul li img')] : [];
-  if (!imgs.length) {   // 한 장짜리 글: 본문 첫 그림
-    const a = document.querySelector('main article img, main img[style*="object-fit"]') ;
+  let imgs = root ? [...root.querySelectorAll('ul li img')].filter(i => !other(i)) : [];
+  if (!imgs.length) {   // 한 장짜리 글: 본문 첫 그림(다른 글 링크 안의 그림은 빼고)
+    const a = [...document.querySelectorAll('main article img, main img[style*="object-fit"]')].find(i => !other(i));
     imgs = a ? [a] : [];
   }
-  return imgs.filter(i => i.naturalWidth >= 400).map(i => i.currentSrc || i.src);
+  const video = [...document.querySelectorAll('main video')].some(v => !other(v) && v.clientWidth >= 200);
+  return {imgs: imgs.filter(i => i.naturalWidth >= 400).map(i => i.currentSrc || i.src), video};
 }"""
 
 
@@ -63,9 +68,11 @@ async def fetch_slides(ctx, page, code, out_dir=None, max_n=MAX_SLIDES):
     if not r or r.status >= 400:
         return []
     await page.wait_for_timeout(4500)
-    order = []
+    order, video = [], False
     for _ in range(max_n + 2):
-        for s in await page.evaluate(SLIDE_JS):
+        got = await page.evaluate(SLIDE_JS)
+        video = video or bool(got.get("video"))
+        for s in got.get("imgs") or []:
             if s and s.split("?")[0] not in [o.split("?")[0] for o in order]:
                 order.append(s)
         nxt = await page.query_selector('button[aria-label="다음"], button[aria-label="Next"]')
@@ -73,6 +80,9 @@ async def fetch_slides(ctx, page, code, out_dir=None, max_n=MAX_SLIDES):
             break
         await nxt.click()
         await page.wait_for_timeout(1300)
+    if not order and video:
+        # 영상 글: 게시물 대표 그림 주소(/media/?size=l)가 영상 표지를 준다
+        return await _video_cover(ctx, page, code, out_dir)
     paths = []
     for i, s in enumerate(order[:max_n]):
         try:
@@ -86,6 +96,28 @@ async def fetch_slides(ctx, page, code, out_dir=None, max_n=MAX_SLIDES):
         except Exception:  # noqa: BLE001
             continue
     return paths
+
+
+async def _video_cover(ctx, page, code, out_dir):
+    """영상 글의 표지 한 장 → [경로] (못 받으면 영상 화면 그대로 찍은 것, 그것도 안 되면 빈 목록)"""
+    fn = os.path.join(out_dir, "s1.jpg")
+    try:
+        resp = await ctx.request.get(f"https://www.instagram.com/p/{code}/media/?size=l")
+        body = await resp.body() if resp.status == 200 else b""
+        if body[:3] == bytes([0xFF, 0xD8, 0xFF]) or body[:4] == b"RIFF" or body[:4] == bytes([0x89, 0x50, 0x4E, 0x47]):
+            with open(fn, "wb") as fh:
+                fh.write(body)
+            return [fn]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        v = await page.query_selector("main video")
+        if v:
+            await v.screenshot(path=fn, type="jpeg", quality=90)
+            return [fn]
+    except Exception:  # noqa: BLE001
+        pass
+    return []
 
 
 def post(url, secret, body, timeout=180):

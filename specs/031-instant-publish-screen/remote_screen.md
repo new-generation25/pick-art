@@ -72,6 +72,8 @@ PC: `tools/ig_slides.py` 가 정기 수집 프로필 브라우저로 게시물�
 `tools/store_review_posters.py` 가 이 결과로 저장소에 올린다(한 회차 30글). 결과는 `content.ai_suggestion.poster_slide`(1부터)·`poster_pick`(checked·unchecked·none)·`poster_pick_note`.
 `poster_pick=none` 이면 공개 단계(`publish_verified.find_poster`)가 첫 장으로 되돌아가지 않고 «포스터 없음»으로 둔다.
 
+**영상(릴스) 글 (2026-12-06 추가)**: 영상 글 화면에는 본문 그림이 없어, 예전 대비책이 아래 «더 보기» 칸의 다른 글 그림을 집었다(@busan_indie 의 pandagetdummy 쇼케이스 영상 글에 〈소공연02〉 포스터가 붙음, 운영자 «포스터도 없고»). 이제 다른 글로 가는 링크 안의 그림은 읽지 않고, 본문 그림 없이 영상만 있으면 `/p/<글>/media/?size=l`(영상 표지)을 받는다. 그것도 안 되면 영상 화면을 찍는다. 12/2 이후 인스타 글 550건을 그림으로 대조해 다른 글과 같은 그림을 쓰는 줄은 반려된 4건뿐임을 확인했다.
+
 ### 서버 경로 (frontend, 「피카 앱 개선」)
 `POST /api/poster-pick` — 인증은 `/api/screen-judge` 와 같다(`x-pica-secret` = `SCREEN_SHARED_SECRET`, 없으면 503, 틀리면 401). DB 에 쓰지 않는다.
 
