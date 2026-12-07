@@ -296,6 +296,14 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
         if old:
             if (old.get("assigned_by") or "auto") != "auto":
                 row.pop("caption", None)   # 운영자가 손댄 줄(assigned_by ≠ auto)의 캡션은 덮어쓰지 않는다
+            if old.get("status") == POSTABLE and urls:
+                # 승인한 뒤 카드를 다시 올리면 운영자가 본 것과 올라갈 것이 달라진다 → 다시 승인받는다
+                # (카드 주소는 날짜·slug 로 정해져 그림이 바뀌어도 주소가 같을 수 있어 주소로 비교하지 않는다)
+                # (2026-12-07 운영자 «포스터가 전혀 다른건데 … 내가 수락한게 아닌것 같은데»: 15:10 승인 뒤 23:01 카드 교체)
+                row["status"] = "queued"
+                row["note"] = ("승인 풀림: 승인 뒤 카드를 다시 올림 — 바뀐 카드를 보고 다시 승인해 주세요"
+                               + (("\n" + old["note"]) if old.get("note") else ""))
+                res.setdefault("unapproved", []).append(item.get("title"))
             sb.table(TABLE).update(row).eq("id", old["id"]).execute()
             res["updated"].append(item.get("title"))
         else:
