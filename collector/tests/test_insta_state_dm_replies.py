@@ -22,3 +22,14 @@ def test_dm_replies_records_many_and_keeps_going(tmp_path):
     got = {r["account"]: r for r in json.loads((tmp_path / "dm.json").read_text(encoding="utf-8"))}
     assert got["testb"]["status"] == "no" and got["testb"]["reply"] == "이번엔 어려워요" and got["testb"]["replied_at"]
     assert got["testa"]["partners_ask"] == "2026-12-08" and got["testa"]["status"] == "sent"
+
+
+def test_highlight_name_region_and_field():
+    """스토리 하이라이트 이름 «<지역> <분야>» (2026-12-07 운영자 «하이라이트는 피카란? 다음에 지역분야»)"""
+    sys.path.insert(0, os.path.dirname(TOOL))
+    import insta_state as st
+    assert st.highlight_name({"region": "부산", "category": "공연", "subcategory": "클래식·오페라"}) == "부산 클래식"
+    assert st.highlight_name({"region": "김해", "category": "공연", "subcategory": "연극"}) == "경남 연극"
+    assert st.highlight_name({"region": "부산", "category": "공연", "subcategory": "무용"}) == "부산 공연"
+    assert st.highlight_name({"region": "창원", "category": "전시", "subcategory": None}) == "경남 전시"
+    assert st.highlight_name({"region": "부산", "category": "축제"}) == "부산 행사"

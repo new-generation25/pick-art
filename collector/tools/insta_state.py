@@ -1110,6 +1110,47 @@ def cmd_dm_replies(a):
     out({"ok": all(x.get("dm") in (None, "ok") for x in results), "n": len(results), "results": results})
 
 
+HL_FIELD = {"연극": "연극", "뮤지컬": "뮤지컬", "클래식·오페라": "클래식", "대중음악": "음악"}
+
+
+def highlight_name(ev):
+    """행사 → 프로필 하이라이트 이름 «<지역> <분야>» (2026-12-07 운영자 «하이라이트는 피카란? 다음에 지역분야», INSTA_DAILY «스토리 › 하이라이트»).
+    지역: region 부산 → 부산, 나머지 → 경남. 분야: 전시 / 연극 / 뮤지컬 / 클래식(클래식·오페라) / 음악(대중음악) / 공연(그 밖의 공연) / 행사(행사·축제·체험)"""
+    region = "부산" if (ev.get("region") or "").startswith("부산") else "경남"
+    cat, sub = ev.get("category") or "", ev.get("subcategory") or ""
+    field = "전시" if cat == "전시" else HL_FIELD.get(sub, "공연") if cat == "공연" else "행사"
+    return f"{region} {field}"
+
+
+def cmd_highlights(a):
+    """스토리에 올린 행사마다 넣을 하이라이트 이름. --digest <날짜> 면 그날 앞장 스토리(digest_stories.json)의 행사 순서대로.
+    끝난 행사(event_date_end 가 오늘 전)는 ended=true — 하이라이트에 넣지 않고, 이미 있으면 뺀다"""
+    ids = list(a.event_ids or [])
+    if a.digest:
+        dp = os.path.join(BASE, "digest_stories.json")
+        for r in (json.load(open(dp, encoding="utf-8")) if os.path.exists(dp) else []):
+            if r.get("date") == a.digest:
+                ids += [i for i in r.get("event_ids") or [] if i not in ids]
+    if not ids:
+        fail("행사 번호가 없다(event_id 들 또는 --digest <날짜>)")
+    rows = _sb().table("events").select("id,title,region,category,subcategory,event_date_end").in_("id", ids).execute().data or []
+    by = {r["id"]: r for r in rows}
+    today = datetime.now().astimezone().date().isoformat()
+    items = []
+    for i in ids:
+        ev = by.get(i)
+        if not ev:
+            items.append({"event_id": i, "error": "행사 없음"})
+            continue
+        items.append({"event_id": i, "title": ev.get("title"), "highlight": highlight_name(ev),
+                      "ended": bool(ev.get("event_date_end") and str(ev["event_date_end"])[:10] < today)})
+    groups = {}
+    for it in items:
+        if it.get("highlight") and not it["ended"]:
+            groups.setdefault(it["highlight"], []).append(it["title"])
+    out({"ok": True, "items": items, "groups": groups})
+
+
 def cmd_add_consent(a):
     """인스타에서 찾은 허락 DM 대상 글을 대기함 «동의 필요»에 넣는다(운영자 2026-11-29 «dm 보낼 대상은 동의필요로 가는 거잖아» → «바꿔»).
     DM 을 보내기 전에 부른다. 그래야 모든 DM 대상이 한 목록(동의 필요)에 모이고, 허락을 받으면 approve-review 로 같은 길을 간다.
@@ -1221,6 +1262,8 @@ def main():
     p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
     p.add_argument("--not-same", action="store_true", help="같은 장소·같은 기간 행사가 있지만 다른 행사임을 확인했다")
     p.set_defaults(f=cmd_add_consent)
+    p = sub.add_parser("highlights"); p.add_argument("event_ids", nargs="*"); p.add_argument("--digest", help="그날 앞장 스토리 날짜(YYYY-MM-DD)")
+    p.set_defaults(f=cmd_highlights)
     p = sub.add_parser("dm-replies"); p.add_argument("records", help="JSON 배열 또는 그 파일 경로"); p.set_defaults(f=cmd_dm_replies)
     p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
     p.add_argument("--no-publish", action="store_true", help="승인만 하고 공개는 다음 정기 실행에")
