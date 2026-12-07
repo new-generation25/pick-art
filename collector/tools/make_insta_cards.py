@@ -403,6 +403,20 @@ def brand_hashtags(tags) -> list:
     return seen[:MAX_TAGS - len(BRAND_TAGS)] + list(BRAND_TAGS)
 
 
+# 캡션 끝 피카 한 줄 (2026-12-08 운영자 «캡션 끝에도 피카 한 줄 넣어» — 집배원 피카, docs/brand/character/PICA_CHARACTER.md)
+# 같은 말이 매번 반복되지 않게 제목으로 하나를 고른다(같은 행사는 늘 같은 줄)
+PICA_SIGNOFFS = (
+    "📮 피카🐦가 배달했어요",
+    "✉️ 피카🐦가 물어 온 소식이에요",
+    "📮 다음 소식도 피카🐦가 배달할게요",
+)
+
+
+def pica_signoff(seed: str) -> str:
+    import zlib
+    return PICA_SIGNOFFS[zlib.crc32((seed or "").encode("utf-8")) % len(PICA_SIGNOFFS)]
+
+
 def caption_text(f: dict, handle: str) -> str:
     tags = brand_hashtags(f["hashtags"])
     pool = [t if t.startswith("#") else f"#{t}" for t in f["hashtags_pool"] if t not in tags]
@@ -426,7 +440,8 @@ def caption_text(f: dict, handle: str) -> str:
     lines += ["", "🔖 저장해 두고 같이 갈 사람을 태그하세요.",  # 2026-12-05 운영자 «수정> 저장해 두고 같이 갈 사람을 태그하세요.»
               "👉 이번 주 다른 공연·전시는 프로필 링크(피카 사이트)에서 지역별로 볼 수 있어요.",
               f"출처: {source_label(f)}",
-              "방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.", "", " ".join(tags)]
+              "방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.", "",
+              pica_signoff(f["title"]), "", " ".join(tags)]
     out = "\n".join(lines)
     if pool:
         out += "\n\n----- 예비 해시태그 (인스타 캡션 5개 한도 밖 — 스레드·블로그·다른 날 교체용) -----\n" + " ".join(pool)

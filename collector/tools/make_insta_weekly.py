@@ -19,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_insta_cards import CSS, RISO, MAX_TAGS, esc, poster_data_uri, render  # noqa: E402
+from make_insta_cards import CSS, RISO, MAX_TAGS, esc, pica_signoff, poster_data_uri, render  # noqa: E402
 
 BRAND = "피카 <b>pica</b>"
 
@@ -97,7 +97,8 @@ def caption(week: dict) -> str:
         lines.append("")
     lines += ["같이 갈 사람 태그해 주세요. 저장해 두면 주말에 다시 찾기 쉬워요.", ""]
     lines += [f"출처 ▸ {e['source_name']} ({e['source_url']})" for e in week["events"]]
-    lines += ["방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.", "", " ".join(tags)]
+    lines += ["방문 전 공식 안내에서 변경 사항을 꼭 확인하세요.", "",
+              pica_signoff(week.get("caption_lead", "")), "", " ".join(tags)]  # 2026-12-08 캡션 끝 피카 한 줄
     pool = [t for t in week.get("hashtags_pool", []) if t not in tags]
     text = "\n".join(lines)
     if pool:
