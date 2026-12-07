@@ -120,7 +120,8 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
 
   // 날짜 묶음(오늘·이번 주·다음 주·그 이후·상시·장기·최근 끝난 행사)과 묶음 안의 순서
   // 「아이」 필터가 켜지면 묶음 안에서 «아이 대상»을 먼저 (안정 정렬이라 그 안의 날짜 순서는 그대로)
-  const ordered = orderFeed(dbEvents, today);
+  // 기간 «오늘»이면 오늘 열린 행사를 기간 길이와 상관없이 모두 «오늘»에(12/7 운영자 — 긴 전시가 «상시·장기»로 접혀 숨던 일)
+  const ordered = orderFeed(dbEvents, today, { openToday: filters.date === "today" });
   const sections = ordered.map(s => ({
     key: s.key,
     cards: s.items.map(toShelf).sort((a, b) => a.kidRank - b.kidRank),
