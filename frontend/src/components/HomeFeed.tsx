@@ -227,7 +227,6 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
       {!one && (
         <MapButton
           showTip
-          hideFromId="home-news"
           summary={[DATE_LABEL[filters.date || ""] || "", place || "", cats.length ? (sub ? `${cats[0]} · ${sub}` : cats.join("·")) : "", kids.on ? "아이와" : ""].filter(Boolean).join(" · ")}
           events={dbEvents.map((e: any) => ({ ...toShelf(e), venueId: e.venue_id ?? null, today: (e.event_date_start || e.event_date_end || today) <= today }))}
         />
