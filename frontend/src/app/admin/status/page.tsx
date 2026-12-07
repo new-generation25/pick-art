@@ -479,17 +479,17 @@ export default function AdminDashboard() {
                     <Group justify="space-between" align="center" mb="sm" wrap="wrap">
                         <div>
                             <Text fw={800} fz={18}>추이</Text>
-                            <Text size="xs" c="dimmed">그래프 위에 마우스나 손가락을 올리면 그날 값이 보입니다</Text>
+                            <Text size="xs" c="dimmed">그래프 위에 마우스나 손가락을 올리면 그날 값이 보입니다 · 그래프마다 «누적 / 날짜별»(그날 값은 «전날 대비»)을 바꿔 볼 수 있습니다</Text>
                         </div>
                         <PeriodPicker value={period} onChange={setPeriod} />
                     </Group>
                     <div className="grid gap-2.5 md:grid-cols-2">
-                        <TrendChart title="활성 행사" unit="건" points={trend.active}
+                        <TrendChart basis="level" title="활성 행사" unit="건" points={trend.active}
                             sub="그날 볼 수 있던 공개 행사 수. 지금 DB로 되짚은 값이라, 그사이 숨긴 행사는 빠져 있습니다" />
-                        <TrendChart kind="bar" headline="sum" title="새로 공개된 행사" unit="건" points={trend.added} sub="DB에 새로 공개된 날 기준(출처 종류별은 아래 그래프)" />
-                        <TrendChart kind="bar" headline="sum" title="사이트 방문자" unit="명" points={trend.visits.map(d => ({ day: d.date, v: d.visitors }))}
+                        <TrendChart basis="daily" kind="bar" headline="sum" title="새로 공개된 행사" unit="건" points={trend.added} sub="DB에 새로 공개된 날 기준(출처 종류별은 아래 그래프)" />
+                        <TrendChart basis="daily" kind="bar" headline="sum" title="사이트 방문자" unit="명" points={trend.visits.map(d => ({ day: d.date, v: d.visitors }))}
                             sub="Vercel Web Analytics 합계(UTC 날짜). 최근 30일까지만 올라옵니다" />
-                        <TrendChart title="가입 회원" unit="명" points={trend.members} sub="그날까지 가입한 회원 수(누적)" />
+                        <TrendChart basis="cumulative" title="가입 회원" unit="명" points={trend.members} sub="그날까지 가입한 회원 수(누적)" />
                     </div>
                 </Box>
 
@@ -498,12 +498,12 @@ export default function AdminDashboard() {
                     <Text size="xs" c="dimmed" mb="sm">수집기가 올린 날짜별 숫자(app_daily){app.updated ? ` · ${fmtTime(app.updated)} 기준` : " · 아직 올라온 숫자가 없습니다"}</Text>
                     <div className="grid gap-2.5 md:grid-cols-2">
                         {/* 출처 수 날짜별 그래프(운영자 2026-12-01 «날짜별 '출처수' 그래프는 왜 안보여?» — 전에는 숫자 칸만 있었다) */}
-                        <TrendChart title="출처(누적)" unit="곳" points={app.sources}
+                        <TrendChart basis="cumulative" title="출처" unit="곳" points={app.sources}
                             sub={`그날까지 등록된 출처 · 기간 안 새로 넣은 곳 ${app.sourcesNew.toLocaleString()}곳(최근 7일 ${app.sources7.toLocaleString()}곳) · 지역·분야는 «출처 › 통계»`} />
-                        <TrendChart kind="bar" headline="sum" title="행사 제보·리플렛 접수" unit="건" points={app.intake}
+                        <TrendChart basis="daily" kind="bar" headline="sum" title="행사 제보·리플렛 접수" unit="건" points={app.intake}
                             sub={`하루 접수 수(제보+리플렛) · 기간 합계 제보 ${app.tips}건 · 리플렛 ${app.leaflets}건`} />
-                        <TrendChart title="협약 신청(누적)" unit="곳" points={app.partners} sub={`그날까지 들어온 협약 신청 · 기간 안 새 신청 ${app.partnersNew}곳`} />
-                        <TrendChart title="카카오채널 친구" unit="명" points={app.kakao} sub="카카오 관리자센터 숫자라 다음 날 집계됩니다(오늘은 비어 있음)" />
+                        <TrendChart basis="cumulative" title="협약 신청" unit="곳" points={app.partners} sub={`그날까지 들어온 협약 신청 · 기간 안 새 신청 ${app.partnersNew}곳`} />
+                        <TrendChart basis="level" title="카카오채널 친구" unit="명" points={app.kakao} sub="카카오 관리자센터 숫자라 다음 날 집계됩니다(오늘은 비어 있음)" />
                     </div>
                 </Box>
 

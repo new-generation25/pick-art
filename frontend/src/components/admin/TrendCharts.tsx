@@ -5,7 +5,8 @@
 // 선·막대 위에 마우스(손가락)를 올리면 그날 값이 보이고, «표로 보기»에서 숫자를 그대로 읽을 수 있다.
 // 색: 그래프용 초록 한 가지(#2A8C5F, 흰 바탕 대비 3:1 이상·채도 기준 통과). 글자는 화면 글자색을 쓴다.
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { toCumulative, toDaily } from "@/lib/trendModes";
 
 export const CHART_GREEN = "#2A8C5F";
 const GRID = "rgba(30,26,21,.12)";
@@ -19,12 +20,12 @@ const fmt = (v: number | null | undefined, unit = "") => (typeof v === "number" 
 /** 눈금으로 쓰기 좋은 위·아래 값. 막대는 0부터, 선은 값 범위에 여유를 둔다 */
 function niceRange(values: number[], fromZero: boolean): [number, number] {
     if (!values.length) return [0, 1];
-    const hi = Math.max(...values), lo = fromZero ? 0 : Math.min(...values);
+    const hi = Math.max(...values, fromZero ? 0 : -Infinity), lo = fromZero ? Math.min(0, ...values) : Math.min(...values);
     const span = Math.max(hi - lo, Math.abs(hi) * 0.02, 1);
     const step = Math.pow(10, Math.floor(Math.log10(span)));
     const unit = span / step > 5 ? step * 2 : span / step > 2 ? step : step / 2;
     const top = Math.ceil((hi + (fromZero ? 0 : span * 0.08)) / unit) * unit;
-    const bottom = fromZero ? 0 : Math.max(0, Math.floor((lo - span * 0.08) / unit) * unit);
+    const bottom = fromZero ? (lo < 0 ? Math.floor(lo / unit) * unit : 0) : Math.max(0, Math.floor((lo - span * 0.08) / unit) * unit);
     return [bottom, top === bottom ? bottom + unit : top];
 }
 
@@ -37,9 +38,40 @@ interface TrendProps {
     unit?: string;
     /** 맨 위 큰 숫자: 마지막 값(기본) 또는 기간 합계 */
     headline?: "last" | "sum";
+    /** 제목 줄 오른쪽 끝(바꿔 보기 단추) */
+    switcher?: ReactNode;
 }
 
-export function TrendChart({ title, sub, points, kind = "line", unit = "", headline = "last" }: TrendProps) {
+type Basis = "cumulative" | "daily" | "level";
+const ALT_LABEL: Record<Basis, [string, string]> = { cumulative: ["누적", "날짜별"], daily: ["날짜별", "누적"], level: ["그날 값", "전날 대비"] };
+const ALT_SUB: Record<Basis, string> = {
+    cumulative: "그날 새로 늘어난 수(전날 누적과의 차이). 0인 날도 막대 자리로 보입니다",
+    daily: "기간 첫날부터 더해 온 수",
+    level: "전날보다 늘거나 준 수",
+};
+
+/** 추이 그래프. basis 를 주면 «누적 / 날짜별»(그날 값이면 «그날 값 / 전날 대비»)을 그래프마다 바꿔 본다(운영자 2026-12-07).
+ *  points 는 basis 모양 그대로 주고, 바꾼 쪽은 lib/trendModes.ts 가 계산한다. 처음에는 basis 쪽(지금까지 보이던 방식)으로 보인다 */
+export function TrendChart({ basis, ...p }: TrendProps & { basis?: Basis }) {
+    const [alt, setAlt] = useState(false);
+    if (!basis) return <TrendChartView {...p} />;
+    const [a, b] = ALT_LABEL[basis];
+    const switcher = (
+        <span className="inline-flex overflow-hidden rounded-full bg-paper text-[12px] font-bold" role="group" aria-label={`${p.title} 보기 방식`}>
+            {[a, b].map((label, i) => (
+                <button key={label} type="button" aria-pressed={alt === (i === 1)} onClick={() => setAlt(i === 1)}
+                    className={`h-7 px-2.5 ${alt === (i === 1) ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+            ))}
+        </span>
+    );
+    const title = `${p.title} (${alt ? b : a})`;
+    if (!alt) return <TrendChartView {...p} title={basis === "level" ? p.title : title} switcher={switcher} />;
+    return basis === "daily"
+        ? <TrendChartView {...p} title={title} points={toCumulative(p.points)} kind="line" headline="last" sub={ALT_SUB.daily} switcher={switcher} />
+        : <TrendChartView {...p} title={title} points={toDaily(p.points)} kind="bar" headline="sum" sub={ALT_SUB[basis]} switcher={switcher} />;
+}
+
+function TrendChartView({ title, sub, points, kind = "line", unit = "", headline = "last", switcher }: TrendProps) {
     const id = useId();
     const [hover, setHover] = useState<number | null>(null);
     const W = 560, H = 170, padL = 40, padR = 10, padT = 10, padB = 22;
@@ -80,7 +112,7 @@ export function TrendChart({ title, sub, points, kind = "line", unit = "", headl
     return (
         <section className="rounded-[14px] bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.08)]" aria-labelledby={`${id}-t`}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h3 id={`${id}-t`} className="text-[14px] font-bold text-ink">{title}</h3>
+                <h3 id={`${id}-t`} className="flex flex-wrap items-center gap-2 text-[14px] font-bold text-ink">{title}{switcher}</h3>
                 <p className="text-[13px] text-ink">
                     <span className="pica-num text-[19px] font-bold">{fmt(big, unit)}</span>
                     {headline === "sum" && <span className="ml-1 text-[12px] text-ink-soft">기간 합계</span>}
@@ -106,7 +138,7 @@ export function TrendChart({ title, sub, points, kind = "line", unit = "", headl
                         ))}
                         {kind === "bar"
                             ? known.map(p => {
-                                const top = y(p.v), h = y(lo) - top;
+                                const base = y(Math.max(lo, 0)), top = Math.min(y(p.v), base), h = Math.abs(y(p.v) - base);
                                 return <rect key={p.day} x={x(p.i) - bw / 2} y={top} width={bw} height={Math.max(h, p.v ? 1.5 : 0)} rx={Math.min(3, bw / 2)} fill={CHART_GREEN} opacity={hover == null || hover === p.i ? 1 : 0.55} />;
                             })
                             : <>
