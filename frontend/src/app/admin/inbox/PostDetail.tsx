@@ -29,6 +29,7 @@ import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { venueHintText, venueNoteText } from "@/lib/venueCheck";
 import { ActionBar } from "@/components/admin/AdminEventCard";
+import { InstaPickButton } from "./InstaPick";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
@@ -378,7 +379,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                             <input type="date" className="pica-date" aria-label="끝나는 날" value={cEnd} min={cStart || undefined} onChange={(e) => setCEnd(e.target.value)} />
                         </div>
                     )}
-                    <ActionBar originalUrl={post.source_url} actions={actions} />
+                    <ActionBar originalUrl={post.source_url} actions={<><InstaPickButton key={`${post.id}-${post.status}`} postId={post.id} status={post.status} content={c} />{actions}</>} />
                     {actMsg && <span className="text-[13px] font-semibold text-ink" role="status">{actMsg}</span>}
                 </div>
 

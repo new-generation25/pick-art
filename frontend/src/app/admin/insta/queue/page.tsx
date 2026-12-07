@@ -33,7 +33,7 @@ const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00
 const who = (s: string | null) => (!s ? "" : s === "auto" ? "자동 배정" : s.split("@")[0]);
 const fmtAt = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 type EvRow = QEvent & { status?: string; poster_image_url?: string | null; original_url?: string | null; insta_post_url?: string | null };
-type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown };
+type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown; pick: { at?: string; by?: string } | null };
 type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
@@ -287,8 +287,9 @@ export default function InstaQueuePage() {
             supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
             supabase.from("insta_queue").select("event_id"),
             // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
-            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes")
-                .filter("content->consent_ask->>status", "eq", "yes").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
+            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick")
+                // 허락받은 글 + 공개 판단에서 «인스타 대기열로» 넘긴 글(content.insta_pick, 운영자 2026-12-07)
+                .or("content->consent_ask->>status.eq.yes,content->insta_pick.not.is.null").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
         ]);
         const e = live.error || done.error;
         if (e) { setErr(/insta_queue/.test(e.message) && /exist|find/.test(e.message) ? "대기열 표(insta_queue)가 아직 DB 에 없습니다. 마이그레이션 적용 뒤에 보입니다." : `대기열을 읽지 못했습니다: ${e.message}`); setRows([]); return; }
@@ -406,7 +407,7 @@ export default function InstaQueuePage() {
         });
     };
     const STEPS = [
-        { k: "nocard", n: noCard.length, t: "① 허락 받음 · 카드 아직", d: "허락은 받았는데 카드가 아직 없는 행사. PC 정기 회차가 카드를 만들어 ②로 넣습니다." },
+        { k: "nocard", n: noCard.length, t: "① 허락 받음 · 카드 아직", d: "허락은 받았거나 운영자가 공개 판단에서 «인스타 대기열로» 넘겼는데 카드가 아직 없는 행사. PC 정기 회차(10:00·16:00)가 카드를 만들어 ②로 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
         { k: "wait", n: groups.wait.length, t: "② 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
         { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 그날 오전 10시 1회차 «게시»가 순서대로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
         { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
@@ -469,12 +470,14 @@ export default function InstaQueuePage() {
                                 <AdminEventCard key={raw.id} thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"}
                                     dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
                                     head={<>
-                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>① 허락 받음 · 카드 아직</Badge>
+                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "① 운영자가 넘김 · 카드 아직" : "① 허락 받음 · 카드 아직"}</Badge>
                                         {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
                                         {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
                                     </>}
                                     status={<>
-                                        <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>
+                                        {raw.pick
+                                            ? <Text size="xs" fw={700}>운영자가 공개 판단에서 넘김 {fmtAt(raw.pick.at || null)}{raw.pick.by ? ` · ${who(raw.pick.by)}` : ""}</Text>
+                                            : <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>}
                                         <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</Text>
                                     </>}
                                     originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url}

@@ -12,6 +12,7 @@ import { eventPeriod } from "@/components/admin/AdminEventDetail";
 import { notesOf } from "./notes";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { CardNote } from "./CardNote";
+import { InstaPickButton } from "./InstaPick";
 
 export interface JudgePost {
     id: string;
@@ -19,6 +20,7 @@ export interface JudgePost {
     source_url: string;
     content: Record<string, unknown> & { title?: string; ai_suggestion?: Record<string, unknown> } | null;
     image_urls?: string[] | null;
+    status?: string;
 }
 
 type Props = {
@@ -91,7 +93,7 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
             </>}
             reason={reason?.text ? { text: reason.text, tone: reason.tone, label: reason.label } : undefined}
             status={status} extra={extra} body={body ? withIgLinks(body) : undefined}
-            originalUrl={post.source_url} leading={leading} actions={actions} note={<>{note}{ajLine}<CardNote key={`${post.id}-${notesOf(c).length}`} postId={post.id} content={c} /></>} />
+            originalUrl={post.source_url} leading={leading} actions={<><InstaPickButton key={`${post.id}-${post.status}`} postId={post.id} status={post.status} content={c} />{actions}</>} note={<>{note}{ajLine}<CardNote key={`${post.id}-${notesOf(c).length}`} postId={post.id} content={c} /></>} />
     );
 }
 
