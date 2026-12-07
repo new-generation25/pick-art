@@ -17,10 +17,10 @@ import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XC
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
-import { BUCKET_LABEL, NOT_COVERED, dupChoice, reasonText, rejectMany, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
+import { BUCKET_LABEL, NOT_COVERED, approvalState, dupChoice, reasonText, rejectMany, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { useSameEvent } from "./sameEventContext";
 import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
-import { holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
+import { approveCollected, canApproveCollected, holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
 import { consentAskLabel } from "./JudgeCard";
 import { rejectLabel, rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
@@ -98,8 +98,8 @@ interface Props {
     onSaved: (id: string, content: ReviewContent) => void;
     /** 인스타 후보(REVIEW)를 승인·옮김·반영 안 함 한 뒤 */
     onReview: (changes: ReviewChange[]) => void;
-    /** 자동 공개 대기(COLLECTED·PENDING)를 반영 안 함 한 뒤 */
-    onCollected: (id: string, next: null) => void;
+    /** 수집분(COLLECTED·PENDING)을 반영 안 함(null)·공개 승인(바뀐 글) 한 뒤 */
+    onCollected: (id: string, next: CollectedPost | null) => void;
     /** 반영 안 한 것을 되돌린다 */
     onRestore: (post: ReviewPost) => Promise<void>;
 }
@@ -157,7 +157,8 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
     // ── 이 창에서 처리하기. 목록과 같은 방식: 최신 값을 다시 읽고, 그사이 상태가 바뀌었으면 쓰지 않는다
     const [actMsg, setActMsg] = useState("");
     const bucket = c.review_bucket as ReviewBucket | undefined;
-    const approved = !!c.publish_approved_at;
+    // 승인했지만 공개 검증에 걸린 글(failed)도 다시 승인할 수 있다 — 목록 카드와 같다(운영자 2026-12-07 «여기엔 왜 승인 버튼이 없어»)
+    const approved = approvalState(c) === "waiting";
     // 사람 판단 글은 이 창에서 바로 공개 승인한다(운영자 2026-11-28). 날짜가 없으면 원문을 보고 넣어야 승인된다
     const DAY = /^20\d\d-\d\d-\d\d$/;
     const needDates = (bucket === "human" || bucket === "consent") &&!(DAY.test(a.date_start || "") && DAY.test(a.date_end || ""));
@@ -258,6 +259,20 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         onCollected(post.id, null);
         onClose();
     };
+    // 수집분 공개 승인: 카드와 같은 함수(approveCollected). 날짜 없음·검증에서 멈춤 글만
+    const collectedKind = post.status === "COLLECTED" || post.status === "PENDING" ? kindOf(post as unknown as CollectedPost, today) : null;
+    const [cStart, setCStart] = useState(DAY.test(a.date_start || "") ? a.date_start! : "");
+    const [cEnd, setCEnd] = useState(DAY.test(a.date_end || "") ? a.date_end! : "");
+    const collectedApprove = async () => {
+        setBusy(true); setActMsg("");
+        const r = await approveCollected(post as unknown as CollectedPost, cStart, cEnd, actor || undefined, today);
+        setBusy(false);
+        if (r.error) { setActMsg(r.error); return; }
+        if (!r.next) return;
+        alert(r.note);
+        onCollected(post.id, r.next);
+        onClose();
+    };
     const restore = async () => { setBusy(true); setActMsg(""); await onRestore(post); setBusy(false); setActMsg("판단 대기로 되돌렸습니다."); };
 
     // 단추는 목록 카드(ReviewQueue)와 같은 순서·모양·오른쪽 정렬: 반영 안 함 · 동의 필요로 옮기기 → · ✓ 공개 승인(맨 오른쪽)
@@ -274,8 +289,13 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     onClick={() => reviewAct("approve")} leftSection={<CheckCircle size={14} />}>공개 승인</Button>
             )}
         </>
-    ) : post.status === "COLLECTED" || post.status === "PENDING" ? (
-        <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={collectedReject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
+    ) : collectedKind ? (
+        <>
+            <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={collectedReject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
+            {canApproveCollected(collectedKind) && (
+                <Button color="teal" size="xs" radius="xl" disabled={busy || !!c.publish_approved_at} onClick={collectedApprove} leftSection={<CheckCircle size={14} />}>{c.publish_approved_at ? "승인됨" : "공개 승인"}</Button>
+            )}
+        </>
     ) : post.status === "REJECTED" ? (
         <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>판단 대기로 되돌리기</Button>
     ) : null;
@@ -344,6 +364,14 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                                 <span>~</span>
                                 <input type="date" className="pica-date" aria-label="끝나는 날" value={typed.end} min={typed.start || undefined}
                                     onChange={(e) => setTyped((t) => ({ ...t, end: e.target.value }))} />
+                            </div>
+                        )}
+                        {collectedKind && canApproveCollected(collectedKind) && !c.publish_approved_at && (
+                            <div className="flex basis-full flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+                                <span className="font-semibold text-[#9a4b12]">원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:</span>
+                                <input type="date" className="pica-date" aria-label="시작일" value={cStart} onChange={(e) => setCStart(e.target.value)} />
+                                <span>~</span>
+                                <input type="date" className="pica-date" aria-label="끝나는 날" value={cEnd} min={cStart || undefined} onChange={(e) => setCEnd(e.target.value)} />
                             </div>
                         )}
                         {actions}

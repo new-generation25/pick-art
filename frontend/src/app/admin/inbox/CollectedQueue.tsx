@@ -99,6 +99,40 @@ const HEAD: Record<Exclude<Kind, "ready" | "ended">, { title: string; todo: stri
     unchecked: { title: "아직 검사 전(60일 뒤 행사)", todo: "다음 정기 실행이 링크·중복·포스터를 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다. 쉬는 출처 글은 공개 범위(60일)에 들어오면 «검증에서 멈춤»으로 옮겨져 승인을 기다립니다." },
 };
 
+/** 수집분(COLLECTED·PENDING) 공개 승인 — 카드와 자세히 보기 창이 같이 쓴다(운영자 2026-12-07 «카드안에서의 버튼도 통일»).
+ *  날짜를 확인하고, 승인 표시를 쓴 뒤 바로 공개(specs/031)를 부른다. 확인 창에서 취소하면 { } */
+export async function approveCollected(p: CollectedPost, start: string, end: string, email: string | undefined, today: string): Promise<{ error?: string; note?: string; next?: CollectedPost }> {
+    if (!ISO.test(start) || !ISO.test(end)) return { error: "공개하려면 시작일과 끝나는 날을 넣어 주세요." };
+    if (end < start) return { error: "끝나는 날이 시작일보다 앞입니다." };
+    if (end < today) return { error: "이미 끝난 날짜입니다." };
+    if (!window.confirm(`«${p.content?.title || "제목 없음"}»을(를) 공개 승인할까요?
+
+원문(누리집)을 열어 날짜·장소·포스터를 확인했을 때만 승인해 주세요.
+승인하면 바로 날짜·중복·포스터를 확인해 공개합니다. 걸리면 이유를 알려 드리고, 승인은 남아 다음 정기 실행이 다시 확인합니다.`)) return {};
+    const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
+    if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) return { error: "그사이 상태가 바뀌었습니다. 다시 읽어 주세요." };
+    const c0 = (cur.content || {}) as Record<string, unknown>;
+    const prevSug = (c0.ai_suggestion || {}) as Record<string, string | undefined>;
+    const changes = [{ field: "date_start", before: prevSug.date_start, after: start }, { field: "date_end", before: prevSug.date_end, after: end }]
+        .filter(x => x.before !== x.after);
+    const edited = changes.length ? withEdits(c0, email, changes) : c0;
+    const content = {
+        ...edited, ai_suggestion: { ...prevSug, date_start: start, date_end: end, ...(changes.length ? { date_by: "admin" } : {}) },
+        publish_approved_at: new Date().toISOString(), publish_approved_by: email,
+    };
+    const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
+    if (error || !data?.length) return { error: `승인하지 못했습니다: ${error?.message || "권한 확인"}` };
+    // 바로 공개(specs/031): 서버가 날짜·중복·포스터·링크를 보고 공개한다
+    let note = "";
+    try { note = publishSummary(await publishNow([p.id])); }
+    catch (e) { note = `승인은 저장했지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인합니다.`; }
+    const { data: after } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
+    return { note, next: { ...p, status: after?.status || p.status, content: (after?.content as CollectedPost["content"]) || content } };
+}
+
+/** 이 갈래의 수집분을 카드에서 공개 승인할 수 있나(날짜 없음·검증에서 멈춤) */
+export const canApproveCollected = (k: Kind) => k === "nodate" || k === "stuck";
+
 function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind; today: string; onDone: (id: string, next: CollectedPost | null) => void; onOpen?: (p: CollectedPost) => void }) {
     const a = p.content?.ai_suggestion || {};
     const [start, setStart] = useState(ISO.test(a.date_start || "") ? a.date_start! : "");
@@ -140,35 +174,13 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
 
     const approved = typeof p.content?.publish_approved_at === "string" && !!p.content.publish_approved_at;
     const approve = async () => {
-        if (!ISO.test(start) || !ISO.test(end)) { setMsg("공개하려면 시작일과 끝나는 날을 넣어 주세요."); return; }
-        if (end < start) { setMsg("끝나는 날이 시작일보다 앞입니다."); return; }
-        if (end < today) { setMsg("이미 끝난 날짜입니다."); return; }
-        if (!window.confirm(`«${p.content?.title || "제목 없음"}»을(를) 공개 승인할까요?
-
-원문(누리집)을 열어 날짜·장소·포스터를 확인했을 때만 승인해 주세요.
-승인하면 바로 날짜·중복·포스터를 확인해 공개합니다. 걸리면 이유를 알려 드리고, 승인은 남아 다음 정기 실행이 다시 확인합니다.`)) return;
         setBusy(true); setMsg("");
-        const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
-        if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) { setBusy(false); setMsg("그사이 상태가 바뀌었습니다. 다시 읽어 주세요."); return; }
-        const c0 = (cur.content || {}) as Record<string, unknown>;
-        const prevSug = (c0.ai_suggestion || {}) as Record<string, string | undefined>;
-        const changes = [{ field: "date_start", before: prevSug.date_start, after: start }, { field: "date_end", before: prevSug.date_end, after: end }]
-            .filter(x => x.before !== x.after);
-        const edited = changes.length ? withEdits(c0, email || undefined, changes) : c0;
-        const content = {
-            ...edited, ai_suggestion: { ...prevSug, date_start: start, date_end: end, ...(changes.length ? { date_by: "admin" } : {}) },
-            publish_approved_at: new Date().toISOString(), publish_approved_by: email || undefined,
-        };
-        const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
-        if (error || !data?.length) { setBusy(false); setMsg(`승인하지 못했습니다: ${error?.message || "권한 확인"}`); return; }
-        // 바로 공개(specs/031): 서버가 날짜·중복·포스터·링크를 보고 공개한다. 결과를 카드에 반영한다
-        let note = "";
-        try { note = publishSummary(await publishNow([p.id])); }
-        catch (e) { note = `승인은 저장했지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인합니다.`; }
-        const { data: after } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
+        const r = await approveCollected(p, start, end, email || undefined, today);
         setBusy(false);
-        alert(note);
-        onDone(p.id, { ...p, status: after?.status || p.status, content: (after?.content as CollectedPost["content"]) || content });
+        if (r.error) { setMsg(r.error); return; }
+        if (!r.next) return;   // 확인 창에서 취소
+        alert(r.note);
+        onDone(p.id, r.next);
     };
 
     const reject = async () => {
@@ -185,23 +197,25 @@ function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind
     };
 
     const reasonText = kind === "nodate" ? "날짜 없음 — 시작일·끝나는 날을 읽지 못함"
-        : kind === "unchecked" ? `${md(a.date_start || "")} 시작 — 링크·중복·포스터 검사 전` : holdText(holdOf(p));
+        : kind === "unchecked" ? `${md(a.date_start || "")} 시작 — 링크·중복·포스터 검사 전${holdOf(p)?.reason === "paused_source" ? " · 쉬는 출처" : ""} · ${md(addDays(a.date_start || "", -WINDOW_DAYS))}쯤 검사`
+            : kind === "ready" ? `검사 통과 — ${md(addDays(a.date_start || "", -WINDOW_DAYS))}쯤 공개(시작 60일 전)` : holdText(holdOf(p));
     const lbl = "h-9 w-full min-w-0 rounded-lg border border-line bg-card px-2 text-[14px] text-ink";
     // 모양은 공개 판단의 다른 탭과 같은 카드(JudgeCard). 단추만 다르다: 날짜 저장 / 포스터 주소 저장 / 반영 안 함
     return (<>
         {rejectDialog}
         <JudgeCard post={p} onOpen={onOpen ? () => onOpen(p) : undefined}
-            reason={{ text: reasonText, tone: kind === "poster" || kind === "stuck" ? "red" : "dimmed", label: "공개 안 된 이유" }}
+            reason={{ text: reasonText, tone: kind === "poster" || kind === "stuck" ? "red" : "dimmed", label: kind === "ready" || kind === "unchecked" ? "지금 상태" : "공개 안 된 이유" }}
             extra={kind === "poster"
                 ? <input className={lbl} value={poster} onChange={e => setPoster(e.currentTarget.value)} placeholder="공식 포스터 그림 주소 https://" aria-label="공식 포스터 그림 주소" />
-                : kind === "unchecked" ? undefined : <DateFields start={start} end={end} onStart={setStart} onEnd={setEnd} />}
+                : canApproveCollected(kind) ? <DateFields start={start} end={end} onStart={setStart} onEnd={setEnd} /> : undefined}
             actions={<>
                 <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={reject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
                 {kind === "poster" && <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={savePoster} leftSection={<CheckCircle size={14} />}>포스터 주소 저장</Button>}
                 {(kind === "nodate" || kind === "stuck") && !approved && <Button variant="light" color="teal" size="xs" radius="xl" disabled={busy} onClick={saveDates}>날짜 저장</Button>}
-                {(kind === "nodate" || kind === "stuck") && <Button color="teal" size="xs" radius="xl" disabled={busy || approved} onClick={approve} leftSection={<CheckCircle size={14} />}>{approved ? "승인됨" : "공개 승인"}</Button>}
+                {canApproveCollected(kind) && <Button color="teal" size="xs" radius="xl" disabled={busy || approved} onClick={approve} leftSection={<CheckCircle size={14} />}>{approved ? "승인됨" : "공개 승인"}</Button>}
             </>}
-            note={<Text size="xs" c={msg ? "red" : approved ? "teal" : "dimmed"} role="status">{msg || (approved ? "승인됨 — 다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다." : HEAD[kind as keyof typeof HEAD]?.todo)}</Text>}
+            note={<Text size="xs" c={msg ? "red" : approved ? "teal" : "dimmed"} role="status">{msg || (approved ? "승인됨 — 다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다."
+                : kind === "ready" ? "할 일 없음 — 공개일이 되면 정기 실행이 그대로 공개합니다. 공개하지 않을 글이면 «반영 안 함»." : HEAD[kind as keyof typeof HEAD]?.todo)}</Text>}
         />
     </>);
 }
@@ -221,36 +235,20 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
     const head = "mb-2 mt-6 px-1 text-[14px] font-bold text-ink";
 
     // «아직 검사 전(60일 뒤 행사)»은 사람 판단에서 빼고 이 탭 아래 접힌 묶음에 둔다(운영자 2026-12-06 «자동공개 대기 아래.»)
-    const row = (p: CollectedPost, right: string) => {
-        const s = p.content.ai_suggestion?.date_start || "";
-        return (
-            <li key={p.id} className="flex items-baseline gap-2 text-[13.5px] text-ink">
-                <span className="pica-num w-[52px] shrink-0 text-ink-soft">{md(s)}</span>
-                {onOpen
-                    ? <button type="button" onClick={() => onOpen(p)} className="min-w-0 flex-1 truncate text-left text-ink hover:underline">{p.content.title || "제목 없음"}</button>
-                    : <span className="min-w-0 flex-1 truncate">{p.content.title || "제목 없음"}</span>}
-                <span className="shrink-0 text-[12px] text-ink-soft">{right}</span>
-            </li>
-        );
-    };
+    // 두 목록 모두 다른 탭과 같은 카드(운영자 2026-12-07 «모든 카드형태 표시 동일하게 규격화», «모든 카드엔 원본 소스링크보기»)
+    const cards = (list: CollectedPost[], k: Kind) => <div className="grid gap-4">{list.map(p => <Card key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>;
     if (mode === "ready") {
         return (
             <div>
-                {groups.ready.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">공개일을 기다리는 글이 없습니다.</p> : (
-                    <ul className="mt-3 list-none space-y-1.5 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                        {groups.ready.map(p => row(p, `${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 공개`))}
-                    </ul>
-                )}
+                {groups.ready.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">공개일을 기다리는 글이 없습니다.</p> : cards(groups.ready, "ready")}
                 {groups.unchecked.length > 0 && (
                     <details className="mt-6 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
                         <summary className="cursor-pointer text-[14px] font-bold text-ink">
                             {HEAD.unchecked.title} <span className="pica-num text-accent">{groups.unchecked.length}</span>
                             <span className="ml-2 text-[12.5px] font-normal text-ink-soft">펼쳐 보기 · 할 일 없음</span>
                         </summary>
-                        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{HEAD.unchecked.todo}</p>
-                        <ul className="mt-2 list-none space-y-1.5">
-                            {groups.unchecked.map(p => row(p, holdOf(p)?.reason === "paused_source" ? `쉬는 출처 · ${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 검사` : `${md(addDays(p.content.ai_suggestion?.date_start || "", -WINDOW_DAYS))}쯤 검사`))}
-                        </ul>
+                        <p className="mb-3 mt-2 text-[12.5px] leading-relaxed text-ink-soft">{HEAD.unchecked.todo}</p>
+                        {cards(groups.unchecked, "unchecked")}
                     </details>
                 )}
             </div>
@@ -267,7 +265,7 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
             {human.filter(k => groups[k].length).map(k => (
                 <div key={k}>
                     <h3 className={head}>{HEAD[k].title} <span className="pica-num text-accent">{groups[k].length}</span></h3>
-                    <div className="grid gap-4">{groups[k].map(p => <Card key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>
+                    {cards(groups[k], k)}
                 </div>
             ))}
             {groups.unchecked.length > 0 && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">아직 검사 전(60일 뒤 행사) {groups.unchecked.length}건은 사람 판단에서 빼 «자동 공개 대기» 탭 아래 접힌 묶음에 두었습니다 — 공개 범위(60일)에 들어오면 정기 실행이 검사해 «자동 공개 대기»나 여기로 보냅니다.</p>}
