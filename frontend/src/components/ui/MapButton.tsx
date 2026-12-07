@@ -13,28 +13,29 @@ const MapSheet = dynamic(() => import("./MapSheet"), { ssr: false });
  * 홈 아래 가운데에 떠 있는 알약 (시안 f01, 운영자: 목록 맨 아래 지도 칸·늘 떠 있는 지도는 넣지 않음).
  * «지도» 옆에 «제보하기»(운영자 2026-11-27 «지도 옆에 제보하기 버튼 만들어. 피카에서 어디로 제보를 보내는거야 이게 있어야지»).
  * 제보하기는 /tip 으로 간다(로그인 안 했으면 그 화면이 로그인을 안내). 지도 시트가 열리면 둘 다 숨는다(시트의 «목록» 알약만).
- * hideFromId: 그 칸(홈의 «새 소식 받아 보기»)이 화면에 들어온 뒤로는 알약을 숨긴다 — 아래쪽 칩·제보 띠·꼬리말과 겹치고
- * 초록끼리 섞여 보였다(운영자 2026-11-28 «컬러 상으로도 많이 겹치고»). 목록으로 다시 올라오면 보인다.
+ * 알약은 화면 아래에 늘 떠 있다. 11/28 에는 «새 소식 받아 보기» 칸이 화면에 들어오면 숨겼는데(꼬리말과 겹침), 그 칸이 화면 아래
+ * 끝에 걸리기만 해도 숨어 목록을 다 보기 전에 사라졌다(운영자 2026-12-08 «하단에 닫지도 않았는데 너무 일찍 없어지고, 하단에는
+ * 지도로 보기가 없는데 없어질 이유가 없을것 같은데»). 이제 숨기지 않고, 대신 페이지 맨 아래에 알약 높이만큼 여백을 둬
+ * 맨 아래까지 내려도 꼬리말 글자가 알약 밑에 깔리지 않게 한다.
  */
-export function MapButton({ events, summary, showTip = false, hideFromId }: { events: SheetEvent[]; summary: string; showTip?: boolean; hideFromId?: string }) {
+export function MapButton({ events, summary, showTip = false }: { events: SheetEvent[]; summary: string; showTip?: boolean }) {
     const [open, setOpen] = useState(false);
-    const [below, setBelow] = useState(false);   // 숨길 칸이 화면에 들어왔거나 이미 지나갔다
     const close = useCallback(() => setOpen(false), []);
+    const shown = events.length > 0 || showTip;
     useEffect(() => {
-        const el = hideFromId ? document.getElementById(hideFromId) : null;
-        if (!el || typeof IntersectionObserver === "undefined") return;
-        const io = new IntersectionObserver(([entry]) => setBelow(entry.isIntersecting || entry.boundingClientRect.top < 0));
-        io.observe(el);
-        return () => io.disconnect();
-    }, [hideFromId]);
-    if (!events.length && !showTip) return null;
+        if (!shown) return;
+        const prev = document.body.style.paddingBottom;
+        document.body.style.paddingBottom = "80px";   // 알약 46px + 아래 18px + 숨 쉴 틈
+        return () => { document.body.style.paddingBottom = prev; };
+    }, [shown]);
+    if (!shown) return null;
     const pill = "flex h-[46px] flex-none items-center gap-[7px] rounded-full pl-4 pr-[18px] text-[15px] font-bold shadow-[0_6px_16px_rgba(20,23,28,.3)]";
     // «지도로 보기»는 흰 바탕 + 초록 안쪽 테두리·글자(운영자 2026-11-28 시안 «D 초록 글자»), «제보하기»는 꽉 찬 초록
     const outline = "bg-white text-accent shadow-[inset_0_0_0_1.5px_var(--pk-accent),0_6px_16px_rgba(20,23,28,.3)]";
     return (
         <>
             {!open && (
-                <div aria-hidden={below} className={`fixed bottom-[18px] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 ${below ? "pointer-events-none invisible" : ""}`}>
+                <div className="fixed bottom-[18px] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2">
                     {events.length > 0 && (
                         <button type="button" onClick={() => setOpen(true)} className={`${pill} ${outline}`}>
                             <MapIcon size={18} aria-hidden /> 지도로 보기
