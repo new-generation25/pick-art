@@ -83,6 +83,10 @@ export default function AboutPage() {
                 </section>
 
                 <p className="text-[13px] text-ink-soft">
+                    피카 주소는 picka.news(피카뉴스)예요. 인스타그램은 @picka.news예요.
+                </p>
+
+                <p className="text-[13px] text-ink-soft">
                     공연·전시를 여는 단체라면 <Link href="/partners" className="underline underline-offset-2">단체·공간 안내</Link>를 봐 주세요.
                 </p>
             </div>

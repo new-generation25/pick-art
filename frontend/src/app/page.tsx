@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { HomeFeed, type HomeParams } from "@/components/HomeFeed";
 import { GN_REGIONS, regionPath } from "@/lib/regions";
 import { MY_REGION_COOKIE } from "@/lib/myRegionCookie";
+import { homeJsonLd, ldJson } from "@/lib/jsonLd";
 
 interface HomeProps {
   searchParams: Promise<HomeParams>;
@@ -26,5 +27,11 @@ export default async function Home({ searchParams }: HomeProps) {
     try { mine = decodeURIComponent((await cookies()).get(MY_REGION_COOKIE)?.value || ""); } catch { /* 깨진 값은 무시 */ }
     if (GN_REGIONS.includes(mine)) redirect(`${regionPath(mine)}${rest()}`);
   }
-  return <HomeFeed params={params} />;
+  return (
+    <>
+      {/* 검색엔진용 이름·별칭(lib/jsonLd.ts). 화면에는 보이지 않는다 */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(homeJsonLd()) }} />
+      <HomeFeed params={params} />
+    </>
+  );
 }
