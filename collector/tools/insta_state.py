@@ -28,6 +28,8 @@
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
   python tools/insta_state.py liked-recently @계정         지난 7일 그 계정에 답례 좋아요를 했는지
   python tools/insta_state.py has-account candidates @계정 목록에 이미 있는지(feedback·engaged·dm·candidates)
+  python tools/insta_state.py known @계정 …                새 단체 발굴: 출처(whitelist)·candidates·dm 어디에도 없으면 new=true
+  python tools/insta_state.py discovered [--date D]       오늘 발굴로 넣은 새 단체 수(목표 20)
   python tools/insta_state.py claim account @계정 --by 참여  오늘 이 계정을 맡는다(다른 에이전트가 맡았으면 실패)
   python tools/insta_state.py claim event <event_id> --by 게시
   python tools/insta_state.py claim story <event_id> --by 게시   스토리로 올릴 행사를 맡는다(피드에 나간 행사도 되고, 같은 날만 막힌다)
@@ -566,6 +568,40 @@ def cmd_has_account(a):
     out({"account": acc, "in": a.file, "exists": any(norm(r.get("account")) == acc for r in load(a.file))})
 
 
+def _db_whitelist_ig():
+    """출처(DB whitelist)에 이미 있는 인스타 계정 전부. DB 에 못 닿으면 None."""
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        rows = Database().supabase.table("whitelist").select("value").eq("type", "instagram").limit(5000).execute().data or []
+    except Exception:
+        return None
+    return {norm(r["value"].rstrip("/").split("/")[-1]) for r in rows if r.get("value")}
+
+
+def cmd_known(a):
+    """새 단체 발굴(2026-12-07 운영자 «하루에 20개 정도 새로 발굴»): 계정마다 이미 아는 곳인지.
+    whitelist(출처)·candidates·dm 어디에도 없으면 new=true — 발굴 수로 센다."""
+    wl = _db_whitelist_ig()
+    cand = {norm(r.get("account")) for r in load("candidates")}
+    dm = {norm(r.get("account")) for r in load("dm")}
+    res = {}
+    for acc in a.accounts:
+        n = norm(acc)
+        where = [k for k, s in (("whitelist", wl or set()), ("candidates", cand), ("dm", dm)) if n in s]
+        res[n] = {"new": not where, "in": where}
+    out({"whitelist_checked": wl is not None, "accounts": res})
+
+
+def cmd_discovered(a):
+    """오늘(또는 --date) 발굴로 넣은 새 단체 수 — candidates 의 from 이 «발굴»로 시작하는 줄."""
+    day = a.date or date.today().isoformat()
+    rows = [r for r in load("candidates") if r.get("found") == day and str(r.get("from") or "").startswith("발굴")]
+    out({"date": day, "count": len(rows), "target": 20, "accounts": [r.get("account") for r in rows]})
+
+
 # ---------- 쓰기 ----------
 
 
@@ -1044,6 +1080,8 @@ def main():
     p = sub.add_parser("last-check"); p.add_argument("--set", help="처리한 회차 이름(예: 11/24 2차)"); p.set_defaults(f=cmd_last_check)
     p = sub.add_parser("has-account"); p.add_argument("file", choices=["candidates", "engaged", "dm", "feedback"])
     p.add_argument("account"); p.set_defaults(f=cmd_has_account)
+    p = sub.add_parser("known"); p.add_argument("accounts", nargs="+"); p.set_defaults(f=cmd_known)
+    p = sub.add_parser("discovered"); p.add_argument("--date"); p.set_defaults(f=cmd_discovered)
     p = sub.add_parser("claim"); p.add_argument("kind", choices=["account", "event", "story"]); p.add_argument("key")
     p.add_argument("--by", required=True); p.set_defaults(f=cmd_claim)
     p = sub.add_parser("add"); p.add_argument("file", choices=list(REQUIRED)); p.add_argument("record")
