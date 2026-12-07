@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "피카 pica | 가까운 공연·전시·축제",
   description: DESCRIPTION,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/rss.xml", title: "피카 pica 새 행사" }] } },
   // 앱처럼 설치(PWA): 매니페스트는 app/manifest.ts, 아이폰 「홈 화면에 추가」는 아래 apple 아이콘·appleWebApp
   icons: {
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
