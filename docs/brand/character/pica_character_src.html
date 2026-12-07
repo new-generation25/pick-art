@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>까치 피카 캐릭터 시안</title>
+<meta name="claude:search" content="로고 속 까치에게 «피카»라는 이름과 성격을 주는 캐릭터 시안 세 가지. 성격마다 말버릇, 받은 댓글에 다는 답글 예, 캡션 끝 한 줄, 쓰는 자리와 쓰지 않는 자리를 엽서 모양 카드로 비교한다. 브랜드 마스코트 말투 가이드 초안.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 동네 친구가 건네는 엽서. 짧고 다정하게, 브랜드 가이드 해요체.
+   IDEA: 까치 우편의 엽서 세 장 — 성격 하나가 엽서 한 장.
+   PICTURE: 로고의 까치(우체통 위) 그대로, 첫 화면 오른쪽 큰 그림.
+   COLOUR and TYPE: 편지 크림·먹·청회색·우체통 빨강(가이드 4색). 제목 Gowun Batang, 본문 Pretendard, 번호 Space Grotesk.
+   LAYOUT: 크림 띠 위 제목+그림 → 쓰는 자리 표 → 엽서 3장 → 공통 규칙 → 다음 단계 → 초록 박스. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F6EFDF,#1b1916);--card:light-dark(#fffaf0,#24211d);--ink:light-dark(#1C1C1C,#F3EBDA);
+ --sub:light-dark(#4F6272,#a9bccb);--line:light-dark(#e2d6bd,#3a352e);--red:#D33A2C;--redink:light-dark(#b52e22,#ff8a7c);
+ --ok:light-dark(#2E6B4E,#7cc3a0);--okbg:light-dark(#E6EFE9,#1d2e25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:24px}
+p{margin:0 0 10px;max-width:68ch}
+.num{font-family:"Space Grotesk",sans-serif}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero img{width:100%;border-radius:18px;display:block;box-shadow:0 18px 40px -24px rgba(0,0,0,.45)}
+.lead{font-size:18px;color:var(--ink);margin-top:16px}
+.note{font-size:14px;color:var(--sub)}
+.where{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+.where th,.where td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.where th{font-weight:600;color:var(--sub);font-size:14px}
+.yes{color:var(--ok);font-weight:700;white-space:nowrap}.no{color:var(--redink);font-weight:700;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 20px 20px;position:relative;box-shadow:0 10px 24px -20px rgba(0,0,0,.5)}
+.pc.pick{outline:2px solid var(--red);outline-offset:4px}
+.stamp{position:absolute;top:16px;right:16px;width:54px;height:64px;background:var(--red);color:#fff;border:3px dotted var(--card);outline:1px solid var(--red);display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--red);padding:2px 9px;border-radius:99px;margin-bottom:8px}
+.one{font-size:15px;color:var(--sub);margin:8px 64px 14px 0}
+.pc h4{font-size:14px;color:var(--sub);margin:16px 0 6px;font-weight:600;border-top:1px dashed var(--line);padding-top:12px}
+.pc ul{margin:0;padding-left:18px;font-size:15px}.pc li{margin:2px 0}
+.habit{font-family:"Gowun Batang",serif;font-size:21px}
+.rep{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4px 10px;font-size:15px}
+.rep .in{color:var(--sub)}.rep .out{font-weight:600}
+.cap{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:15px}
+.fit{font-size:14px}.fit b{color:var(--ok)}.fit i{font-style:normal;color:var(--redink);font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.rules li{margin:4px 0}
+.next ol{padding-left:20px;margin:0}.next li{margin:6px 0}
+.green{background:var(--okbg);border:2px solid var(--ok);border-radius:14px;padding:20px 22px}
+.green h2{color:var(--ok);font-size:24px}
+.green ol{margin:0;padding-left:20px}.green li{margin:8px 0}
+@media(max-width:1100px){.cards{grid-template-columns:minmax(0,1fr);max-width:640px}}
+@media(max-width:900px){.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.rep{grid-template-columns:minmax(0,1fr)}.rep .out{margin-bottom:6px}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{max-width:340px}
+ .where thead{display:none}.where tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.where td{border:0;padding:3px 14px}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+ <div>
+  <h1>로고 속 까치에게 이름과 성격을 줍니다</h1>
+  <p class="lead">까치의 학명은 <i>Pica</i>로 시작해요. 그래서 새 캐릭터를 따로 만들지 않고, 지금 로고에 있는 까치가 «피카»라는 이름으로 말하게 합니다.</p>
+  <p>아래 엽서 세 장이 성격 시안입니다. 하나를 고르시면 그 성격으로 브랜드 가이드와 답글 지침을 고치고, 원하시면 표정·자세 그림 시트로 넘어갑니다.</p>
+  <p class="note">2026-12-08 초안 · 그림은 확정 로고(<span class="num">profile_magpie.png</span>) 그대로 · 예문은 말투를 보여 주는 예시예요</p>
+ </div>
+ <img alt="빨간 한국 우체통 위에서 엽서를 문 까치 — 피카 로고 그림" src="data:image/jpeg;base64,{{IMG_PROFILE}}">
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>피카가 말하는 자리, 말하지 않는 자리</h2>
+ <table class="where">
+  <thead><tr><th>자리</th><th>캐릭터 말투</th><th>이유</th></tr></thead>
+  <tbody>
+   <tr><td>우리 게시물에 달린 댓글의 답글</td><td class="yes">씀</td><td>답글 3~4개 중 하나에만 말버릇. 매번 붙이면 기계가 쓴 티가 나요</td></tr>
+   <tr><td>캡션 맨 끝 한 줄(해시태그 바로 위)</td><td class="yes">씀</td><td>정보를 다 쓴 뒤 인사 한 줄만</td></tr>
+   <tr><td>스토리·릴스 까치 장면</td><td class="yes">씀</td><td>릴스 첫머리 6초·마무리 2~3초는 이미 까치 장면이 허용돼 있어요</td></tr>
+   <tr><td>행사 정보(날짜·장소·요금·출처)</td><td class="no">안 씀</td><td>정보는 사실만. 브랜드 원칙 «확인한 것만»</td></tr>
+   <tr><td>단체에 보내는 DM</td><td class="no">안 씀</td><td>허락·파트너십을 청하는 자리라 지금처럼 정중하게</td></tr>
+   <tr><td>남의 게시물 댓글</td><td class="no">안 씀</td><td>11/29부터 일반 댓글을 달지 않아요(좋아요 → DM)</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>성격 시안 세 장</h2>
+ <div class="cards">
+
+  <article class="pc">
+   <div class="stamp">A</div>
+   <h3>동네 소식통 피카</h3>
+   <p class="one">골목마다 날아다니다 반가운 소식을 먼저 듣고 와서 알려 주는 수다쟁이 이웃.</p>
+   <h4>성격</h4>
+   <ul><li>반가움이 먼저</li><li>소식을 빨리 전하고 싶어 함</li><li>말은 짧게</li></ul>
+   <h4>말버릇</h4>
+   <p class="habit">«깍깍!»</p>
+   <p class="note">까치가 울면 반가운 소식이 온다는 옛말에서</p>
+   <h4>받은 말 → 피카 답글</h4>
+   <div class="rep">
+    <span class="in">«고마워요»</span><span class="out">깍깍! 저도 반가워요🐦</span>
+    <span class="in">단체 «소개 감사해요»</span><span class="out">또 물어 올게요🐦</span>
+    <span class="in">«다녀왔어요»</span><span class="out">다녀오셨어요? 부러워요🥹</span>
+    <span class="in">«기대돼요»</span><span class="out">깍깍, 저도 기대돼요👀</span>
+   </div>
+   <h4>캡션 끝 한 줄</h4>
+   <p class="cap">깍깍, 이번 주 동네 소식은 여기까지예요🐦</p>
+   <h4>맞는 점 · 걸리는 점</h4>
+   <p class="fit"><b>맞음</b> «반가운 소식 전하는 새» 이야기를 그대로 써요.<br><i>걸림</i> «깍깍»이 자주 보이면 금방 질려요.</p>
+  </article>
+
+  <article class="pc pick">
+   <div class="stamp">B</div>
+   <span class="tag">추천</span>
+   <h3>집배원 피카</h3>
+   <p class="one">작은 가방을 메고, 동네 공연·전시 소식을 엽서로 배달하는 우체부 까치.</p>
+   <h4>성격</h4>
+   <ul><li>성실하고 정확함 — 확인한 소식만 배달</li><li>받는 사람을 먼저 생각함</li><li>다정하지만 수다스럽지 않음</li></ul>
+   <h4>말버릇</h4>
+   <p class="habit">«배달 왔어요📮» «답장 고마워요✉️»</p>
+   <h4>받은 말 → 피카 답글</h4>
+   <div class="rep">
+    <span class="in">«고마워요»</span><span class="out">답장 고마워요✉️</span>
+    <span class="in">단체 «소개 감사해요»</span><span class="out">다음 소식도 배달할게요📮</span>
+    <span class="in">«다녀왔어요»</span><span class="out">잘 다녀오셨군요🥹</span>
+    <span class="in">«기대돼요»</span><span class="out">제때 배달해서 다행이에요📮</span>
+   </div>
+   <h4>캡션 끝 한 줄</h4>
+   <p class="cap">📮 피카가 배달했어요. 다음 소식도 물어 올게요</p>
+   <h4>맞는 점 · 걸리는 점</h4>
+   <p class="fit"><b>맞음</b> 로고(우체통)·카드(엽서)·소인 도장과 한 이야기로 이어져요. «확인한 것만 배달»이 브랜드 원칙과 같아요. 가방 멘 까치 그림이 이미 있어요(아래).<br><i>걸림</i> 우편 비유를 모든 글에 쓰면 무거워져요.</p>
+  </article>
+
+  <article class="pc">
+   <div class="stamp">C</div>
+   <h3>객석 피카</h3>
+   <p class="one">무대를 좋아해서 어디서 공연이 열리나 늘 기웃거리는 관객 까치.</p>
+   <h4>성격</h4>
+   <ul><li>설렘이 많음</li><li>공연하는 사람·작가를 응원</li><li>관객 편에서 말함</li></ul>
+   <h4>말버릇</h4>
+   <p class="habit">«박수 보내요👏»</p>
+   <h4>받은 말 → 피카 답글</h4>
+   <div class="rep">
+    <span class="in">«고마워요»</span><span class="out">박수 보내요👏</span>
+    <span class="in">단체 «소개 감사해요»</span><span class="out">무대 응원할게요👏</span>
+    <span class="in">«다녀왔어요»</span><span class="out">후기 고마워요🥹</span>
+    <span class="in">«기대돼요»</span><span class="out">저도 설레요✨</span>
+   </div>
+   <h4>캡션 끝 한 줄</h4>
+   <p class="cap">이번 주는 어느 객석에 앉으실래요?👀</p>
+   <h4>맞는 점 · 걸리는 점</h4>
+   <p class="fit"><b>맞음</b> 단체에게 «응원받는다»는 느낌을 줘요.<br><i>걸림</i> «피카가 직접 보고 왔다»로 읽힐 수 있어요. 직접 다녀온 후기는 나중 계획이라, 지금은 «다녀왔다»고 말하지 않아야 해요.</p>
+  </article>
+
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap hero">
+ <div>
+  <h2>B안이면 그림은 이미 있어요</h2>
+  <p>릴스 표지용으로 만든 그림에 작은 가방을 멘 까치가 우체통 위에 앉아 있어요. 집배원 피카의 첫 모습으로 그대로 쓸 수 있습니다.</p>
+  <p>다만 지금 까치는 사실적인 새 그림이라 표정이 거의 없어요. 캐릭터로 쓰려면 같은 그림체로 인사·배달·박수·놀람·생각·쉼 같은 자세 몇 장이 더 필요합니다. 브랜드 가이드는 피카가 직접 만드는 그림에 AI를 쓰지 않는 것이 원칙이라, 이 그림 시트를 만들려면 예외를 하나 더 정해야 해요.</p>
+ </div>
+ <img alt="작은 가방을 멘 까치가 빨간 우체통 위에 앉아 있고 옆에 엽서가 놓인 그림" style="max-width:300px;justify-self:center" src="data:image/jpeg;base64,{{IMG_COVER}}">
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>어느 성격이든 지킬 것</h2>
+ <ul class="rules">
+  <li>해요체를 유지해요. 반말은 쓰지 않아요.</li>
+  <li>«피카피카»는 쓰지 않아요. 피카츄 연상을 키워요.</li>
+  <li>노란색·번개·반짝이 그림은 쓰지 않아요(같은 이유).</li>
+  <li>답글은 지금 기준 그대로 3~20자, 이모지 1~3개.</li>
+  <li>말버릇은 답글 3~4개 중 하나에만 붙여요.</li>
+  <li>질문 답글에는 말버릇 없이 사실만 써요.</li>
+  <li>브랜드 가이드의 «쓰지 않는 말»(역대급·놓치면 후회 등)은 캐릭터도 쓰지 않아요.</li>
+  <li>DM은 지금 문안 그대로. 굳이 바꾼다면 첫 줄만 «소식을 물어다 드리는 까치, 피카(@picka.news)예요» 정도.</li>
+ </ul>
+</div></section>
+
+<section class="band next" style="padding-top:0"><div class="wrap">
+ <h2>고르시면 이렇게 진행해요</h2>
+ <ol>
+  <li>브랜드 가이드 «7. 톤앤매너»에 «캐릭터 피카» 절을 넣어요(성격·말버릇·쓰는 자리).</li>
+  <li>답글 지침(인스타 응대 문서와 2회차 지침)의 답글 예문을 그 성격으로 바꿔요.</li>
+  <li>캡션 끝 한 줄을 카드 캡션 만드는 규칙에 넣어요.</li>
+  <li>그림 시트를 하기로 하시면, 로고 그림을 기준으로 자세 6장 시안을 따로 만들어 보여 드려요.</li>
+ </ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="green">
+  <h2>골라 주실 것</h2>
+  <ol>
+   <li><b>성격</b>: A 동네 소식통 · <b>B 집배원(추천)</b> · C 객석</li>
+   <li><b>그림 시트</b>: 로고 그림체로 표정·자세 6장을 만들지(그러려면 AI 그림 예외를 하나 더 정해야 해요), 지금 그림만으로 말투부터 쓸지</li>
+  </ol>
+ </div>
+</div></section>
+
+</body>
+</html>
