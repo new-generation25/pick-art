@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Badge, Modal, Text } from "@mantine/core";
 import { ExternalLink } from "lucide-react";
-import type { AdminEventCardProps } from "./AdminEventCard";
+import { ActionBar, type AdminEventCardProps } from "./AdminEventCard";
 
 export type AdminEvent = {
     id: string; title: string; category: string | null; subcategory: string | null; region: string | null; venue: string | null;
@@ -94,7 +94,7 @@ function Body({ ev, children }: { ev: AdminEvent; children?: ReactNode }) {
                     </section>
                 )}
 
-                {children && <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="이 행사 처리하기">{children}</div>}
+                <div className="mt-3"><ActionBar originalUrl={ev.original_url} actions={children} /></div>
 
                 <div className="mt-3 divide-y divide-line">
                     {row("기간", eventPeriod(ev))}
