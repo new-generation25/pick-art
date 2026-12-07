@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>피카 운영 평가·전망</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신문 그래픽 데스크식 업무 보고서. 결론 먼저, 숫자는 출처와 함께, 평가는 단정하게.
+   IDEA: 연차 보고서 표지 — 결론 한 줄과 하나의 큰 차트(팔로워 실측 + 2/28까지 추정선).
+   PICTURE: 첫 화면의 팔로워 곡선과 목표 1,000 사이의 빈 공간이 곧 평가다.
+   COLOUR and TYPE: 흰 바탕·검정·주홍 한 가지, 밤에는 #120d0b 위 주홍. Gothic A1 800 제목 + Noto Sans KR 본문.
+   LAYOUT: 결론 띠 → 핵심 숫자 → 차트 → 항목별 평가 → 전망 → 권고 → 운영자 확인 박스. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mute:light-dark(#5b5b5b,#b9aea8);--line:light-dark(#e4e4e4,#3a2d27);--acc:#ff4a1c;--soft:light-dark(#fff1ec,#2a1710);--ok:light-dark(#0a7a45,#5fd39a);--warn:light-dark(#b3261e,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Gothic A1","Noto Sans KR",sans-serif;font-weight:800;line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(28px,4.4vw,48px)}h2{font-size:clamp(22px,2.6vw,30px);margin-top:.2em}h3{font-size:18px;margin-top:1.4em}
+p{max-width:70ch;margin:.5em 0}
+.meta{color:var(--mute);font-size:14px}
+.lead{font-size:18px;max-width:72ch}
+.hero{border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0}
+.kpi{background:var(--bg);padding:16px}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 "Gothic A1",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.zero b{color:var(--acc)}
+.fig{position:relative;min-height:340px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--ink)}
+.legend i.p{background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px)}
+.legend i.t{background:var(--mute)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:18px}
+.verdict div{border-top:3px solid var(--ink);padding-top:10px}
+.verdict h3{margin:0 0 4px;font-size:17px}
+.grade{font-weight:700;color:var(--acc)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}
+nav a{color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:14px;background:var(--line)}.bar .t i{display:block;height:100%;background:var(--ink)}
+.bar .t i.a{background:var(--acc)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+ul{padding-left:1.2em;max-width:74ch}li{margin:.25em 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.est{font-size:13px;color:var(--mute)}
+.alt{background:var(--soft)}
+.green{border:2px solid #1e9e57;background:light-dark(#eaf8ef,#0f2a1b);padding:18px 20px;margin:18px 0}
+.green h3{margin-top:0;color:light-dark(#0f6b39,#7fe0a8)}
+.orange{border:2px solid #f08a24;background:light-dark(#fff4e6,#2b1a08);padding:18px 20px;margin:18px 0}
+.orange h3{margin-top:0;color:light-dark(#a85300,#ffb766)}
+.src{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:5.5em minmax(0,1fr) 4em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="wrap">
+<p class="meta">피카(picka.news) 운영 평가·전망 · 2026-12-07 작성 · 근거: Supabase DB 조회(12/7), 운영 기록 파일, 사업 문서</p>
+<h1>행사 정보는 넉 달 치가 쌓였지만, 관객 수요와 수익은 아직 증명되지 않았다</h1>
+<p class="lead">공개 행사 1,312건, 출처 898곳까지 3주 만에 늘었다. 반응이 가장 뚜렷한 쪽은 관객이 아니라 공연·전시 단체다. 사이트의 일반 이용자는 10명 안팎이고, 매출은 0원이다. 지금 속도라면 2027년 2월 말 인스타 팔로워 1,000명 목표에는 닿지 않는다.</p>
+
+<div class="kpis">
+<div class="kpi"><b>1,312</b><span>공개 행사 (전체 1,561)</span></div>
+<div class="kpi"><b>898</b><span>출처 계정·누리집</span></div>
+<div class="kpi"><b>90</b><span>인스타 팔로워 (12/3, 마지막 기록)</span></div>
+<div class="kpi"><b>374</b><span>사이트 방문자 30일 (운영자 포함)</span></div>
+<div class="kpi"><b>87곳</b><span>게재 허락한 단체</span></div>
+<div class="kpi zero"><b>0원</b><span>매출·공공 계약</span></div>
+</div>
+
+<h2>인스타 팔로워: 실측과 2/28까지의 추정</h2>
+<div class="legend"><span><i></i>실측 (stats.json, 11/17~12/3)</span><span><i class="p"></i>기본 추정 주 +35명</span><span><i class="t"></i>목표 1,000명 (2027-02-28)</span></div>
+<div class="fig"><svg id="fol" role="img" aria-label="팔로워 7명에서 90명까지의 실측 곡선과 2월 말 약 530명 추정선, 목표 1,000명"></svg></div>
+<p class="est">추정선은 11/26~12/3 증가분(주 +45)이 조금 줄어든다고 본 가정이다. 좋은 경우(주 +60)도 2/28에 약 840명이다. 12/4 이후 팔로워 수는 기록되지 않았다.</p>
+</div></header>
+
+<nav class="scroll" aria-label="목차"><a href="#ops">운영</a><a href="#reaction">소비자 반응</a><a href="#normal">정상화 전망</a><a href="#lm">로컬메모리즈</a><a href="#money">로컬 비즈니스·수익</a><a href="#risk">위험</a><a href="#next">권고</a><a href="#limits">측정 못 한 것</a></nav>
+
+<section class="band"><div class="wrap">
+<h2>한눈에 보는 평가</h2>
+<div class="verdict">
+<div><h3>운영 <span class="grade">B−</span></h3><p>수집·게시 자동화는 매일 동작한다. 그러나 3주 동안 품질 사고가 약 25건 났고, 게시 규칙은 15번 넘게 바뀌었다.</p></div>
+<div><h3>소비자 반응 <span class="grade">단체 B · 관객 D</span></h3><p>단체 37.9%가 DM에 답했고, 7곳은 자료를 먼저 보냈다. 반면 사이트 찜은 3건이고 행사 조회도 줄고 있다.</p></div>
+<div><h3>정상화 가능성 <span class="grade">조건부</span></h3><p>운영 정상화(사고 없이 매일 게시)는 1~2개월 안에 가능하다. 관객이 쓰는 서비스가 되는 것은 2027년 상반기에도 어렵다.</p></div>
+<div><h3>로컬메모리즈 연계 <span class="grade">구상 단계</span></h3><p>QR → 미션투어 → 「근처 오늘 무대」 흐름이 문서에만 있다. 만든 것은 없다.</p></div>
+<div><h3>수익성 <span class="grade">미검증</span></h3><p>실제 길은 기관 용역과 지원사업이다. 광고·포인트는 회원 1만 명이 전제라 2027년에는 해당되지 않는다.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="ops"><div class="wrap">
+<h2>1. 운영: 공급은 빨리 늘었고, 품질과 비용이 따라오지 못했다</h2>
+<div class="two">
+<div>
+<h3>잘 되는 것</h3>
+<ul>
+<li>공개 행사 1,312건. 지역은 부산 602·경남 710이고, 경남 18개 시군 모두에 행사가 있다.</li>
+<li>출처는 11/16 115곳에서 12/6 898곳이 됐다. 인스타 748, 웹페이지 86, 블로그 64이다.</li>
+<li>11/16 첫 게시 이후 피드 182건을 올렸다. 최근 7일 평균은 하루 6.6건이고, 그중 소규모 단체 비율이 95.7%다.</li>
+<li>10시·16시 정기 수집, 수집 직후 판별, 포스터 고르기, 업로드 대기열 자동 배정이 서버와 PC에서 매일 돈다.</li>
+<li>인프라 비용은 거의 0원이다. Vercel·Supabase를 무료 범위에서 쓴다.</li>
+</ul>
+<div class="bars" aria-label="주별 공개 행사 수">
+<p class="src">주별 새로 공개한 행사 (published_at, 월요일 시작)</p>
+<div class="bar"><span>10/26 주</span><span class="t"><i style="width:100%"></i></span><span class="v">417</span></div>
+<div class="bar"><span>11/2 주</span><span class="t"><i style="width:0%"></i></span><span class="v">0</span></div>
+<div class="bar"><span>11/9 주</span><span class="t"><i style="width:15.8%"></i></span><span class="v">66</span></div>
+<div class="bar"><span>11/16 주</span><span class="t"><i style="width:75.8%"></i></span><span class="v">316</span></div>
+<div class="bar"><span>11/23 주</span><span class="t"><i style="width:80.3%"></i></span><span class="v">335</span></div>
+<div class="bar"><span>11/30 주</span><span class="t"><i style="width:42%"></i></span><span class="v">175</span></div>
+</div>
+</div>
+<div>
+<h3>보완해야 할 것</h3>
+<ul>
+<li><b>품질 사고 약 25건 (11/16~12/7)</b>
+  <ul>
+  <li>포스터·내용 오류로 지우고 다시 올림: 〈차트〉, 무필무묵</li>
+  <li>포스터 없는 행사 190건 공개</li>
+  <li>엉뚱한 포스터를 9건 넘게 교체</li>
+  <li>승인 없이 게시: 호랑소</li>
+  </ul></li>
+<li><b>하루 상한을 넘긴 날 4일</b>: 11/27 13건, 11/28 9건, 12/2 12건, 12/5 11건. 12/3에는 이유 기록 없이 0건이었다.</li>
+<li><b>규칙 15번 넘게 바뀜</b>: 하루 상한(10→5→8), 댓글→DM, 공공 50:50 폐지 등. 세션이 바뀐 규칙을 놓쳐 생긴 사고가 많다.</li>
+<li><b>기록이 정확하지 않음</b>
+  <ul>
+  <li>기록 누락 48건, 중복 게시 6건</li>
+  <li>게시 기록(155건)과 프로필 게시물 수(168)가 13건 다르다.</li>
+  </ul></li>
+<li><b>접속 금지 위반</b>: 11/29 다봄에 약 170회 요청을 보냈다. 지금은 부산 공공 누리집 수집이 멈춰 있다.</li>
+<li><b>AI 작업 비용이 큼</b>: 회차당 평균 63분, 게시 1건당 캐시 토큰 약 1,450만. Claude 사용 비용은 어디에도 기록되지 않았다.</li>
+<li><b>1인 운영</b>: 대기열 승인, 협약 확인, 삭제 지시가 모두 운영자 한 사람에게 몰린다.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="reaction"><div class="wrap">
+<h2>2. 소비자 반응: 단체는 반응하고, 관객은 아직 오지 않았다</h2>
+<div class="two">
+<div>
+<h3>단체·공급자 쪽 — 뚜렷하다</h3>
+<table class="stack"><thead><tr><th>지표</th><th>값</th><th>근거</th></tr></thead><tbody>
+<tr><td>허락 요청을 받은 계정</td><td class="n">230곳</td><td>dm.json</td></tr>
+<tr><td>답 받은 비율 / 허락 비율</td><td class="n">37.9% / 34.9%</td><td>insta_metrics</td></tr>
+<tr><td>DM으로 물었을 때 답 받은 비율</td><td class="n">61/129 (47%)</td><td>dm.json</td></tr>
+<tr><td>댓글로 물었을 때 답 받은 비율</td><td class="n">23/113 (20%)</td><td>dm.json</td></tr>
+<tr><td>상시 파트너 협약</td><td class="n">30건</td><td>partner_agreements</td></tr>
+<tr><td>자료를 먼저 보낸 단체</td><td class="n">7곳</td><td>dm.json</td></tr>
+<tr><td>거절 / 항의·삭제 요청</td><td class="n">2곳 / 0건</td><td>dm.json</td></tr>
+</tbody></table>
+<p>사이트 방문 2위 페이지가 협약 페이지 <code>/partners</code>다(방문자 119명). 회원 36명 중 26명이 협약 신청자다. 지금 피카를 쓰는 사람은 주로 <b>홍보할 곳이 필요한 작은 단체</b>다.</p>
+</div>
+<div>
+<h3>관객 쪽 — 아직 약하다</h3>
+<table class="stack"><thead><tr><th>지표</th><th>값</th><th>근거</th></tr></thead><tbody>
+<tr><td>인스타 팔로워</td><td class="n">7 → 90명</td><td>11/17~12/3</td></tr>
+<tr><td>7일 도달 / 조회 (12/2)</td><td class="n">1,552 / 6,436</td><td>insta_stats</td></tr>
+<tr><td>게시물당 반응 (근사)</td><td class="n">7.7</td><td>metrics.json</td></tr>
+<tr><td>사이트 방문자 주별</td><td class="n">16 → 167 → 191</td><td>11/16 주~11/30 주</td></tr>
+<tr><td>인스타에서 사이트로 온 방문자</td><td class="n">91명</td><td>30일</td></tr>
+<tr><td>행사 조회 주별</td><td class="n">463 → 133</td><td>event_counts_daily</td></tr>
+<tr><td>원문 링크 클릭 / 공유</td><td class="n">43 / 5</td><td>11/26 이후</td></tr>
+<tr><td>찜 / 알림 구독 / 카카오 친구</td><td class="n">3 / 0 / 1</td><td>DB</td></tr>
+</tbody></table>
+<p>팔로워는 빠르게 늘었다. 다만 11/18에 분석했을 때 팔로워 10명 중 6명이 맞팔 목적의 동네 가게였다. 팔로잉도 94명에서 249명으로 늘었으므로, 팔로워 증가의 일부는 맞팔로 보인다. 그 비율은 측정하지 않았다.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="normal"><div class="wrap">
+<h2>3. 서비스 정상화 전망</h2>
+<p>«정상화»는 두 가지로 나눠 판단했다. 아래 숫자는 지금 추세를 이어 그린 추정이다.</p>
+<table class="stack"><thead><tr><th>기준</th><th>지금</th><th>2027-02-28 추정</th><th>판단</th></tr></thead><tbody>
+<tr><td>운영 정상화: 사고 없이 하루 상한 안에서 매일 게시</td><td>3주에 사고 약 25건</td><td>대기열 승인제(12/6)와 출처별 주 1건 규칙이 지켜지면 사고가 주 1~2건으로 준다</td><td><b>가능</b> · 1~2개월. 다만 세션이 대기열을 거치지 않고 바로 올리는 것을 막는 장치는 아직 없다</td></tr>
+<tr><td>인스타 팔로워 1,000명</td><td>90명 (12/3)</td><td>나쁨 약 280 · 기본 약 530 · 좋음 약 840</td><td><b>미달 예상</b>. 마케팅 실행안도 같은 판단을 적어 두었다</td></tr>
+<tr><td>월 방문자 3,000명 (2027년 말 목표)</td><td>주 약 190명, 운영자 포함</td><td>월 약 1,000~1,500명</td><td><b>2027년 말에도 불확실</b>. 검색 유입이 커져야 한다</td></tr>
+<tr><td>협약 단체 30곳</td><td>30곳 (12/7)</td><td>50곳 이상</td><td><b>이미 달성</b>. 12/1 기획서에 적힌 9곳은 지난 숫자다</td></tr>
+<tr><td>데이터를 쓰는 기관 3곳 / 공공 계약 1건</td><td>0곳 / 0건</td><td>무료 시범 1~2곳</td><td><b>아직 시작 전</b>. 2027년 수익의 성패가 여기에 달렸다</td></tr>
+</tbody></table>
+<p class="est">추정 가정: 팔로워는 12/3 이후 12주 동안 주 +15(나쁨)·+35(기본)·+60(좋음)으로 잡았다. 방문자는 11/30 주 191명이 월 1.3~2배로 자란다고 보았다. 실측을 이어 그린 값이지 근거가 있는 예측은 아니다.</p>
+</div></section>
+
+<section class="band" id="lm"><div class="wrap">
+<h2>4. 로컬메모리즈와의 연계</h2>
+<div class="two">
+<div>
+<h3>문서에 있는 것</h3>
+<ul>
+<li>로컬메모리즈는 동네를 걷는 웹 오디오 미션투어다. 결말 직전에 결제하고, 가게 QR 네트워크가 손님을 보내고 몫을 받는다. 첫 무대는 김해 봉황동이다. <span class="src">local100_proposal:111-130</span></li>
+<li>운영 주체: 피카와 같은 사업자 「릴로컬」의 서비스로 읽힌다. 카카오 심사 사유에 피카는 릴로컬 운영이라고 적혀 있다. 다만 로컬메모리즈의 운영 주체를 직접 적은 문서는 없다.</li>
+<li>잇는 계획: 명소 QR → 로컬메모리즈 이야기 미션투어 → 피카 「근처 오늘 무대」. 기관에는 스캔·완주·연결 클릭을 월간으로 보고한다. <span class="src">handover:39</span></li>
+<li>상태: 구상뿐이다. 데이터 공유나 카카오 채널 연동도 없다. 로컬메모리즈 채널은 채팅방 메뉴를 쓰고 있어 피카 챗봇에 연결하지 못했다.</li>
+</ul>
+</div>
+<div>
+<h3>평가</h3>
+<ul>
+<li><b>잘 맞는 점</b>: 로컬메모리즈는 «오늘 그 동네에서 볼 것»이 필요하고, 피카는 그 데이터를 이미 갖고 있다(김해 190건). 두 서비스가 서로 비어 있는 쪽을 채운다.</li>
+<li><b>먼저 필요한 것</b>: 피카 쪽에 「좌표 기준 근처 오늘 행사」를 돌려주는 위젯이나 API 하나만 있으면 된다. 공개 행사 240건은 공연장 연결이 없어 위치를 모르므로 이것부터 메워야 한다.</li>
+<li><b>돈이 되는 길</b>: 로컬100 A안(김해)처럼 시·재단이 이용권을 사는 구조다. 피카 단독보다 «미션투어 + 근처 무대» 묶음이 기관에 설명하기 쉽다.</li>
+<li><b>주의</b>: 릴로컬이 2027 초기창업패키지에 이미 지원했다. 같은 사업자로 비슷한 지원사업에 중복 신청하지 않아야 한다.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="money"><div class="wrap">
+<h2>5. 로컬 비즈니스 연계와 수익성</h2>
+<p>지금까지 매출은 0원, 공공 계약은 0건, 데이터를 쓰는 기관은 0곳이다. 문서에 있는 수익 계획은 모두 가정이다.</p>
+<table class="stack"><thead><tr><th>수익원 (문서)</th><th>금액 (문서 추정)</th><th>전제 조건</th><th>가장 이른 시점</th><th>평가</th></tr></thead><tbody>
+<tr><td>지원사업 (로컬기업 육성 동남권 등)</td><td class="n">3천만~5천만</td><td>공고, 중복 신청 회피</td><td>2027 상반기</td><td><b>가장 현실적</b>. 지금 숫자로도 신청은 가능하다</td></tr>
+<tr><td>기관 용역 (시민 안내·사후 점검·현황 보고)</td><td class="n">연 300만~2,500만</td><td>무료 시범 1곳의 결과</td><td>2027 하반기</td><td><b>유망</b>. 수의계약 한도 안에서 시작할 수 있다</td></tr>
+<tr><td>문화재단 DB 용역</td><td class="n">2천만~5천만</td><td>정확도 실적, 재단 담당자</td><td>2027 하반기</td><td>보통. 경남은 「경남 예술집」과 겹친다</td></tr>
+<tr><td>데이터 구독·누리집 연계</td><td class="n">곳당 연 300만~1천만</td><td>CSV·API, 기관 사용 실적</td><td>2028</td><td>2027년에는 어렵다</td></tr>
+<tr><td>예매·결제 대행</td><td class="n">수수료 미정</td><td>단체 3곳 시범</td><td>2027 시범</td><td>금액이 작다. 신뢰를 쌓는 용도</td></tr>
+<tr><td>가게 연계 (포인트 교환·QR·상단 노출)</td><td class="n">미정</td><td>회원 1만 명, 법률 검토</td><td>2028 이후</td><td><b>시기상조</b>. 지금 회원은 36명이다</td></tr>
+</tbody></table>
+<ul>
+<li><b>로컬 비즈니스 연계</b>: 가게 쪽 반응은 맞팔로우뿐이다. 돈을 받고 노출하는 상품은 원칙상 1만 회원 이후로 미뤄 두었다. 2027년에는 로컬메모리즈 QR 네트워크를 통해 가게와 잇는 것이 유일한 현실적 경로다.</li>
+<li><b>비용</b>: 1년 차 자금안은 6천만 원이다(정부 4,500만, 자기 현금 600만, 현물 900만). 인건비 3,900만이 대부분이다. 계획에 없는 Claude 사용 비용은 따로 재야 한다.</li>
+<li><b>문서 안의 숫자 불일치</b>: 사업계획서의 2028년 매출이 본문은 약 5,500만, 계산식은 5,600만이다.</li>
+</ul>
+</div></section>
+
+<section class="band" id="risk"><div class="wrap">
+<h2>6. 위험</h2>
+<ul>
+<li><b>1인 운영</b>: 운영자가 며칠 비면 승인과 게시가 멈춘다.</li>
+<li><b>수집처 차단</b>: 부산 공공 누리집 수집이 멈춰 있다. 다봄 자료 요청문은 아직 내지 않았다.</li>
+<li><b>관객 지표 공백</b>: 12/4 이후 인스타 지표가 기록되지 않았다. 게시물별 성과도 없어서 무엇이 먹히는지 판단할 근거가 없다.</li>
+<li><b>정보 오류·이미지 권리</b>: 엉뚱한 포스터, 관람 후기 글에 허락 DM을 보낸 일, 같은 계정에 DM을 9번 보낸 일이 단체의 신뢰를 깎을 수 있다.</li>
+<li><b>AI 비용</b>: 게시 1건에 캐시 토큰 1,450만이 든다. 사용량 요금으로 바뀌면 이 운영 방식은 유지하기 어렵다.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="next"><div class="wrap">
+<h2>7. 다음 3개월 권고 (우선순위 순)</h2>
+<ol>
+<li><b>정체성을 정한다.</b> 지금 반응은 «단체 홍보 채널 + 기관용 데이터»에서 나온다. 관객 앱 지표는 보조 목표로 내리고, 기관 무료 시범 1곳을 1순위 목표로 삼는다.</li>
+<li><b>무료 시범 1곳</b>: 김해시 또는 김해문화재단과 「관내 공연·전시 현황 보고」 1회, 위젯 3개월. 김해 190건이 가장 두터운 근거다.</li>
+<li><b>지원사업 신청</b>: 로컬기업 육성 동남권 2027 공고를 확인하고, 릴로컬 초기창업패키지와 겹치지 않는 사업으로 낸다.</li>
+<li><b>운영 사고 줄이기</b>: 대기열을 거치지 않은 게시를 막는 장치를 만든다. 규칙은 한 문서에서만 고친다. 하루 상한을 넘기면 자동으로 멈추게 한다.</li>
+<li><b>측정 채우기</b>: 인스타 지표를 매주 기록하고, 운영자 방문을 뺀 방문자를 따로 센다. Claude 사용 비용을 월별로 적는다.</li>
+<li><b>로컬메모리즈 연결 최소판</b>: 「좌표 기준 근처 오늘 행사」 위젯 하나를 만들어 봉황동 미션투어 마지막 화면에 붙인다.</li>
+</ol>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+<h2>측정하지 못한 것</h2>
+<ul>
+<li><b>10월 추이</b>: DB를 10/30에 새로 만들어 그 전 기록이 없다.</li>
+<li><b>사이트 방문 순수치</b>: Vercel 분석을 직접 조회하지 못해 DB 스냅샷(12/6까지)을 썼다. 운영자의 /admin 방문이 섞여 있다.</li>
+<li><b>인스타 지표</b>: 12/4 이후 팔로워와 인사이트, 게시물별 좋아요·저장·도달, 스토리 조회, Threads·페이스북 지표가 없다.</li>
+<li><b>공동 작업자 초대</b>: 11건을 보냈지만 수락 여부는 기록되지 않았다.</li>
+<li><b>Claude API·구독 사용 비용</b>: 금액 기록이 없다.</li>
+<li><b>열지 않은 문서</b>: 피카_사업계획서_20261126.hwp(PSST판), 서비스소개 pptx</li>
+</ul>
+
+<div class="green">
+<h3>골라 주실 것 · 꼭 확인할 것</h3>
+<ol>
+<li><b>골라 주실 것 — 피카의 1순위 정체성</b>: «기관·단체용 지역 문화 데이터 서비스»(권고) 또는 «관객용 문화 앱». 어느 쪽이냐에 따라 다음 3개월 지표와 작업 순서가 바뀐다.</li>
+<li><b>꼭 확인할 것 — 로컬메모리즈 운영 주체</b>: 로컬메모리즈를 릴로컬이 운영하는지 문서에 적혀 있지 않다. 같은 사업자라면 연계 제안서를 한 회사 이름으로 쓸 수 있다.</li>
+<li><b>꼭 확인할 것 — 인스타 지표</b>: 12/4 이후 숫자가 비어 있다. 인스타 앱 프로페셔널 대시보드의 팔로워·7일 도달 값을 확인해 주시면 이 리포트의 추정선을 고칠 수 있다.</li>
+</ol>
+</div>
+</div></section>
+
+<script>
+{
+const s=document.getElementById('fol');
+const D=new Date(2026,10,17),day=86400000;
+const pts=[[0,7],[3,19],[5,32],[9,45],[11,59],[13,69],[15,89],[16,90]];
+const endX=Math.round((new Date(2027,1,28)-D)/day);
+const proj=[[16,90],[endX,90+Math.round((endX-16)/7*35)]];
+const ticks=[[0,'11/17'],[14,'12/1'],[45,'1/1'],[endX,'2/28']];
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+ const L=narrow?34:46,R=narrow?14:70,T=18,B=30,yMax=1100;
+ const x=v=>L+(W-L-R)*v/endX,y=v=>T+(H-T-B)*(1-v/yMax);
+ const path=a=>a.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(' ');
+ let g='';
+ for(const v of [0,250,500,750,1000]){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".6">${v}</text>`}
+ for(const [v,t] of ticks){if(narrow&&t==='1/1')continue;g+=`<text x="${x(v)}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".6">${t}</text>`}
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(1000)}" y2="${y(1000)}" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>`;
+ g+=`<text x="${W-R}" y="${y(1000)-8}" font-size="12" text-anchor="end" fill="currentColor">목표 1,000</text>`;
+ g+=`<path d="${path(proj)}" fill="none" stroke="#ff4a1c" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+ const pe=proj[1];g+=`<circle cx="${x(pe[0])}" cy="${y(pe[1])}" r="4" fill="#ff4a1c"/><text x="${x(pe[0])-8}" y="${y(pe[1])-10}" font-size="12" text-anchor="end" fill="#ff4a1c">추정 약 ${Math.round(pe[1]/10)*10}명</text>`;
+ g+=`<path d="${path(pts)}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+ for(const p of pts)g+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="currentColor"/>`;
+ g+=`<text x="${x(16)+8}" y="${y(90)-8}" font-size="12" fill="currentColor">12/3 90명</text>`;
+ s.innerHTML=g;s.style.color=getComputedStyle(document.body).color;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
