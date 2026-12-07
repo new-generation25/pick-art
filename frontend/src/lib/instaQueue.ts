@@ -43,6 +43,8 @@ export const PENDING: QStatus[] = ["queued", "approved"];
 const DAY = 86400000;
 const toMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
 export const addDays = (d: string, n: number) => new Date(toMs(d) + n * DAY).toISOString().slice(0, 10);
+/** 2026-12-06 → 12/6 */
+export const mdOf = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 export const daysBetween = (a: string, b: string) => Math.round((toMs(b) - toMs(a)) / DAY);
 
 /** 오늘부터 n일 */
@@ -83,9 +85,12 @@ export function warningsOf(r: QRow, rows: QRow[], ev: QEvent | undefined, today:
     if (r.kind === "feed") {
         const acc = normAccount(r.source_account);
         if (acc) {
-            const clash = rows.find(x => x.id !== r.id && x.kind === "feed" && OCCUPIES.includes(x.status) && x.planned_date
-                && normAccount(x.source_account) === acc && Math.abs(daysBetween(x.planned_date, r.planned_date!)) < SAME_SOURCE_DAYS);
-            if (clash) out.push({ code: "same_source", text: `같은 출처 @${acc} 피드가 ${clash.planned_date!.slice(5).replace("-", "/")}에 있습니다(7일에 1건)` });
+            // 게시한 줄은 올린 날(posted_at)로 센다. rows 에 지난날 게시한 줄까지 넣어야 걸린다
+            // (12/7: 12/6 게시한 같은 출처 줄을 빼고 세어 경고 없이 승인됐고, 게시 단계가 «같은 출처 주 1건»으로 건너뜀)
+            const dayOf = (x: QRow) => x.status === "posted" ? postedDay(x) : x.planned_date;
+            const clash = rows.find(x => x.id !== r.id && x.kind === "feed" && OCCUPIES.includes(x.status) && dayOf(x)
+                && normAccount(x.source_account) === acc && Math.abs(daysBetween(dayOf(x)!, r.planned_date!)) < SAME_SOURCE_DAYS);
+            if (clash) out.push({ code: "same_source", text: `같은 출처 @${acc} 피드가 ${mdOf(dayOf(clash)!)}에 ${clash.status === "posted" ? "올라갔습니다" : "잡혀 있습니다"}(7일에 1건) — ${mdOf(addDays(dayOf(clash)!, SAME_SOURCE_DAYS))}부터 올릴 수 있습니다` });
         }
     }
     return out;
@@ -128,4 +133,28 @@ export function lastFeedPost(rows: QRow[], account: string | null, exceptId?: st
         if (d && (!best || d > best)) best = d;
     }
     return best;
+}
+
+/** 같은 출처 피드를 다시 올릴 수 있는 첫날(마지막 피드 게시일 + 7일). 게시 기록이 없으면 null */
+export function sameSourceFreeFrom(rows: QRow[], account: string | null, exceptId?: string): string | null {
+    const last = lastFeedPost(rows, account, exceptId);
+    return last ? addDays(last, SAME_SOURCE_DAYS) : null;
+}
+
+/** 건너뛴(skipped)·자동 배정 못 한(hold) 이유를 운영자가 알아볼 말로. 게시 단계가 남긴 짧은 사유(«같은 출처 주 1건»)에
+ *  무엇 때문에, 언제부터 올릴 수 있는지를 붙인다(운영자 2026-12-07 «이 건은 왜 보류 건너띤건지 알수가 없음») */
+export function skipText(r: QRow, rows: QRow[], today: string): string {
+    const raw = String(r.skipped_reason || "").trim();
+    if (r.kind === "feed" && /같은 출처/.test(raw)) {
+        const acc = normAccount(r.source_account);
+        const prev = rows.filter(x => x.id !== r.id && x.kind === "feed" && x.status === "posted" && normAccount(x.source_account) === acc)
+            .sort((a, b) => postedDay(b).localeCompare(postedDay(a)))[0];
+        if (prev) {
+            const free = addDays(postedDay(prev), SAME_SOURCE_DAYS);
+            return `같은 출처 @${acc}의 〈${prev.title || "다른 행사"}〉가 ${mdOf(postedDay(prev))}에 피드로 올라가, 같은 출처 피드는 7일에 1건이라는 규칙으로 게시 단계가 건너뛰었습니다. `
+                + (free <= today ? "지금은 올릴 수 있습니다 — 날짜를 다시 정하고 승인하세요." : `${mdOf(free)}부터 올릴 수 있습니다 — 그날 이후로 날짜를 정하고 승인하세요.`);
+        }
+    }
+    if (!raw) return r.status === "skipped" ? "게시 단계가 올리지 못했습니다(사유 기록 없음)." : "";
+    return r.status === "skipped" ? `게시 단계가 건너뜀: ${raw}. 날짜를 다시 정하고 승인하면 올라갑니다.` : raw;
 }

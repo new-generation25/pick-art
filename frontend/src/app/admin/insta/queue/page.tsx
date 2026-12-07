@@ -5,14 +5,22 @@
 // PC(insta_state.py queue-push)가 카드를 올리고 날짜·순서를 자동 배정(assigned_by='auto')한다. 여기서 바꾸면 assigned_by=운영자가 되어
 // PC 자동 배정이 다시 건드리지 않는다. 1회차 「게시」는 그날 approved(승인한 줄)만 slot 순으로 올린다(2026-12-06 운영자 «승인한 줄만 게시»).
 // 카드 그림은 보기만 한다(디자인은 make_insta_cards.py 몫). 경고 계산은 lib/instaQueue.ts.
+// 2026-12-07 운영자 «모든 카드형태 표시 동일하게 규격화», «인스타 업로드 대기열도 가로형 카드로», «상세보기가 안됨(팝업), 당연히 원본링크 보기 삽입»:
+// 카드는 공개 판단과 같은 관리자 카드 틀(components/admin/AdminEventCard) — 아래 줄 왼쪽 «원문 열기»·«자세히», 오른쪽 단추(거절 쪽 → 승인 맨 오른쪽).
+// 카드를 누르면 자세히 보기 창(카드 그림 크게·캡션·원문 링크·같은 단추).
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Badge, Button, Group, Modal, Text } from "@mantine/core";
+import { ArrowDown, ArrowUp, CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { AdminEventCard } from "@/components/admin/AdminEventCard";
+import { eventPeriod } from "@/components/admin/AdminEventDetail";
+import { InstagramIcon } from "@/components/ui/InstagramLink";
+import { IgHandle } from "@/app/admin/inbox/igLinks";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextSlot, postedGroups, remain, warningsOf, ymd,
+    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextSlot, postedGroups, remain, skipText, warningsOf, ymd,
     type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
@@ -23,30 +31,13 @@ const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00:00:00Z`).getUTCDay()]})${d === today ? " 오늘" : ""}`;
 const who = (s: string | null) => (!s ? "" : s === "auto" ? "자동 배정" : s.split("@")[0]);
 const fmtAt = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
-const btn = "h-8 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50";
+type EvRow = QEvent & { status?: string; poster_image_url?: string | null; original_url?: string | null; insta_post_url?: string | null };
 type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null };
-type NoCard = { raw: AskedRaw; ev?: QEvent & { status?: string } };
-const periodOf = (ev: QEvent | undefined, dend: string | null) => {
-    const s = ymd(ev?.event_date_start), e = ymd(ev?.event_date_end) || ymd(dend);
-    return s ? (e && e !== s ? `${md(s)}~${md(e)}` : md(s)) : e ? `~${md(e)}` : "";
-};
-
-function Slides({ urls, title }: { urls: string[]; title: string }) {
-    const [i, setI] = useState(0);
-    if (!urls.length) return <div className="flex aspect-[4/5] w-full items-center justify-center rounded-[10px] bg-paper text-[13px] text-ink-soft">카드 그림 없음</div>;
-    const k = Math.min(i, urls.length - 1);
-    return (
-        <button type="button" onClick={() => setI((k + 1) % urls.length)} aria-label={`${title} 카드 ${k + 1}/${urls.length}장, 눌러서 다음 장`}
-            className="relative block w-full overflow-hidden rounded-[10px] bg-paper">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={urls[k]} alt="" loading="lazy" className="aspect-[4/5] w-full object-contain" />
-            <span className="pica-num absolute bottom-1.5 right-1.5 rounded-full bg-ink/75 px-2 py-0.5 text-[12px] font-bold text-paper">{k + 1}/{urls.length}</span>
-        </button>
-    );
-}
+type NoCard = { raw: AskedRaw; ev?: EvRow };
+type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
 const BACKFILL = "기록 옮김(posted.json)";
-/** 카드 맨 위 한 줄: 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
+/** 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? `${dayLabel(d, today)} 오전 10시` : "";
     switch (r.status) {
@@ -54,123 +45,210 @@ function stageLine(r: QRow, today: string): string {
         case "approved": return d ? (d < today ? `③ 승인함 · ${md(d)}에 올라가지 못했습니다` : `③ 승인함 · ${when} 1회차가 올립니다`) : "③ 승인함 · 날짜를 정해 주세요";
         case "posted": return `④ 게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
-        case "skipped": return `건너뜀 · ${r.skipped_reason || "게시 단계가 올리지 못함"}`;
+        case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인하면 올라갑니다";
         default: return STATUS_LABEL[r.status];
     }
 }
-const STAGE_TONE: Record<QStatus, string> = {
-    queued: "bg-[#f6ead9] text-[#9a4b12]", approved: "bg-accent text-on-accent", posted: "bg-paper text-ink",
-    hold: "bg-paper text-ink-soft", rejected: "bg-paper text-ink-soft", skipped: "bg-paper text-ink-soft",
-};
+const STAGE_COLOR: Record<QStatus, string> = { queued: "orange", approved: "teal", posted: "gray", hold: "gray", rejected: "gray", skipped: "red" };
+const STAGE_SHORT: Record<QStatus, string> = { queued: "② 승인 기다림", approved: "③ 승인함", posted: "④ 게시함", hold: "보류", rejected: "반려", skipped: "건너뜀" };
 const CH_LABEL: Record<string, string> = { DM: "DM", dm: "DM", comment: "댓글" };
 /** 허락 받은 때 한 줄(운영자 2026-12-05 «대기열에는 언제 dm허락 받았는지») */
-const consentLine = (c?: Consent) => c?.status === "yes" && c.at
+const consentLine = (c?: Consent | null) => c?.status === "yes" && c.at
     ? `${CH_LABEL[c.channel || ""] || c.channel || "허락"} ${fmtAt(c.at)}${c.first_at && c.first_at.slice(0, 10) !== c.at.slice(0, 10) ? ` (물은 때 ${fmtAt(c.first_at)})` : ""}`
     : "";
+const periodText = (s: string | null, e: string | null) => s ? eventPeriod({ event_date_start: s, event_date_end: e }) : e ? `~ ${eventPeriod({ event_date_start: e, event_date_end: null })}` : "날짜 없음";
 
-function QueueCard({ r, ev, rows, all, today, act, canMove = true, consent }: {
-    r: QRow; ev?: QEvent; rows: QRow[]; all: QRow[]; today: string; canMove?: boolean; consent?: Consent;
-    act: (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
-}) {
-    const [open, setOpen] = useState<"" | "caption" | "reject">("");
-    const [caption, setCaption] = useState(r.caption || "");
-    const [note, setNote] = useState(r.note || "");
-    const [reason, setReason] = useState("");
+/** 한 줄의 단추·날짜 칸·반려 사유 칸 — 카드와 자세히 보기 창이 같은 것을 쓴다(운영자 «카드안에서의 버튼도 통일») */
+function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: boolean) {
     const [busy, setBusy] = useState(false);
+    const [rejecting, setRejecting] = useState(false);
+    const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
-    const warns = warningsOf(r, rows, ev, today);
     const pending = PENDING.includes(r.status);
+    const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
+    const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
+    const dateBox = open ? (
+        <Group gap="xs" wrap="wrap" align="center">
+            <label className="flex items-center gap-1 text-[13px] text-ink-soft">
+                올릴 날
+                <input type="date" min={today} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
+            </label>
+            {pending && canMove && <>
+                <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기"><ArrowUp size={14} /></Button>
+                <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, 1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 내리기"><ArrowDown size={14} /></Button>
+            </>}
+        </Group>
+    ) : null;
+    // 단추 순서는 공개 판단과 같다: 거절 쪽(반려·보류·승인 취소) → 승인(맨 오른쪽)
+    const buttons = open ? (<>
+        <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => setRejecting(v => !v)} leftSection={<XCircle size={14} />}>반려</Button>
+        {pending && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "hold", planned_date: null, slot: null } }], "보류했습니다")} leftSection={<PauseCircle size={14} />}>보류</Button>}
+        {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
+        {r.status !== "approved" && (
+            <Button color="teal" size="xs" radius="xl" disabled={busy || !r.planned_date} title={r.planned_date ? undefined : "올릴 날을 먼저 정해 주세요"}
+                onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${md(r.planned_date!)} 오전 10시에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
+                {r.planned_date ? `승인 — ${md(r.planned_date)}에 올리기` : "승인(날짜 먼저)"}
+            </Button>
+        )}
+    </>) : r.posted_url ? (
+        <Button component="a" href={r.posted_url} target="_blank" rel="noopener noreferrer" color="teal" size="xs" radius="xl" rightSection={<ExternalLink size={12} />}>게시물 보기</Button>
+    ) : null;
+    const rejectBox = rejecting ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+            <input value={reason} onChange={e => setReason(e.currentTarget.value)} placeholder="반려 사유" aria-label="반려 사유"
+                className="h-9 min-w-0 flex-1 basis-[200px] rounded-[8px] border border-line bg-card px-2 text-[13.5px] text-ink" />
+            <Button color="dark" size="xs" radius="xl" disabled={busy || !reason.trim()}
+                onClick={async () => { if (await run([{ id: r.id, patch: { status: "rejected", planned_date: null, slot: null, note: `반려: ${reason.trim()}${r.note ? `\n${r.note}` : ""}` } }], "반려했습니다")) setRejecting(false); }}>반려하기</Button>
+        </div>
+    ) : null;
+    return { busy, run, dateBox, buttons, rejectBox };
+}
+
+/** 운영자 메모(처리한 세션이 «→ [처리됨 …]»을 덧붙인다) */
+function MemoBox({ r, run, busy }: { r: QRow; run: (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>; busy: boolean }) {
+    const [note, setNote] = useState(r.note || "");
+    return (
+        <div className="flex items-center gap-1.5">
+            <input value={note} onChange={e => setNote(e.currentTarget.value)} placeholder="메모" aria-label="운영자 메모"
+                className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[13px] text-ink" />
+            {note !== (r.note || "") && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { note: note.trim() || null } }], "메모를 저장했습니다")}>저장</Button>}
+        </div>
+    );
+}
+
+type CardProps = { r: QRow; ev?: EvRow; rows: QRow[]; warnRows: QRow[]; today: string; act: Act; canMove?: boolean; consent?: Consent; origin: string | null; onOpen: () => void };
+
+function cardBits(r: QRow, ev: EvRow | undefined, warnRows: QRow[], today: string) {
     const start = ymd(r.event_start) || ymd(ev?.event_date_start), end = ymd(r.event_end) || ymd(ev?.event_date_end);
     const left = remain(start, end, today);
-    const lastPost = r.kind === "feed" ? lastFeedPost(all, r.source_account, r.id) : null;
-    const period = start ? (end && end !== start ? `${md(start)}~${md(end)}` : md(start)) : "";
-    const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued" } }], `${md(d)}로 옮겼습니다`);
+    const warns = warningsOf(r, warnRows, ev, today);
+    const skip = r.status === "skipped" || r.status === "hold" ? skipText(r, warnRows, today) : "";
+    const lastPost = r.kind === "feed" ? lastFeedPost(warnRows, r.source_account, r.id) : null;
+    return { start, end, left, warns, skip, lastPost };
+}
 
+function QueueCard({ r, ev, rows, warnRows, today, act, canMove = true, consent, origin, onOpen }: CardProps) {
+    const { busy, run, dateBox, buttons, rejectBox } = useRowActions(r, rows, act, today, canMove);
+    const { start, end, left, warns, skip } = cardBits(r, ev, warnRows, today);
     return (
-        <article className="flex flex-col gap-2 rounded-[14px] bg-card p-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]" aria-label={r.title || "카드"}>
-            <p className={`rounded-[10px] px-2.5 py-1.5 text-[13px] font-bold leading-snug ${STAGE_TONE[r.status]}`} aria-label="단계">{stageLine(r, today)}</p>
-            <Slides urls={r.card_urls || []} title={r.title || ""} />
-            {r.created_by === BACKFILL && <p className="text-[12px] leading-snug text-ink-soft">대기열을 만들기 전(12/5 이전)에 올린 게시 기록을 옮긴 줄입니다. 실제 게시물은 아래 «게시» 주소에서 확인하세요.</p>}
+        <AdminEventCard thumb={r.card_urls?.[0] || ev?.poster_image_url} title={r.title || ev?.title || "(제목 없음)"} onOpen={onOpen} openLabel="자세히 · 캡션"
+            dates={periodText(start, end)} place={[r.region || ev?.region, r.venue || ev?.venue].filter(Boolean).join(" · ")}
+            head={<>
+                <Badge color={STAGE_COLOR[r.status]} variant="light" radius="md" style={{ textTransform: "none" }}>{STAGE_SHORT[r.status]}</Badge>
+                <Text size="sm" fw={700}>{r.kind === "feed" ? "피드" : "스토리"}{r.slot && r.status !== "posted" && r.planned_date ? ` · ${md(r.planned_date)} ${r.slot}번째` : ""}</Text>
+                {r.source_account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={r.source_account} /></Text>}
+                {r.consent_type && <Badge color={r.consent_type === "standing" ? "teal" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{CONSENT_LABEL[r.consent_type]}</Badge>}
+                {r.scale && <Badge variant="default" size="sm" style={{ textTransform: "none" }}>{r.scale}</Badge>}
+                {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
+            </>}
+            reason={skip ? { label: r.status === "skipped" ? "건너뛴 이유" : "보류 이유", text: skip, tone: "red" } : undefined}
+            status={<>
+                <Text size="xs" fw={700} c={r.status === "queued" ? "orange.8" : r.status === "approved" ? "teal.8" : "dimmed"}>{stageLine(r, today)}</Text>
+                {consentLine(consent) && <Text size="xs">허락 {consentLine(consent)}{r.consent_basis ? ` · 근거 ${r.consent_basis}` : ""}</Text>}
+                {!consentLine(consent) && r.consent_basis && <Text size="xs">근거 {r.consent_basis}</Text>}
+                {warns.map(w => <Text key={w.code} size="xs" fw={600} c="orange.8">⚠ {w.text}</Text>)}
+                {r.created_by === BACKFILL && <Text size="xs" c="dimmed">대기열을 만들기 전(12/5 이전)에 올린 게시 기록을 옮긴 줄입니다.</Text>}
+            </>}
+            extra={dateBox || undefined}
+            body={r.why || undefined}
+            originalUrl={origin}
+            actions={buttons}
+            note={<>
+                {rejectBox}
+                <MemoBox r={r} run={run} busy={busy} />
+                <Text size="xs" c="dimmed">마지막으로 고친 때 {fmtAt(r.updated_at)}{r.updated_by ? ` · ${who(r.updated_by)}` : ""}</Text>
+            </>}
+        />
+    );
+}
+
+/** 카드 그림 크게: 앞뒤 단추로 넘긴다 */
+function Slides({ urls }: { urls: string[] }) {
+    const [i, setI] = useState(0);
+    if (!urls.length) return <div className="flex aspect-[4/5] w-full items-center justify-center rounded-[12px] bg-soft text-[13px] text-ink-soft">카드 그림 없음</div>;
+    const k = Math.min(i, urls.length - 1);
+    const nav = "absolute top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-ink/70 text-paper disabled:opacity-30";
+    return (
+        <div className="relative overflow-hidden rounded-[12px] bg-soft">
+            {/* eslint-disable-next-line @next/next/no-img-element -- 저장소의 카드 그림을 그대로 보여 준다(관리자만 보는 창) */}
+            <img src={urls[k]} alt={`카드 ${k + 1}/${urls.length}장`} className="aspect-[4/5] w-full object-contain" />
+            <button type="button" className={`${nav} left-2`} disabled={k === 0} onClick={() => setI(k - 1)} aria-label="앞 장"><ChevronLeft size={18} /></button>
+            <button type="button" className={`${nav} right-2`} disabled={k === urls.length - 1} onClick={() => setI(k + 1)} aria-label="다음 장"><ChevronRight size={18} /></button>
+            <span className="pica-num absolute bottom-2 right-2 rounded-full bg-ink/75 px-2 py-0.5 text-[12px] font-bold text-paper">{k + 1}/{urls.length}</span>
+        </div>
+    );
+}
+
+function QueueDetail({ r, ev, rows, warnRows, today, act, consent, origin, onClose }: Omit<CardProps, "onOpen" | "canMove"> & { onClose: () => void }) {
+    const { busy, run, dateBox, buttons, rejectBox } = useRowActions(r, rows, act, today, false);
+    const { start, end, left, warns, skip, lastPost } = cardBits(r, ev, warnRows, today);
+    const editable = PENDING.includes(r.status) || r.status === "hold" || r.status === "skipped";
+    const [caption, setCaption] = useState(r.caption || "");
+    const isInsta = /instagram\.com/.test(origin || "");
+    const label = "text-[12px] font-semibold text-ink-soft";
+    const dl: [string, ReactNode][] = [
+        ["출처", <>{r.source_account ? <IgHandle handle={r.source_account} /> : "—"}{r.kind === "feed" && r.source_account ? <span className="text-ink-soft"> · 마지막 피드 {lastPost ? md(lastPost) : "기록 없음"}</span> : null}</>],
+        ...(r.origin ? [["행사 출처", r.origin] as [string, ReactNode]] : []),
+        ["근거", r.consent_basis || "—"],
+        ...(consentLine(consent) ? [["허락", consentLine(consent)] as [string, ReactNode]] : []),
+        ...(r.why ? [["한 줄", r.why] as [string, ReactNode]] : []),
+        ...(r.posted_url ? [["게시", <a key="p" href={r.posted_url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">{fmtAt(r.posted_at) || "게시물"}</a>] as [string, ReactNode]] : []),
+    ];
+    return (
+        <div className="grid gap-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
             <div>
-                <p className="text-[12px] font-bold text-ink-soft">
-                    {r.kind === "feed" ? "피드" : "스토리"}{r.slot && r.status !== "posted" ? ` · 그날 ${r.slot}번째` : ""}
-                    {r.assigned_by !== "auto" && r.status !== "posted" ? ` · ${who(r.assigned_by)}이(가) 고침` : ""}
-                </p>
-                <h3 className="mt-0.5 text-[15.5px] font-bold leading-snug text-ink">{r.title || ev?.title || "(제목 없음)"}</h3>
-                <p className="text-[13px] text-ink-soft">{[r.region || ev?.region, period, r.venue || ev?.venue].filter(Boolean).join(" · ")}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-1 text-[12px] font-bold">
-                    {r.consent_type && <span className={`rounded-full px-2 py-0.5 ${r.consent_type === "standing" ? "bg-accent text-on-accent" : "bg-paper text-ink"}`}>{CONSENT_LABEL[r.consent_type]}</span>}
-                    {r.scale && <span className="rounded-full bg-paper px-2 py-0.5 text-ink">{r.scale}</span>}
-                    {left && <span className={`rounded-full px-2 py-0.5 ${left.urgent ? "bg-[#f6ead9] text-[#9a4b12]" : "bg-paper text-ink-soft"}`}>{left.text}</span>}
-                </p>
+                <Slides urls={r.card_urls || []} />
+                {origin
+                    ? <a href={origin} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[14.5px] font-bold text-white no-underline">
+                        {isInsta ? <InstagramIcon size={18} /> : <ExternalLink size={16} aria-hidden />}{isInsta ? "인스타그램에서 원문 열기" : "원문 페이지 열기"}
+                    </a>
+                    : <p className="mt-3 rounded-[10px] bg-soft px-3 py-2 text-[12.5px] text-ink-soft">원문 주소 기록이 없습니다.</p>}
+                {origin && <p className="mt-2 break-all text-[11.5px] leading-[1.5] text-ink-soft">{origin}</p>}
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[13px] leading-snug">
-                <dt className="text-ink-soft">출처</dt><dd className="break-all text-ink">{r.source_account || "—"}{r.kind === "feed" && r.source_account ? <span className="text-ink-soft"> · 마지막 피드 {lastPost ? md(lastPost) : "기록 없음"}</span> : null}</dd>
-                {r.origin && <><dt className="text-ink-soft">행사 출처</dt><dd className="text-ink">{r.origin}</dd></>}
-                <dt className="text-ink-soft">근거</dt><dd className="text-ink">{r.consent_basis || "—"}</dd>
-                {consentLine(consent) && <><dt className="text-ink-soft">허락</dt><dd className="font-semibold text-ink">{consentLine(consent)}</dd></>}
-                {r.why && <><dt className="text-ink-soft">한 줄</dt><dd className="text-ink">{r.why}</dd></>}
-                {r.skipped_reason && <><dt className="text-ink-soft">건너뜀</dt><dd className="text-ink">{r.skipped_reason}</dd></>}
-                {r.posted_url && <><dt className="text-ink-soft">게시</dt><dd><a href={r.posted_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent">{fmtAt(r.posted_at) || "게시물"} <ExternalLink size={12} aria-hidden /></a></dd></>}
-            </dl>
-            {warns.length > 0 && (
-                <ul className="rounded-[10px] bg-[#f6ead9] px-2.5 py-1.5 text-[12.5px] font-semibold leading-snug text-[#9a4b12]" aria-label="경고">
-                    {warns.map(w => <li key={w.code}>⚠ {w.text}</li>)}
-                </ul>
-            )}
+            <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-1.5">
+                    <Badge color={STAGE_COLOR[r.status]} variant="light" radius="md" style={{ textTransform: "none" }}>{STAGE_SHORT[r.status]}</Badge>
+                    <span className="text-[12.5px] font-semibold text-ink-soft">{r.kind === "feed" ? "피드" : "스토리"}{r.assigned_by !== "auto" && r.status !== "posted" ? ` · ${who(r.assigned_by)}이(가) 고침` : ""}</span>
+                </p>
+                <h2 className="mt-1 text-[19px] font-bold leading-snug text-ink" style={{ wordBreak: "break-word" }}>{r.title || ev?.title || "(제목 없음)"}</h2>
+                <p className="mt-1 text-[14px] text-ink">{periodText(start, end)} · {[r.region || ev?.region, r.venue || ev?.venue].filter(Boolean).join(" · ") || "장소 없음"}{left ? ` · ${left.text}` : ""}</p>
 
-            {(pending || r.status === "hold") && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                    <label className="flex items-center gap-1 text-[13px] text-ink-soft">
-                        {r.status === "hold" ? "배정" : "날짜"}
-                        <input type="date" min={today} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)}
-                            className="h-8 rounded-[8px] border border-line bg-card px-1.5 text-[13px] text-ink" />
-                    </label>
-                    {pending && canMove && <>
-                        <button type="button" disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기" className={`${btn} bg-paper text-ink`}><ArrowUp size={14} aria-hidden /></button>
-                        <button type="button" disabled={busy} onClick={() => run(moveSlot(rows, r.id, 1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 내리기" className={`${btn} bg-paper text-ink`}><ArrowDown size={14} aria-hidden /></button>
-                    </>}
-                </div>
-            )}
-            {(pending || r.status === "hold") && (
-                <div className="flex flex-wrap gap-1.5">
-                    {r.status === "queued" && <button type="button" disabled={busy || !r.planned_date} onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${r.planned_date ? `${md(r.planned_date)} 오전 10시에 올라갑니다` : "날짜를 정하면 올라갑니다"}`)} className={`${btn} bg-accent px-4 text-on-accent`}>승인 — {r.planned_date ? `${md(r.planned_date)}에 올리기` : "날짜 먼저"}</button>}
-                    {r.status === "approved" && <button type="button" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} className={`${btn} bg-paper text-ink`}>승인 취소</button>}
-                    {pending && <button type="button" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "hold", planned_date: null, slot: null } }], "보류했습니다")} className={`${btn} bg-paper text-ink`}>보류</button>}
-                    <button type="button" disabled={busy} onClick={() => setOpen(open === "reject" ? "" : "reject")} className={`${btn} bg-paper text-ink`}>반려</button>
-                    <button type="button" onClick={() => setOpen(open === "caption" ? "" : "caption")} className={`${btn} bg-paper text-ink`}>캡션</button>
-                </div>
-            )}
-            {!pending && r.status !== "hold" && r.caption && <button type="button" onClick={() => setOpen(open === "caption" ? "" : "caption")} className={`${btn} self-start bg-paper text-ink`}>캡션 보기</button>}
+                <section className="mt-3 rounded-[14px] bg-[var(--pk-accent-soft)] px-4 py-3" aria-label="지금 단계">
+                    <p className={label}>지금 단계</p>
+                    <p className="text-[15px] font-bold text-ink">{stageLine(r, today)}</p>
+                    {skip && <p className="mt-1 text-[13.5px] leading-relaxed text-[#8f2218]">{skip}</p>}
+                    {warns.map(w => <p key={w.code} className="mt-1 text-[13.5px] font-semibold leading-relaxed text-[#9a4b12]">⚠ {w.text}</p>)}
+                </section>
 
-            {open === "reject" && (
-                <div className="flex flex-col gap-1.5">
-                    <input value={reason} onChange={e => setReason(e.currentTarget.value)} placeholder="반려 사유" aria-label="반려 사유"
-                        className="h-9 rounded-[8px] border border-line bg-card px-2 text-[13.5px] text-ink" />
-                    <button type="button" disabled={busy || !reason.trim()} onClick={async () => { if (await run([{ id: r.id, patch: { status: "rejected", planned_date: null, slot: null, note: `반려: ${reason.trim()}${r.note ? `\n${r.note}` : ""}` } }], "반려했습니다")) setOpen(""); }}
-                        className={`${btn} self-start bg-ink text-paper`}>반려하기</button>
-                </div>
-            )}
-            {open === "caption" && (
-                <div className="flex flex-col gap-1.5">
-                    <textarea value={caption} onChange={e => setCaption(e.currentTarget.value)} readOnly={!(pending || r.status === "hold")} rows={Math.min(14, Math.max(4, caption.split("\n").length + 1))} aria-label="캡션"
-                        className="w-full rounded-[10px] border border-line bg-card px-2.5 py-2 text-[13.5px] leading-relaxed text-ink" />
+                {dateBox && <div className="mt-3">{dateBox}</div>}
+                {buttons && <div className="mt-3 flex flex-wrap items-center justify-end gap-2" aria-label="이 카드 처리하기">{buttons}</div>}
+                {rejectBox && <div className="mt-2">{rejectBox}</div>}
+
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13.5px] leading-snug">
+                    {dl.map(([k, v]) => <Fragment key={k}><dt className="text-ink-soft">{k}</dt><dd className="break-words text-ink">{v}</dd></Fragment>)}
+                </dl>
+
+                <section className="mt-4" aria-label="캡션">
+                    <p className={label}>캡션 {editable ? "— 고친 뒤 저장하면 PC 자동 배정이 다시 덮어쓰지 않습니다" : ""}</p>
+                    <textarea value={caption} onChange={e => setCaption(e.currentTarget.value)} readOnly={!editable} rows={Math.min(16, Math.max(5, caption.split("\n").length + 1))} aria-label="캡션"
+                        className="mt-1 w-full rounded-[10px] border border-line bg-paper px-3 py-2 text-[13.5px] leading-relaxed text-ink" />
                     {(r.mentions?.length ?? 0) > 0 && <p className="text-[12px] text-ink-soft">태그 {r.mentions!.join(" ")}</p>}
-                    {(pending || r.status === "hold") && (
-                        <div className="flex items-center gap-1.5">
+                    {editable && (
+                        <div className="mt-1 flex items-center gap-2">
                             <span className="text-[12px] text-ink-soft">{caption.length}자</span>
-                            <button type="button" disabled={busy || caption === (r.caption || "") || !caption.trim()} onClick={() => run([{ id: r.id, patch: { caption } }], "캡션을 저장했습니다")} className={`${btn} ml-auto bg-accent text-on-accent`}>캡션 저장</button>
+                            <Button color="teal" size="xs" radius="xl" ml="auto" disabled={busy || caption === (r.caption || "") || !caption.trim()} onClick={() => run([{ id: r.id, patch: { caption } }], "캡션을 저장했습니다")}>캡션 저장</Button>
                         </div>
                     )}
-                </div>
-            )}
-            <div className="flex items-center gap-1.5">
-                <input value={note} onChange={e => setNote(e.currentTarget.value)} placeholder="메모" aria-label="운영자 메모"
-                    className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[13px] text-ink" />
-                {note !== (r.note || "") && <button type="button" disabled={busy} onClick={() => run([{ id: r.id, patch: { note: note.trim() || null } }], "메모를 저장했습니다")} className={`${btn} bg-paper text-ink`}>저장</button>}
+                </section>
+
+                <section className="mt-4" aria-label="운영자 메모">
+                    <p className={label}>운영자 메모</p>
+                    <div className="mt-1"><MemoBox r={r} run={run} busy={busy} /></div>
+                    <p className="mt-1 text-[11.5px] text-ink-soft">마지막으로 고친 때 {fmtAt(r.updated_at)}{r.updated_by ? ` · ${who(r.updated_by)}` : ""}</p>
+                </section>
+                <div className="mt-4 flex justify-end"><Button variant="subtle" color="gray" size="xs" onClick={onClose}>닫기</Button></div>
             </div>
-            <p className="text-[11.5px] text-ink-soft">마지막으로 고친 때 {fmtAt(r.updated_at)}{r.updated_by ? ` · ${who(r.updated_by)}` : ""}</p>
-        </article>
+        </div>
     );
 }
 
@@ -183,11 +261,13 @@ export default function InstaQueuePage() {
     const [fConsent, setFConsent] = useState<"" | ConsentType>("");
     const [fRegion, setFRegion] = useState("");
     const [sort, setSort] = useState<"slot" | "urgent">("slot");
-    const [events, setEvents] = useState<Record<string, QEvent>>({});
+    const [events, setEvents] = useState<Record<string, EvRow>>({});
     const [consents, setConsents] = useState<Record<string, Consent>>({}); // raw_post_id → 허락 기록
+    const [rawUrls, setRawUrls] = useState<Record<string, string>>({});    // raw_post_id → 원 게시물 주소
     const [noCard, setNoCard] = useState<NoCard[]>([]);
     const [err, setErr] = useState("");
     const [msg, setMsg] = useState("");
+    const [detailId, setDetailId] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         const [live, done, inQueue, asked] = await Promise.all([
@@ -200,29 +280,33 @@ export default function InstaQueuePage() {
         ]);
         const e = live.error || done.error;
         if (e) { setErr(/insta_queue/.test(e.message) && /exist|find/.test(e.message) ? "대기열 표(insta_queue)가 아직 DB 에 없습니다. 마이그레이션 적용 뒤에 보입니다." : `대기열을 읽지 못했습니다: ${e.message}`); setRows([]); return; }
-        const all = [...(live.data || []), ...(done.data || [])] as QRow[];
+        const allRows = [...(live.data || []), ...(done.data || [])] as QRow[];
         const askedRows = (asked.data || []) as unknown as AskedRaw[];
-        const ids = [...new Set(all.map(r => r.event_id).filter(Boolean))] as string[];
-        const evs: Record<string, QEvent> = {};
+        const ids = [...new Set(allRows.map(r => r.event_id).filter(Boolean))] as string[];
+        const evs: Record<string, EvRow> = {};
+        const EV = "id,title,event_date_start,event_date_end,region,venue,raw_post_id,status,poster_image_url,original_url,insta_post_url";
         const [byId, byRaw] = await Promise.all([
-            ids.length ? supabase.from("events").select("id,title,event_date_start,event_date_end,region,venue,raw_post_id").in("id", ids) : Promise.resolve({ data: [] }),
-            askedRows.length ? supabase.from("events").select("id,title,event_date_start,event_date_end,region,venue,raw_post_id,status").in("raw_post_id", askedRows.map(a => a.id)) : Promise.resolve({ data: [] }),
+            ids.length ? supabase.from("events").select(EV).in("id", ids) : Promise.resolve({ data: [] }),
+            askedRows.length ? supabase.from("events").select(EV).in("raw_post_id", askedRows.map(a => a.id)) : Promise.resolve({ data: [] }),
         ]);
-        for (const x of [...((byId.data || []) as QEvent[]), ...((byRaw.data || []) as QEvent[])]) evs[x.id] = x;
+        for (const x of [...((byId.data || []) as EvRow[]), ...((byRaw.data || []) as EvRow[])]) evs[x.id] = x;
         setEvents(evs);
-        // 대기열 카드의 허락 시각: 행사의 raw_post_id → raw_posts.content.consent_ask
+        // 허락 시각·원 게시물 주소: 행사의 raw_post_id → raw_posts
         const rawIds = [...new Set(Object.values(evs).map(x => x.raw_post_id).filter(Boolean))] as string[];
-        const cons: Record<string, Consent> = {};
-        for (const a of askedRows) if (a.consent) cons[a.id] = a.consent;
-        const missing = rawIds.filter(id => !cons[id]);
-        if (missing.length) {
-            const { data } = await supabase.from("raw_posts").select("id,consent:content->consent_ask").in("id", missing);
-            for (const x of (data || []) as unknown as { id: string; consent: Consent | null }[]) if (x.consent) cons[x.id] = x.consent;
+        const cons: Record<string, Consent> = {}, urls: Record<string, string> = {};
+        for (const a of askedRows) { if (a.consent) cons[a.id] = a.consent; if (a.source_url) urls[a.id] = a.source_url; }
+        const missing = rawIds.filter(id => !cons[id] || !urls[id]);
+        for (let i = 0; i < missing.length; i += 200) {
+            const { data } = await supabase.from("raw_posts").select("id,source_url,consent:content->consent_ask").in("id", missing.slice(i, i + 200));
+            for (const x of (data || []) as unknown as { id: string; source_url: string | null; consent: Consent | null }[]) {
+                if (x.consent && !cons[x.id]) cons[x.id] = x.consent;
+                if (x.source_url) urls[x.id] = x.source_url;
+            }
         }
-        setConsents(cons);
+        setConsents(cons); setRawUrls(urls);
         // 허락은 받았는데 대기열(카드)에 아직 없는 것
         const queued = new Set(((inQueue.data || []) as { event_id: string | null }[]).map(x => x.event_id).filter(Boolean));
-        const evByRaw = new Map(((byRaw.data || []) as (QEvent & { status?: string })[]).map(x => [x.raw_post_id, x]));
+        const evByRaw = new Map(((byRaw.data || []) as EvRow[]).map(x => [x.raw_post_id, x]));
         const nc: NoCard[] = [];
         for (const a of askedRows) {
             const ev = evByRaw.get(a.id);
@@ -235,14 +319,14 @@ export default function InstaQueuePage() {
         setNoCard(nc);
         setErr("");
         setRows((live.data || []) as QRow[]);
-        setAll(all);
-        // 게시함은 오늘 것까지 모두 맨 뒤 «게시함»에(운영자 2026-12-05 «인스타 업로드 된 것은 뒤쪽으로 순서대로 배치»). 건너뜀은 «보류·배정 못 함»에
+        setAll(allRows);
+        // 게시함은 오늘 것까지 모두 맨 뒤 «게시함»에(운영자 2026-12-05 «인스타 업로드 된 것은 뒤쪽으로 순서대로 배치»). 건너뜀은 «보류·건너뜀»에
         const seen = new Set<string>();
-        setPast(all.filter(r => (r.status === "posted" || r.status === "skipped") && !seen.has(r.id) && seen.add(r.id)));
+        setPast(allRows.filter(r => (r.status === "posted" || r.status === "skipped") && !seen.has(r.id) && seen.add(r.id)));
     }, [today]);
     useEffect(() => { (async () => { await load(); })(); }, [load]);
 
-    const act = useCallback(async (list: { id: string; patch: Partial<QRow> }[], done?: string) => {
+    const act = useCallback<Act>(async (list, done) => {
         if (!list.length) return true;
         const stamp = { assigned_by: email || "운영자", updated_by: email || "운영자", updated_at: new Date().toISOString() };
         for (const { id, patch } of list) {
@@ -267,7 +351,11 @@ export default function InstaQueuePage() {
             postedN: past.filter(x => x.status === "posted").length,
         };
     }, [rows, past]);
-    const consentOf = (r: QRow) => { const raw = r.event_id ? events[r.event_id]?.raw_post_id : null; return raw ? consents[raw] : undefined; };
+    // 경고(같은 출처 7일)는 지난날 게시한 줄까지 넣어 센다(12/7: 전날 게시한 같은 출처를 못 보고 승인 → 게시 단계가 건너뜀)
+    const warnRows = useMemo(() => { const ids = new Set((rows || []).map(r => r.id)); return [...(rows || []), ...all.filter(x => !ids.has(x.id))]; }, [rows, all]);
+    const rawOf = (r: QRow) => r.event_id ? events[r.event_id]?.raw_post_id : null;
+    const consentOf = (r: QRow) => { const raw = rawOf(r); return raw ? consents[raw] : undefined; };
+    const originOf = (r: QRow) => { const raw = rawOf(r); const ev = r.event_id ? events[r.event_id] : undefined; return (raw && rawUrls[raw]) || ev?.insta_post_url || ev?.original_url || null; };
     const [tab, setTab] = useState<"" | "nocard" | "wait" | "ok" | "posted" | "stuck">("");
     const cur = tab || (groups.wait.length ? "wait" : "ok");
 
@@ -282,15 +370,16 @@ export default function InstaQueuePage() {
         return out;
     };
     const head = "mb-2 mt-6 px-1 text-[15px] font-bold text-ink";
-    const grid = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+    const grid = "grid gap-4";
     const box = "rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft";
-    const card = (r: QRow) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} all={all} today={today} act={act} canMove={sort === "slot"} consent={consentOf(r)} />;
+    const card = (r: QRow, canMove = sort === "slot") => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} warnRows={warnRows}
+        today={today} act={act} canMove={canMove} consent={consentOf(r)} origin={originOf(r)} onOpen={() => setDetailId(r.id)} />;
     /** 날짜별 묶음 — 제목에 그날 전체 배정(승인 기다림+승인함+게시함) 피드·스토리 수 */
     const byDay = (list: QRow[]) => {
         const shown = view(list);
-        if (sort === "urgent") return shown.length ? <div className={grid}>{shown.map(card)}</div> : <p className={box}>거른 조건에 맞는 카드가 없습니다.</p>;
+        if (sort === "urgent") return shown.length ? <div className={`mt-3 ${grid}`}>{shown.map(r => card(r))}</div> : <p className={`mt-3 ${box}`}>거른 조건에 맞는 카드가 없습니다.</p>;
         const ds = [...new Set(shown.map(x => x.planned_date || ""))];
-        if (!ds.length) return <p className={box}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
+        if (!ds.length) return <p className={`mt-3 ${box}`}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
         return ds.map(d => {
             const feed = d ? dayRows(rows || [], d, "feed").length : 0, story = d ? dayRows(rows || [], d, "story").length : 0;
             return (
@@ -299,7 +388,7 @@ export default function InstaQueuePage() {
                         {d ? `${dayLabel(d, today)} 오전 10시` : "날짜 없음"}
                         {d && <span className={`pica-num ml-2 text-[13px] font-semibold ${feed > FEED_CAP || story > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>}
                     </h3>
-                    <div className={grid}>{shown.filter(x => (x.planned_date || "") === d).map(card)}</div>
+                    <div className={grid}>{shown.filter(x => (x.planned_date || "") === d).map(r => card(r))}</div>
                 </section>
             );
         });
@@ -308,17 +397,18 @@ export default function InstaQueuePage() {
         { k: "nocard", n: noCard.length, t: "① 허락 받음 · 카드 아직", d: "허락은 받았는데 카드가 아직 없는 행사. PC 정기 회차가 카드를 만들어 ②로 넣습니다." },
         { k: "wait", n: groups.wait.length, t: "② 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
         { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 그날 오전 10시 1회차 «게시»가 순서대로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
-        { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시» 주소를 누르면 실제 게시물이 열립니다." },
-        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드(같은 출처 7일·허락 없음 등). 날짜를 정하고 승인하면 다시 올라갑니다." },
+        { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
+        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
     ] as const;
     const step = STEPS.find(x => x.k === cur)!;
+    const detail = detailId ? all.find(r => r.id === detailId) || (rows || []).find(r => r.id === detailId) || null : null;
 
     return (
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
                 카드가 인스타에 올라가기까지 네 단계입니다. <b className="text-ink">운영자가 할 일은 ②에서 «승인»하는 것 하나</b>이고, 승인한 카드만 그날 오전 10시에 올라갑니다.
-                날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드 그림은 눌러서 다음 장을 봅니다.
+                날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
             {msg && <p className="mt-2 text-[13px] font-semibold text-accent" role="status">{msg}</p>}
@@ -356,24 +446,34 @@ export default function InstaQueuePage() {
                 </div>
             )}
 
+            {/* ① 허락 받음·카드 아직: 같은 카드 틀(운영자 2026-12-07 «허락받음 카드아직도 동일한 카드형태»). 단추 없음 — 카드는 PC 정기 회차가 만든다 */}
             {rows && !err && cur === "nocard" && (
                 noCard.length ? (
-                    <ul className="mt-3 divide-y divide-line overflow-hidden rounded-[14px] bg-card text-[13.5px]">
-                        {noCard.map(({ raw, ev }) => (
-                            <li key={raw.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-4 py-2.5">
-                                <span className="font-bold text-ink">{ev?.title || raw.title || "(제목 없음)"}</span>
-                                <span className="text-ink-soft">{[raw.consent?.account, ev?.region, periodOf(ev, raw.dend)].filter(Boolean).join(" · ")}</span>
-                                <span className="font-semibold text-ink">허락 {consentLine(raw.consent || undefined) || "—"}</span>
-                                <span className="text-ink-soft">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 카드 만들 차례" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</span>
-                                {raw.source_url && <a href={raw.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent">원 게시물 <ExternalLink size={12} aria-hidden /></a>}
-                            </li>
-                        ))}
-                    </ul>
+                    <div className={`mt-3 ${grid}`}>
+                        {noCard.map(({ raw, ev }) => {
+                            const s = ymd(ev?.event_date_start), e = ymd(ev?.event_date_end) || ymd(raw.dend);
+                            const left = remain(s, e, today);
+                            return (
+                                <AdminEventCard key={raw.id} thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"}
+                                    dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
+                                    head={<>
+                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>① 허락 받음 · 카드 아직</Badge>
+                                        {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
+                                        {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
+                                    </>}
+                                    status={<>
+                                        <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>
+                                        <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</Text>
+                                    </>}
+                                    originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url} />
+                            );
+                        })}
+                    </div>
                 ) : <p className={`mt-3 ${box}`}>없습니다 — 허락받은 행사는 모두 카드가 있습니다.</p>
             )}
             {rows && !err && cur === "wait" && byDay(groups.wait)}
             {rows && !err && cur === "ok" && byDay(groups.ok)}
-            {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(card)}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
+            {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(r => card(r, false))}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
             {rows && !err && cur === "posted" && (
                 groups.posted.length ? groups.posted.map(g => (
                     <section key={g.day} aria-label={dayLabel(g.day, today)}>
@@ -381,10 +481,16 @@ export default function InstaQueuePage() {
                             {dayLabel(g.day, today)}
                             <span className="pica-num ml-2 text-[13px] font-semibold text-ink-soft">피드 {g.rows.filter(x => x.kind === "feed").length} · 스토리 {g.rows.filter(x => x.kind === "story").length}</span>
                         </h3>
-                        <div className={grid}>{g.rows.map(r => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows} all={all} today={today} act={act} consent={consentOf(r)} />)}</div>
+                        <div className={grid}>{g.rows.map(r => card(r, false))}</div>
                     </section>
                 )) : <p className={`mt-3 ${box}`}>아직 없습니다.</p>
             )}
+
+            <Modal opened={!!detail} onClose={() => setDetailId(null)} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">업로드 대기열 카드 자세히 보기</span>}
+                classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
+                {detail && <QueueDetail key={`${detail.id}-${detail.updated_at}`} r={detail} ev={detail.event_id ? events[detail.event_id] : undefined} rows={rows || []} warnRows={warnRows}
+                    today={today} act={act} consent={consentOf(detail)} origin={originOf(detail)} onClose={() => setDetailId(null)} />}
+            </Modal>
         </div>
     );
 }
