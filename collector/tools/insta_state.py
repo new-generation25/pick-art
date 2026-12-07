@@ -1110,16 +1110,18 @@ def cmd_dm_replies(a):
     out({"ok": all(x.get("dm") in (None, "ok") for x in results), "n": len(results), "results": results})
 
 
-HL_FIELD = {"연극": "연극", "뮤지컬": "뮤지컬", "클래식·오페라": "클래식", "대중음악": "음악"}
-
-
 def highlight_name(ev):
-    """행사 → 프로필 하이라이트 이름 «<지역> <분야>» (2026-12-07 운영자 «하이라이트는 피카란? 다음에 지역분야», INSTA_DAILY «스토리 › 하이라이트»).
-    지역: region 부산 → 부산, 나머지 → 경남. 분야: 전시 / 연극 / 뮤지컬 / 클래식(클래식·오페라) / 음악(대중음악) / 공연(그 밖의 공연) / 행사(행사·축제·체험)"""
+    """행사 → 프로필 하이라이트 이름. 하이라이트는 «피카란? · 부산 공연 · 부산 전시 · 경남 공연 · 경남 전시» 다섯 개뿐이다
+    (2026-12-08 운영자 «피카란? 부산공연, 부산전시, 경남공연, 경남전시» — 12/7 의 지역 × 7분야를 줄임).
+    지역: region 부산 → 부산, 나머지 → 경남. 공연(클래식·음악·연극 등 공연 갈래 모두) → 공연, 전시 → 전시.
+    행사·축제·체험은 하이라이트에 넣지 않는다(None)"""
     region = "부산" if (ev.get("region") or "").startswith("부산") else "경남"
-    cat, sub = ev.get("category") or "", ev.get("subcategory") or ""
-    field = "전시" if cat == "전시" else HL_FIELD.get(sub, "공연") if cat == "공연" else "행사"
-    return f"{region} {field}"
+    cat = ev.get("category") or ""
+    if cat == "전시":
+        return f"{region} 전시"
+    if cat == "공연":
+        return f"{region} 공연"
+    return None
 
 
 def cmd_highlights(a):
@@ -1142,7 +1144,7 @@ def cmd_highlights(a):
         if not ev:
             items.append({"event_id": i, "error": "행사 없음"})
             continue
-        items.append({"event_id": i, "title": ev.get("title"), "highlight": highlight_name(ev),
+        items.append({"event_id": i, "title": ev.get("title"), "highlight": highlight_name(ev),  # None = 넣지 않음(행사·축제·체험)
                       "ended": bool(ev.get("event_date_end") and str(ev["event_date_end"])[:10] < today)})
     groups = {}
     for it in items:

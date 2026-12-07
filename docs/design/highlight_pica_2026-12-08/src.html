@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>«피카란?» 하이라이트 시안 원본</title>
+<!-- 2026-12-08 운영자 «피카란? 하이라이트 시안 만들어». 스토리 1080×1920(위 250px·아래 340px 은 인스타 화면이 덮어 글자를 두지 않음),
+     표지 1080×1080(동그라미로 잘림). 색·글꼴은 BRAND_GUIDE 2·3절 화면 팔레트(종이·짙은 초록, Gowun Batang·Space Grotesk·Pretendard).
+     문구는 BRAND_GUIDE 8·9절과 피드 카드 5~7장(피카 소개·숨은 행사·단체 안내)에서 가져왔다. 제보 이벤트의 «커피 쿠폰·12월까지»는
+     하이라이트에 오래 남으므로 넣지 않았다. 고친 뒤 render.py 로 다시 그린다. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Space+Grotesk:wght@600;700&display=block">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #888; }
+.s { width: 1080px; height: 1920px; position: relative; overflow: hidden; background: #F4EFE6; color: #1E1A15;
+  font-family: 'Pretendard Variable', Pretendard, sans-serif; letter-spacing: -0.02em; word-break: keep-all; margin-bottom: 20px; }
+.c { width: 1080px; height: 1080px; position: relative; overflow: hidden; margin-bottom: 20px; }
+.serif { font-family: 'Gowun Batang', serif; font-weight: 700; letter-spacing: -0.03em; }
+.mark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -1px; }
+.mark b { color: #2E6B4E; }
+.top { position: absolute; top: 270px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; font-size: 34px; }
+.top .pg { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px; color: #6B6257; }
+.pad { position: absolute; left: 80px; right: 80px; }
+.chip { display: inline-block; border-radius: 999px; background: #2E6B4E; color: #fff; padding: 12px 30px; font-size: 34px; font-weight: 800; }
+.h { font-size: 84px; line-height: 1.16; }
+.p { font-size: 42px; font-weight: 600; line-height: 1.55; }
+.p + .p { margin-top: 34px; }
+.muted { color: #6B6257; }
+.green { color: #2E6B4E; }
+.row { display: grid; grid-template-columns: 96px 1fr; gap: 28px; align-items: start; padding: 34px 0; border-top: 2px solid #E3DBCD; }
+.row:last-child { border-bottom: 2px solid #E3DBCD; }
+.row .n { width: 84px; height: 84px; border-radius: 50%; background: #2E6B4E; color: #fff; display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 44px; }
+.row .t { font-size: 46px; font-weight: 800; line-height: 1.25; }
+.row .d { font-size: 34px; font-weight: 600; color: #6B6257; line-height: 1.45; margin-top: 8px; }
+.card { background: #fff; border-radius: 26px; box-shadow: 0 3px 14px rgba(30,26,21,.12); padding: 40px 44px; }
+.card + .card { margin-top: 28px; }
+.card .t { font-size: 44px; font-weight: 800; line-height: 1.3; }
+.card .d { font-size: 34px; font-weight: 600; color: #6B6257; line-height: 1.5; margin-top: 12px; }
+.pills { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+.pills span { border-radius: 999px; background: #E6EFE9; color: #2E6B4E; padding: 10px 24px; font-size: 32px; font-weight: 800; }
+.go { background: #2E6B4E; color: #fff; border-radius: 26px; padding: 36px 44px; font-size: 40px; font-weight: 700; line-height: 1.45; }
+.go b { font-weight: 900; }
+
+/* A. 엽서 소개 */
+.A1 .logo { position: absolute; right: 70px; top: 760px; height: 760px; }
+.A1 .h { font-size: 96px; }
+
+/* B. 물어보세요 (문답) */
+.B { background: #F4EFE6; }
+.B .q { display: inline-block; max-width: 820px; background: #fff; border-radius: 40px 40px 40px 10px; padding: 34px 44px; font-size: 52px; font-weight: 800; line-height: 1.3;
+  box-shadow: 0 3px 14px rgba(30,26,21,.10); }
+.B .a { margin-left: auto; max-width: 860px; background: #2E6B4E; color: #fff; border-radius: 40px 40px 10px 40px; padding: 36px 44px; font-size: 40px; font-weight: 600; line-height: 1.5; }
+.B .a + .a { margin-top: 22px; }
+.B .a b { font-weight: 900; color: #E6EFE9; }
+.B .who { font-size: 28px; font-weight: 700; color: #6B6257; margin: 0 0 14px 8px; }
+.B .who.r { text-align: right; margin: 40px 8px 14px 0; }
+.B1 { background: #2E6B4E; color: #fff; }
+.B1 .mark b { color: #E6EFE9; }
+.B1 .top .pg { color: rgba(255,255,255,.75); }
+.B1 .big { font-size: 230px; line-height: 1; }
+.B1 .logo { position: absolute; left: 50%; transform: translateX(-50%); top: 1040px; height: 520px; }
+
+/* 표지 — X안: 종이 바탕(피카란?은 까치 우체통, 나머지는 초록 글자) · Y안: 짙은 초록 바탕 흰 글자 */
+.cx { background: #F4EFE6; display: flex; align-items: center; justify-content: center; }
+.cx img { height: 860px; margin-top: 60px; }
+.cx2 { background: #F4EFE6; color: #2E6B4E; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cy { background: #2E6B4E; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; }
+.c .w { font-size: 250px; line-height: 1.12; }
+</style></head><body>
+
+<!-- ===== A. 엽서 소개 (5장) ===== -->
+<div class="s A1" data-name="A_1">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">1 / 5</span></div>
+  <div class="pad" style="top:380px"><span class="chip">피카란?</span></div>
+  <div class="pad serif h" style="top:500px">가까운<br>공연·전시·축제,<br><span class="green">갈 만한 것만</span><br>골라 드려요</div>
+  <img class="logo" src="logo_postbox.png" alt="">
+  <div class="pad p muted" style="top:1330px; right:470px; font-size:36px">피카(pick art)<br>부산·김해·창원·진주·통영·양산</div>
+</div>
+
+<div class="s" data-name="A_2">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">2 / 5</span></div>
+  <div class="pad serif h" style="top:400px">그래서<br>피카를 만들었어요</div>
+  <div class="pad" style="top:700px">
+    <p class="p">몇 달 동안 준비한 동네 극단, 작은 합창단, 예술가의 전시가 포스터 몇 장 붙이고 소리 소문 없이 끝나는 일이 많아요.</p>
+    <p class="p">끝나고 나서 <b class="green">«그런 게 있었어?»</b> 하지 않게, 작은 무대도 같은 무게로 알려 드려요.</p>
+  </div>
+</div>
+
+<div class="s" data-name="A_3">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">3 / 5</span></div>
+  <div class="pad serif h" style="top:400px">이렇게 골라요</div>
+  <div class="pad" style="top:620px">
+    <div class="row"><div class="n">1</div><div><div class="t">매일 모아요</div><div class="d">시청·문화재단·공연장·단체 계정에 흩어진 소식을 한곳에</div></div></div>
+    <div class="row"><div class="n">2</div><div><div class="t">출처를 확인해요</div><div class="d">공식 안내에서 확인한 것만 싣고, 모르는 칸은 비워 둬요</div></div></div>
+    <div class="row"><div class="n">3</div><div><div class="t">날짜순으로 알려요</div><div class="d">언제 가면 되는지 먼저, 끝난 행사는 올리지 않아요</div></div></div>
+  </div>
+</div>
+
+<div class="s" data-name="A_4">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">4 / 5</span></div>
+  <div class="pad serif h" style="top:400px">이렇게 보세요</div>
+  <div class="pad" style="top:620px">
+    <div class="card"><div class="t">하이라이트</div><div class="d">지역별 공연·전시를 모아 둬요</div>
+      <div class="pills"><span>부산 공연</span><span>부산 전시</span><span>경남 공연</span><span>경남 전시</span></div></div>
+    <div class="card"><div class="t">프로필 링크 → 피카</div><div class="d">가까운 공연·전시·축제 전체를</div>
+      <div class="pills"><span>오늘·이번 주</span><span>지역·분야로 고르기</span><span>지도로 보기</span></div></div>
+    <div class="card"><div class="t">피드</div><div class="d">매일 오늘 · 매주 이번 주 소식</div></div>
+  </div>
+</div>
+
+<div class="s" data-name="A_5">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">5 / 5</span></div>
+  <div class="pad serif h" style="top:400px">함께 만들어요</div>
+  <div class="pad" style="top:620px">
+    <div class="card"><div class="t">우리 동네 행사, 알려 주세요</div><div class="d">DM 또는 카카오톡 채널 «피카» 「행사 알리기」</div></div>
+    <div class="card"><div class="t">작은 공연·전시, 무료로 실어 드려요</div><div class="d">한 번 동의하면 앞으로의 소식도 계속 실어요. 원하지 않으시면 언제든 그만두실 수 있어요.</div></div>
+  </div>
+  <div class="pad go" style="top:1300px">신청: <b>프로필 링크 → 피카</b><br>「동의하고 파트너십 맺기」</div>
+</div>
+
+<!-- ===== B. 물어보세요 (문답, 5장) ===== -->
+<div class="s B1" data-name="B_1">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">1 / 5</span></div>
+  <div class="pad serif big" style="top:420px">피카<br>란?</div>
+  <div class="pad" style="top:900px; font-size:40px; font-weight:700; opacity:.9">자주 듣는 질문 네 가지</div>
+  <img class="logo" src="logo_postbox.png" alt="">
+</div>
+
+<div class="s B" data-name="B_2">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">2 / 5</span></div>
+  <div class="pad" style="top:420px">
+    <div class="who">Q.</div><div class="q">피카는 뭐 하는 곳이에요?</div>
+    <div class="who r">pica.</div>
+    <div class="a">가까운 <b>공연·전시·축제</b> 가운데 갈 만한 것을 골라 알려 드려요.</div>
+    <div class="a">동네 극단·작은 합창단·예술가의 전시가 소리 소문 없이 끝나지 않게, 작은 무대도 같은 무게로 실어요.</div>
+  </div>
+</div>
+
+<div class="s B" data-name="B_3">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">3 / 5</span></div>
+  <div class="pad" style="top:420px">
+    <div class="who">Q.</div><div class="q">정보는 믿을 만해요?</div>
+    <div class="who r">pica.</div>
+    <div class="a">시청·문화재단·공연장·단체 계정에 올라온 소식을 <b>매일</b> 모아요.</div>
+    <div class="a"><b>공식 안내에서 확인한 것만</b> 싣고, 모르는 칸은 비워 둬요. 끝난 행사는 올리지 않아요.</div>
+  </div>
+</div>
+
+<div class="s B" data-name="B_4">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">4 / 5</span></div>
+  <div class="pad" style="top:420px">
+    <div class="who">Q.</div><div class="q">어디서 찾아보면 돼요?</div>
+    <div class="who r">pica.</div>
+    <div class="a"><b>하이라이트</b>에 부산 공연·부산 전시·경남 공연·경남 전시로 모아 둬요.</div>
+    <div class="a">전체는 <b>프로필 링크 → 피카</b>에서. 오늘·이번 주, 지역·분야로 고르고 지도로도 볼 수 있어요.</div>
+  </div>
+</div>
+
+<div class="s B" data-name="B_5">
+  <div class="top"><span class="mark">pica<b>.</b></span><span class="pg">5 / 5</span></div>
+  <div class="pad" style="top:420px">
+    <div class="who">Q.</div><div class="q">우리 공연도 실어 주세요</div>
+    <div class="who r">pica.</div>
+    <div class="a">무료로 실어 드려요. <b>프로필 링크 → 피카</b> 「동의하고 파트너십 맺기」나 카카오톡 채널 «피카»로 알려 주세요.</div>
+    <div class="a">다른 분의 행사를 알고 계시면 DM으로도 알려 주세요.</div>
+  </div>
+</div>
+
+<!-- ===== 하이라이트 표지 5개 × 2안 (동그라미로 잘림). 2026-12-08 운영자 «피카란? 부산공연, 부산전시, 경남공연, 경남전시» ===== -->
+<div class="c cx" data-name="coverX_pica"><img src="logo_postbox.png" alt=""></div>
+<div class="c cy" data-name="coverY_pica"><div class="w serif">피카<br>란?</div></div>
+<div class="c cx2" data-name="coverX_bs_show"><div class="w serif">부산<br>공연</div></div>
+<div class="c cy" data-name="coverY_bs_show"><div class="w serif">부산<br>공연</div></div>
+<div class="c cx2" data-name="coverX_bs_ex"><div class="w serif">부산<br>전시</div></div>
+<div class="c cy" data-name="coverY_bs_ex"><div class="w serif">부산<br>전시</div></div>
+<div class="c cx2" data-name="coverX_gn_show"><div class="w serif">경남<br>공연</div></div>
+<div class="c cy" data-name="coverY_gn_show"><div class="w serif">경남<br>공연</div></div>
+<div class="c cx2" data-name="coverX_gn_ex"><div class="w serif">경남<br>전시</div></div>
+<div class="c cy" data-name="coverY_gn_ex"><div class="w serif">경남<br>전시</div></div>
+
+</body></html>
