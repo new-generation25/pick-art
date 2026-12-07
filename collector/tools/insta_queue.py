@@ -223,6 +223,29 @@ def upload_cards(sb, files, day, slug):
     return urls
 
 
+MAX_CARDS = 20  # 인스타 캐러셀 최대 장수
+
+
+def card_files(feed_dir, slug):
+    """feed_dir/jpeg_for_api 에서 이 행사(slug)의 카드 jpg 만 고른다.
+    날짜 폴더 하나에 여러 행사 카드가 함께 있으면(«a1_hehuang_01.jpg», «n3_romance_01.jpg» …) 이름이 «<slug>_» 로 시작하는 것만.
+    12/7: 이 거르기가 없어 한 줄에 10개 행사 카드 70장이 올라가 운영자가 «포스터 다름»을 봤다.
+    고를 수 없으면(여러 행사가 섞였는데 slug 로 시작하는 파일이 없음) ValueError — 섞인 카드를 올리지 않는다."""
+    import re
+    jd = os.path.join(feed_dir, "jpeg_for_api")
+    if not os.path.isdir(jd):
+        return []
+    names = sorted(f for f in os.listdir(jd) if f.lower().endswith(".jpg") and "_story" not in f)
+    if slug:
+        mine = [f for f in names if f.startswith(f"{slug}_")]
+        if mine:
+            return [os.path.join(jd, f) for f in mine]
+    prefixes = {re.sub(r"_?\d+\.jpg$", "", f, flags=re.I) for f in names}
+    if len(prefixes) > 1:
+        raise ValueError(f"jpeg_for_api 에 여러 행사 카드가 섞여 있고 «{slug}_» 로 시작하는 파일이 없음")
+    return [os.path.join(jd, f) for f in names]
+
+
 def push(sb, queue_file, slugs=None, by="제작 세션"):
     import insta_state as st
     q = json.load(open(queue_file, encoding="utf-8"))
@@ -245,9 +268,14 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
         kind = "story" if item.get("format") == "story" else "feed"
         files = item.get("feed_files") or []
         if not files and item.get("feed_dir"):
-            jd = os.path.join(item["feed_dir"], "jpeg_for_api")
-            files = sorted(os.path.join(jd, f) for f in os.listdir(jd) if f.lower().endswith(".jpg") and "_story" not in f) \
-                if os.path.isdir(jd) else []
+            try:
+                files = card_files(item["feed_dir"], item.get("slug"))
+            except ValueError as e:
+                res["refused"].append({"title": item.get("title"), "why": str(e)})
+                continue
+        if len(files) > MAX_CARDS:
+            res["refused"].append({"title": item.get("title"), "why": f"카드 {len(files)}장 — 최대 {MAX_CARDS}장"})
+            continue
         slug = item.get("slug") or os.path.basename(item.get("feed_dir") or "") or item["event_id"][:8]
         urls = upload_cards(sb, files, day, f"{slug}_{item['event_id'][:8]}") if files else []
         src = (item.get("consent") or {}).get("account") or (item.get("mentions") or [None])[0] or perm.get("account")
