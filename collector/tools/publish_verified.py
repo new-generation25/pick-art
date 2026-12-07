@@ -348,6 +348,43 @@ async def main(date_from, date_to, dry, ids=None):
         if not dry:
             set_hold(db, r["id"], reason, detail, now_iso, checked=bool(r.get("_future")))
 
+    # 이미 공개된 행사와 같은 것(제목+시작일)은 다시 공개하지 않는다 (정기 실행 때 다른 출처에서 같은 행사가 들어와도)
+    # 1,000건씩 끝까지 읽는다(2026-11-26 events 1,170건 — 한 번에 읽으면 1,000건에서 잘려 중복을 놓친다)
+    ev_rows, start = [], 0
+    while True:
+        page = (db.supabase.table("events").select("id,title,event_date_start,region").order("id")
+                .range(start, start + 999).execute().data or [])
+        ev_rows += page
+        if len(page) < 1000:
+            break
+        start += 1000
+    published = {(norm(e["title"]), e["event_date_start"]) for e in ev_rows}
+    by_day = {}  # (시작일, 지역) → 느슨한 제목들 (2026-11-26: KOPIS 「제목 [지역]」 ↔ 기관 「연극 <제목>」 중복 15건)
+    for e in ev_rows:
+        by_day.setdefault((e["event_date_start"], e.get("region") or ""), []).append(loose(e["title"]))
+        by_day.setdefault(("words", e["event_date_start"], e.get("region") or ""), set()).add(words(e["title"]))
+
+    # 이미 공개된 행사와 같은 글은 «멈춤»(쉬는 출처·포스터 없음·극장 영화·60일 밖)으로 세우기 전에 먼저 «중복»으로 뺀다.
+    # 2026-12-07 운영자 «사람판단으로 들어온것 대부분이 승인을 해도 중복이라는 메시지 … 왜 중복건을 사람판단까지 올라오게 하는거야»:
+    # 쉬는 출처(문화포털 등) 글은 아래 paused_source 에서 멈춰 중복 검사(공개 단계)까지 가지 않았고, 승인하면 그제야 중복으로 끝났다.
+    # 중복 검사는 DB 만 본다(링크를 열지 않는다). 운영자가 «다른 행사»로 확인해 승인한 글(dup_checked_by_admin)은 빼지 않는다
+    early_dups = []
+
+    def early_dup(r) -> bool:
+        c0 = r.get("content") or {}
+        if c0.get("dup_checked_by_admin"):
+            return False
+        a0 = c0.get("ai_suggestion") or {}
+        key = (norm(c0.get("title") or ""), a0.get("date_start"))
+        loose_hit = key not in published and same_as_published(c0.get("title") or "", a0.get("date_start"), region_of(r), by_day)
+        if key not in published and not loose_hit:
+            return False
+        early_dups.append({"title": c0.get("title"), "source": r.get("source"),
+                           "kept": ("이미 공개됨(제목 포함·시작일·지역)" if loose_hit else "이미 공개됨") + " — 멈춤 판정 전에 뺌"})
+        if not dry:
+            db.supabase.table("raw_posts").update({"status": "DUPLICATE"}).eq("id", r["id"]).in_("status", ["COLLECTED", "PENDING", "REVIEW"]).execute()
+        return True
+
     now_utc = datetime.now(timezone.utc)
 
     for r in rows:
@@ -377,6 +414,9 @@ async def main(date_from, date_to, dry, ids=None):
                 if not dry:
                     reject_not_event(db, r, ne, now_iso)
                 continue
+        if early_dup(r):
+            skipped["중복(멈춤 전)"] = skipped.get("중복(멈춤 전)", 0) + 1
+            continue
         # 극장 영화(멀티플렉스·일반 개봉 상영)는 넣지 않는다(specs/015, 사용자 결정 2026-11-26)
         if is_theater_film({"title": (r.get("content") or {}).get("title"), "venue": a.get("venue"),
                             "description": (r.get("content") or {}).get("description")}):
@@ -412,22 +452,6 @@ async def main(date_from, date_to, dry, ids=None):
             continue
         cands.append(r)
 
-    # 이미 공개된 행사와 같은 것(제목+시작일)은 다시 공개하지 않는다 (정기 실행 때 다른 출처에서 같은 행사가 들어와도)
-    # 1,000건씩 끝까지 읽는다(2026-11-26 events 1,170건 — 한 번에 읽으면 1,000건에서 잘려 중복을 놓친다)
-    ev_rows, start = [], 0
-    while True:
-        page = (db.supabase.table("events").select("id,title,event_date_start,region").order("id")
-                .range(start, start + 999).execute().data or [])
-        ev_rows += page
-        if len(page) < 1000:
-            break
-        start += 1000
-    published = {(norm(e["title"]), e["event_date_start"]) for e in ev_rows}
-    by_day = {}  # (시작일, 지역) → 느슨한 제목들 (2026-11-26: KOPIS 「제목 [지역]」 ↔ 기관 「연극 <제목>」 중복 15건)
-    for e in ev_rows:
-        by_day.setdefault((e["event_date_start"], e.get("region") or ""), []).append(loose(e["title"]))
-        by_day.setdefault(("words", e["event_date_start"], e.get("region") or ""), set()).add(words(e["title"]))
-
     if expired_ids and not dry:
         for i in range(0, len(expired_ids), 100):
             db.supabase.table("raw_posts").update({"status": "EXPIRED"}).in_("id", expired_ids[i:i + 100]).execute()
@@ -437,7 +461,7 @@ async def main(date_from, date_to, dry, ids=None):
         a = r["content"]["ai_suggestion"]
         groups.setdefault((norm(r["content"]["title"]), a["date_start"]), []).append(r)
 
-    report = {"published": [], "duplicates": [], "link_failed": [], "skipped": skipped}
+    report = {"published": [], "duplicates": list(early_dups), "link_failed": [], "skipped": skipped}
     async with aiohttp.ClientSession() as session:
         for key, grp in groups.items():
             if grp[0].get("_future"):

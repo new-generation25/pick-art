@@ -406,3 +406,15 @@ def test_held_source_without_poster_far_future_is_not_human_yet(monkeypatch, tmp
     assert by_id(db, "near")["content"]["publish_hold"]["reason"] == "no_poster"
     assert by_id(db, "far")["content"]["publish_hold"]["reason"] == "paused_source"
     assert db.tables["events"] == []
+
+
+def test_held_source_duplicate_is_closed_before_hold(monkeypatch, tmp_path):
+    """쉬는 출처 글이라도 이미 공개된 행사와 같으면 «멈춤»으로 사람 판단에 올리지 않고 바로 «중복»으로 닫는다.
+    2026-12-07 운영자 «사람판단으로 들어온것 대부분이 승인을 해도 중복 … 왜 중복건을 사람판단까지 올라오게 하는거야»"""
+    rows = [raw("dup", "디토 오케스트라: 아리랑 랩소디", status="COLLECTED", approved=False, url="https://www.culture.go.kr/x/1"),
+            raw("new", "처음 보는 연주회", status="COLLECTED", approved=False, url="https://www.culture.go.kr/x/2")]
+    ev = [{"id": "e1", "title": "디토 오케스트라: 아리랑 랩소디", "event_date_start": D1, "region": "김해"}]
+    db, _, _ = run(monkeypatch, tmp_path, rows, events=ev, held={"culture.go.kr"})
+    assert by_id(db, "dup")["status"] == "DUPLICATE"
+    assert by_id(db, "new")["status"] == "COLLECTED"
+    assert by_id(db, "new")["content"]["publish_hold"]["reason"] in ("paused_source", "no_poster")
