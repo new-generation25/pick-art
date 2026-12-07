@@ -41,10 +41,13 @@ export function addDays(day: string, n: number): string {
     return new Date((toDay(day) + n) * 86400000).toISOString().slice(0, 10);
 }
 
-function sectionOf(e: FeedRow, today: string): SectionKey {
+/** openToday: 기간 필터 «오늘»일 때 — 오늘 열려 있는 행사는 기간이 길어도 «오늘»에 넣는다(«상시·장기»로 빼지 않음).
+ *  운영자 2026-12-07 «오늘 기준이면 오늘 볼수 있는 전시 모두 보이도록 해야 하는게 당연한거 아니야?» */
+function sectionOf(e: FeedRow, today: string, openToday = false): SectionKey {
     const start = e.event_date_start || e.event_date_end || today;
     const end = e.event_date_end || start;
     if (end < today) return "ended";
+    if (openToday && start <= today) return "today";
     if (toDay(end) - toDay(start) + 1 >= LONG_DAYS) return "long";
     if (start <= today) return "today";
     if (start <= addDays(today, 7)) return "week";
@@ -74,9 +77,9 @@ function diversify<T extends FeedRow>(rows: T[]): T[] {
     return out;
 }
 
-export function orderFeed<T extends FeedRow>(rows: T[], today: string): { key: SectionKey; items: T[] }[] {
+export function orderFeed<T extends FeedRow>(rows: T[], today: string, opts: { openToday?: boolean } = {}): { key: SectionKey; items: T[] }[] {
     const buckets = new Map<SectionKey, T[]>(ORDER.map(k => [k, []]));
-    rows.forEach(r => buckets.get(sectionOf(r, today))!.push(r));
+    rows.forEach(r => buckets.get(sectionOf(r, today, !!opts.openToday))!.push(r));
     return ORDER.map(key => {
         const sorted = buckets.get(key)!.slice().sort((a, b) => dateKey(a, key).localeCompare(dateKey(b, key)));
         // 섞기는 포스터 있는 무리와 없는 무리 안에서 따로 한다 (없는 행사가 앞으로 당겨 오지 않게)
