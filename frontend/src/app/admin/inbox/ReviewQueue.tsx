@@ -23,6 +23,8 @@ import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, Layers } from "
 import { DateFields, JudgeCard } from "./JudgeCard";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
+import { askFarPublish, isFar } from "@/lib/publishRules";
+import { todayKST } from "@/lib/utils";
 
 export type ReviewBucket = "candidate" | "consent" | "human";
 
@@ -241,12 +243,17 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                     go = confirm(`${ask}\n\n— 이미 공개된 것과 다른 행사로 보고 승인합니다${dups.size === ids.length ? "" : "(나머지와 함께)"}. 공개 단계도 제목·시작일·지역으로 한 번 더 확인합니다.\n\n${AFTER_APPROVE}`);
                 }
             }
+            // 공개 범위(60일) 밖 글: 지금 공개할지 묻는다(운영자 2026-12-08 «날짜가 많이 남았지만 승인»)
+            const today = todayKST();
+            const far = go ? approveList.filter(id => fresh[id] && isFar(dates?.start || fresh[id].ai_suggestion?.date_start, today)) : [];
+            const farOk = askFarPublish(far.map(id => String(fresh[id]?.title || "제목 없음")));
             // 2) 공개 승인
             if (go) for (const id of approveList) {
                 const c = fresh[id];
                 if (!c) { failed.push(`${id}: 이미 처리됨`); continue; }
                 const next: ReviewContent = { ...c, publish_approved_at: now, publish_approved_by: actor || undefined };
                 if (dups.has(id)) next.dup_checked_by_admin = { at: now, by: actor || undefined, not_same_as: dups.get(id)!.map(e => e.id) };
+                if (farOk && far.includes(id)) next.window_ok_by_admin = { at: now, by: actor || undefined };
                 // 사람 판단에서 운영자가 넣은 날짜(원문을 보고 넣은 값)를 공개 단계가 읽는 자리에 쓴다
                 if (dates) {
                     Object.assign(next, withEdits(next as Record<string, unknown>, actor || undefined, [

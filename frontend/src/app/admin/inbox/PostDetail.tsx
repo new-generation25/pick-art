@@ -30,6 +30,7 @@ import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { venueHintText, venueNoteText } from "@/lib/venueCheck";
 import { ActionBar } from "@/components/admin/AdminEventCard";
 import { InstaPickButton } from "./InstaPick";
+import { askFarPublish, isFar } from "@/lib/publishRules";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
@@ -194,6 +195,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
             }
         }
         if (kind !== "reject" && !window.confirm(dups.length ? `${ask}\n\n— 이미 공개된 것과 다른 행사로 보고 승인합니다.` : ask)) return;
+        const farOk = kind === "approve" && askFarPublish(isFar(needDates ? typed.start : a.date_start, today) ? [String(c.title || "제목 없음")] : []);
         setBusy(true); setActMsg("");
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", post.id).maybeSingle();
         if (readErr || !cur || cur.status !== "REVIEW") { setBusy(false); setActMsg(`처리하지 못했습니다: ${readErr?.message || "이미 처리된 글입니다. 창을 닫고 다시 읽어 주세요"}`); return; }
@@ -203,6 +205,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         if (kind === "approve") {
             next.publish_approved_at = now; next.publish_approved_by = actor || undefined;
             if (dups.length) next.dup_checked_by_admin = { at: now, by: actor || undefined, not_same_as: dups.map(e => e.id) };
+            if (farOk) next.window_ok_by_admin = { at: now, by: actor || undefined };
             // 사람 판단에서 날짜를 넣어 승인한 경우: 공개 단계가 읽는 자리에 쓴다
             if (needDates) {
                 Object.assign(next, withEdits(next as Record<string, unknown>, actor || undefined, [

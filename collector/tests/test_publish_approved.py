@@ -418,3 +418,13 @@ def test_held_source_duplicate_is_closed_before_hold(monkeypatch, tmp_path):
     assert by_id(db, "dup")["status"] == "DUPLICATE"
     assert by_id(db, "new")["status"] == "COLLECTED"
     assert by_id(db, "new")["content"]["publish_hold"]["reason"] in ("paused_source", "no_poster")
+
+
+def test_far_start_published_when_admin_ok(monkeypatch, tmp_path):
+    """시작이 60일 넘게 남은 승인 글은 기다리지만, 운영자가 «지금 공개»를 고르면(window_ok_by_admin) 바로 공개한다.
+    2026-12-08 운영자 메모 «날짜가 많이 남았지만 승인»(신창용 피아노 리사이틀)"""
+    rows = [raw("wait", "먼 리사이틀", start=FAR, end=FAR),
+            raw("now", "먼 리사이틀 지금 공개", start=FAR, end=FAR, window_ok_by_admin=True)]
+    db, _, _ = run(monkeypatch, tmp_path, rows, ids=["wait", "now"])
+    assert [e["raw_post_id"] for e in db.tables["events"]] == ["now"]
+    assert by_id(db, "wait")["status"] == "REVIEW"

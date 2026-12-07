@@ -23,6 +23,7 @@ import { DateFields, JudgeCard } from "./JudgeCard";
 import { rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { publishNow, publishSummary } from "./publishNow";
+import { askFarPublish, isFar } from "@/lib/publishRules";
 
 export interface CollectedPost {
     id: string;
@@ -109,6 +110,7 @@ export async function approveCollected(p: CollectedPost, start: string, end: str
 
 원문(누리집)을 열어 날짜·장소·포스터를 확인했을 때만 승인해 주세요.
 승인하면 바로 날짜·중복·포스터를 확인해 공개합니다. 걸리면 이유를 알려 드리고, 승인은 남아 다음 정기 실행이 다시 확인합니다.`)) return {};
+    const farOk = askFarPublish(isFar(start, today) ? [String(p.content?.title || "제목 없음")] : []);
     const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", p.id).maybeSingle();
     if (readErr || !cur || !["COLLECTED", "PENDING"].includes(cur.status)) return { error: "그사이 상태가 바뀌었습니다. 다시 읽어 주세요." };
     const c0 = (cur.content || {}) as Record<string, unknown>;
@@ -119,6 +121,7 @@ export async function approveCollected(p: CollectedPost, start: string, end: str
     const content = {
         ...edited, ai_suggestion: { ...prevSug, date_start: start, date_end: end, ...(changes.length ? { date_by: "admin" } : {}) },
         publish_approved_at: new Date().toISOString(), publish_approved_by: email,
+        ...(farOk ? { window_ok_by_admin: { at: new Date().toISOString(), by: email } } : {}),
     };
     const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", p.id).in("status", ["COLLECTED", "PENDING"]).select("id");
     if (error || !data?.length) return { error: `승인하지 못했습니다: ${error?.message || "권한 확인"}` };
