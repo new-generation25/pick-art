@@ -16,13 +16,14 @@ import { useAdmin } from "@/components/admin/AdminShell";
 import { waited } from "@/components/admin/RoutineCard";
 import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost, NOT_COVERED } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
-import { CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
+import { CollectedCard, CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
 import { AutoJudge } from "./AutoJudge";
 import { ScreenRunner } from "./ScreenRunner";
 import { withEdits } from "./rejectReason";
+import { NoteSavedContext } from "./CardNote";
 import { Badge, Button, Group, Text } from "@mantine/core";
 import { groupSameEvent } from "@/lib/sameEvent";
 import { SameEventContext, type SameEventCtx } from "./sameEventContext";
@@ -258,6 +259,7 @@ function AdminInbox() {
 
             {error && <p className="pica-err mt-3" role="alert">{error}</p>}
 
+            <NoteSavedContext.Provider value={(id, content) => onNoteSaved(id, content as ReviewContent)}>
             <SameEventContext.Provider value={sameEvent}>
             <div className="mt-4">
                 {tab === "candidate" && <ReviewQueue bucket="candidate" posts={bucket("candidate")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
@@ -280,6 +282,12 @@ function AdminInbox() {
                                             : r.status === "REVIEW" && failed ? { text: `검증에 걸림 — ${String(c.review_reason || "").replace("publish_failed: ", "")}`, color: "red" }
                                                 : r.status === "REVIEW" ? { text: "다음 정기 실행 대기", color: "gray" }
                                                     : { text: r.status === "DUPLICATE" ? "이미 공개된 행사와 같음" : r.status === "EXPIRED" ? "기간이 지나 만료" : r.status === "REJECTED" ? "반영 안 함" : r.status, color: "gray" };
+                                        // 아직 공개 안 된 승인 글은 갈래 카드와 같은 단추로(운영자 2026-12-07 «밖이나 안이나 똑같은 버튼»)
+                                        const b = String(c.review_bucket || "");
+                                        if (r.status === "REVIEW" && (b === "candidate" || b === "human" || b === "consent"))
+                                            return <ReviewQueue key={r.id} compact bucket={b} posts={[r]} loading={false} onChanged={onReviewChanged} actor={email} onOpen={open} />;
+                                        if (r.status === "COLLECTED" || r.status === "PENDING")
+                                            return <CollectedCard key={r.id} p={r as unknown as CollectedPost} kind={kindOf(r as unknown as CollectedPost, todayKST())} today={todayKST()} onDone={onCollectedChanged} onOpen={open} />;
                                         return (
                                             <JudgeCard key={r.id} post={r} onOpen={() => open(r)}
                                                 status={<Group gap="xs" wrap="wrap">
@@ -334,6 +342,7 @@ function AdminInbox() {
             <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved}
                 onReview={onReviewChanged} onCollected={onCollectedChanged} onRestore={p => restore(p as Row)} />
             </SameEventContext.Provider>
+            </NoteSavedContext.Provider>
             <CriteriaModal opened={criteria} onClose={() => setCriteria(false)} />
 
             <p className="mt-6 px-1 text-[12.5px] text-ink-soft">공개된 행사를 찾아 고치거나 숨기려면 <Link href="/admin/events" className="text-ink underline underline-offset-4">행사</Link> 메뉴로 가세요.</p>

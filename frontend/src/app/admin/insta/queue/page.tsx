@@ -14,7 +14,8 @@ import { Badge, Button, Group, Modal, Text } from "@mantine/core";
 import { ArrowDown, ArrowUp, CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
-import { AdminEventCard } from "@/components/admin/AdminEventCard";
+import { ActionBar, AdminEventCard } from "@/components/admin/AdminEventCard";
+import { CardNote } from "@/app/admin/inbox/CardNote";
 import { eventPeriod } from "@/components/admin/AdminEventDetail";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { IgHandle } from "@/app/admin/inbox/igLinks";
@@ -32,7 +33,7 @@ const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00
 const who = (s: string | null) => (!s ? "" : s === "auto" ? "자동 배정" : s.split("@")[0]);
 const fmtAt = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 type EvRow = QEvent & { status?: string; poster_image_url?: string | null; original_url?: string | null; insta_post_url?: string | null };
-type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null };
+type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown };
 type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
@@ -65,6 +66,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
+    const dateOk = !!r.planned_date && r.planned_date >= today;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
     const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
     const dateBox = open ? (
@@ -85,9 +87,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
         {pending && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "hold", planned_date: null, slot: null } }], "보류했습니다")} leftSection={<PauseCircle size={14} />}>보류</Button>}
         {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
         {r.status !== "approved" && (
-            <Button color="teal" size="xs" radius="xl" disabled={busy || !r.planned_date} title={r.planned_date ? undefined : "올릴 날을 먼저 정해 주세요"}
+            // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
+            <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : "올릴 날을 오늘 이후로 먼저 정해 주세요"}
                 onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${md(r.planned_date!)} 오전 10시에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
-                {r.planned_date ? `승인 — ${md(r.planned_date)}에 올리기` : "승인(날짜 먼저)"}
+                {dateOk ? `승인 — ${md(r.planned_date!)}에 올리기` : r.planned_date ? "승인(지난 날짜 — 날짜 먼저)" : "승인(날짜 먼저)"}
             </Button>
         )}
     </>) : r.posted_url ? (
@@ -221,7 +224,7 @@ function QueueDetail({ r, ev, rows, warnRows, today, act, consent, origin, onClo
                 </section>
 
                 {dateBox && <div className="mt-3">{dateBox}</div>}
-                {buttons && <div className="mt-3 flex flex-wrap items-center justify-end gap-2" aria-label="이 카드 처리하기">{buttons}</div>}
+                <div className="mt-3"><ActionBar originalUrl={origin} actions={buttons} /></div>
                 {rejectBox && <div className="mt-2">{rejectBox}</div>}
 
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13.5px] leading-snug">
@@ -275,7 +278,7 @@ export default function InstaQueuePage() {
             supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
             supabase.from("insta_queue").select("event_id"),
             // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
-            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end")
+            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes")
                 .filter("content->consent_ask->>status", "eq", "yes").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
         ]);
         const e = live.error || done.error;
@@ -465,7 +468,8 @@ export default function InstaQueuePage() {
                                         <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>
                                         <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</Text>
                                     </>}
-                                    originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url} />
+                                    originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url}
+                                    note={<CardNote postId={raw.id} content={{ admin_notes: raw.notes }} />} />
                             );
                         })}
                     </div>

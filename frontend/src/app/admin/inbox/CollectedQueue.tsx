@@ -133,7 +133,8 @@ export async function approveCollected(p: CollectedPost, start: string, end: str
 /** 이 갈래의 수집분을 카드에서 공개 승인할 수 있나(날짜 없음·검증에서 멈춤) */
 export const canApproveCollected = (k: Kind) => k === "nodate" || k === "stuck";
 
-function Card({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind; today: string; onDone: (id: string, next: CollectedPost | null) => void; onOpen?: (p: CollectedPost) => void }) {
+/** 수집분 카드 하나(공개 판단 «최근 결과»도 승인한 수집분을 이 카드로 보인다 — 자세히 창과 같은 단추) */
+export function CollectedCard({ p, kind, today, onDone, onOpen }: { p: CollectedPost; kind: Kind; today: string; onDone: (id: string, next: CollectedPost | null) => void; onOpen?: (p: CollectedPost) => void }) {
     const a = p.content?.ai_suggestion || {};
     const [start, setStart] = useState(ISO.test(a.date_start || "") ? a.date_start! : "");
     const [end, setEnd] = useState(ISO.test(a.date_end || "") ? a.date_end! : "");
@@ -236,7 +237,7 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
 
     // «아직 검사 전(60일 뒤 행사)»은 사람 판단에서 빼고 이 탭 아래 접힌 묶음에 둔다(운영자 2026-12-06 «자동공개 대기 아래.»)
     // 두 목록 모두 다른 탭과 같은 카드(운영자 2026-12-07 «모든 카드형태 표시 동일하게 규격화», «모든 카드엔 원본 소스링크보기»)
-    const cards = (list: CollectedPost[], k: Kind) => <div className="grid gap-4">{list.map(p => <Card key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>;
+    const cards = (list: CollectedPost[], k: Kind) => <div className="grid gap-4">{list.map(p => <CollectedCard key={p.id} p={p} kind={k} today={today} onDone={onChanged} onOpen={onOpen} />)}</div>;
     if (mode === "ready") {
         return (
             <div>

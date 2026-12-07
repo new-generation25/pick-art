@@ -12,6 +12,7 @@
 //     창 내용에 pica-portal 을 붙여 색 값을 준다.
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button, Modal } from "@mantine/core";
 import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -27,6 +28,7 @@ import { rejectLabel, rejectedContent, useRejectDialog, withEdits } from "./reje
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { venueHintText, venueNoteText } from "@/lib/venueCheck";
+import { ActionBar } from "@/components/admin/AdminEventCard";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
@@ -297,7 +299,9 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
             )}
         </>
     ) : post.status === "REJECTED" ? (
-        <Button color="teal" size="xs" radius="xl" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>판단 대기로 되돌리기</Button>
+        <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>되돌리기</Button>
+    ) : post.status === "PUBLISHED" && (post as ReviewPost & { event_id?: string | null }).event_id ? (
+        <Button component={Link} href={`/events/${(post as ReviewPost & { event_id?: string | null }).event_id}`} color="teal" size="xs" radius="xl">행사 보기</Button>
     ) : null;
 
     const label = "text-[12px] font-semibold text-ink-soft";
@@ -354,30 +358,29 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     {c.review_reason && <p className="mt-1 text-[11.5px] text-ink-soft">분류 기록: {String(c.review_bucket ? BUCKET_LABEL[c.review_bucket as ReviewBucket] || c.review_bucket : post.status)} · {String(c.review_reason)}</p>}
                 </section>
 
-                {(actions || actMsg) && (
-                    <div className="mt-3 flex flex-wrap items-center justify-end gap-2" aria-label="이 글 처리하기">
-                        {post.status === "REVIEW" && needDates && !approved && (
-                            <div className="flex basis-full flex-wrap items-center gap-2 text-[13px] text-ink-soft">
-                                <span className="font-semibold text-[#9a4b12]">날짜가 없습니다. 원문에서 확인해 넣으면 승인할 수 있습니다:</span>
-                                <input type="date" className="pica-date" aria-label="시작일" value={typed.start}
-                                    onChange={(e) => setTyped((t) => ({ ...t, start: e.target.value }))} />
-                                <span>~</span>
-                                <input type="date" className="pica-date" aria-label="끝나는 날" value={typed.end} min={typed.start || undefined}
-                                    onChange={(e) => setTyped((t) => ({ ...t, end: e.target.value }))} />
-                            </div>
-                        )}
-                        {collectedKind && canApproveCollected(collectedKind) && !c.publish_approved_at && (
-                            <div className="flex basis-full flex-wrap items-center gap-2 text-[13px] text-ink-soft">
-                                <span className="font-semibold text-[#9a4b12]">원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:</span>
-                                <input type="date" className="pica-date" aria-label="시작일" value={cStart} onChange={(e) => setCStart(e.target.value)} />
-                                <span>~</span>
-                                <input type="date" className="pica-date" aria-label="끝나는 날" value={cEnd} min={cStart || undefined} onChange={(e) => setCEnd(e.target.value)} />
-                            </div>
-                        )}
-                        {actions}
-                        {actMsg && <span className="basis-full text-[13px] font-semibold text-ink" role="status">{actMsg}</span>}
-                    </div>
-                )}
+                {/* 단추 줄은 목록 카드의 아래 줄과 같다(ActionBar) — 운영자 2026-12-07 «밖이나 안이나 똑같은 버튼» */}
+                <div className="mt-3 flex flex-col gap-2" aria-label="이 글 처리하기">
+                    {post.status === "REVIEW" && needDates && !approved && (
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+                            <span className="font-semibold text-[#9a4b12]">날짜가 없습니다. 원문에서 확인해 넣으면 승인할 수 있습니다:</span>
+                            <input type="date" className="pica-date" aria-label="시작일" value={typed.start}
+                                onChange={(e) => setTyped((t) => ({ ...t, start: e.target.value }))} />
+                            <span>~</span>
+                            <input type="date" className="pica-date" aria-label="끝나는 날" value={typed.end} min={typed.start || undefined}
+                                onChange={(e) => setTyped((t) => ({ ...t, end: e.target.value }))} />
+                        </div>
+                    )}
+                    {collectedKind && canApproveCollected(collectedKind) && !c.publish_approved_at && (
+                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+                            <span className="font-semibold text-[#9a4b12]">원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:</span>
+                            <input type="date" className="pica-date" aria-label="시작일" value={cStart} onChange={(e) => setCStart(e.target.value)} />
+                            <span>~</span>
+                            <input type="date" className="pica-date" aria-label="끝나는 날" value={cEnd} min={cStart || undefined} onChange={(e) => setCEnd(e.target.value)} />
+                        </div>
+                    )}
+                    <ActionBar originalUrl={post.source_url} actions={actions} />
+                    {actMsg && <span className="text-[13px] font-semibold text-ink" role="status">{actMsg}</span>}
+                </div>
 
                 <section className="mt-3" aria-label="운영자 코멘트">
                     <p className={label}>운영자 코멘트 <span className="font-medium">— 관리자만 봅니다. 이 판단이 왜 맞거나 틀렸는지 적어 두면 분류 규칙을 손볼 때 근거로 씁니다.</span></p>

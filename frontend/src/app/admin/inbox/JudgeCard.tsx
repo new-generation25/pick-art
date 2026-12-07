@@ -3,6 +3,7 @@
 // 공개 판단의 모든 탭이 쓰는 카드 하나 (운영자 2026-11-28 «모든 판별 카드의 규격과 디자인을 통일해 왜 제각각이야(탭마다 노출되는 버튼만 다르게)»).
 // 모양·크기·순서는 관리자 행사 카드 틀(components/admin/AdminEventCard, specs/024)이 정한다: 포스터(96×120) | 출처·계정 → 제목 → 날짜·장소 → 분류 이유 → 상태 → 본문 두 줄 → 코멘트 수 → 아래 줄.
 // 아래 줄 왼쪽은 늘 «원문 열기»·«자세히 · 코멘트», 오른쪽은 탭마다 다른 단추(actions). 날짜 넣기 같은 입력은 extra 자리에.
+// 맨 아래는 운영자 메모(마지막 메모 + 쓰는 칸, CardNote — 운영자 2026-12-07 «왜 모든 카드에 메모가 없어?»).
 
 import type { ReactNode } from "react";
 import { Badge, Group, Text } from "@mantine/core";
@@ -10,6 +11,7 @@ import { AdminEventCard } from "@/components/admin/AdminEventCard";
 import { eventPeriod } from "@/components/admin/AdminEventDetail";
 import { notesOf } from "./notes";
 import { IgHandle, withIgLinks } from "./igLinks";
+import { CardNote } from "./CardNote";
 
 export interface JudgePost {
     id: string;
@@ -88,8 +90,8 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
                 )}
             </>}
             reason={reason?.text ? { text: reason.text, tone: reason.tone, label: reason.label } : undefined}
-            status={status} extra={extra} body={body ? withIgLinks(body) : undefined} noteCount={notesOf(c).length}
-            originalUrl={post.source_url} leading={leading} actions={actions} note={note || ajLine ? <>{note}{ajLine}</> : undefined} />
+            status={status} extra={extra} body={body ? withIgLinks(body) : undefined}
+            originalUrl={post.source_url} leading={leading} actions={actions} note={<>{note}{ajLine}<CardNote key={`${post.id}-${notesOf(c).length}`} postId={post.id} content={c} /></>} />
     );
 }
 

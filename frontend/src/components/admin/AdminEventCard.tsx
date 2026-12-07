@@ -40,6 +40,23 @@ export type AdminEventCardProps = {
     note?: ReactNode;
 };
 
+/** 카드 아래 줄 = 자세히 보기 창의 단추 줄(운영자 2026-12-07 «밖이나 안이나 똑같은 버튼이 보이도록»).
+ *  왼쪽 «원문 열기»(+ 카드에서는 «자세히»), 오른쪽 처리 단추. 카드와 창이 같은 단추(actions)를 넣는다 */
+export function ActionBar({ originalUrl, extra, actions }: { originalUrl?: string | null; extra?: ReactNode; actions?: ReactNode }) {
+    return (
+        <Group pt="xs" gap="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-1)" }} aria-label="처리 단추">
+            {originalUrl && (
+                <Button component="a" href={originalUrl} target="_blank" rel="noopener noreferrer" variant="subtle" size="xs" color="indigo" rightSection={<ExternalLink size={12} />}>
+                    원문 열기
+                </Button>
+            )}
+            {extra}
+            <Box style={{ flex: 1 }} />
+            {actions}
+        </Group>
+    );
+}
+
 export function AdminEventCard({ thumb, head, title, dates, place, genre, reason, status, extra, body, noteCount = 0, originalUrl, onOpen, openLabel = "자세히", leading, actions, note }: AdminEventCardProps) {
     return (
         <Paper p="md" radius="lg" withBorder shadow="sm" style={onOpen ? { cursor: "pointer" } : undefined}
@@ -77,16 +94,7 @@ export function AdminEventCard({ thumb, head, title, dates, place, genre, reason
                             <Text size="xs" c="dimmed">운영자 코멘트 {noteCount}개</Text>
                         </Group>
                     )}
-                    <Group pt="xs" gap="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-1)" }}>
-                        {originalUrl && (
-                            <Button component="a" href={originalUrl} target="_blank" rel="noopener noreferrer" variant="subtle" size="xs" color="indigo" rightSection={<ExternalLink size={12} />}>
-                                원문 열기
-                            </Button>
-                        )}
-                        {onOpen && <Button variant="subtle" size="xs" color="gray" onClick={onOpen}>{openLabel}</Button>}
-                        <Box style={{ flex: 1 }} />
-                        {actions}
-                    </Group>
+                    <ActionBar originalUrl={originalUrl} extra={onOpen && <Button variant="subtle" size="xs" color="gray" onClick={onOpen}>{openLabel}</Button>} actions={actions} />
                     {note}
                 </Stack>
             </Group>
