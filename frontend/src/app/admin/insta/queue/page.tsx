@@ -16,6 +16,7 @@ import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { ActionBar, AdminEventCard } from "@/components/admin/AdminEventCard";
 import { CardNote } from "@/app/admin/inbox/CardNote";
+import { publishNow, publishSummary } from "@/app/admin/inbox/publishNow";
 import { eventPeriod } from "@/components/admin/AdminEventDetail";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { IgHandle } from "@/app/admin/inbox/igLinks";
@@ -33,7 +34,7 @@ const dayLabel = (d: string, today: string) => `${md(d)} (${WD[new Date(`${d}T00
 const who = (s: string | null) => (!s ? "" : s === "auto" ? "자동 배정" : s.split("@")[0]);
 const fmtAt = (iso: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 type EvRow = QEvent & { status?: string; poster_image_url?: string | null; original_url?: string | null; insta_post_url?: string | null };
-type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown; pick: { at?: string; by?: string } | null };
+type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown; pick: { at?: string; by?: string } | null; make: { at?: string; by?: string } | null; skip: { at?: string; by?: string } | null };
 type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
@@ -174,6 +175,53 @@ function QueueCard({ r, ev, rows, warnRows, today, act, canMove = true, consent,
     );
 }
 
+/** ① 허락 받음·카드 아직 카드의 단추(운영자 2026-12-08 «버튼은 카드뉴스 제작, 승인 등으로 버튼도 있어야지. 아무 버튼이 없으면 어떻게 결정하라고»).
+ *  카드는 PC(make_insta_cards.py)가 만든다 — 화면은 요청을 적고(raw_posts.content.insta_make·insta_skip) PC 다음 회차(10:00·16:00)가 읽는다.
+ *  빼기 → 단추 → 앱에 공개 승인(앱에 아직 없을 때) → 카드뉴스 제작(맨 오른쪽) */
+function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone: (msg: string) => void }) {
+    const { email } = useAdmin();
+    const [busy, setBusy] = useState(false);
+    const patch = async (change: (c: Record<string, unknown>) => void, done: string) => {
+        setBusy(true);
+        const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", raw.id).maybeSingle();
+        if (readErr || !cur) { setBusy(false); onDone(`바꾸지 못했습니다: ${readErr?.message || "글이 없습니다"}`); return false; }
+        const c = { ...((cur.content || {}) as Record<string, unknown>) };
+        change(c);
+        const { data, error } = await supabase.from("raw_posts").update({ content: c }).eq("id", raw.id).eq("status", cur.status).select("id");
+        setBusy(false);
+        if (error || !data?.length) { onDone(`바꾸지 못했습니다: ${error?.message || "그사이 상태가 바뀌었습니다"}`); return false; }
+        onDone(done);
+        return true;
+    };
+    const stamp = () => ({ at: new Date().toISOString(), by: email || undefined });
+    const published = ev?.status === "PUBLISHED";
+    const approve = async () => {
+        if (!window.confirm(`«${ev?.title || raw.title || "제목 없음"}»을(를) 피카 앱에 공개 승인할까요?\n\n허락받은 글입니다. 바로 날짜·중복·포스터를 확인해 공개합니다.`)) return;
+        const ok = await patch(c => { c.publish_approved_at = new Date().toISOString(); c.publish_approved_by = email || undefined; c.consent_confirmed_by_admin = stamp(); }, "공개 승인했습니다");
+        if (!ok) return;
+        setBusy(true);
+        try { alert(publishSummary(await publishNow([raw.id]))); }
+        catch (e) { alert(`승인은 저장했지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인합니다.`); }
+        setBusy(false);
+        onDone("공개 승인했습니다");
+    };
+    return (<>
+        <Button variant="default" size="xs" radius="xl" disabled={busy} leftSection={<XCircle size={14} />}
+            onClick={() => { if (window.confirm("이 행사는 인스타 카드를 만들지 않을까요?\n\n①에서 빠지고 PC 회차도 카드를 만들지 않습니다. 공개 판단 카드의 «인스타 대기열로»로 다시 넘길 수 있습니다.")) patch(c => { c.insta_skip = stamp(); delete c.insta_make; delete c.insta_pick; }, "①에서 뺐습니다 — 카드를 만들지 않습니다"); }}>빼기</Button>
+        {!published && raw.status === "REVIEW" && (
+            <Button variant="light" color="teal" size="xs" radius="xl" disabled={busy} onClick={approve} leftSection={<CheckCircle size={14} />}>앱에 공개 승인</Button>
+        )}
+        {raw.make?.at
+            ? <Button color="pink" size="xs" radius="xl" disabled={busy} title="다시 누르면 요청을 취소합니다" onClick={() => patch(c => { delete c.insta_make; }, "카드뉴스 제작 요청을 취소했습니다")} leftSection={<InstagramIcon size={14} />}>
+                제작 요청함 {fmtAt(raw.make.at || null)} · 취소
+            </Button>
+            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ②에 넣습니다" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
+                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ②에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
+                카드뉴스 제작
+            </Button>}
+    </>);
+}
+
 /** 카드 그림 크게: 앞뒤 단추로 넘긴다 */
 function Slides({ urls }: { urls: string[] }) {
     const [i, setI] = useState(0);
@@ -287,7 +335,7 @@ export default function InstaQueuePage() {
             supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
             supabase.from("insta_queue").select("event_id"),
             // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
-            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick")
+            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick,make:content->insta_make,skip:content->insta_skip")
                 // 허락받은 글 + 공개 판단에서 «인스타 대기열로» 넘긴 글(content.insta_pick, 운영자 2026-12-07)
                 .or("content->consent_ask->>status.eq.yes,content->insta_pick.not.is.null").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
         ]);
@@ -324,6 +372,7 @@ export default function InstaQueuePage() {
         for (const a of askedRows) {
             const ev = evByRaw.get(a.id);
             if (ev && queued.has(ev.id)) continue;
+            if (a.skip?.at) continue;   // ①에서 «빼기»한 글(content.insta_skip)
             const end = ymd(ev?.event_date_end) || ymd(ev?.event_date_start) || ymd(a.dend);
             if (end && end < today) continue;
             nc.push({ raw: a, ev });
@@ -478,9 +527,10 @@ export default function InstaQueuePage() {
                                         {raw.pick
                                             ? <Text size="xs" fw={700}>운영자가 공개 판단에서 넘김 {fmtAt(raw.pick.at || null)}{raw.pick.by ? ` · ${who(raw.pick.by)}` : ""}</Text>
                                             : <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>}
-                                        <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다" : `행사 ${ev.status || ""}`) : `아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""}`}</Text>
+                                        <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? (raw.make?.at ? "공개됨 · 카드뉴스 제작 요청함 — 다음 PC 회차가 먼저 만듭니다" : "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다(«카드뉴스 제작»을 누르면 먼저)") : `행사 ${ev.status || ""}`) : `앱에 아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""} · «앱에 공개 승인»을 눌러야 카드를 만들 수 있습니다`}</Text>
                                     </>}
                                     originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url}
+                                    actions={<NoCardActions raw={raw} ev={ev} onDone={(m) => { setMsg(m); load(); }} />}
                                     note={<CardNote postId={raw.id} content={{ admin_notes: raw.notes }} />} />
                             );
                         })}

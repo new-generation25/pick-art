@@ -240,8 +240,41 @@ def _picked_rows(sb=None):
 def cmd_approved(a):
     # post_note: 다른 세션·운영자가 게시 회차에 넘기는 메모(카드 완성 여부·주의점). 2026-11-28 «4건 내일 올려»
     # 관리자 공개 판단에서 «인스타 대기열로» 넘긴 글도 함께(운영자 2026-12-07)
-    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note", "event_id"]
-    out({"rows": [{k: r.get(k) for k in keep} for r in _approved(load("dm"))] + _picked_rows()})
+    # 업로드 대기열 ①의 단추(운영자 2026-12-08): «카드뉴스 제작»(content.insta_make) 한 글은 맨 앞에 «먼저 만든다»,
+    # «빼기»(content.insta_skip) 한 글은 빼다. 둘 다 원 게시물 주소(게시물 코드)로 dm 줄과 맞춘다
+    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note", "event_id", "make_request"]
+    rows = _approved(load("dm")) + _picked_rows()
+    make, skip = _queue_requests()
+    out_rows = []
+    for r in rows:
+        code = _code(r.get("post_url"))
+        if code and code in skip:
+            continue
+        if code and code in make:
+            r = dict(r, make_request=make[code], post_note="운영자가 «카드뉴스 제작»을 눌렀다 — 이번 회차에 먼저 만든다" + (f" · {r['post_note']}" if r.get("post_note") else ""))
+        out_rows.append(r)
+    out_rows.sort(key=lambda r: 0 if r.get("make_request") else 1)
+    out({"rows": [{k: r.get(k) for k in keep} for r in out_rows]})
+
+
+def _queue_requests(sb=None):
+    """raw_posts.content.insta_make·insta_skip 이 있는 글 → ({게시물 코드: 요청 시각}, {뺀 게시물 코드}). DB 에 못 닿으면 빈 것"""
+    try:
+        sb = sb or _sb()
+        rows = (sb.table("raw_posts").select("source_url,content->insta_make,content->insta_skip")
+                .or_("content->insta_make.not.is.null,content->insta_skip.not.is.null").execute().data or [])
+    except Exception:
+        return {}, set()
+    make, skip = {}, set()
+    for r in rows:
+        code = _code(r.get("source_url"))
+        if not code:
+            continue
+        if r.get("insta_skip"):
+            skip.add(code)
+        elif r.get("insta_make"):
+            make[code] = str((r.get("insta_make") or {}).get("at") or "")
+    return make, skip
 
 
 def _withdrawn_accounts(dm=None):
