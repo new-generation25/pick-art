@@ -396,7 +396,9 @@ async def main(date_from, date_to, dry, ids=None):
             skipped["쉬는출처"] = skipped.get("쉬는출처", 0) + 1
             hold(r, "paused_source", f"쉬는 출처({host_of(r.get('source_url'))}) — 다시 읽기 시작하면 검증")
             continue
-        if s > date_to or e < date_from:
+        # 운영자가 «시작이 60일 넘게 남았지만 지금 공개»를 고른 글(관리자 승인 창의 확인, content.window_ok_by_admin)은 범위 뒤쪽을 넘어도 공개한다
+        far_ok = bool((r.get("content") or {}).get("window_ok_by_admin")) and e >= date_from
+        if (s > date_to and not far_ok) or e < date_from:
             skipped["기간밖"] += 1
             if r["status"] == "REVIEW":
                 fail_review(r, f"공개 범위({date_from}~{date_to}) 밖, 다음 실행에서 다시 봄")

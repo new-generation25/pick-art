@@ -391,3 +391,12 @@ def test_region_of_keeps_given_and_address():
 def test_region_of_unknown_is_empty_not_gyeongnam():
     # 2026-12-05: 지역을 못 정하면 «경남»으로 넣지 않는다(부산 행사가 경남으로 공개된 일). 빈 값 → 공개 보류(no_region)
     assert pv.region_of({"content": {"title": "x", "ai_suggestion": {}}}) == ""
+
+def test_far_start_published_when_admin_ok(monkeypatch, tmp_path):
+    """시작이 60일 넘게 남은 승인 글은 기다리지만, 운영자가 «지금 공개»를 고르면(window_ok_by_admin) 바로 공개한다.
+    2026-12-08 운영자 메모 «날짜가 많이 남았지만 승인»(신창용 피아노 리사이틀)"""
+    rows = [raw("wait", "먼 리사이틀", start=FAR, end=FAR),
+            raw("now", "먼 리사이틀 지금 공개", start=FAR, end=FAR, window_ok_by_admin=True)]
+    db, _, _ = run(monkeypatch, tmp_path, rows, ids=["wait", "now"])
+    assert [e["raw_post_id"] for e in db.tables["events"]] == ["now"]
+    assert by_id(db, "wait")["status"] == "REVIEW"

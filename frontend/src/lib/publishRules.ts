@@ -62,6 +62,14 @@ const MOBILE = /(?:\+?82[\s.\-]*0?|(?<!\d)0)1[016789][\s.\-)]*\d{3,4}[\s.\-]*\d{
 const mask = (t: string) => t.replace(MOBILE, "(개인 연락처는 원본 안내에서 확인)");
 
 // ── 공개 검사 (publish_verified.py) ──────────────────────────────────────────
+/** 공개 범위(오늘~60일) 밖 글을 승인할 때 «그래도 지금 공개할까요?»를 묻는다. «확인»이면 true(window_ok_by_admin 을 적는다) */
+export function askFarPublish(titles: string[], ask: (m: string) => boolean = (m) => window.confirm(m)): boolean {
+    if (!titles.length) return false;
+    const list = titles.slice(0, 5).map(t => `- ${t}`).join("\n");
+    return ask(`시작일이 ${WINDOW_DAYS}일 넘게 남은 글이 있습니다:\n${list}\n\n지금 피카 앱에 공개할까요?\n«확인»: 지금 공개합니다.\n«취소»: 승인만 해 두고, 시작 ${WINDOW_DAYS}일 전이 되면 정기 실행이 공개합니다.`);
+}
+export const isFar = (start: string | undefined, today: string) => !!start && ISO.test(start) && start > addDays(today, WINDOW_DAYS);
+
 export const approved = (r: RawRow) => !!s(r.content?.publish_approved_at) && ["REVIEW", "COLLECTED", "PENDING"].includes(r.status);
 
 /** 공개해도 되는 글인가(날짜·허락). 아니면 이유. waitDate: 아직 공개 범위 밖이라 정기 실행이 공개일에 공개 */
@@ -75,7 +83,8 @@ export function checkApproved(r: RawRow, today: string): { ok: true } | { ok: fa
     if (!ISO.test(st) || !ISO.test(en)) return { ok: false, reason: "시작일·끝나는 날(YYYY-MM-DD)이 없음" };
     if (en < st) return { ok: false, reason: "끝나는 날이 시작일보다 앞" };
     if (en < today) return { ok: false, reason: "이미 끝난 행사", expired: true };
-    if (st > addDays(today, WINDOW_DAYS)) return { ok: false, reason: `공개 범위(오늘~${WINDOW_DAYS}일) 밖 — 정기 실행이 공개일에 공개`, waitDate: true };
+    // 운영자가 «날짜가 많이 남았지만 지금 공개»를 고른 글(window_ok_by_admin, 2026-12-08 운영자 «날짜가 많이 남았지만 승인»)은 범위를 보지 않는다
+    if (st > addDays(today, WINDOW_DAYS) && !c.window_ok_by_admin) return { ok: false, reason: `공개 범위(오늘~${WINDOW_DAYS}일) 밖 — 정기 실행이 공개일에 공개`, waitDate: true };
     if (!s(a.region).trim()) return { ok: false, reason: "지역이 비어 있음 — 정기 실행이 주소로 정해 공개" };
     if (!s(c.title).trim()) return { ok: false, reason: "제목이 없음" };
     return { ok: true };
