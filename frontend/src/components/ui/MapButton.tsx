@@ -15,7 +15,7 @@ const MapSheet = dynamic(() => import("./MapSheet"), { ssr: false });
  * 제보하기는 /tip 으로 간다(로그인 안 했으면 그 화면이 로그인을 안내). 지도 시트가 열리면 둘 다 숨는다(시트의 «목록» 알약만).
  * 알약은 화면 아래에 늘 떠 있다. 11/28 에는 «새 소식 받아 보기» 칸이 화면에 들어오면 숨겼는데(꼬리말과 겹침), 그 칸이 화면 아래
  * 끝에 걸리기만 해도 숨어 목록을 다 보기 전에 사라졌다(운영자 2026-12-08 «하단에 닫지도 않았는데 너무 일찍 없어지고, 하단에는
- * 지도로 보기가 없는데 없어질 이유가 없을것 같은데»). 이제 숨기지 않고, 대신 페이지 맨 아래에 알약 높이만큼 여백을 둬
+ * 지도로 보기가 없는데 없어질 이유가 없을것 같은데»). 이제 숨기지 않고, 대신 꼬리말 아래에 알약 높이만큼 여백을 둬
  * 맨 아래까지 내려도 꼬리말 글자가 알약 밑에 깔리지 않게 한다.
  */
 export function MapButton({ events, summary, showTip = false }: { events: SheetEvent[]; summary: string; showTip?: boolean }) {
@@ -24,9 +24,12 @@ export function MapButton({ events, summary, showTip = false }: { events: SheetE
     const shown = events.length > 0 || showTip;
     useEffect(() => {
         if (!shown) return;
-        const prev = document.body.style.paddingBottom;
-        document.body.style.paddingBottom = "80px";   // 알약 46px + 아래 18px + 숨 쉴 틈
-        return () => { document.body.style.paddingBottom = prev; };
+        // 꼬리말 아래에 알약 높이만큼(46px + 아래 18px + 틈) 여백. body 에 주면 body 바탕(#0a0a0a)이 검은 띠로 보여
+        // 종이색 꼬리말 안쪽에 준다(12/8 배포 뒤 확인)
+        const el = document.querySelector("footer") || document.body;
+        const prev = el.style.paddingBottom;
+        el.style.paddingBottom = `${parseFloat(getComputedStyle(el).paddingBottom || "0") + 80}px`;
+        return () => { el.style.paddingBottom = prev; };
     }, [shown]);
     if (!shown) return null;
     const pill = "flex h-[46px] flex-none items-center gap-[7px] rounded-full pl-4 pr-[18px] text-[15px] font-bold shadow-[0_6px_16px_rgba(20,23,28,.3)]";
