@@ -1049,6 +1049,67 @@ def cmd_approve_review(a):
          "approved_at": c["publish_approved_at"], "same_place": d.get("same_place"), "publish": published})
 
 
+def _self(*args):
+    """이 도구의 다른 명령을 한 번 부르고 결과(JSON 한 줄)를 돌려준다. out/fail 이 프로세스를 끝내므로 따로 띄운다"""
+    import subprocess
+    p = subprocess.run([sys.executable, os.path.abspath(__file__), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    line = (p.stdout.strip().splitlines() or [""])[-1]
+    try:
+        return json.loads(line)
+    except ValueError:
+        return {"ok": False, "error": (line or p.stderr.strip()[-300:] or "결과 없음")}
+
+
+def cmd_dm_replies(a):
+    """DM 답 여러 건을 한 번에 기록한다(2026-12-08 운영자 «왜 이렇게 오래걸려? 그냥 전체 대화를 읽고 어떻게 응답할지 결정 하면 되잖아»).
+    DM 1건마다 update dm → approve-review → update dm(event_id) → ask-mark 를 따로 부르던 것을 한 번에.
+    records: JSON 배열(또는 그 JSON 파일 경로). 줄마다
+      {"account": "@계정", "post_url": "<허락을 물은 게시물>",       ← dm 줄을 찾는 열쇠(post_url 없으면 계정만으로, 그 계정 줄이 1개여야)
+       "status": "yes|no|posted|…"(없으면 상태는 그대로), "reply": "<받은 글>", "set": {덧붙일 칸},
+       "approve": true(기본: status=yes 면 대기함 승인·공개), "not_same": false}
+    status=yes 면 standing=false·consent=temporary·replied_at 를 함께 적고, 승인·공개 뒤 공개 행사 번호(event_id)도 적는다.
+    status=yes|no 면 대기함 «동의 필요» 표시(ask-mark)도 맞춘다. 한 줄이 실패해도 나머지는 계속한다."""
+    src = a.records
+    recs = json.load(open(src, encoding="utf-8")) if os.path.isfile(src) else json.loads(src)
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    results = []
+    for rec in recs:
+        acc, url, st = rec.get("account"), rec.get("post_url"), rec.get("status")
+        res = {"account": acc, "post_url": url}
+        match = {"account": acc, **({"post_url": url} if url else {})}
+        sets = dict(rec.get("set") or {})
+        if rec.get("reply"):
+            sets["reply"] = rec["reply"]
+        if st:
+            sets["status"] = st
+            sets.setdefault("replied_at", now)
+        if st == "yes":
+            sets.update({"standing": False, "consent": "temporary"})
+        if sets:
+            r = _self("update", "dm", "--match", json.dumps(match, ensure_ascii=False), "--set", json.dumps(sets, ensure_ascii=False))
+            res["dm"] = "ok" if r.get("ok") else r.get("error")
+            if not r.get("ok"):
+                results.append(res)
+                continue
+        if st == "yes" and url and rec.get("approve", True):
+            r = _self("approve-review", url, "--by", "허락DM", *(["--not-same"] if rec.get("not_same") else []))
+            res["approve"] = {k: r.get(k) for k in ("ok", "approved", "already", "duplicate_of", "same_place", "publish", "error", "title") if r.get(k) is not None}
+            if r.get("raw_id"):
+                try:
+                    ev = _sb().table("events").select("id,title").eq("raw_post_id", r["raw_id"]).limit(1).execute().data or []
+                except Exception as e:  # noqa: BLE001
+                    ev, res["event_error"] = [], str(e)
+                if ev:
+                    _self("update", "dm", "--match", json.dumps(match, ensure_ascii=False), "--set", json.dumps({"event_id": ev[0]["id"]}))
+                    res["event_id"] = ev[0]["id"]
+        if st in ("yes", "no") and url:
+            r = _self("ask-mark", url, "--account", acc or "", "--status", st)
+            res["ask_mark_rows"] = r.get("rows", r.get("error"))
+        results.append(res)
+    out({"ok": all(x.get("dm") in (None, "ok") for x in results), "n": len(results), "results": results})
+
+
 def cmd_add_consent(a):
     """인스타에서 찾은 허락 DM 대상 글을 대기함 «동의 필요»에 넣는다(운영자 2026-11-29 «dm 보낼 대상은 동의필요로 가는 거잖아» → «바꿔»).
     DM 을 보내기 전에 부른다. 그래야 모든 DM 대상이 한 목록(동의 필요)에 모이고, 허락을 받으면 approve-review 로 같은 길을 간다.
@@ -1160,6 +1221,7 @@ def main():
     p.add_argument("--role", default="group", choices=["group", "artist"]); p.add_argument("--text", default="")
     p.add_argument("--not-same", action="store_true", help="같은 장소·같은 기간 행사가 있지만 다른 행사임을 확인했다")
     p.set_defaults(f=cmd_add_consent)
+    p = sub.add_parser("dm-replies"); p.add_argument("records", help="JSON 배열 또는 그 파일 경로"); p.set_defaults(f=cmd_dm_replies)
     p = sub.add_parser("approve-review"); p.add_argument("post_url"); p.add_argument("--by", required=True)
     p.add_argument("--no-publish", action="store_true", help="승인만 하고 공개는 다음 정기 실행에")
     p.add_argument("--not-same", action="store_true", help="같은 장소·같은 기간 행사가 있지만 다른 행사임을 확인했다")
