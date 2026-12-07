@@ -38,6 +38,13 @@ type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
 const BACKFILL = "기록 옮김(posted.json)";
+/** 지금 승인하면 올라갈 수 있는 첫날: 오전 10시(1회차) 전이면 오늘, 지났으면 내일(한국 시각) */
+function firstPostDay(today: string): string {
+    const hourKST = new Date(Date.now() + 9 * 3600e3).getUTCHours();
+    if (hourKST < 10) return today;
+    const d = new Date(`${today}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+}
 /** 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? `${dayLabel(d, today)} 오전 10시` : "";
@@ -66,14 +73,16 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
-    const dateOk = !!r.planned_date && r.planned_date >= today;
+    // 하루 한 번 오전 10시 1회차가 올린다 — 10시가 지나면 오늘 날짜로 승인해도 올라가지 않으므로 내일부터
+    const minDay = firstPostDay(today);
+    const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
     const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
     const dateBox = open ? (
         <Group gap="xs" wrap="wrap" align="center">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
                 올릴 날
-                <input type="date" min={today} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
+                <input type="date" min={minDay} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
             </label>
             {pending && canMove && <>
                 <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기"><ArrowUp size={14} /></Button>
@@ -88,9 +97,9 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
         {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
         {r.status !== "approved" && (
             // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
-            <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : "올릴 날을 오늘 이후로 먼저 정해 주세요"}
+            <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
                 onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${md(r.planned_date!)} 오전 10시에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
-                {dateOk ? `승인 — ${md(r.planned_date!)}에 올리기` : r.planned_date ? "승인(지난 날짜 — 날짜 먼저)" : "승인(날짜 먼저)"}
+                {dateOk ? `승인 — ${md(r.planned_date!)}에 올리기` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
     </>) : r.posted_url ? (
