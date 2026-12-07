@@ -215,10 +215,35 @@ def _approved(dm):
     return [r for r in rows if r.get("event_id") not in posted_ids or not r.get("event_id")]
 
 
+def _picked_rows(sb=None):
+    """관리자 공개 판단에서 «인스타 대기열로» 넘긴 글(raw_posts.content.insta_pick) 가운데 아직 게시하지 않은 것.
+    허락(dm.json yes)과 같은 모양의 줄로 돌려 게시 회차가 같이 뽑게 한다. DB 에 못 닿으면 빈 목록"""
+    try:
+        sb = sb or _sb()
+        rows = (sb.table("raw_posts").select("id,status,source_url,content").not_.is_("content->insta_pick", "null")
+                .not_.in_("status", ["REJECTED", "DUPLICATE", "EXPIRED"]).execute().data or [])
+    except Exception:
+        return []
+    posted_ids = {r.get("event_id") for r in load("posted")}
+    out_rows = []
+    for r in rows:
+        c = r.get("content") or {}
+        ev = sb.table("events").select("id").eq("raw_post_id", r["id"]).limit(1).execute().data or []
+        if ev and ev[0]["id"] in posted_ids:
+            continue
+        a, pick = c.get("ai_suggestion") or {}, c.get("insta_pick") or {}
+        out_rows.append({"date": str(pick.get("at") or "")[:10], "account": norm(a.get("account") or ""), "name": a.get("author") or "",
+                         "post_url": r.get("source_url"), "event": c.get("title"), "reply": "운영자 선택(관리자 «인스타 대기열로»)",
+                         "channel": "관리자", "event_id": ev[0]["id"] if ev else None,
+                         "post_note": "앱에 아직 공개 전 — 공개 판단에서 승인하거나 큐레이션으로 먼저 넣는다" if not ev else None})
+    return out_rows
+
+
 def cmd_approved(a):
     # post_note: 다른 세션·운영자가 게시 회차에 넘기는 메모(카드 완성 여부·주의점). 2026-11-28 «4건 내일 올려»
-    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note"]
-    out({"rows": [{k: r.get(k) for k in keep} for r in _approved(load("dm"))]})
+    # 관리자 공개 판단에서 «인스타 대기열로» 넘긴 글도 함께(운영자 2026-12-07)
+    keep = ["date", "account", "name", "post_url", "event", "reply", "channel", "post_note", "event_id"]
+    out({"rows": [{k: r.get(k) for k in keep} for r in _approved(load("dm"))] + _picked_rows()})
 
 
 def _withdrawn_accounts(dm=None):
@@ -466,6 +491,10 @@ def post_permission(event_id, sb=None):
         return {"ok": True, "why": f"상시 동의 {acc}", "account": acc}
     if (c.get("consent_ask") or {}).get("status") == "yes":
         return {"ok": True, "why": "대기함 «허락받음»", "account": acc}
+    # 관리자 공개 판단의 «인스타 대기열로»(content.insta_pick, 운영자 2026-12-07 «공개판단에서, 인스타그램 대기열로 넘기기 버튼 만들어»)
+    pick = c.get("insta_pick") or {}
+    if pick.get("at"):
+        return {"ok": True, "why": f"운영자 선택(관리자 «인스타 대기열로» {str(pick.get('at'))[:10]}, {pick.get('by') or '운영자'})", "account": acc}
     codes = {_code(ev.get("original_url")), _code((raw or {}).get("source_url"))} - {None, ""}
     words = _name_words(ev.get("title"))
     by_name = None
