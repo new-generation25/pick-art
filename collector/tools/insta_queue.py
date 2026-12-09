@@ -420,21 +420,22 @@ def prepare(sb, rid):
 
 KST = timezone(timedelta(hours=9))
 SCHEDULE_LEAD_MIN = 20   # Business Suite 예약은 지금부터 이만큼 뒤부터 건다(화면 승인 단추와 같은 값)
+DEFAULT_TIME = "11:00"   # 시각을 정하지 않은 카드(운영자 2026-12-09 «시간 설정이 없으면(기본설정 오전11시) 업로드») — 화면과 같은 값
 
 
 def planned_at(r):
-    """planned_date + planned_time(한국 시각) → aware datetime. 시각이 없으면 None"""
-    d, t = r.get("planned_date"), r.get("planned_time")
-    if not d or not t:
+    """planned_date + planned_time(한국 시각, 없으면 기본 11:00) → aware datetime. 날짜가 없으면 None"""
+    d, t = r.get("planned_date"), r.get("planned_time") or DEFAULT_TIME
+    if not d:
         return None
     return datetime.fromisoformat(f"{str(d)[:10]}T{t}:00").replace(tzinfo=KST)
 
 
 def split_rows(rows, now):
     """승인 줄을 «지금 올릴 것»과 «Business Suite 예약으로 걸 것»으로 나눈다(운영자 2026-12-09 «업로드 시간도 설정할수 있도록»).
-    rows: 승인(approved) 줄. now: aware datetime.
-    - 시각이 있고 지금+SCHEDULE_LEAD_MIN 분 뒤면 schedule(날짜가 내일 이후여도 미리 건다 — 다음 회차가 그 시각 전에 돈다는 보장이 없다)
-    - 시각이 없거나 이미 지났으면 오늘 줄만 now(지난 시각은 late=True — 보고에 적는다)"""
+    rows: 승인(approved) 줄. now: aware datetime. 시각이 없으면 기본 11:00 으로 본다.
+    - 그 시각이 지금+SCHEDULE_LEAD_MIN 분 뒤면 schedule(날짜가 내일 이후여도 미리 건다 — 다음 회차가 그 시각 전에 돈다는 보장이 없다)
+    - 이미 지났거나 너무 가까우면 오늘 줄만 now(late=True — 보고에 «정한 시각 지나 바로 올림»)"""
     today = now.astimezone(KST).date().isoformat()
     lead = now + timedelta(minutes=SCHEDULE_LEAD_MIN)
     now_rows, sched = [], []
@@ -454,8 +455,8 @@ def today_rows(sb, day=None, download=False, now=None):
     now = now or datetime.now(KST)
     day = (day or now.date()).isoformat()
     every = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
-    # 시각을 정한 승인 줄은 앞날 것도 예약으로 미리 건다
-    ahead = (sb.table(TABLE).select("*").gt("planned_date", day).eq("status", POSTABLE).not_.is_("planned_time", "null")
+    # 앞날 승인 줄도 예약으로 미리 건다(시각이 없으면 기본 11시)
+    ahead = (sb.table(TABLE).select("*").gt("planned_date", day).eq("status", POSTABLE)
              .order("planned_date").execute().data or [])
     approved = [r for r in every if r.get("status") == POSTABLE] + ahead
     now_rows, sched = split_rows(approved, now)

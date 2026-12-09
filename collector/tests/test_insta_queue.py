@@ -11,23 +11,30 @@ NOW = iq.datetime(2026, 12, 9, 15, 0, tzinfo=iq.KST)
 
 
 def test_split_rows_time_goes_to_schedule_others_post_now():
-    """올릴 시각이 있으면 Business Suite 예약(앞날도), 없거나 지났으면 오늘 것만 바로(운영자 12/9 «업로드 시간도 설정»)"""
-    rows = [r("a", status="approved", planned_date="2026-12-09"),                         # 시각 없음 → 바로
+    """그 시각(없으면 기본 11시)이 뒤면 Business Suite 예약(앞날도), 지났으면 오늘 것만 바로(운영자 12/9 «업로드 시간도 설정», «기본설정 오전11시»)"""
+    rows = [r("a", status="approved", planned_date="2026-12-09"),                         # 시각 없음 → 11시 지남 → 바로(late)
             r("b", status="approved", planned_date="2026-12-09", planned_time="17:30"),   # 오늘 뒤 시각 → 예약
             r("c", status="approved", planned_date="2026-12-09", planned_time="12:00"),   # 지난 시각 → 바로(late)
             r("d", status="approved", planned_date="2026-12-10", planned_time="09:00"),   # 내일 시각 → 미리 예약
             r("e", status="approved", planned_date="2026-12-09", planned_time="15:10"),   # 20분 안 → 바로(late)
-            r("f", status="approved", planned_date="2026-12-10")]                         # 내일·시각 없음 → 오늘 아님
+            r("f", status="approved", planned_date="2026-12-10")]                         # 내일·시각 없음 → 내일 11시 예약
     now_rows, sched = iq.split_rows(rows, NOW)
     assert [x["id"] for x in now_rows] == ["a", "c", "e"]
-    assert [x["id"] for x in sched] == ["b", "d"]
-    assert now_rows[1].get("late") and now_rows[2].get("late") and not now_rows[0].get("late")
+    assert [x["id"] for x in sched] == ["b", "d", "f"]   # 예약 시각 순
+    assert all(x.get("late") for x in now_rows)
+
+
+def test_no_time_before_11_is_scheduled_at_11():
+    morning = iq.datetime(2026, 12, 9, 9, 50, tzinfo=iq.KST)
+    now_rows, sched = iq.split_rows([r("a", status="approved", planned_date="2026-12-09")], morning)
+    assert not now_rows and iq.planned_at(sched[0]).isoformat() == "2026-12-09T11:00:00+09:00"
 
 
 def test_planned_at_is_kst():
     at = iq.planned_at({"planned_date": "2026-12-10", "planned_time": "14:30"})
     assert at.isoformat() == "2026-12-10T14:30:00+09:00"
-    assert iq.planned_at({"planned_date": "2026-12-10", "planned_time": None}) is None
+    assert iq.planned_at({"planned_date": "2026-12-10", "planned_time": None}).isoformat() == "2026-12-10T11:00:00+09:00"
+    assert iq.planned_at({"planned_date": None}) is None
 
 
 def r(i, src="@a", kind="feed", **kw):
