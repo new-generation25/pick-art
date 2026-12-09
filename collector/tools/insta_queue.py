@@ -15,16 +15,20 @@
                                                                   승인 안 된 그날 줄(queued)은 unapproved 에 제목만 준다(올리지 않음, 보고용).
                                                                   2026-12-06 운영자 «승인한 줄만 게시» — 12/6 호랑소가 대기열에 들어간 지 13분 만에 승인 없이 올라갔다.
                                                                   --download: 카드 그림을 .cache/insta_queue/<id>/ 에 받아 card_files 로 준다
+                                                                  올릴 시각(planned_time)을 정한 승인 줄은 schedule 에 따로 준다(앞날 것 포함, schedule_at) —
+                                                                  Business Suite 예약 게시로 건다(2026-12-09 운영자 «업로드 시간도 설정할수 있도록»).
   python tools/insta_queue.py prepare <id>                      올리기 직전 한 줄: DB 를 다시 읽어 승인 여부·지금 캡션·카드 파일을 준다.
                                                                   카드가 오전 뒤에 바뀌었으면 새로 받는다(cards_changed:true). ok:false 면 올리지 않는다.
                                                                   2026-12-06 무필무묵이 미리 받아 둔 옛 카드로 올라가 지우고 다시 올렸다.
-  python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유>
+                                                                  mode: now(지금 올림) | schedule(schedule_at 으로 Business Suite 예약)
+  python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유> | --scheduled
+                                                                  --scheduled: Business Suite 예약을 건 뒤(게시함·예약 시각으로 적음, 주소는 올라간 뒤 --posted)
 """
 import json
 import os
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
@@ -405,28 +409,82 @@ def prepare(sb, rid):
     download_cards([r])
     if len(r["card_files"]) != len(r.get("card_urls") or []) or not r["card_files"]:
         return {"ok": False, "id": rid, "title": r.get("title"), "reason": "카드 그림을 다 받지 못함", "card_files": r["card_files"]}
+    at = planned_at(r)
+    sched = bool(at and at >= datetime.now(KST) + timedelta(minutes=SCHEDULE_LEAD_MIN))
     return {"ok": True, "id": rid, "title": r.get("title"), "kind": r.get("kind"), "event_id": r.get("event_id"),
             "source_account": r.get("source_account"), "caption": r.get("caption"),
-            "card_files": r["card_files"], "cards_changed": r["cards_changed"]}
+            "card_files": r["card_files"], "cards_changed": r["cards_changed"],
+            # mode=schedule: Business Suite 에서 schedule_at 으로 예약 게시를 건다 / now: 지금 올린다
+            "mode": "schedule" if sched else "now", "schedule_at": at.isoformat() if sched else None}
 
 
-def today_rows(sb, day=None, download=False):
-    day = (day or date.today()).isoformat()
+KST = timezone(timedelta(hours=9))
+SCHEDULE_LEAD_MIN = 20   # Business Suite 예약은 지금부터 이만큼 뒤부터 건다(화면 승인 단추와 같은 값)
+
+
+def planned_at(r):
+    """planned_date + planned_time(한국 시각) → aware datetime. 시각이 없으면 None"""
+    d, t = r.get("planned_date"), r.get("planned_time")
+    if not d or not t:
+        return None
+    return datetime.fromisoformat(f"{str(d)[:10]}T{t}:00").replace(tzinfo=KST)
+
+
+def split_rows(rows, now):
+    """승인 줄을 «지금 올릴 것»과 «Business Suite 예약으로 걸 것»으로 나눈다(운영자 2026-12-09 «업로드 시간도 설정할수 있도록»).
+    rows: 승인(approved) 줄. now: aware datetime.
+    - 시각이 있고 지금+SCHEDULE_LEAD_MIN 분 뒤면 schedule(날짜가 내일 이후여도 미리 건다 — 다음 회차가 그 시각 전에 돈다는 보장이 없다)
+    - 시각이 없거나 이미 지났으면 오늘 줄만 now(지난 시각은 late=True — 보고에 적는다)"""
+    today = now.astimezone(KST).date().isoformat()
+    lead = now + timedelta(minutes=SCHEDULE_LEAD_MIN)
+    now_rows, sched = [], []
+    for r in rows:
+        at = planned_at(r)
+        if at and at >= lead:
+            sched.append(r)
+        elif str(r.get("planned_date") or "")[:10] == today:
+            if at:
+                r["late"] = True
+            now_rows.append(r)
+    sched.sort(key=lambda r: planned_at(r))
+    return now_rows, sched
+
+
+def today_rows(sb, day=None, download=False, now=None):
+    now = now or datetime.now(KST)
+    day = (day or now.date()).isoformat()
     every = (sb.table(TABLE).select("*").eq("planned_date", day).in_("status", list(LIVE)).order("slot").execute().data or [])
-    rows = [r for r in every if r.get("status") == POSTABLE]
+    # 시각을 정한 승인 줄은 앞날 것도 예약으로 미리 건다
+    ahead = (sb.table(TABLE).select("*").gt("planned_date", day).eq("status", POSTABLE).not_.is_("planned_time", "null")
+             .order("planned_date").execute().data or [])
+    approved = [r for r in every if r.get("status") == POSTABLE] + ahead
+    now_rows, sched = split_rows(approved, now)
     if download:
-        download_cards(rows)
-    feed = [r for r in rows if r.get("kind") == "feed"]
-    story = [r for r in rows if r.get("kind") == "story"]
+        download_cards(now_rows + sched)
+    feed = [r for r in now_rows if r.get("kind") == "feed"]
+    story = [r for r in now_rows if r.get("kind") == "story"]
+    schedule = [dict(r, schedule_at=planned_at(r).isoformat()) for r in sched]
     unapproved = [{"id": r["id"], "kind": r.get("kind"), "title": r.get("title")} for r in every if r.get("status") != POSTABLE]
-    return {"date": day, "feed": feed, "story": story, "unapproved": unapproved}
+    # 예약해 둔 게시물 중 시각이 지났는데 주소가 없는 것 — 게시물 주소를 찾아 mark --posted 로 채우고 posted.json 에 적는다
+    due = (sb.table(TABLE).select("id,kind,title,event_id,posted_at,scheduled_at").eq("status", "posted").is_("posted_url", "null")
+           .not_.is_("scheduled_at", "null").lte("posted_at", now.isoformat()).execute().data or [])
+    return {"date": day, "feed": feed, "story": story, "schedule": schedule, "unapproved": unapproved, "scheduled_due": due}
 
 
-def mark(sb, rid, posted=None, skipped=None):
+def mark(sb, rid, posted=None, skipped=None, scheduled=False):
     now = datetime.now().astimezone().isoformat(timespec="seconds")
     upd = {"updated_at": now, "updated_by": "게시"}
-    if posted:
-        upd.update({"status": "posted", "posted_url": posted, "posted_at": now})
+    if scheduled:
+        # Business Suite 예약을 걸었다 → 게시함(posted)으로 두되 posted_at 은 예약 시각, 주소는 올라간 뒤 --posted 로 채운다
+        r = (sb.table(TABLE).select("planned_date,planned_time,status").eq("id", rid).execute().data or [{}])[0]
+        at = planned_at(r)
+        if not at:
+            return {"ok": False, "id": rid, "reason": "올릴 시각(planned_time)이 없는 줄 — 예약으로 적을 수 없음"}
+        upd.update({"status": "posted", "posted_at": at.isoformat(), "scheduled_at": now})
+    elif posted:
+        r = (sb.table(TABLE).select("scheduled_at,posted_at").eq("id", rid).execute().data or [{}])[0]
+        # 예약해 둔 줄은 예약 시각을 그대로 두고 주소만 채운다
+        upd.update({"status": "posted", "posted_url": posted, "posted_at": r.get("posted_at") if r.get("scheduled_at") else now})
     else:
         upd.update({"status": "skipped", "skipped_reason": skipped or "건너뜀"})
     sb.table(TABLE).update(upd).eq("id", rid).execute()
@@ -454,7 +512,8 @@ def main(argv):
     elif cmd == "mark":
         rid = rest[0]
         out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
-                   skipped=rest[rest.index("--skipped") + 1] if "--skipped" in rest else None)
+                   skipped=rest[rest.index("--skipped") + 1] if "--skipped" in rest else None,
+                   scheduled="--scheduled" in rest)
     else:
         print(__doc__)
         sys.exit(1)

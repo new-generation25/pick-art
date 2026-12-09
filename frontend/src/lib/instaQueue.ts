@@ -15,6 +15,10 @@ export type QRow = {
     created_by: string | null; created_at: string; updated_at: string; updated_by: string | null;
     consent_type: ConsentType | null; origin: string | null; venue: string | null;
     event_start: string | null; event_end: string | null; scale: string | null; urgency: string | null;
+    /** 올릴 시각 HH:MM(한국 시각). 있으면 게시 회차가 Business Suite 예약으로 건다(운영자 2026-12-09). 없으면 회차가 바로 */
+    planned_time?: string | null;
+    /** Business Suite 예약을 건 때(그 뒤 status=posted, posted_at=예약 시각) */
+    scheduled_at?: string | null;
 };
 export type ConsentType = "standing" | "temporary" | "operator_pick" | "manual";
 export const CONSENT_LABEL: Record<ConsentType, string> = { standing: "상시 동의", temporary: "임시 동의", operator_pick: "운영자 선택", manual: "운영자 등록" };

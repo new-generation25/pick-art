@@ -136,6 +136,27 @@
 
 ## 4. 게시 (Claude in Chrome)
 
+### 4-0. 올릴 시각을 정한 카드 — Meta Business Suite 예약 게시 (2026-12-09 운영자 «업로드 시간도 설정할수 있도록», 방식은 «Business Suite 예약»)
+
+운영자가 관리자 «인스타 › 업로드 대기열»에서 카드마다 «올릴 날»과 «시각»(`planned_time`, 한국 시각)을 정할 수 있다. 시각은 운영자가 정한 그대로 Business Suite 예약 시각으로 등록한다(회차가 시각을 바꾸거나 간격을 새로 잡지 않는다).
+
+- `insta_queue.py today --download` 의 결과가 셋으로 나뉜다:
+  - `feed`·`story`: 시각이 없는 승인 카드(또는 정한 시각이 지났거나 20분 안이라 예약할 수 없는 카드, `late:true`) → 아래 1~8 그대로 지금 올린다. `late` 는 보고에 «정한 시각 지나 바로 올림»으로 적는다.
+  - `schedule`: 시각을 정한 승인 카드(오늘 뒤 시각 + **앞날 것도 미리**, `schedule_at`) → 이 절차로 예약을 건다.
+  - `scheduled_due`: 예약해 둔 게시물 중 시각이 지났는데 주소가 없는 것 → 프로필에서 그 게시물을 찾아 `mark <id> --posted <주소>` 와 `insta_state.py add posted`(posted_at 은 예약 시각)로 적는다. 페이스북 페이지 주소도 찾아 `facebook_url` 에 넣는다.
+- 예약 거는 법(2026-12-09 화면 확인 — «게시물 만들기» → «날짜 및 시간 설정» 스위치를 켜면 Facebook·Instagram 날짜·시간 칸이 따로 나오고 아래 단추가 «게시» → «예약»으로 바뀐다):
+  1. 카드마다 `insta_queue.py prepare <id>` → `mode` 가 `schedule` 인지, `schedule_at` 을 확인한다(`now` 면 4-0 이 아니라 아래 1~8 로 지금 올린다. `ok:false` 면 올리지 않는다).
+  2. `https://business.facebook.com/latest/home` → «게시물 만들기». «게시할 위치»는 **피카 pica + picka.news 둘 다** 켠다(페이스북 페이지에도 같은 카드 — 7-1 을 따로 하지 않는다).
+  3. 「사진/동영상 추가」는 스토리와 같은 JS(위 스토리 절)를 먼저 실행하고 눌러 file-input 에 `card_files` 7장을 순서대로 넣는다. 미리보기에서 장 순서와 4:5 가 맞는지 본다(Instagram 은 최대 10장).
+  4. 텍스트 칸에 `caption` 을 실제 키 입력으로 넣는다.
+  5. «날짜 및 시간 설정» 스위치를 켜고 **Facebook·Instagram 두 줄 모두** 날짜·시간 칸에 `schedule_at` 의 날짜·시각을 넣는다(둘이 같아야 한다). 넣은 뒤 화면을 찍어 두 줄의 날짜·시각을 확인한다.
+  6. 사진 태그(5-1)·공동 작업자 초대(5-2)·Threads 공유(6-1)가 Business Suite 화면에 있으면 같은 규칙대로 한다. 없으면 하지 않고 보고에 «예약 게시라 공동 작업자 초대·사진 태그 못 함 @계정»으로 적는다(올라간 뒤 인스타에서 «수정»으로 사람 태그는 더할 수 있다).
+  7. «예약» 실제 클릭 → 예약됨 안내를 확인한다. 광고 만들기 제안이 뜨면 «나중에 하기»(«광고 만들기» 금지).
+  8. `insta_queue.py mark <id> --scheduled` 로 적는다(대기열은 «④ 예약함 · 시각» 으로 보이고, 운영자는 이때부터 Business Suite «콘텐츠 › 예약됨»에서만 바꿀 수 있다). `posted.json` 에는 아직 적지 않는다 — 올라간 뒤 `scheduled_due` 로 적는다.
+- 예약을 건 뒤 운영자가 대기열에서 바꿀 수 없다(이미 «게시함/예약함» 줄). 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 한다.
+
+### 4-1. 지금 올리는 카드
+
 게시물마다 아래를 처음부터 한다.
 
 1. `list_connected_browsers` → @picka.news가 로그인된 브라우저를 `select_browser`(deviceId `03e1d81e-a112-4388-8679-3b38082b7a95`. 표시 이름은 Browser 1·Browser 2·pick 등으로 자주 바뀌므로 이름으로 고르지 않는다. 이 deviceId가 없으면 연결된 브라우저마다 확인).
