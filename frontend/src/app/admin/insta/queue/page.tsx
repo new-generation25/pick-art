@@ -47,7 +47,7 @@ const whenText = (d: string, today: string) => d === today && pastMorningRun() ?
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? whenText(d, today) : "";
     switch (r.status) {
-        case "queued": return d ? (d < today ? `② 승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `② 승인 기다림 · 승인하면 ${when}에 올라갑니다`) : "② 승인 기다림 · 날짜가 아직 없습니다";
+        case "queued": return d ? (d < today ? `① 승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `① 승인 기다림 · 승인하면 ${when}에 올라갑니다`) : "① 승인 기다림 · 날짜가 아직 없습니다";
         case "approved": return d ? (d < today ? `③ 승인함 · ${md(d)}에 올라가지 못했습니다` : `③ 승인함 · ${when}${d === today && pastMorningRun() ? "가" : " 1회차가"} 올립니다`) : "③ 승인함 · 날짜를 정해 주세요";
         case "posted": return `④ 게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
@@ -56,7 +56,7 @@ function stageLine(r: QRow, today: string): string {
     }
 }
 const STAGE_COLOR: Record<QStatus, string> = { queued: "orange", approved: "teal", posted: "gray", hold: "gray", rejected: "gray", skipped: "red" };
-const STAGE_SHORT: Record<QStatus, string> = { queued: "② 승인 기다림", approved: "③ 승인함", posted: "④ 게시함", hold: "보류", rejected: "반려", skipped: "건너뜀" };
+const STAGE_SHORT: Record<QStatus, string> = { queued: "① 승인 기다림", approved: "③ 승인함", posted: "④ 게시함", hold: "보류", rejected: "반려", skipped: "건너뜀" };
 const CH_LABEL: Record<string, string> = { DM: "DM", dm: "DM", comment: "댓글" };
 /** 허락 받은 때 한 줄(운영자 2026-12-05 «대기열에는 언제 dm허락 받았는지») */
 const consentLine = (c?: Consent | null) => c?.status === "yes" && c.at
@@ -172,7 +172,7 @@ function QueueCard({ r, ev, rows, warnRows, today, act, canMove = true, consent,
     );
 }
 
-/** ① 허락 받음·카드 아직 카드의 단추(운영자 2026-12-08 «버튼은 카드뉴스 제작, 승인 등으로 버튼도 있어야지. 아무 버튼이 없으면 어떻게 결정하라고»).
+/** ② 허락 받음·카드 아직 카드의 단추(운영자 2026-12-08 «버튼은 카드뉴스 제작, 승인 등으로 버튼도 있어야지. 아무 버튼이 없으면 어떻게 결정하라고»).
  *  카드는 PC(make_insta_cards.py)가 만든다 — 화면은 요청을 적고(raw_posts.content.insta_make·insta_skip) PC 다음 회차(10:00·16:00)가 읽는다.
  *  빼기 → 단추 → 앱에 공개 승인(앱에 아직 없을 때) → 카드뉴스 제작(맨 오른쪽) */
 function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone: (msg: string) => void }) {
@@ -204,7 +204,7 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
     };
     return (<>
         <Button variant="default" size="xs" radius="xl" disabled={busy} leftSection={<XCircle size={14} />}
-            onClick={() => { if (window.confirm("이 행사는 인스타 카드를 만들지 않을까요?\n\n①에서 빠지고 PC 회차도 카드를 만들지 않습니다. 공개 판단 카드의 «인스타 대기열로»로 다시 넘길 수 있습니다.")) patch(c => { c.insta_skip = stamp(); delete c.insta_make; delete c.insta_pick; }, "①에서 뺐습니다 — 카드를 만들지 않습니다"); }}>빼기</Button>
+            onClick={() => { if (window.confirm("이 행사는 인스타 카드를 만들지 않을까요?\n\n②에서 빠지고 PC 회차도 카드를 만들지 않습니다. 공개 판단 카드의 «인스타 대기열로»로 다시 넘길 수 있습니다.")) patch(c => { c.insta_skip = stamp(); delete c.insta_make; delete c.insta_pick; }, "②에서 뺐습니다 — 카드를 만들지 않습니다"); }}>빼기</Button>
         {!published && raw.status === "REVIEW" && (
             <Button variant="light" color="teal" size="xs" radius="xl" disabled={busy} onClick={approve} leftSection={<CheckCircle size={14} />}>앱에 공개 승인</Button>
         )}
@@ -212,8 +212,8 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
             ? <Button color="pink" size="xs" radius="xl" disabled={busy} title="다시 누르면 요청을 취소합니다" onClick={() => patch(c => { delete c.insta_make; }, "카드뉴스 제작 요청을 취소했습니다")} leftSection={<InstagramIcon size={14} />}>
                 제작 요청함 {fmtAt(raw.make.at || null)} · 취소
             </Button>
-            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ②에 넣습니다" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
-                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ②에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
+            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ①에 넣습니다" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
+                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ①에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
                 카드뉴스 제작
             </Button>}
     </>);
@@ -369,7 +369,7 @@ export default function InstaQueuePage() {
         for (const a of askedRows) {
             const ev = evByRaw.get(a.id);
             if (ev && queued.has(ev.id)) continue;
-            if (a.skip?.at) continue;   // ①에서 «빼기»한 글(content.insta_skip)
+            if (a.skip?.at) continue;   // ②에서 «빼기»한 글(content.insta_skip)
             const end = ymd(ev?.event_date_end) || ymd(ev?.event_date_start) || ymd(a.dend);
             if (end && end < today) continue;
             nc.push({ raw: a, ev });
@@ -398,7 +398,8 @@ export default function InstaQueuePage() {
     }, [email, load]);
 
     // 단계별 묶음(운영자 2026-12-06 «인스타 업로드 대기열 페이지를 다시 수정해. 어떻게 된 시스템인지 이해가 잘 되지 않아»):
-    // ① 허락 받음·카드 아직 → ② 승인 기다림(queued) → ③ 승인함(approved, 그날 10시 1회차가 올림) → ④ 게시함. 보류·건너뜀은 따로.
+    // 보이는 순서(운영자 2026-12-09 «승인기다림 > 허락받음 카드아직 > 승인함 이 순서대로»): 운영자가 먼저 할 일부터
+    // ① 승인 기다림(queued) → ② 허락 받음·카드 아직(카드가 생기면 ①로) → ③ 승인함(approved, 그날 10시 1회차가 올림) → ④ 게시함. 보류·건너뜀은 따로.
     const groups = useMemo(() => {
         const r = rows || [];
         const byDate = (list: QRow[]) => [...list].sort((a, b) => (a.planned_date || "9999").localeCompare(b.planned_date || "9999") || (a.kind === b.kind ? 0 : a.kind === "feed" ? -1 : 1) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
@@ -453,8 +454,8 @@ export default function InstaQueuePage() {
         });
     };
     const STEPS = [
-        { k: "nocard", n: noCard.length, t: "① 허락 받음 · 카드 아직", d: "허락은 받았거나 운영자가 공개 판단에서 «인스타 대기열로» 넘겼는데 카드가 아직 없는 행사. PC 정기 회차(10:00·16:00)가 카드를 만들어 ②로 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "wait", n: groups.wait.length, t: "② 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
+        { k: "wait", n: groups.wait.length, t: "① 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
+        { k: "nocard", n: noCard.length, t: "② 허락 받음 · 카드 아직", d: "허락은 받았거나 운영자가 공개 판단에서 «인스타 대기열로» 넘겼는데 카드가 아직 없는 행사. PC 정기 회차(10:00·16:00)가 카드를 만들어 ①로 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
         { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 그날 오전 10시 1회차 «게시»가 순서대로 올립니다 — 10시가 지나 오늘 날짜로 승인한 카드는 오늘 다시 돌리는 게시 회차가 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
         { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
@@ -466,7 +467,7 @@ export default function InstaQueuePage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                카드가 인스타에 올라가기까지 네 단계입니다. <b className="text-ink">운영자가 할 일은 ②에서 «승인»하는 것 하나</b>이고, 승인한 카드만 그날 오전 10시에 올라갑니다.
+                카드가 인스타에 올라가기까지 네 단계입니다. <b className="text-ink">운영자가 할 일은 ①에서 «승인»하는 것 하나</b>이고, 승인한 카드만 그날 오전 10시에 올라갑니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
@@ -505,7 +506,7 @@ export default function InstaQueuePage() {
                 </div>
             )}
 
-            {/* ① 허락 받음·카드 아직: 같은 카드 틀(운영자 2026-12-07 «허락받음 카드아직도 동일한 카드형태»). 단추 없음 — 카드는 PC 정기 회차가 만든다 */}
+            {/* ② 허락 받음·카드 아직: 같은 카드 틀(운영자 2026-12-07 «허락받음 카드아직도 동일한 카드형태»). 단추 없음 — 카드는 PC 정기 회차가 만든다 */}
             {rows && !err && cur === "nocard" && (
                 noCard.length ? (
                     <div className={`mt-3 ${grid}`}>
@@ -516,7 +517,7 @@ export default function InstaQueuePage() {
                                 <AdminEventCard key={raw.id} thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"}
                                     dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
                                     head={<>
-                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "① 운영자가 넘김 · 카드 아직" : "① 허락 받음 · 카드 아직"}</Badge>
+                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "② 운영자가 넘김 · 카드 아직" : "② 허락 받음 · 카드 아직"}</Badge>
                                         {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
                                         {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
                                     </>}
