@@ -39,19 +39,16 @@ type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
 const BACKFILL = "기록 옮김(posted.json)";
-/** 지금 승인하면 올라갈 수 있는 첫날: 오전 10시(1회차) 전이면 오늘, 지났으면 내일(한국 시각) */
-function firstPostDay(today: string): string {
-    const hourKST = new Date(Date.now() + 9 * 3600e3).getUTCHours();
-    if (hourKST < 10) return today;
-    const d = new Date(`${today}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1);
-    return d.toISOString().slice(0, 10);
-}
+/** 오늘 오전 10시(1회차)가 지났는지(한국 시각) */
+const pastMorningRun = () => new Date(Date.now() + 9 * 3600e3).getUTCHours() >= 10;
+/** 언제 올라가는지 — 오늘인데 1회차가 지났으면 오늘 다시 돌리는 게시 회차가 올린다(운영자 2026-12-09 «당일이라도 업로드 승인할 수 있도록») */
+const whenText = (d: string, today: string) => d === today && pastMorningRun() ? `${dayLabel(d, today)} 다음 게시 회차` : `${dayLabel(d, today)} 오전 10시`;
 /** 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
 function stageLine(r: QRow, today: string): string {
-    const d = r.planned_date, when = d ? `${dayLabel(d, today)} 오전 10시` : "";
+    const d = r.planned_date, when = d ? whenText(d, today) : "";
     switch (r.status) {
         case "queued": return d ? (d < today ? `② 승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `② 승인 기다림 · 승인하면 ${when}에 올라갑니다`) : "② 승인 기다림 · 날짜가 아직 없습니다";
-        case "approved": return d ? (d < today ? `③ 승인함 · ${md(d)}에 올라가지 못했습니다` : `③ 승인함 · ${when} 1회차가 올립니다`) : "③ 승인함 · 날짜를 정해 주세요";
+        case "approved": return d ? (d < today ? `③ 승인함 · ${md(d)}에 올라가지 못했습니다` : `③ 승인함 · ${when}${d === today && pastMorningRun() ? "가" : " 1회차가"} 올립니다`) : "③ 승인함 · 날짜를 정해 주세요";
         case "posted": return `④ 게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
         case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인하면 올라갑니다";
@@ -74,8 +71,8 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
-    // 하루 한 번 오전 10시 1회차가 올린다 — 10시가 지나면 오늘 날짜로 승인해도 올라가지 않으므로 내일부터
-    const minDay = firstPostDay(today);
+    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 오전 10시 1회차가 지났으면 오늘 다시 돌리는 게시 회차가 올린다
+    const minDay = today;
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
     const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
@@ -99,7 +96,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
         {r.status !== "approved" && (
             // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
             <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
-                onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${md(r.planned_date!)} 오전 10시에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
+                onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${whenText(r.planned_date!, today)}에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
                 {dateOk ? `승인 — ${md(r.planned_date!)}에 올리기` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
@@ -447,7 +444,7 @@ export default function InstaQueuePage() {
             return (
                 <section key={d || "none"} aria-label={d ? dayLabel(d, today) : "날짜 없음"}>
                     <h3 className={head}>
-                        {d ? `${dayLabel(d, today)} 오전 10시` : "날짜 없음"}
+                        {d ? whenText(d, today) : "날짜 없음"}
                         {d && <span className={`pica-num ml-2 text-[13px] font-semibold ${feed > FEED_CAP || story > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>}
                     </h3>
                     <div className={grid}>{shown.filter(x => (x.planned_date || "") === d).map(r => card(r))}</div>
@@ -458,7 +455,7 @@ export default function InstaQueuePage() {
     const STEPS = [
         { k: "nocard", n: noCard.length, t: "① 허락 받음 · 카드 아직", d: "허락은 받았거나 운영자가 공개 판단에서 «인스타 대기열로» 넘겼는데 카드가 아직 없는 행사. PC 정기 회차(10:00·16:00)가 카드를 만들어 ②로 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
         { k: "wait", n: groups.wait.length, t: "② 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
-        { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 그날 오전 10시 1회차 «게시»가 순서대로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
+        { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 그날 오전 10시 1회차 «게시»가 순서대로 올립니다 — 10시가 지나 오늘 날짜로 승인한 카드는 오늘 다시 돌리는 게시 회차가 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
         { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
     ] as const;
