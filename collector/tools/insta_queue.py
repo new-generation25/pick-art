@@ -131,7 +131,9 @@ def arrange(rows, today, ends, history=None, start_day=None):
             count[(kind, got)] = count.get((kind, got), 0) + 1
             if kind == "feed" and src:
                 used_src.append((got, src))
-            out.append((r["id"], {"planned_date": got.isoformat(), "slot": count[(kind, got)], "status": "queued",
+            # 날을 옮겨도 승인은 그대로 둔다(운영자 제작 요청으로 바로 승인된 줄이 자동 배정으로 풀리지 않게, 2026-12-09)
+            out.append((r["id"], {"planned_date": got.isoformat(), "slot": count[(kind, got)],
+                                  "status": "approved" if r.get("status") == "approved" else "queued",
                                   "assigned_by": "auto", "skipped_reason": None}))
         else:
             out.append((r["id"], {"planned_date": None, "slot": None, "status": "hold", "assigned_by": "auto",
@@ -250,6 +252,29 @@ def card_files(feed_dir, slug):
     return [os.path.join(jd, f) for f in names]
 
 
+def operator_requested(sb, event_id, item=None, perm_why=""):
+    """운영자가 이 행사 카드를 만들라고 고른 것인가 — 제작 요청이 곧 승인이다(운영자 2026-12-09 «카드 만들기는 이미 승인한건데 왜 승인 기다림으로 다시 내려간거야»).
+    관리자 «카드뉴스 제작»(raw_posts.content.insta_make) · 공개 판단 «인스타 대기열로»(insta_pick) · allow-post(«운영자 선택») · queue.json 의 operator_request:true.
+    돌려주는 값: 근거 한 줄(아니면 "")"""
+    if item and item.get("operator_request"):
+        return str(item.get("operator_request")) if not isinstance(item.get("operator_request"), bool) else "운영자 지시"
+    if (perm_why or "").startswith("운영자 선택"):
+        return perm_why
+    try:
+        ev = (sb.table("events").select("raw_post_id").eq("id", event_id).limit(1).execute().data or [{}])[0]
+        if not ev.get("raw_post_id"):
+            return ""
+        c = (sb.table("raw_posts").select("content->insta_make,content->insta_pick").eq("id", ev["raw_post_id"])
+             .limit(1).execute().data or [{}])[0]
+    except Exception:  # noqa: BLE001  (DB 에 못 닿으면 승인하지 않는다 — 운영자가 ①에서 고른다)
+        return ""
+    if c.get("insta_make"):
+        return f"운영자 «카드뉴스 제작» {str((c['insta_make'] or {}).get('at') or '')[:16]}"
+    if c.get("insta_pick"):
+        return f"운영자 «인스타 대기열로» {str((c['insta_pick'] or {}).get('at') or '')[:16]}"
+    return ""
+
+
 def push(sb, queue_file, slugs=None, by="제작 세션"):
     import insta_state as st
     q = json.load(open(queue_file, encoding="utf-8"))
@@ -297,6 +322,7 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
             res["refused"].append({"title": item.get("title"), "why": "이미 게시함"})
             continue
         row["updated_at"], row["updated_by"] = datetime.now().astimezone().isoformat(timespec="seconds"), "auto"
+        req = operator_requested(sb, item["event_id"], item, perm.get("why"))
         if old:
             if (old.get("assigned_by") or "auto") != "auto":
                 row.pop("caption", None)   # 운영자가 손댄 줄(assigned_by ≠ auto)의 캡션은 덮어쓰지 않는다
@@ -308,10 +334,17 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
                 row["note"] = ("승인 풀림: 승인 뒤 카드를 다시 올림 — 바뀐 카드를 보고 다시 승인해 주세요"
                                + (("\n" + old["note"]) if old.get("note") else ""))
                 res.setdefault("unapproved", []).append(item.get("title"))
+            elif old.get("status") == "queued" and req:
+                row.update({"status": POSTABLE, "updated_by": f"제작 요청 승인: {req}"})
+                res.setdefault("approved_by_request", []).append(item.get("title"))
             sb.table(TABLE).update(row).eq("id", old["id"]).execute()
             res["updated"].append(item.get("title"))
         else:
-            row.update({"status": "queued", "assigned_by": "auto"})
+            # 운영자가 제작을 요청한 카드는 바로 ③ 승인함, 아니면 ① 승인 기다림
+            row.update({"status": POSTABLE if req else "queued", "assigned_by": "auto"})
+            if req:
+                row["updated_by"] = f"제작 요청 승인: {req}"
+                res.setdefault("approved_by_request", []).append(item.get("title"))
             sb.table(TABLE).insert(row).execute()
             res["added"].append(item.get("title"))
     res["arrange"] = run_arrange(sb)

@@ -24,7 +24,7 @@ export function InstaPickButton({ postId, status, content }: { postId: string; s
     const yes = (content?.consent_ask as { status?: string } | undefined)?.status === "yes";
 
     const toggle = async () => {
-        if (!pick && !window.confirm("이 행사를 인스타 업로드 대기열로 넘길까요?\n\nPC 다음 인스타 회차(10:00·16:00)가 카드를 만들어 «① 승인 기다림»에 넣습니다. 거기서 승인해야 올라갑니다.\n행사가 피카 앱에 공개돼 있어야 카드를 만들 수 있습니다.")) return;
+        if (!pick && !window.confirm("이 행사를 인스타 업로드 대기열로 넘길까요?\n\nPC 다음 인스타 회차(10:00·16:00)가 카드를 만들어 «③ 승인함»에 바로 넣습니다(넘긴 것이 곧 승인). 올리지 않으려면 거기서 «승인 취소».\n행사가 피카 앱에 공개돼 있어야 카드를 만들 수 있습니다.")) return;
         setBusy(true);
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", postId).maybeSingle();
         if (readErr || !cur) { setBusy(false); alert(`넘기지 못했습니다: ${readErr?.message || "글이 없습니다"}`); return; }

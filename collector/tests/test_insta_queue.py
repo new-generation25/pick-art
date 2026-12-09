@@ -30,6 +30,18 @@ def test_no_time_before_11_is_scheduled_at_11():
     assert not now_rows and iq.planned_at(sched[0]).isoformat() == "2026-12-09T11:00:00+09:00"
 
 
+def test_arrange_keeps_approval_when_moving_day():
+    """제작 요청으로 바로 승인된 자동 배정 줄은 날을 옮겨도 승인이 풀리지 않는다(운영자 12/9)"""
+    rows = [r("ok", status="approved", planned_date="2026-12-01")]   # 지난 날 → 다시 배정
+    ch = dict(iq.arrange(rows, T, {"eok": ("2026-12-01", "2026-12-31")}))
+    assert ch["ok"]["status"] == "approved" and ch["ok"]["planned_date"] == "2026-12-05"
+
+
+def test_operator_request_flag_and_pick_why():
+    assert iq.operator_requested(None, "e1", {"operator_request": "운영자 메모 12/9"}) == "운영자 메모 12/9"
+    assert iq.operator_requested(None, "e1", {}, "운영자 선택(2026-12-09: 메모)").startswith("운영자 선택")
+
+
 def test_planned_at_is_kst():
     at = iq.planned_at({"planned_date": "2026-12-10", "planned_time": "14:30"})
     assert at.isoformat() == "2026-12-10T14:30:00+09:00"

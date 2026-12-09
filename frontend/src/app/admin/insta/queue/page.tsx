@@ -47,20 +47,20 @@ const nowHM = (plusMin = 0) => new Date(Date.now() + 9 * 3600e3 + plusMin * 60e3
 const SCHEDULE_LEAD_MIN = 20;
 /** −/+ 단추로 고를 수 있는 시각(한 시간 단위) */
 const HOUR_MIN = 7, HOUR_MAX = 23;
-/** 14:30 → 오후 2시 30분 */
-const hmText = (t: string) => { const h = Number(t.slice(0, 2)), m = Number(t.slice(3, 5)); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}시${m ? ` ${m}분` : ""}`; };
+/** 시각 글자 — 오전·오후 없이 24시간제(운영자 2026-12-09 «오전 오후 구분없이 24시간제로 해»): 14:30 → 14:30 */
+const hmText = (t: string) => t.slice(0, 5);
 /** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 게시 회차가 바로 올린다). 시각이 없으면 기본 11시로 본다 */
 const timeLate = (d: string, t: string | null | undefined, today: string) => { const e = t || DEFAULT_TIME; return d < today || (d === today && e < nowHM(SCHEDULE_LEAD_MIN)); };
 /** 언제 올라가는지 — 게시 회차가 그 시각으로 Meta Business Suite 예약을 건다(운영자 2026-12-09 «업로드 시간도 설정할수 있도록», «Business Suite 예약»).
  *  시각이 없으면 기본 오전 11시(운영자 2026-12-09). 그 시각이 지났으면 오늘 다시 돌리는 게시 회차가 바로 올린다(운영자 2026-12-09 «당일이라도 업로드 승인») */
 const whenText = (d: string, today: string, t?: string | null) =>
-    !timeLate(d, t, today) ? `${dayLabel(d, today)} ${hmText(t || DEFAULT_TIME)}${t ? "" : "(기본)"}`
+    !timeLate(d, t, today) ? `${dayLabel(d, today)} ${hmText(t || DEFAULT_TIME)}`
         : d === today ? `${dayLabel(d, today)} 다음 게시 회차` : dayLabel(d, today);
 /** 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? whenText(d, today, r.planned_time) : "";
     const isLate = !!d && d >= today && timeLate(d, r.planned_time, today);
-    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}${r.planned_time ? "" : "(기본)"}이 지나 바로 올림)` : "";
+    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지나 바로 올림)` : "";
     const by = d && !isLate ? "게시 회차가 Business Suite에 예약을 걸어" : "";
     switch (r.status) {
         case "queued": return d ? (d < today ? `① 승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `① 승인 기다림 · 승인하면 ${when}에 올라갑니다${late}`) : "① 승인 기다림 · 날짜가 아직 없습니다";
@@ -100,17 +100,19 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
     // 올릴 시각(운영자 2026-12-09 «업로드 시간도 설정할수 있도록»): 비우면 지금처럼 회차가 바로 올린다
     const toTime = (t: string) => run([{ id: r.id, patch: { planned_time: t || null } }], t ? `${hmText(t)}로 정했습니다 — 게시 회차가 Business Suite 예약으로 겁니다` : "시각을 지웠습니다 — 게시 회차가 바로 올립니다");
     // 시각은 한 시간 단위 −/+ 단추로(운영자 2026-12-09 «예약 시간은 그냥 시간 단위로 +- 버튼으로»). 누를 때마다 저장하지 않고 멈춘 뒤 한 번 저장
-    const [hour, setHour] = useState<number | null>(r.planned_time ? Number(r.planned_time.slice(0, 2)) : null);
+    // 시각은 늘 들어 있다 — 비어 있으면 11:00(운영자 2026-12-09 «11:00 로 기본 입력이 되어있어야지», DB 기본값도 11:00)
+    const [hour, setHour] = useState<number>(Number((r.planned_time || DEFAULT_TIME).slice(0, 2)));
     const saveTimer = useRef<number | undefined>(undefined);
     useEffect(() => () => window.clearTimeout(saveTimer.current), []);
     const defH = Number(DEFAULT_TIME.slice(0, 2));
     const bump = (delta: number) => {
-        const nh = Math.min(HOUR_MAX, Math.max(HOUR_MIN, (hour ?? defH) + delta));
+        const nh = Math.min(HOUR_MAX, Math.max(HOUR_MIN, hour + delta));
+        if (nh === hour) return;
         setHour(nh);
         window.clearTimeout(saveTimer.current);
         saveTimer.current = window.setTimeout(() => toTime(`${String(nh).padStart(2, "0")}:00`), 800);
     };
-    const clearTime = () => { window.clearTimeout(saveTimer.current); setHour(null); toTime(""); };
+    const resetTime = () => { window.clearTimeout(saveTimer.current); setHour(defH); toTime(DEFAULT_TIME); };
     const dateBox = open ? (
         <Group gap="xs" wrap="wrap" align="center">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
@@ -120,12 +122,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
             <span className="flex items-center gap-1 text-[13px] text-ink-soft" role="group" aria-label="올릴 시각"
                 title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — 비우면 회차가 바로 올립니다" : "올릴 날을 먼저 정해 주세요"}>
                 시각
-                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || !r.planned_date || (hour ?? defH) <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
-                <span className={`pica-num min-w-[64px] text-center text-[14px] font-bold ${hour === null ? "text-ink-soft" : "text-ink"}`} aria-live="polite">
-                    {hmText(`${String(hour ?? defH).padStart(2, "0")}:00`)}{hour === null && <span className="ml-0.5 text-[12px] font-semibold">(기본)</span>}
-                </span>
-                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || !r.planned_date || (hour ?? defH) >= HOUR_MAX} onClick={() => bump(1)} aria-label="한 시간 뒤로">+</Button>
-                {hour !== null && <Button variant="subtle" color="gray" size="xs" radius="xl" px={6} disabled={busy} onClick={clearTime}>기본으로</Button>}
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
+                <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{hmText(`${String(hour).padStart(2, "0")}:00`)}</span>
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour >= HOUR_MAX} onClick={() => bump(1)} aria-label="한 시간 뒤로">+</Button>
+                {hour !== defH && <Button variant="subtle" color="gray" size="xs" radius="xl" px={6} disabled={busy} onClick={resetTime}>11:00으로</Button>}
             </span>
             {pending && canMove && <>
                 <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기"><ArrowUp size={14} /></Button>
@@ -257,8 +257,8 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
             ? <Button color="pink" size="xs" radius="xl" disabled={busy} title="다시 누르면 요청을 취소합니다" onClick={() => patch(c => { delete c.insta_make; }, "카드뉴스 제작 요청을 취소했습니다")} leftSection={<InstagramIcon size={14} />}>
                 제작 요청함 {fmtAt(raw.make.at || null)} · 취소
             </Button>
-            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ①에 넣습니다" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
-                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ①에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
+            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ③ 승인함에 넣습니다(제작 요청이 곧 승인)" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
+                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ③ 승인함에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
                 카드뉴스 제작
             </Button>}
     </>);
@@ -499,9 +499,9 @@ export default function InstaQueuePage() {
         });
     };
     const STEPS = [
-        { k: "wait", n: groups.wait.length, t: "① 승인 기다림", d: "카드가 만들어지면 PC 가 올릴 날짜·순서를 자동으로 잡아 둡니다. 운영자가 «승인»해야 그날 올라갑니다. 승인하지 않으면 날짜가 와도 올라가지 않습니다." },
-        { k: "nocard", n: noCard.length, t: "② 허락 받음 · 카드 아직", d: "허락은 받았거나 운영자가 공개 판단에서 «인스타 대기열로» 넘겼는데 카드가 아직 없는 행사. PC 정기 회차(10:00·16:00)가 카드를 만들어 ①로 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드. 게시 회차가 올릴 시각(정하지 않으면 기본 오전 11시)으로 Meta Business Suite 예약 게시를 걸어 둡니다(앞날 것도 미리). 그 시각이 이미 지났으면 오늘 다시 돌리는 게시 회차가 바로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
+        { k: "wait", n: groups.wait.length, t: "① 승인 기다림", d: "운영자가 아직 고르지 않은 카드 — PC 가 허락 받은 글로 스스로 만든 카드와, 승인한 뒤 카드가 바뀌어 다시 봐야 하는 카드. PC 가 올릴 날짜·순서를 잡아 두지만 «승인»해야 올라갑니다." },
+        { k: "nocard", n: noCard.length, t: "② 허락 받음 · 카드 아직", d: "허락은 받았는데 카드가 아직 없는 행사. «카드뉴스 제작»을 누르면 다음 PC 회차(10:00·16:00)가 먼저 만들어 ③ 승인함에 바로 넣습니다(제작 요청이 곧 승인). 누르지 않은 것은 PC 가 만들어 ① 승인 기다림에 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
+        { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드 — ①에서 승인한 것과, ②에서 «카드뉴스 제작»·공개 판단의 «인스타 대기열로»로 운영자가 고른 카드(제작 요청이 곧 승인이라 만들어지면 바로 여기로 옵니다). 게시 회차가 올릴 시각(기본 11:00)으로 Meta Business Suite 예약 게시를 걸어 둡니다(앞날 것도 미리). 그 시각이 이미 지났으면 오늘 다시 돌리는 게시 회차가 바로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
         { k: "posted", n: groups.postedN, t: "④ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
     ] as const;
@@ -512,7 +512,7 @@ export default function InstaQueuePage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                카드가 인스타에 올라가기까지 네 단계입니다. <b className="text-ink">운영자가 할 일은 ①에서 «승인»하는 것 하나</b>이고, 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 정하지 않으면 기본 오전 11시)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
+                카드가 인스타에 올라가기까지 네 단계입니다. <b className="text-ink">운영자가 할 일은 ①에서 «승인»하거나 ②에서 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 ③ 승인함), 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
