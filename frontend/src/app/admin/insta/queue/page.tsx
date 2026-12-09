@@ -11,7 +11,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
-import { ArrowDown, ArrowUp, CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { ActionBar, AdminEventCard } from "@/components/admin/AdminEventCard";
@@ -22,7 +22,7 @@ import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { IgHandle } from "@/app/admin/inbox/igLinks";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, moveSlot, nextSlot, postedGroups, remain, skipText, warningsOf, ymd,
+    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, nextSlot, postedGroups, remain, skipText, warningsOf, ymd,
     type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
@@ -86,7 +86,7 @@ const consentLine = (c?: Consent | null) => c?.status === "yes" && c.at
 const periodText = (s: string | null, e: string | null) => s ? eventPeriod({ event_date_start: s, event_date_end: e }) : e ? `~ ${eventPeriod({ event_date_start: e, event_date_end: null })}` : "날짜 없음";
 
 /** 한 줄의 단추·날짜 칸·반려 사유 칸 — 카드와 자세히 보기 창이 같은 것을 쓴다(운영자 «카드안에서의 버튼도 통일») */
-function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: boolean) {
+function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const [busy, setBusy] = useState(false);
     const [rejecting, setRejecting] = useState(false);
     const [reason, setReason] = useState("");
@@ -97,22 +97,42 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
     const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
-    // 올릴 시각(운영자 2026-12-09 «업로드 시간도 설정할수 있도록»): 비우면 지금처럼 회차가 바로 올린다
-    const toTime = (t: string) => run([{ id: r.id, patch: { planned_time: t || null } }], t ? `${hmText(t)}로 정했습니다 — 게시 회차가 Business Suite 예약으로 겁니다` : "시각을 지웠습니다 — 게시 회차가 바로 올립니다");
-    // 시각은 한 시간 단위 −/+ 단추로(운영자 2026-12-09 «예약 시간은 그냥 시간 단위로 +- 버튼으로»). 누를 때마다 저장하지 않고 멈춘 뒤 한 번 저장
+    // 시각은 한 시간 단위 −/+ 단추로(운영자 2026-12-09 «예약 시간은 그냥 시간 단위로 +- 버튼으로»).
     // 시각은 늘 들어 있다 — 비어 있으면 11:00(운영자 2026-12-09 «11:00 로 기본 입력이 되어있어야지», DB 기본값도 11:00)
+    // 누를 때마다 목록을 다시 불러오면 깜박이고 카드가 자리를 옮긴다(운영자 2026-12-09 «하나씩 누를때 마다 적용되면(깜박이면) 10번정도를 어떻게 눌러»)
+    // → 숫자만 바로 바꾸고, 누르기를 멈추면 목록을 다시 그리지 않고 DB 에만 조용히 저장한다. 화면을 떠나면 남은 것을 바로 저장
+    const { email } = useAdmin();
     const [hour, setHour] = useState<number>(Number((r.planned_time || DEFAULT_TIME).slice(0, 2)));
+    const [timeState, setTimeState] = useState<"" | "saving" | "saved" | "error">("");
     const saveTimer = useRef<number | undefined>(undefined);
-    useEffect(() => () => window.clearTimeout(saveTimer.current), []);
+    const pendingTime = useRef<string | null>(null);
+    const saveTimeQuiet = useCallback(async (t: string) => {
+        pendingTime.current = null;
+        setTimeState("saving");
+        const who = email || "운영자";
+        const { data, error } = await supabase.from("insta_queue")
+            .update({ planned_time: t, assigned_by: who, updated_by: who, updated_at: new Date().toISOString() }).eq("id", r.id).select("id");
+        setTimeState(error || !data?.length ? "error" : "saved");
+    }, [email, r.id]);
+    useEffect(() => () => {
+        window.clearTimeout(saveTimer.current);
+        if (pendingTime.current) void saveTimeQuiet(pendingTime.current);   // 저장 전에 카드가 사라져도 잃지 않게
+    }, [saveTimeQuiet]);
     const defH = Number(DEFAULT_TIME.slice(0, 2));
+    const setTimeQuiet = (nh: number) => {
+        setHour(nh);
+        setTimeState("");
+        pendingTime.current = `${String(nh).padStart(2, "0")}:00`;
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = window.setTimeout(() => { if (pendingTime.current) void saveTimeQuiet(pendingTime.current); }, 1000);
+    };
     const bump = (delta: number) => {
         const nh = Math.min(HOUR_MAX, Math.max(HOUR_MIN, hour + delta));
-        if (nh === hour) return;
-        setHour(nh);
-        window.clearTimeout(saveTimer.current);
-        saveTimer.current = window.setTimeout(() => toTime(`${String(nh).padStart(2, "0")}:00`), 800);
+        if (nh !== hour) setTimeQuiet(nh);
     };
-    const resetTime = () => { window.clearTimeout(saveTimer.current); setHour(defH); toTime(DEFAULT_TIME); };
+    const resetTime = () => setTimeQuiet(defH);
+    /** 화면에 보이는 지금 시각(저장 전이어도) — 단계 줄·승인 단추가 이것을 쓴다 */
+    const timeNow = `${String(hour).padStart(2, "0")}:00`;
     const dateBox = open ? (
         <Group gap="xs" wrap="wrap" align="center">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
@@ -126,11 +146,11 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
                 <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{hmText(`${String(hour).padStart(2, "0")}:00`)}</span>
                 <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour >= HOUR_MAX} onClick={() => bump(1)} aria-label="한 시간 뒤로">+</Button>
                 {hour !== defH && <Button variant="subtle" color="gray" size="xs" radius="xl" px={6} disabled={busy} onClick={resetTime}>11:00으로</Button>}
+                <span className={`min-w-[44px] text-[12px] ${timeState === "error" ? "font-semibold text-[#8f2218]" : "text-ink-soft"}`} aria-live="polite">
+                    {timeState === "saving" ? "저장 중" : timeState === "saved" ? "저장됨" : timeState === "error" ? "저장 못 함" : ""}
+                </span>
             </span>
-            {pending && canMove && <>
-                <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, -1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 올리기"><ArrowUp size={14} /></Button>
-                <Button variant="default" size="xs" radius="xl" px={8} disabled={busy} onClick={() => run(moveSlot(rows, r.id, 1).map(u => ({ id: u.id, patch: { slot: u.slot } })))} aria-label="순서 내리기"><ArrowDown size={14} /></Button>
-            </>}
+            {/* 순서 올리기·내리기 화살표는 뺐다 — 같은 날은 올릴 시각 순으로 올라간다(운영자 2026-12-09 «+-도 있고 화살표도 있고») */}
         </Group>
     ) : null;
     // 단추 순서는 공개 판단과 같다: 거절 쪽(반려·보류·승인 취소) → 승인(맨 오른쪽)
@@ -141,8 +161,8 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
         {r.status !== "approved" && (
             // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
             <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
-                onClick={() => run([{ id: r.id, patch: { status: "approved" } }], `승인했습니다 — ${whenText(r.planned_date!, today, r.planned_time)}에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
-                {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, r.planned_time, today) ? ` ${r.planned_time || DEFAULT_TIME} 예약` : "에 올리기"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
+                onClick={() => run([{ id: r.id, patch: { status: "approved", planned_time: timeNow } }], `승인했습니다 — ${whenText(r.planned_date!, today, timeNow)}에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
+                {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : "에 올리기"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
     </>) : r.posted_url ? (
@@ -156,7 +176,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string, canMove: 
                 onClick={async () => { if (await run([{ id: r.id, patch: { status: "rejected", planned_date: null, slot: null, note: `반려: ${reason.trim()}${r.note ? `\n${r.note}` : ""}` } }], "반려했습니다")) setRejecting(false); }}>반려하기</Button>
         </div>
     ) : null;
-    return { busy, run, dateBox, buttons, rejectBox };
+    return { busy, run, dateBox, buttons, rejectBox, timeNow };
 }
 
 /** 운영자 메모(처리한 세션이 «→ [처리됨 …]»을 덧붙인다) */
@@ -182,8 +202,8 @@ function cardBits(r: QRow, ev: EvRow | undefined, warnRows: QRow[], today: strin
     return { start, end, left, warns, skip, lastPost };
 }
 
-function QueueCard({ r, ev, rows, warnRows, today, act, canMove = true, consent, origin, onOpen }: CardProps) {
-    const { busy, run, dateBox, buttons, rejectBox } = useRowActions(r, rows, act, today, canMove);
+function QueueCard({ r, ev, rows, warnRows, today, act, consent, origin, onOpen }: CardProps) {
+    const { busy, run, dateBox, buttons, rejectBox, timeNow } = useRowActions(r, rows, act, today);
     const { start, end, left, warns, skip } = cardBits(r, ev, warnRows, today);
     return (
         <AdminEventCard thumb={r.card_urls?.[0] || ev?.poster_image_url} title={r.title || ev?.title || "(제목 없음)"} onOpen={onOpen} openLabel="자세히 · 캡션"
@@ -198,7 +218,7 @@ function QueueCard({ r, ev, rows, warnRows, today, act, canMove = true, consent,
             </>}
             reason={skip ? { label: r.status === "skipped" ? "건너뛴 이유" : "보류 이유", text: skip, tone: "red" } : undefined}
             status={<>
-                <Text size="xs" fw={700} c={r.status === "queued" ? "orange.8" : r.status === "approved" ? "teal.8" : "dimmed"}>{stageLine(r, today)}</Text>
+                <Text size="xs" fw={700} c={r.status === "queued" ? "orange.8" : r.status === "approved" ? "teal.8" : "dimmed"}>{stageLine({ ...r, planned_time: timeNow }, today)}</Text>
                 {consentLine(consent) && <Text size="xs">허락 {consentLine(consent)}{r.consent_basis ? ` · 근거 ${r.consent_basis}` : ""}</Text>}
                 {!consentLine(consent) && r.consent_basis && <Text size="xs">근거 {r.consent_basis}</Text>}
                 {warns.map(w => <Text key={w.code} size="xs" fw={600} c="orange.8">⚠ {w.text}</Text>)}
@@ -282,7 +302,7 @@ function Slides({ urls }: { urls: string[] }) {
 }
 
 function QueueDetail({ r, ev, rows, warnRows, today, act, consent, origin, onClose }: Omit<CardProps, "onOpen" | "canMove"> & { onClose: () => void }) {
-    const { busy, run, dateBox, buttons, rejectBox } = useRowActions(r, rows, act, today, false);
+    const { busy, run, dateBox, buttons, rejectBox, timeNow } = useRowActions(r, rows, act, today);
     const { start, end, left, warns, skip, lastPost } = cardBits(r, ev, warnRows, today);
     const editable = PENDING.includes(r.status) || r.status === "hold" || r.status === "skipped";
     const [caption, setCaption] = useState(r.caption || "");
@@ -317,7 +337,7 @@ function QueueDetail({ r, ev, rows, warnRows, today, act, consent, origin, onClo
 
                 <section className="mt-3 rounded-[14px] bg-[var(--pk-accent-soft)] px-4 py-3" aria-label="지금 단계">
                     <p className={label}>지금 단계</p>
-                    <p className="text-[15px] font-bold text-ink">{stageLine(r, today)}</p>
+                    <p className="text-[15px] font-bold text-ink">{stageLine({ ...r, planned_time: timeNow }, today)}</p>
                     {skip && <p className="mt-1 text-[13.5px] leading-relaxed text-[#8f2218]">{skip}</p>}
                     {warns.map(w => <p key={w.code} className="mt-1 text-[13.5px] font-semibold leading-relaxed text-[#9a4b12]">⚠ {w.text}</p>)}
                 </section>
@@ -547,7 +567,6 @@ export default function InstaQueuePage() {
                             <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`h-9 px-3.5 font-bold ${sort === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
                         ))}
                     </div>
-                    {sort === "urgent" && <span className="text-ink-soft">급한 순으로 볼 때는 순서 올리기·내리기를 숨깁니다.</span>}
                 </div>
             )}
 
