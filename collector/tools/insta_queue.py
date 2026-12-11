@@ -279,8 +279,13 @@ def push(sb, queue_file, slugs=None, by="제작 세션"):
     import insta_state as st
     q = json.load(open(queue_file, encoding="utf-8"))
     day = os.path.basename(os.path.dirname(os.path.abspath(queue_file)))[:10]
-    live = {(r["event_id"], r.get("kind")): r for r in _rows(sb)}
+    rows = _rows(sb)
+    live = {(r["event_id"], r.get("kind")): r for r in rows}
     posted_ids = {r.get("event_id") for r in st.load("posted") if r.get("event_id") and not st.is_story(r)}
+    # 피드로 이미 올린 행사는 대기열 «게시함» 줄로도 본다 — 종류(feed/story)와 상관없이 다시 넣지 않는다
+    # (2026-12-12 운영자 «스케이트보드와 시도연결이 왜 인스타 대기열에 있는거야? 이미 콘텐츠 올라갔는데»:
+    #  12/10 피드 게시 줄은 posted.json 에 안 적혔고, 아래 같은 종류 검사만 있어 스토리 줄이 새로 들어왔다)
+    posted_ids |= {r["event_id"] for r in rows if r.get("status") == "posted" and r.get("kind") == "feed"}
     res = {"added": [], "updated": [], "refused": []}
     for item in q:
         if slugs and item.get("slug") not in slugs:

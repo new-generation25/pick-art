@@ -80,3 +80,21 @@ def test_repush_queued_keeps_status(tmp_path, monkeypatch):
     _res, writes = _run(tmp_path, monkeypatch, old)
     (_op, _rid, row), = writes
     assert "status" not in row
+
+
+def test_story_refused_when_feed_already_posted(tmp_path, monkeypatch):
+    """피드로 이미 올린 행사의 스토리 줄은 새로 넣지 않는다(2026-12-12 운영자 «이미 콘텐츠 올라갔는데»).
+    posted.json 에 그 게시가 없어도 대기열 «게시함» 피드 줄로 막는다."""
+    day = tmp_path / "2026-12-12"
+    day.mkdir()
+    qf = day / "queue.json"
+    qf.write_text(json.dumps([{"event_id": "ev1", "title": "스케이트", "slug": "s", "format": "story",
+                               "feed_files": ["a.jpg"]}]), encoding="utf-8")
+    monkeypatch.setattr(st, "load", lambda name: [])
+    monkeypatch.setattr(st, "post_permission", lambda eid, sb: {"ok": True, "why": "허락"})
+    monkeypatch.setattr(iq, "upload_cards", lambda sb, files, d, s: ["https://x/01.jpg"])
+    monkeypatch.setattr(iq, "run_arrange", lambda sb: {})
+    sb = _SB([{"id": "q0", "event_id": "ev1", "kind": "feed", "status": "posted"}])
+    res = iq.push(sb, str(qf))
+    assert sb.db["writes"] == []
+    assert res["refused"] and "이미 게시함" in res["refused"][0]["why"]

@@ -480,7 +480,18 @@ def cmd_posted_ids(a):
         for r in json.load(open(p, encoding="utf-8")):
             if (r.get("date") or (r.get("posted_at") or "")[:10]) >= since:
                 recent += [i for i in r.get("event_ids") or [] if i not in ids and i not in recent]
-    out({"ids": ids + recent, "roundup_recent": recent})
+    # 업로드 대기열에서 «게시함»(피드)인 행사도 뺀다 — posted.json 에 안 적힌 게시가 있었다
+    # (2026-12-12 운영자 «스케이트보드와 시도연결이 왜 인스타 대기열에 있는거야? 이미 콘텐츠 올라갔는데»: 대기열 게시함 92줄 중 12줄이 posted.json 에 없음)
+    queue_posted = []
+    try:
+        for r in (_sb().table("insta_queue").select("event_id").eq("status", "posted").eq("kind", "feed")
+                  .limit(5000).execute().data or []):
+            i = r.get("event_id")
+            if i and i not in ids and i not in recent and i not in queue_posted:
+                queue_posted.append(i)
+    except Exception as e:  # DB 를 못 읽어도 파일 기준 목록은 준다
+        print(f"[posted-ids] 대기열 게시함 줄을 못 읽음: {e}", file=sys.stderr)
+    out({"ids": ids + recent + queue_posted, "roundup_recent": recent, "queue_posted_only": queue_posted})
 
 
 PICKS = "post_picks"   # 운영자가 «이건 올려»라고 고른 행사(공공 업로드 제안에서 고른 것 등) — docs/insta/post_picks.json
