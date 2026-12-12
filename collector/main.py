@@ -164,22 +164,27 @@ async def run_crawlers(specific_target=None):
         elif not specific_target:
             # 수집 주기(2026-11-29 운영자 «적용해», schedule_due.py): 웹(누리집·블로그·KOPIS·다봄)은 1회차(오전)에
             # 그날 차례인 출처만 읽는다. 오전을 놓친 날만 2회차가 대신 읽는다. 차례가 아닌 출처는 열지 않는다
-            from schedule_due import is_due, web_run_due, mark_web_done, KOPIS_SCHEDULE, DABOM_SCHEDULE
+            from schedule_due import is_due, due_or_missed, mark_read, web_run_due, mark_web_done, KOPIS_SCHEDULE, DABOM_SCHEDULE
             web_now = web_run_due()
+            # 오늘 차례이거나 지난 차례를 놓쳤으면 읽는다(PC가 꺼져 있던 날, 2026-12-12)
+            kopis_now = web_now and due_or_missed(KOPIS_SCHEDULE, "kopis")
+            api_now = web_now and due_or_missed(DABOM_SCHEDULE, "public_api")
             web_cfgs = [c for c in configs if c['target_type'] in ('website', 'naver_blog') and web_now and is_due(c.get('schedule'))]
             resting = sum(1 for c in configs if c['target_type'] in ('website', 'naver_blog')) - len(web_cfgs)
             public = PublicScraper(db)
             results = await public.scrape([c for c in web_cfgs if c['target_type'] == 'website']) if web_now else []
             # KOPIS(공연 API)·다봄 문화달력도 정해진 요일에만(기관 일정은 시작 2~3주 전에 올라온다)
-            if web_now and is_due(KOPIS_SCHEDULE):
+            if kopis_now:
                 results.append(await KopisScraper(db).scrape())
-            if web_now and is_due(DABOM_SCHEDULE):
+                mark_read("kopis")
+            if api_now:
                 # 다봄 자료는 다봄 화면(dabom_scraper) 대신 공공데이터포털 API(apis.data.go.kr)로 받는다 — 부산시 서버에
                 # 직접 붙지 않는다(2026-11-29, 11/28 다봄 대량 요청 뒤 부산시 서버 대역이 이 회선을 막음). 경남 문화행사 API 도 함께
                 results += await PublicDataScraper(db).scrape()
+                mark_read("public_api")
             results.append({"name": "수집 주기", "status": "SUCCESS", "summary":
-                            (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {'읽음' if is_due(KOPIS_SCHEDULE) else '쉼'}"
-                             f" · 부산·경남 공공 API {'읽음' if is_due(DABOM_SCHEDULE) else '쉼'}") if web_now
+                            (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {('읽음' if is_due(KOPIS_SCHEDULE) else '놓친 차례 읽음') if kopis_now else '쉼'}"
+                             f" · 부산·경남 공공 API {('읽음' if is_due(DABOM_SCHEDULE) else '놓친 차례 읽음') if api_now else '쉼'}") if web_now
                             else "📅 웹 출처는 오늘 1회차에 읽음 — 이번 회차는 인스타 계정과 공개 처리만"})
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다

@@ -61,6 +61,42 @@ def web_run_due(now=None, mark_path=WEB_MARK):
         return True
 
 
+def _mark_path(name):
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", f"{name}_last_read.txt")
+
+
+def due_or_missed(schedule, name, now=None, mark_path=None):
+    """오늘 차례이거나, 지난번에 읽은 뒤 차례였던 날을 놓쳤으면 True.
+    2026-12-12 «실패와 경고에 대해서도 확인해»: PC가 12/8 낮~12/11 밤 꺼져 목요일(12/10) KOPIS·공공 API 를 건너뛰었고,
+    금·토는 차례가 아니라 «쉼» — 월요일(12/14)까지 1주 가까이 새 공연이 안 들어올 뻔했다. 놓친 차례는 다음 회차가 메운다.
+    읽은 날은 mark_read(name) 로 남긴다. 기록이 없으면 요일만 본다."""
+    now = now or now_kst()
+    if is_due(schedule, now):
+        return True
+    s = (schedule or "").strip().lower()
+    days = [x.strip() for x in s.split(",") if x.strip()]
+    if not days or not all(x in DAYS for x in days):
+        return False
+    try:
+        with open(mark_path or _mark_path(name), encoding="utf-8") as f:
+            last = datetime.fromisoformat(f.read().strip()).date()
+    except (OSError, ValueError):
+        return False
+    d = last + timedelta(days=1)
+    while d < now.date():
+        if DAYS[d.weekday()] in days:
+            return True
+        d += timedelta(days=1)
+    return False
+
+
+def mark_read(name, now=None, mark_path=None):
+    p = mark_path or _mark_path(name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write((now or now_kst()).date().isoformat())
+
+
 def mark_web_done(now=None, mark_path=WEB_MARK):
     os.makedirs(os.path.dirname(mark_path), exist_ok=True)
     with open(mark_path, "w", encoding="utf-8") as f:
