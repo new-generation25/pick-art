@@ -132,7 +132,11 @@ async def store(sb, limit=200, only_ids=None, slides=True, slider=None):
                     continue
                 looked += 1
                 c = info.get(post_id) or {}
-                path, slide, note = await slider(post_id, url, c.get("title") or "", c.get("description") or "")
+                try:
+                    path, slide, note = await slider(post_id, url, c.get("title") or "", c.get("description") or "")
+                except Exception as e:  # noqa: BLE001 — 한 글이 막혀도 단계 전체를 멈추지 않고 대표 그림(첫 장)으로
+                    print(f"   (사진 장을 보지 못함 {post_id[:8]} → 대표 그림(첫 장)으로: {type(e).__name__})")
+                    path, slide, note = None, None, ""
                 pick = (slide, note)
                 if path is None and note.startswith("포스터 장 없음"):
                     ig_slides.mark(sb, post_id, None, note)

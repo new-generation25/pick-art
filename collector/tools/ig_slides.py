@@ -78,7 +78,15 @@ async def fetch_slides(ctx, page, code, out_dir=None, max_n=MAX_SLIDES):
         nxt = await page.query_selector('button[aria-label="다음"], button[aria-label="Next"]')
         if not nxt or len(order) >= max_n:
             break
-        await nxt.click()
+        # 로그인 안내 같은 창이 단추를 덮으면 클릭이 30초 동안 안 눌리고 단계 전체가 멈췄다(12/11~12/12 정기 수집
+        # «판단 대기 포스터: 실패 — waiting 500ms»). 5초 안에 안 눌리면 화면 위치를 거치지 않는 click 으로 한 번, 그래도 안 되면 지금까지 본 장만 쓴다
+        try:
+            await nxt.click(timeout=5000)
+        except Exception:  # noqa: BLE001
+            try:
+                await nxt.evaluate("b => b.click()")
+            except Exception:  # noqa: BLE001
+                break
         await page.wait_for_timeout(1300)
     if not order and video:
         # 영상 글: 게시물 대표 그림 주소(/media/?size=l)가 영상 표지를 준다
