@@ -157,6 +157,16 @@ def claims_today():
     return [c for c in load("claims") if c.get("date") == today()]
 
 
+# 2026-12-13 운영자 «여기서 고쳐»: 「수집」은 게시물을 읽기만 한다(좋아요·팔로우·DM 안 함).
+# 그 맡음 기록 때문에 같은 계정이 허락 DM 목록에서 빠지고(@jeonmi_art 12/12) 허락 에이전트의 claim 도 실패했다.
+READ_ONLY_CLAIMERS = {"수집"}
+
+
+def acting_claims_today():
+    """오늘 계정에 손을 대려고(좋아요·댓글·DM) 맡은 기록. 읽기만 하는 「수집」 기록은 뺀다."""
+    return [c for c in claims_today() if c.get("by") not in READ_ONLY_CLAIMERS]
+
+
 def accounts_acted_today():
     """오늘 이미 댓글·허락 댓글을 단 계정(한 계정 하루 1개 규칙)."""
     t = today()
@@ -716,6 +726,8 @@ def cmd_claim(a):
             if c.get("date") == today() and c.get("kind") == a.kind and c.get("key") == key:
                 if c.get("by") == a.by:
                     out({"ok": True, "already": True, "key": key})
+                if c.get("by") in READ_ONLY_CLAIMERS and a.by not in READ_ONLY_CLAIMERS:
+                    continue  # 읽기만 한 「수집」 맡음은 손대는 에이전트를 막지 않는다
                 fail(f"{key} 는 오늘 「{c.get('by')}」 가 맡았다")
         if a.kind == "account" and key in accounts_acted_today():
             fail(f"{key} 에는 오늘 이미 댓글·허락 댓글을 달았다")
@@ -963,7 +975,7 @@ def cmd_consent_queue(a):
     waiting = asked_acc - answered
     no_dm = {norm(r.get("account")) for r in dm if r.get("no_dm")}
     gone = _withdrawn_accounts(dm)
-    taken = {norm(c["key"]) for c in claims_today() if c.get("kind") == "account"} | accounts_acted_today()
+    taken = {norm(c["key"]) for c in acting_claims_today() if c.get("kind") == "account"} | accounts_acted_today()
     soon = (date.today() + timedelta(days=3)).isoformat()
     skipped = {"이미 물음": 0, "날짜 없음": 0, "끝났거나 곧 끝남": 0, "철회·오늘 처리": 0, "답 기다림·DM 제외": 0}
     by_acc = {}
