@@ -8,6 +8,10 @@
 - 출처에 있고 동의 단계가 none 이면 temporary 로(consent_at = 처음 허락한 날, 근거 = 허락한 행사·경로).
 - 출처에 없으면 인스타 출처로 새로 넣고 temporary 로. 지역은 근거 글의 시·군 이름으로 tools/fill_source_region.py 가 채운다.
 - 이미 temporary·standing·withdrawn 이면 건드리지 않는다(상시는 협약에서만, 철회는 운영자 몫). 철회한 계정(dm.json withdrawn)은 넣지 않는다.
+- 협약(앱 /partners 확정, partner_agreements.status=confirmed)의 인스타 계정은 상시(standing)로 맞춘다 — 출처에 없으면 넣고,
+  none·temporary 면 standing 으로(withdrawn 은 운영자 몫이라 그대로). 2026-12-12 운영자 «협약이 왜 24개 밖에 없어 30개 넘을텐데»:
+  협약 확인 때 그 계정이 출처에 아직 없으면 관리자 화면이 동의 단계를 못 바꿨고(«출처에 추가한 뒤 골라 주세요» 안내만),
+  뒤에 이 도구가 DM 허락으로 temporary 로 넣어 확정 36곳 중 11곳이 상시 목록(standing-due·자동 공개)에서 빠졌다.
 - 아직 안 올린 허락(status yes)의 대기함 글(raw_posts)에 consent_ask=yes 를 적는다 — 관리자 «인스타 업로드 대기열 › ② 허락 받음·카드 아직»이
   이 칸을 읽는다(raw_plan).
 
@@ -78,6 +82,44 @@ def plan(sb, perm):
             upd.append((r["id"], h, {"consent": "temporary", "consent_at": p["date"] or None, "consent_evidence": evidence(p)}))
         else:
             keep.append((h, r["consent"]))
+    return upd, ins, keep, wl
+
+
+def agreement_handles(a):
+    """협약 신청 한 줄의 인스타 계정들 — insta_handle 과 official_url 의 instagram.com/계정 둘 다(다르면 둘 다). 화면 agreementHandle 과 같은 규칙"""
+    import re
+    out = []
+    d = (a.get("insta_handle") or "").strip().lstrip("@").lower()
+    if d:
+        out.append(handle(d))
+    m = re.search(r"instagram\.com/@?([A-Za-z0-9._]+)", a.get("official_url") or "", re.I)
+    if m and m.group(1).lower() not in ("p", "reel", "reels", "explore", "stories"):
+        out.append(m.group(1).lower())
+    return [h for i, h in enumerate(out) if h and h not in out[:i]]
+
+
+def partner_plan(sb, wl, only=None):
+    """확정 협약 계정을 상시로 맞출 목록 → (update [(id, handle, patch)], insert [row], keep [(handle, consent)])"""
+    agr = sb.table("partner_agreements").select("id,org_name,insta_handle,official_url,terms_version,handled_at,created_at") \
+        .eq("status", "confirmed").execute().data or []
+    upd, ins, keep = [], [], []
+    for a in agr:
+        ev = f"사이트 협약 신청 {a['id'][:8]} 확인({a.get('terms_version') or ''})"   # 관리자 화면 switchConsent 와 같은 근거 문구
+        at = str(a.get("handled_at") or a.get("created_at") or "")[:10] or None
+        for h in agreement_handles(a):
+            if only and h != only:
+                continue
+            r = wl.get(h)
+            if r is None:
+                ins.append({"type": "instagram", "value": f"https://www.instagram.com/{h}/", "name": a.get("org_name") or h,
+                            "auto_publish": False, "schedule": "daily", "score_detail": f"상시동의: 앱 협약 «{a.get('org_name')}»",
+                            "consent": "standing", "consent_at": at, "consent_evidence": ev})
+                wl[h] = {"id": None, "value": h, "consent": "standing"}
+            elif r.get("consent") in ("none", "temporary", None):
+                upd.append((r["id"], h, {"consent": "standing", "consent_at": at, "consent_evidence": ev}))
+                r["consent"] = "standing"
+            else:
+                keep.append((h, r.get("consent")))
     return upd, ins, keep
 
 
@@ -119,19 +161,32 @@ def sync(apply=False, only=None):
     sb = st._sb()
     dm = st.load("dm")
     only = handle(only) if only else None
-    upd, ins, keep = plan(sb, permitted(dm, only))
+    upd, ins, keep, wl = plan(sb, permitted(dm, only))
+    # 협약 맞추기는 DM 허락 반영 뒤 결과(wl) 위에서 — 같은 회차에 temporary 로 새로 넣을 계정도 standing 으로 덮는다
+    for row in ins:
+        wl.setdefault(handle(row["value"]), {"id": None, "value": row["value"], "consent": row["consent"], "_new": row})
+    p_upd, p_ins, p_keep = partner_plan(sb, wl, only)
+    for _, h, patch in p_upd:   # 이번에 넣을 temporary 줄이면 넣을 줄 자체를 standing 으로
+        new = wl.get(h, {}).get("_new")
+        if new:
+            new.update(patch)
+    p_upd = [u for u in p_upd if u[0]]
     marks = raw_plan(sb, dm, only)
     if apply:
         for wid, _, patch in upd:
             sb.table("whitelist").update(patch).eq("id", wid).eq("consent", "none").execute()
-        for row in ins:
+        for row in ins + p_ins:
             sb.table("whitelist").insert(row).execute()
+        for wid, _, patch in p_upd:   # 협약 → 상시(none·temporary 만, 철회는 건드리지 않는다)
+            sb.table("whitelist").update(patch).eq("id", wid).in_("consent", ["none", "temporary"]).execute()
         for x, ask in marks:
             c = dict(x.get("content") or {})
             c["consent_ask"] = ask
             sb.table("raw_posts").update({"content": c}).eq("id", x["id"]).execute()
     return {"apply": apply, "updated": [h for _, h, _ in upd], "inserted": [handle(r["value"]) for r in ins],
             "unchanged": len(keep), "unchanged_by_consent": {c: sum(1 for _, x in keep if x == c) for c in {x for _, x in keep}},
+            "partners": {"to_standing": [h for _, h, _ in p_upd], "inserted": [handle(r["value"]) for r in p_ins],
+                         "unchanged": {c: sum(1 for _, x in p_keep if x == c) for c in {x for _, x in p_keep}}},
             "raw_marked": [{"id": x["id"], "account": a["account"], "title": (x.get("content") or {}).get("title")} for x, a in marks]}
 
 
