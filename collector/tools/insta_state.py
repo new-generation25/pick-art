@@ -541,6 +541,12 @@ def post_permission(event_id, sb=None):
     ai = c.get("ai_suggestion") or {}
     # 제보 계정 글이면 허락 주체는 공연자(performer, 2026-12-06)
     acc = norm(ai.get("performer") or ai.get("account") or "").lower()
+    if not acc and ai.get("extracted_by") == "curated":
+        # 손 수집(add_curated) 줄은 계정 칸이 없고 근거 문구에만 «@계정 게시물»로 남는다 — 그 첫 @계정을 쓴다
+        # (2026-12-12 운영자 «수월경화를 예전에 승인한것 같은데 대기에도 없고 게시함에도 없네»: 협약 계정 글 5건이 공개됐는데
+        #  계정을 못 찾아 «허락 기록 없음»으로 카드 후보에서 빠졌다)
+        m = re.search(r"@([A-Za-z0-9._]{2,30})", ai.get("evidence") or "")
+        acc = norm(m.group(1)).lower() if m else ""
     if acc and acc in standing:
         return {"ok": True, "why": f"상시 동의 {acc}", "account": acc}
     if (c.get("consent_ask") or {}).get("status") == "yes":

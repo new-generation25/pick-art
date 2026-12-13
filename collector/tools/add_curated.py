@@ -1,7 +1,7 @@
 """사람·에이전트가 공식 페이지에서 직접 확인한 행사를 raw_posts에 넣는다.
 
 사용: python tools/add_curated.py curated/2026-11.json
-JSON: [{"title","category","region","venue","start","end","url","image"(선택),"source","evidence"}]
+JSON: [{"title","category","region","venue","start","end","url","image"(선택),"source","evidence","account"(선택, 인스타 글이면 @계정)}]
 - url 이 실제로 열리지 않으면 넣지 않는다(실패 목록에 남김)
 - start/end 는 'YYYY-MM-DD' 여야 한다
 - source 는 '웹검색' / '인스타그램' 등, evidence 는 확인한 근거(공식 페이지 주소, 게시물 주소)
@@ -56,6 +56,8 @@ async def main(path):
                         "date_start": e["start"], "date_end": e["end"], "date_parsed": True,
                         "price": e.get("price", ""), "time": e.get("time", ""),
                         "extracted_by": "curated", "evidence": e.get("evidence", ""),
+                        # 인스타 글이면 올린 계정 — 카드 허락 검사(insta_state.post_permission)가 상시 동의 계정을 이것으로 찾는다
+                        **({"account": e["account"]} if e.get("account") else {}),
                     },
                 },
                 "image_urls": [p_url] if p_url else [],
