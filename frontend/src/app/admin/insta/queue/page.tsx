@@ -65,25 +65,26 @@ function stageLine(r: QRow, today: string): string {
     const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지나 바로 올림)` : "";
     const by = d && !isLate ? "게시 회차가 Business Suite에 예약을 걸어" : "";
     switch (r.status) {
-        case "queued": return d ? (d < today ? `① 승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `① 승인 기다림 · 승인하면 ${when}에 올라갑니다${late}`) : "① 승인 기다림 · 날짜가 아직 없습니다";
-        case "approved": return d ? (d < today ? `③ 승인함 · ${md(d)}에 올라가지 못했습니다` : `③ 승인함 · ${when}에 ${by ? `${by} ` : ""}올립니다${late}`) : "③ 승인함 · 날짜를 정해 주세요";
+        case "queued": return d ? (d < today ? `승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `승인 기다림 · 승인하면 ${when}에 올라갑니다${late}`) : "승인 기다림 · 날짜가 아직 없습니다";
+        case "approved": return d ? (d < today ? `승인함 · ${md(d)}에 올라가지 못했습니다` : `승인함 · 예약 전 · ${when}에 ${by ? `${by} ` : ""}올립니다${late}`) : "승인함 · 날짜를 정해 주세요";
         case "posted":
             // 예약을 걸어 둔 줄: posted_at = 예약 시각, 주소는 올라간 뒤에 채운다
-            if (isScheduled(r)) return `④ 예약 등록 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 바꾸려면 Business Suite «콘텐츠 › 예약됨»에서`;
-            if (r.scheduled_at && !r.posted_url) return `⑤ 게시함(예약) · ${fmtAt(r.posted_at)} — 게시물 주소는 다음 회차가 채웁니다`;
-            return `⑤ 게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
+            if (isScheduled(r)) return `예약 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 바꾸려면 Business Suite «콘텐츠 › 예약됨»에서`;
+            if (r.scheduled_at && !r.posted_url) return `게시함(예약) · ${fmtAt(r.posted_at)} — 게시물 주소는 다음 회차가 채웁니다`;
+            return `게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
         case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인하면 올라갑니다";
         default: return STATUS_LABEL[r.status];
     }
 }
 const STAGE_COLOR: Record<QStatus, string> = { queued: "orange", approved: "teal", posted: "gray", hold: "gray", rejected: "gray", skipped: "red" };
-const STAGE_SHORT: Record<QStatus, string> = { queued: "① 승인 기다림", approved: "③ 승인함", posted: "⑤ 게시함", hold: "보류", rejected: "반려", skipped: "건너뜀" };
-/** Business Suite 예약을 걸었고 그 시각이 아직 안 온 줄(운영자 2026-12-09 «예약중이라고 모두 없어지면 안되고 예약 등록 완료 탭으로») */
+const STAGE_SHORT: Record<QStatus, string> = { queued: "승인 기다림", approved: "승인함 · 예약 전", posted: "게시함", hold: "보류", rejected: "반려", skipped: "건너뜀" };
+/** Business Suite 예약을 걸었고 그 시각이 아직 안 온 줄(운영자 2026-12-09 «예약중이라고 모두 없어지면 안되고»).
+ *  2026-12-15 운영자 «승인함 올라갈것과 예약등록 완료를 탭으로 구분할 필요가 없고, 버튼으로 예약등록이 됐는지 안됐는지만 표시» → «올라갈 것» 한 목록에 두고 카드 단추로 가른다 */
 function isScheduled(r: QRow): boolean {
     return r.status === "posted" && !!r.scheduled_at && !r.posted_url && !!r.posted_at && Date.parse(r.posted_at) > Date.now();
 }
-const stageShort = (r: QRow) => isScheduled(r) ? `④ 예약 등록 완료 · ${fmtAt(r.posted_at)}` : STAGE_SHORT[r.status];
+const stageShort = (r: QRow) => isScheduled(r) ? `예약 완료 · ${fmtAt(r.posted_at)}` : STAGE_SHORT[r.status];
 const stageColor = (r: QRow) => isScheduled(r) ? "teal" : STAGE_COLOR[r.status];
 const CH_LABEL: Record<string, string> = { DM: "DM", dm: "DM", comment: "댓글" };
 /** 허락 받은 때 한 줄(운영자 2026-12-05 «대기열에는 언제 dm허락 받았는지») */
@@ -172,7 +173,14 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
                 {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : "에 올리기"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
-    </>) : r.posted_url ? (
+        {r.status === "approved" && (
+            // 예약 상태 표시(누르는 단추 아님) — 게시 회차가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
+            <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="다음 게시 회차가 Business Suite에 예약을 겁니다">예약 전</Button>
+        )}
+    </>) : isScheduled(r) ? (
+        <Button component="span" variant="light" color="teal" size="xs" radius="xl" style={{ cursor: "default" }} leftSection={<CheckCircle size={14} />}
+            title="Business Suite에 예약을 걸었습니다 — 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서">예약 완료 · {fmtAt(r.posted_at)}</Button>
+    ) : r.posted_url ? (
         <Button component="a" href={r.posted_url} target="_blank" rel="noopener noreferrer" color="teal" size="xs" radius="xl" rightSection={<ExternalLink size={12} />}>게시물 보기</Button>
     ) : null;
     const rejectBox = rejecting ? (
@@ -276,7 +284,7 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
     };
     return (<>
         <Button variant="default" size="xs" radius="xl" disabled={busy} leftSection={<XCircle size={14} />}
-            onClick={() => { if (window.confirm("이 행사는 인스타 카드를 만들지 않을까요?\n\n②에서 빠지고 PC 회차도 카드를 만들지 않습니다. 공개 판단 카드의 «인스타 대기열로»로 다시 넘길 수 있습니다.")) patch(c => { c.insta_skip = stamp(); delete c.insta_make; delete c.insta_pick; }, "②에서 뺐습니다 — 카드를 만들지 않습니다"); }}>빼기</Button>
+            onClick={() => { if (window.confirm("이 행사는 인스타 카드를 만들지 않을까요?\n\n«고를 것»에서 빠지고 PC 회차도 카드를 만들지 않습니다. 공개 판단 카드의 «인스타 대기열로»로 다시 넘길 수 있습니다.")) patch(c => { c.insta_skip = stamp(); delete c.insta_make; delete c.insta_pick; }, "«고를 것»에서 뺐습니다 — 카드를 만들지 않습니다"); }}>빼기</Button>
         {!published && raw.status === "REVIEW" && (
             <Button variant="light" color="teal" size="xs" radius="xl" disabled={busy} onClick={approve} leftSection={<CheckCircle size={14} />}>앱에 공개 승인</Button>
         )}
@@ -284,8 +292,8 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
             ? <Button color="pink" size="xs" radius="xl" disabled={busy} title="다시 누르면 요청을 취소합니다" onClick={() => patch(c => { delete c.insta_make; }, "카드뉴스 제작 요청을 취소했습니다")} leftSection={<InstagramIcon size={14} />}>
                 제작 요청함 {fmtAt(raw.make.at || null)} · 취소
             </Button>
-            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 ③ 승인함에 넣습니다(제작 요청이 곧 승인)" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
-                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 ③ 승인함에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
+            : <Button color="pink" size="xs" radius="xl" disabled={busy || !published} title={published ? "다음 PC 인스타 회차(10:00·16:00)가 이 행사 카드를 먼저 만들어 «올라갈 것»에 넣습니다(제작 요청이 곧 승인)" : "앱에 공개된 뒤에 카드를 만들 수 있습니다 — 먼저 «앱에 공개 승인»"}
+                onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 «올라갈 것»에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
                 카드뉴스 제작
             </Button>}
     </>);
@@ -490,8 +498,8 @@ export default function InstaQueuePage() {
     const rawOf = (r: QRow) => r.event_id ? events[r.event_id]?.raw_post_id : null;
     const consentOf = (r: QRow) => { const raw = rawOf(r); return raw ? consents[raw] : undefined; };
     const originOf = (r: QRow) => { const raw = rawOf(r); const ev = r.event_id ? events[r.event_id] : undefined; return (raw && rawUrls[raw]) || ev?.insta_post_url || ev?.original_url || null; };
-    const [tab, setTab] = useState<"" | "nocard" | "wait" | "ok" | "sched" | "posted" | "stuck">("");
-    const cur = tab || (groups.wait.length ? "wait" : "ok");
+    const [tab, setTab] = useState<"" | "pick" | "ok" | "posted" | "stuck">("");
+    const cur = tab || (groups.wait.length || noCard.length ? "pick" : "ok");
 
     const regions = useMemo(() => [...new Set((rows || []).map(r => r.region).filter(Boolean))].sort() as string[], [rows]);
     // 보기만 거른다(하루 건수 n/8 은 거르기 전 숫자). 급한 순은 남은 날(시작·종료가 가까운 것)부터
@@ -509,10 +517,13 @@ export default function InstaQueuePage() {
     const card = (r: QRow, canMove = sort === "slot") => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} warnRows={warnRows}
         today={today} act={act} canMove={canMove} consent={consentOf(r)} origin={originOf(r)} onOpen={() => setDetailId(r.id)} />;
     /** 날짜별 묶음 — 제목에 그날 전체 배정(승인 기다림+승인함+게시함) 피드·스토리 수 */
+    // 예약 완료 줄은 실제로 올라갈 날(posted_at = 예약 시각), 나머지는 올릴 날
+    const dayOf = (x: QRow) => isScheduled(x) ? postedDay(x) : (x.planned_date || "");
+    const timeOf = (x: QRow) => isScheduled(x) ? fmtHm(x.posted_at) : (x.planned_time || DEFAULT_TIME).slice(0, 5);
     const byDay = (list: QRow[]) => {
-        const shown = view(list);
+        const shown = view([...list].sort((a, b) => (dayOf(a) || "9999").localeCompare(dayOf(b) || "9999") || timeOf(a).localeCompare(timeOf(b))));
         if (sort === "urgent") return shown.length ? <div className={`mt-3 ${grid}`}>{shown.map(r => card(r))}</div> : <p className={`mt-3 ${box}`}>거른 조건에 맞는 카드가 없습니다.</p>;
-        const ds = [...new Set(shown.map(x => x.planned_date || ""))];
+        const ds = [...new Set(shown.map(dayOf))];
         if (!ds.length) return <p className={`mt-3 ${box}`}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
         return ds.map(d => {
             const feed = d ? dayRows(rows || [], d, "feed").length : 0, story = d ? dayRows(rows || [], d, "story").length : 0;
@@ -522,17 +533,17 @@ export default function InstaQueuePage() {
                         {d ? dayLabel(d, today) : "날짜 없음"}
                         {d && <span className={`pica-num ml-2 text-[13px] font-semibold ${feed > FEED_CAP || story > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>}
                     </h3>
-                    <div className={grid}>{shown.filter(x => (x.planned_date || "") === d).map(r => card(r))}</div>
+                    <div className={grid}>{shown.filter(x => dayOf(x) === d).map(r => card(r))}</div>
                 </section>
             );
         });
     };
+    // 탭 4개(운영자 2026-12-15 «승인함 올라갈것과/예약등록 완료를 탭으로 구분할 필요가 없고, 버튼으로 예약등록이 됐는지 안됐는지만 표시. 그 앞단계도 마찬가지»):
+    // 고를 것 = 승인 기다림(카드 있음 → «승인») + 허락 받음·카드 아직(→ «카드뉴스 제작»), 올라갈 것 = 승인함(예약 전) + 예약 완료
     const STEPS = [
-        { k: "wait", n: groups.wait.length, t: "① 승인 기다림", d: "운영자가 아직 고르지 않은 카드 — PC 가 허락 받은 글로 스스로 만든 카드와, 승인한 뒤 카드가 바뀌어 다시 봐야 하는 카드. PC 가 올릴 날짜·순서를 잡아 두지만 «승인»해야 올라갑니다." },
-        { k: "nocard", n: noCard.length, t: "② 허락 받음 · 카드 아직", d: "허락은 받았는데 카드가 아직 없는 행사. «카드뉴스 제작»을 누르면 다음 PC 회차(10:00·16:00)가 먼저 만들어 ③ 승인함에 바로 넣습니다(제작 요청이 곧 승인). 누르지 않은 것은 PC 가 만들어 ① 승인 기다림에 넣습니다. 행사가 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "ok", n: groups.ok.length, t: "③ 승인함 · 올라갈 것", d: "승인한 카드 — ①에서 승인한 것과, ②에서 «카드뉴스 제작»·공개 판단의 «인스타 대기열로»로 운영자가 고른 카드(제작 요청이 곧 승인이라 만들어지면 바로 여기로 옵니다). 게시 회차가 올릴 시각(기본 11:00)으로 Meta Business Suite 예약 게시를 걸어 둡니다(앞날 것도 미리) — 예약을 건 카드는 ④ 예약 등록 완료로 옮겨 갑니다. 그 시각이 이미 지났으면 오늘 다시 돌리는 게시 회차가 바로 올립니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건). 바꾸려면 «승인 취소»." },
-        { k: "sched", n: groups.sched.length, t: "④ 예약 등록 완료", d: "게시 회차가 Meta Business Suite에 예약을 걸어 둔 카드(인스타 + 페이스북 페이지). 올라갈 날·시각 순으로 보입니다. 그 시각이 되면 Business Suite가 올리고, 카드는 ⑤ 게시함으로 넘어갑니다(게시물 주소는 다음 회차가 채움). 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다." },
-        { k: "posted", n: groups.postedN, t: "⑤ 게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
+        { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "운영자가 결정할 카드입니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
+        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. 카드 단추가 «예약 전»이면 다음 게시 회차가 올릴 시각(기본 11:00)으로 Meta Business Suite 예약을 걸고, 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
+        { k: "posted", n: groups.postedN, t: "게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
     ] as const;
     const step = STEPS.find(x => x.k === cur)!;
@@ -542,7 +553,7 @@ export default function InstaQueuePage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                카드가 인스타에 올라가기까지 다섯 단계입니다. <b className="text-ink">운영자가 할 일은 ①에서 «승인»하거나 ②에서 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 ③ 승인함), 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
+                카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
@@ -550,19 +561,19 @@ export default function InstaQueuePage() {
             {!rows && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>}
 
             {rows && !err && (
-                <nav className="mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="단계">
+                <nav className="mt-4 grid gap-2 grid-cols-2 lg:grid-cols-4" aria-label="단계">
                     {STEPS.map(x => (
                         <button key={x.k} type="button" aria-pressed={cur === x.k} onClick={() => setTab(x.k)}
                             className={`flex flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left ${cur === x.k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.08)]"}`}>
                             <span className="text-[13px] font-bold">{x.t}</span>
-                            <span className={`pica-num text-[22px] font-bold leading-tight ${x.k === "wait" && x.n && cur !== x.k ? "text-[#9a4b12]" : ""}`}>{x.n}<span className="ml-0.5 text-[13px] font-semibold">건</span></span>
+                            <span className={`pica-num text-[22px] font-bold leading-tight ${x.k === "pick" && x.n && cur !== x.k ? "text-[#9a4b12]" : ""}`}>{x.n}<span className="ml-0.5 text-[13px] font-semibold">건</span></span>
                         </button>
                     ))}
                 </nav>
             )}
             {rows && !err && <p className="mt-3 max-w-3xl rounded-[12px] bg-paper px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink">{step.d}</p>}
 
-            {rows && !err && (cur === "wait" || cur === "ok") && (
+            {rows && !err && (cur === "pick" || cur === "ok") && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]" aria-label="거르기·정렬">
                     <select value={fConsent} onChange={e => setFConsent(e.currentTarget.value as "" | ConsentType)} aria-label="동의 종류" className="h-9 rounded-full border border-line bg-card px-3 text-ink">
                         <option value="">동의 종류 전체</option>
@@ -581,7 +592,9 @@ export default function InstaQueuePage() {
             )}
 
             {/* ② 허락 받음·카드 아직: 같은 카드 틀(운영자 2026-12-07 «허락받음 카드아직도 동일한 카드형태»). 단추 없음 — 카드는 PC 정기 회차가 만든다 */}
-            {rows && !err && cur === "nocard" && (
+            {rows && !err && cur === "pick" && (groups.wait.length > 0 || !noCard.length) && byDay(groups.wait)}
+            {rows && !err && cur === "pick" && noCard.length > 0 && <h3 className={head}>카드 아직 — «카드뉴스 제작»을 누르면 다음 PC 회차가 먼저 만듭니다</h3>}
+            {rows && !err && cur === "pick" && (
                 noCard.length ? (
                     <div className={`mt-3 ${grid}`}>
                         {noCard.map(({ raw, ev }) => {
@@ -591,7 +604,7 @@ export default function InstaQueuePage() {
                                 <AdminEventCard key={raw.id} thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"}
                                     dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
                                     head={<>
-                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "② 운영자가 넘김 · 카드 아직" : "② 허락 받음 · 카드 아직"}</Badge>
+                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "운영자가 넘김 · 카드 아직" : "허락 받음 · 카드 아직"}</Badge>
                                         {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
                                         {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
                                     </>}
@@ -607,25 +620,10 @@ export default function InstaQueuePage() {
                             );
                         })}
                     </div>
-                ) : <p className={`mt-3 ${box}`}>없습니다 — 허락받은 행사는 모두 카드가 있습니다.</p>
+                ) : null
             )}
-            {rows && !err && cur === "wait" && byDay(groups.wait)}
-            {rows && !err && cur === "ok" && byDay(groups.ok)}
+            {rows && !err && cur === "ok" && byDay([...groups.ok, ...groups.sched])}
             {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(r => card(r, false))}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
-            {rows && !err && cur === "sched" && (
-                groups.sched.length ? [...new Set(groups.sched.map(x => postedDay(x)))].map(day => {
-                    const list = groups.sched.filter(x => postedDay(x) === day);
-                    return (
-                        <section key={day} aria-label={dayLabel(day, today)}>
-                            <h3 className={head}>
-                                {dayLabel(day, today)} 올라감
-                                <span className="pica-num ml-2 text-[13px] font-semibold text-ink-soft">{list.map(x => fmtHm(x.posted_at)).join(" · ")}</span>
-                            </h3>
-                            <div className={grid}>{list.map(r => card(r, false))}</div>
-                        </section>
-                    );
-                }) : <p className={`mt-3 ${box}`}>예약해 둔 카드가 없습니다.</p>
-            )}
             {rows && !err && cur === "posted" && (
                 groups.posted.length ? groups.posted.map(g => (
                     <section key={g.day} aria-label={dayLabel(g.day, today)}>
