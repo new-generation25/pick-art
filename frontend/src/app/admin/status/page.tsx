@@ -19,13 +19,14 @@ import {
 import { ackAlert, collectorAlertKey, fetchAlertAcks, missedRunKey, unackAlert } from "@/lib/alertAcks";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { RoutineCard } from "@/components/admin/RoutineCard";
+import InstaTrends from "@/components/admin/InstaTrends";
 
 // 운영 대시보드: 지금 DB(행사·수집분·장소·회원)와 수집기가 올린 인스타 리포트 숫자(ops_snapshots)를 한 화면에.
 // 숫자는 모두 이 화면을 연 관리자의 권한(RLS)으로 바로 읽는다. 쓰는 것은 수집기 경고 «확인»(ops_alert_acks) 하나뿐이다
 // (운영자 2026-11-28 «확인 하면 없어지는 걸로»: 확인한 경고는 메뉴 숫자와 «살펴볼 것»에서 빠지고, 다시 켜지면 다시 보인다).
 
 const MEMBER_GOAL = 10000; // 유료 전환 기준: 가입 회원 1만 명 (docs/PLAN_community_2026-11.md 11절, profiles 행 수)
-const SECTIONS = [["alerts", "살펴볼 것"], ["trends", "추이"], ["collect", "수집"], ["spread", "분포"], ["site-visits", "방문"], ["people", "알림·회원"], ["insta", "인스타그램"]] as const;
+const SECTIONS = [["alerts", "살펴볼 것"], ["trends", "추이"], ["collect", "수집"], ["spread", "분포"], ["site-visits", "방문"], ["people", "알림·회원"]] as const;
 const KIND_COLOR: Record<SourceKind, string> = {
     KOPIS: "#2e6b4e",
     "기관 공식": "#73a88d",
@@ -316,6 +317,18 @@ export default function AdminDashboard() {
     const [acks, setAcks] = useState<Set<string>>(new Set());   // «확인»한 경고 열쇠
     const [ackErr, setAckErr] = useState("");
     const { reload: reloadCounts, counts: adminCounts } = useAdmin();
+    // 탭: 피카 · 인스타그램(운영자 2026-12-15 «피카와 인스타그램 운영현황을 분리해서 볼수 있도록 탭 형태로»). 주소 #insta 로 바로 열 수 있다
+    const [tab, setTab] = useState<"pica" | "insta">("pica");
+    useEffect(() => {
+        const sync = () => setTab(window.location.hash === "#insta" ? "insta" : "pica");
+        sync();
+        window.addEventListener("hashchange", sync);
+        return () => window.removeEventListener("hashchange", sync);
+    }, []);
+    const goTab = (t: "pica" | "insta") => {
+        setTab(t);
+        try { history.replaceState(null, "", t === "insta" ? "#insta" : window.location.pathname + window.location.search); } catch { /* 주소만 못 바꿈 */ }
+    };
 
     const refresh = useCallback(async () => {
         setLoading(true);
@@ -355,13 +368,9 @@ export default function AdminDashboard() {
         }
         const byBusan = [...BUSAN_DISTRICTS.map(d => ({ label: d.name, n: busan.get(d.name) || 0 })),
             ...[...busan].filter(([k]) => !BUSAN_DISTRICTS.some(d => d.name === k)).map(([label, n]) => ({ label, n }))].sort((a, b) => b.n - a.n);
-        const instaStats = snapshotRows<{ date: string; followers?: number | null; views_7d?: number | null }>(ops.snapshots["insta_stats"]);
-        const instaLast = [...instaStats].sort((a, b) => a.date.localeCompare(b.date)).pop();
         const lastNew = lastNewByKind(ops.events);
         const metricRows = ops.snapshots["insta_metrics"]?.data.rows || [];
         const summary = metricRows.filter(r => r.kind === "summary");
-        const instaDays = metricRows.filter(r => r.kind === "day").slice(0, 14).reverse()
-            .map(r => ({ day: r.date || "", 소규모: r.posts_small || 0, 공공: r.posts_public || 0, 기타: Math.max(0, (r.posts || 0) - (r.posts_small || 0) - (r.posts_public || 0)) }));
         const nowMs = ops.loadedAt.getTime();
         const runRows = snapshotRows<CollectorRun>(ops.snapshots["collector_runs"]);
         const latestRuns = latestRunRows(runRows);
@@ -384,18 +393,17 @@ export default function AdminDashboard() {
             sources7: appDays.slice(-7).reduce((t, r) => t + (nv(r.sources_new) || 0), 0),
             updated: ops.snapshots["app_daily"]?.updated_at,
         };
-        return { supply, days, lastNew, summary, instaDays, alerts, latestRuns, series, missed, resolvedCollector: collector.resolved, trend, byBusan, instaLast, app };
+        return { supply, days, lastNew, summary, alerts, latestRuns, series, missed, resolvedCollector: collector.resolved, trend, byBusan, app };
     }, [ops, period]);
 
     if (!ops || !view) {
         return <Container fluid px={0} py={60}><Group><Loader size="sm" /><Text c="dimmed">운영 숫자를 읽는 중…</Text></Group></Container>;
     }
-    const { supply, days, lastNew, summary, instaDays, alerts: allAlerts, latestRuns, series, missed, resolvedCollector, trend, byBusan, instaLast, app } = view;
+    const { supply, days, lastNew, summary, alerts: allAlerts, latestRuns, series, missed, resolvedCollector, trend, byBusan, app } = view;
     const alerts = allAlerts.filter(a => !a.ackKey || !acks.has(a.ackKey));
     const ackedAlerts = allAlerts.filter(a => a.ackKey && acks.has(a.ackKey));
     const gyeongnam = supply.byRegion.filter(r => r.label !== "부산");
     const busanTotal = supply.byRegion.find(r => r.label === "부산")?.n || 0;
-    const snap = ops.snapshots["insta_metrics"];
     const added7 = days.slice(-7).reduce((s, d) => s + SOURCE_KINDS.reduce((t, k) => t + d[k], 0), 0);
 
     return (
@@ -411,7 +419,26 @@ export default function AdminDashboard() {
                     <Button variant="default" leftSection={<RefreshCw size={16} />} onClick={refresh} loading={loading}>다시 읽기</Button>
                 </Group>
 
-                <nav className="-mt-3 flex flex-wrap gap-1.5" aria-label="이 화면의 묶음">
+                <div className="-mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="tablist" aria-label="운영 현황 보기">
+                        {([["pica", "피카"], ["insta", "인스타그램"]] as const).map(([k, label]) => (
+                            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => goTab(k)}
+                                className={`h-10 px-5 text-[14.5px] font-bold ${tab === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                        ))}
+                    </div>
+                    <PeriodPicker value={period} onChange={setPeriod} />
+                </div>
+
+                {tab === "insta" && <>
+                    <Group justify="space-between" align="center" wrap="wrap" gap={4}>
+                        <Text fw={800} fz={18}>인스타그램 (@picka.news)</Text>
+                        <Anchor component={Link} href="/admin/insta" size="sm" fw={700}>그날 활동·운영 지표는 인스타그램 화면 →</Anchor>
+                    </Group>
+                    <InstaTrends today={ops.today} period={period} />
+                </>}
+
+                {tab === "pica" && <>
+                <nav className="flex flex-wrap gap-1.5" aria-label="이 화면의 묶음">
                     {SECTIONS.map(([id, label]) => (
                         <a key={id} href={`#${id}`} className="flex h-8 items-center rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.1)]">{label}</a>
                     ))}
@@ -481,7 +508,6 @@ export default function AdminDashboard() {
                             <Text fw={800} fz={18}>추이</Text>
                             <Text size="xs" c="dimmed">그래프 위에 마우스나 손가락을 올리면 그날 값이 보입니다 · 그래프마다 «누적 / 날짜별»(그날 값은 «전날 대비»)을 바꿔 볼 수 있습니다</Text>
                         </div>
-                        <PeriodPicker value={period} onChange={setPeriod} />
                     </Group>
                     <div className="grid gap-2.5 md:grid-cols-2">
                         <TrendChart basis="level" title="활성 행사" unit="건" points={trend.active}
@@ -632,24 +658,7 @@ export default function AdminDashboard() {
 
                 <Box id="people"><PushMemberStats /></Box>
 
-                <Paper withBorder radius="md" p="md" id="insta">
-                    <Group justify="space-between" mb="sm" align="flex-start" wrap="wrap">
-                        <div>
-                            <Text fw={700}>인스타그램 (@picka.news)</Text>
-                            <Text size="xs" c="dimmed">
-                                {snap ? `${fmtTime(snap.updated_at)}에 수집기가 올린 숫자` : "아직 올라온 숫자가 없습니다"} · 추이와 운영 지표는 인스타그램 화면에 모았습니다
-                            </Text>
-                        </div>
-                        <Anchor component={Link} href="/admin/insta" size="sm" fw={700}>인스타그램 화면 열기 →</Anchor>
-                    </Group>
-                    <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
-                        <Tile label="팔로워" value={fmtNum(instaLast?.followers)} sub={instaLast ? `${instaLast.date} 기준` : "숫자 없음"} href="/admin/insta" />
-                        <Tile label="최근 7일 조회" value={fmtNum(instaLast?.views_7d)} sub={instaLast ? `${instaLast.date} 기준` : "숫자 없음"} href="/admin/insta" />
-                        <Tile label="최근 7일 게시" value={instaDays.slice(-7).reduce((t, d) => t + d.소규모 + d.공공 + d.기타, 0)} sub="소규모·공공·기타 합계" href="/admin/insta" />
-                        <Tile label="허락 답 대기" value={summary.find(r => r.id === "pending")?.value ?? "—"}
-                            sub={summary.find(r => r.id === "pending_over7") ? `7일 넘은 것 ${summary.find(r => r.id === "pending_over7")?.value}건` : "숫자 없음"} href="/admin/insta" />
-                    </SimpleGrid>
-                </Paper>
+                </>}
             </Stack>
         </Container>
     );
