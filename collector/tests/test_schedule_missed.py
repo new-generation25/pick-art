@@ -24,3 +24,16 @@ def test_no_mark_falls_back_to_weekday(tmp_path):
     p = str(tmp_path / "none.txt")
     assert not due_or_missed("mon,thu", "k", at(2026, 12, 12), p)
     assert due_or_missed("mon,thu", "k", at(2026, 12, 10), p)
+
+
+def test_insta_fallback_only_for_insta_covered(tmp_path):
+    from schedule_due import covered_by_insta, insta_session_down
+    p = tmp_path / "s.txt"
+    assert not insta_session_down(str(p))            # 기록 없음 → 쉬던 대로
+    p.write_text("fail 2026-12-15T17:18", encoding="utf-8")
+    assert insta_session_down(str(p))
+    p.write_text("ok 2026-12-15T17:18", encoding="utf-8")
+    assert not insta_session_down(str(p))
+    assert covered_by_insta({"value": "https://x.go.kr", "paused_reason": "12/1 재선별 탈락: 같은 단체가 이미 출처에 있음(인스타 진주시)"})
+    assert not covered_by_insta({"value": "https://x.go.kr", "paused_reason": "12/1 재선별 탈락: 같은 단체가 이미 출처에 있음(인스타·웹 사천문화재단)"})
+    assert not covered_by_insta({"value": "https://x.busan.go.kr", "paused_reason": "부산 공공 기관 누리집 접속 금지"})

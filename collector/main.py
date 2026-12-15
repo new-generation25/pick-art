@@ -9,6 +9,7 @@ from public_scraper import PublicScraper
 from kopis_scraper import KopisScraper
 from dabom_scraper import DabomScraper  # noqa: F401 — 정기 실행은 2026-11-29부터 public_data_api 로 대신한다(되돌릴 때 쓴다)
 from public_data_api import PublicDataScraper
+from schedule_due import insta_session_down, covered_by_insta
 from naver_blog_scraper import scrape_blog, scrape_blog_posts
 from utils import process_and_upload_image
 from ai_extractor import AIExtractor
@@ -133,12 +134,20 @@ async def run_crawlers(specific_target=None):
     try:
         configs = []
         paused_sources = []
+        insta_fallback = []
         if specific_target:
             configs = [specific_target]
         else:
             whitelist_items = db.get_whitelist()
+            # 정기 수집 인스타 로그인이 풀려 있으면(tools/collect_instagram.py 가 남긴 logs/insta_session.txt = fail),
+            # «같은 단체 인스타가 이미 출처에 있어» 쉬게 한 웹 출처를 대신 읽는다 — 둘 다 막히면 그 단체 행사가 아예 안 들어온다
+            # (2026-12-15 «활성 행사가 많이 낮아진 이유» → «1~4 진행»: 12/11부터 로그인이 풀려 인스타·웹 모두 0)
+            insta_down = insta_session_down()
             for item in whitelist_items:
                 # 관리자 화면에서 «쉬게 함»으로 둔 출처(whitelist.paused_reason, specs/019 A5)는 읽지 않고 이유만 보고한다
+                if insta_down and covered_by_insta(item):
+                    item = {**item, 'paused_reason': None, 'name': item.get('name')}
+                    insta_fallback.append(item.get('name') or item.get('value'))
                 if (item.get('paused_reason') or '').strip() and 'instagram.com' not in (item.get('value') or ''):
                     paused_sources.append({"name": item.get('name') or item.get('value'), "status": "SUCCESS",
                                            "summary": f"⏸️ 일시 중지: {item['paused_reason'].strip()}"})
@@ -186,6 +195,10 @@ async def run_crawlers(specific_target=None):
                             (f"📅 오늘 차례 웹 출처 {len(web_cfgs)}곳 · 쉬는 출처 {resting}곳 · KOPIS {('읽음' if is_due(KOPIS_SCHEDULE) else '놓친 차례 읽음') if kopis_now else '쉼'}"
                              f" · 부산·경남 공공 API {('읽음' if is_due(DABOM_SCHEDULE) else '놓친 차례 읽음') if api_now else '쉼'}") if web_now
                             else "📅 웹 출처는 오늘 1회차에 읽음 — 이번 회차는 인스타 계정과 공개 처리만"})
+            if insta_fallback:
+                results.append({"name": "인스타 대신 웹", "status": "SUCCESS", "summary":
+                                f"↪️ 정기 수집 인스타 로그인이 풀려 있어 같은 단체 웹 출처 {len(insta_fallback)}곳을 대신 읽음"
+                                f"(로그인: python tools/collect_instagram.py --login)"})
             results += paused_sources
             # 지자체 공식 블로그(RSS + 본문의 📅/📍 블록, AI 없음). 발행은 아래 자동 공개가 맡는다
             for c in web_cfgs:

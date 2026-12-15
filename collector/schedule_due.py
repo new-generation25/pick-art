@@ -101,3 +101,24 @@ def mark_web_done(now=None, mark_path=WEB_MARK):
     os.makedirs(os.path.dirname(mark_path), exist_ok=True)
     with open(mark_path, "w", encoding="utf-8") as f:
         f.write((now or now_kst()).date().isoformat())
+
+
+INSTA_SESSION_MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "insta_session.txt")
+
+
+def insta_session_down(mark_path=INSTA_SESSION_MARK):
+    """정기 수집 인스타 로그인이 풀려 있나 — tools/collect_instagram.py 가 마지막 실행에서 남긴 «ok|fail 시각»(2026-12-15)"""
+    try:
+        with open(mark_path, encoding="utf-8") as f:
+            return f.read().strip().startswith("fail")
+    except OSError:
+        return False
+
+
+def covered_by_insta(item):
+    """12/1 재선별에서 «같은 단체가 이미 출처에 있음(인스타 …)»으로 쉬게 한 웹 출처인가.
+    «인스타·웹 …»(같은 단체 웹 출처가 따로 있음)·부산 접속 금지·위험 사이트는 아니다 — 그것들은 인스타가 막혀도 계속 쉰다"""
+    r = (item.get("paused_reason") or "").strip()
+    v = item.get("value") or ""
+    return "instagram.com" not in v and "같은 단체가 이미 출처에 있음(인스타 " in r
+

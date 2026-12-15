@@ -53,6 +53,17 @@ def arg(name):
     return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), None)
 
 
+SESSION_MARK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs", "insta_session.txt")
+
+
+def _mark_session(ok):
+    """정기 수집 인스타 로그인 상태를 남긴다(ok/fail 날짜). main.py 가 읽어, 로그인이 풀린 동안은 «같은 단체 인스타가 있어»
+    쉬게 한 웹 출처를 대신 읽는다(2026-12-15 운영자 «활성 행사가 많이 낮아진 이유» → «1~4 진행»)"""
+    os.makedirs(os.path.dirname(SESSION_MARK), exist_ok=True)
+    with open(SESSION_MARK, "w", encoding="utf-8") as f:
+        f.write(f"{'ok' if ok else 'fail'} {datetime.now().isoformat(timespec='minutes')}")
+
+
 async def main(dry):
     db = Database()
     rows = db.supabase.table("whitelist").select("value,name,role,schedule").eq("type", "instagram").execute().data
@@ -124,8 +135,12 @@ async def main(dry):
             # 종료 코드 2 로 끝내 정기 루틴이 «실패»로 적고 경고를 켜 두게 한다. 예전에는 그냥 끝나 «성공»으로 적히고
             # 그날 인스타 수집을 «마침»으로 표시했다(2026-11-28 운영자 «확인해서 경고 없앨수 있게 해야지»)
             print("⚠️ 인스타그램 로그인 세션이 없다(운영자 로그인 필요): python tools/collect_instagram.py --login")
+            if not dry:
+                _mark_session(False)
             await ctx.close()
             sys.exit(2)
+        if not dry:
+            _mark_session(True)
         for a in accounts:
             if time.monotonic() - t0 > budget:
                 print(f"⏱️ 시간 상한 {budget/60:.0f}분 — 남은 계정 {len(accounts) - done}개는 다음 회차가 오래된 순서로 이어서 본다")
