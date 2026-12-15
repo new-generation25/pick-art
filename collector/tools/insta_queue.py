@@ -23,6 +23,9 @@
                                                                   mode: now(지금 올림) | schedule(schedule_at 으로 Business Suite 예약)
   python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유> | --scheduled
                                                                   --scheduled: Business Suite 예약을 건 뒤(게시함·예약 시각으로 적음, 주소는 올라간 뒤 --posted)
+  python tools/insta_queue.py notes                             메모 칸에 «처리됨» 표시가 없는 줄(운영자 메모·반려 이유·세션 기록) — 회차 «코멘트»가 매번 본다
+  python tools/insta_queue.py note-done <id> "<한 일>"           그 줄 메모 끝에 « → [처리됨 M/D] <한 일>» 을 붙인다
+                                                                  (2026-12-15 운영자 «넣어» — 대기열 메모가 회차 지시문에 없어 처리되지 않았다)
 """
 import json
 import os
@@ -530,6 +533,22 @@ def mark(sb, rid, posted=None, skipped=None, scheduled=False):
     return upd
 
 
+def unread_notes(sb):
+    rows = (sb.table(TABLE).select("id,status,kind,title,note,updated_at,planned_date").neq("note", "")
+            .order("updated_at", desc=True).limit(200).execute().data or [])
+    return {"ok": True, "rows": [r for r in rows if r.get("note") and "처리됨" not in r["note"]]}
+
+
+def note_done(sb, rid, text):
+    rows = sb.table(TABLE).select("id,note").eq("id", rid).limit(1).execute().data or []
+    if not rows:
+        return {"ok": False, "error": "없는 줄"}
+    kst = datetime.now(timezone(timedelta(hours=9)))
+    note = (rows[0].get("note") or "").rstrip() + f" → [처리됨 {kst.month}/{kst.day}] {text}"
+    sb.table(TABLE).update({"note": note}).eq("id", rid).execute()
+    return {"ok": True, "id": rid, "note": note}
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -553,6 +572,10 @@ def main(argv):
         out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
                    skipped=rest[rest.index("--skipped") + 1] if "--skipped" in rest else None,
                    scheduled="--scheduled" in rest)
+    elif cmd == "notes":
+        out = unread_notes(sb)
+    elif cmd == "note-done":
+        out = note_done(sb, rest[0], " ".join(rest[1:]))
     else:
         print(__doc__)
         sys.exit(1)
