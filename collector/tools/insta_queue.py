@@ -530,7 +530,40 @@ def mark(sb, rid, posted=None, skipped=None, scheduled=False):
     else:
         upd.update({"status": "skipped", "skipped_reason": skipped or "건너뜀"})
     sb.table(TABLE).update(upd).eq("id", rid).execute()
+    if scheduled or posted:
+        upd["pica_note"] = save_pica_note(sb, rid)
     return upd
+
+
+NOTE_PREFIX = "✉️ 피카가 본 이유:"  # make_insta_cards.py 캡션 줄 머리와 같아야 한다
+NOTE_MAX = 120                       # events.pica_note 칸 길이(specs/009)
+
+
+def note_from_caption(caption: str) -> str:
+    """캡션에서 «✉️ 피카가 본 이유: …» 줄의 글을 꺼낸다. 없으면 빈 글."""
+    for line in (caption or "").splitlines():
+        s = line.strip()
+        if s.startswith(NOTE_PREFIX):
+            return s[len(NOTE_PREFIX):].strip()[:NOTE_MAX]
+    return ""
+
+
+def save_pica_note(sb, rid):
+    """게시(또는 예약)한 줄의 «피카가 본 이유»를 사이트 칸(events.pica_note)으로 옮긴다 — 칸이 비어 있을 때만.
+    운영자가 대기열에서 승인한 캡션이 기준이다(승인 때 고친 글이 그대로 간다). 운영자가 관리자 화면에서 직접 쓴 값은 덮어쓰지 않는다.
+    (2026-12-17 콘텐츠 질 개선안 1순위 «피카가 본 이유 한 줄», BRAND_GUIDE 7절)"""
+    try:
+        r = (sb.table(TABLE).select("event_id,caption,kind").eq("id", rid).limit(1).execute().data or [{}])[0]
+        note = note_from_caption(r.get("caption") or "")
+        if not note or not r.get("event_id"):
+            return None
+        ev = (sb.table("events").select("pica_note").eq("id", r["event_id"]).limit(1).execute().data or [{}])[0]
+        if (ev.get("pica_note") or "").strip():
+            return {"saved": False, "why": "사이트 칸에 이미 값이 있음"}
+        sb.table("events").update({"pica_note": note}).eq("id", r["event_id"]).execute()
+        return {"saved": True, "note": note}
+    except Exception as e:  # 게시 기록은 이미 끝났다 — 칸 옮기기 실패로 게시를 실패로 만들지 않는다
+        return {"saved": False, "why": f"오류: {e}"}
 
 
 def unread_notes(sb):

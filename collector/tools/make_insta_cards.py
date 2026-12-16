@@ -17,7 +17,13 @@ Playwright(Chromium)로 HTML 을 렌더링해 PNG 를 찍고, Graph API 발행�
 
 facts JSON 키(모두 선택): hook, kicker, title, date_label, time, venue, address, price,
   audience, what[], how[], contact, notice, cover_note, chip(표지 분홍 칩, 기본 "오늘 날짜"), poster(로컬 경로·URL, DB 포스터 대신), source_name, source_url, poster_credit,
-  hashtags[](본 캡션용, 5개 이하), hashtags_pool[](예비), caption_lead, mentions[](주관 측 @계정)
+  hashtags[](본 캡션용, 5개 이하), hashtags_pool[](예비), caption_lead, mentions[](주관 측 @계정),
+  pica_note(«피카가 본 이유» 한 줄, 60자 안. 없으면 DB events.pica_note. "-" 면 뺀다),
+  dm_verbatim(true 면 단체 DM 원문 게시 — 피카가 본 이유를 카드·캡션에 넣지 않는다)
+
+«피카가 본 이유»(2026-12-17, BRAND_GUIDE 7절 「피카가 본 이유」): 3장 «무엇» 맨 위 칸과 캡션 둘째 문단
+«✉️ 피카가 본 이유: …» 로 들어간다. 운영자가 대기열에서 승인한 캡션의 이 줄이, 게시 때(insta_queue.py mark)
+사이트 «피카가 본 이유»(events.pica_note, 비어 있을 때만)로 옮겨진다.
 """
 import argparse
 import base64
@@ -41,6 +47,7 @@ STORY_H = 1920
 WEEK = "월화수목금토일"
 # 인스타그램은 2025-12 부터 게시물·릴스 캡션의 해시태그를 5개까지로 줄이고 있다
 MAX_TAGS = 5
+NOTE_PREFIX = "✉️ 피카가 본 이유: "  # 캡션의 «피카가 본 이유» 줄 머리(insta_queue.py mark 가 이 줄을 읽는다)
 BRAND_TAGS = ("#피카", "#피카문화")  # 고정 해시태그 2개(2026-12-05 운영자). 나머지 3개는 행사 태그
 
 # frontend/src/app/globals.css 의 .pica-public[data-pica-theme="riso"] 값
@@ -124,6 +131,7 @@ def build_facts(ev: dict, facts: dict) -> dict:
         "hashtags": ([f"#{region}{cat}", title_tag] if region else [title_tag, f"#{cat}"]) + list(BRAND_TAGS),
         "hashtags_pool": [],
         "caption_lead": "", "mentions": [],
+        "pica_note": (ev.get("pica_note") or "").strip(),
     }
     f.update({k: v for k, v in facts.items() if v not in (None, "")})
     # "-" 는 DB 기본값을 지우고 칸을 뺀다 (공식 안내에 없는 값을 DB 추정으로 채우지 않게)
@@ -133,6 +141,10 @@ def build_facts(ev: dict, facts: dict) -> dict:
     if not f["poster_credit"]:
         f["poster_credit"] = f"포스터 출처: {f['source_name']}" if f["source_name"] else ""
     f["region"], f["category"] = region, cat
+    # 단체 DM 원문으로 올리는 게시물은 단체 문구만 쓴다(INSTA_DAILY «올리는 대상») → 피카가 본 이유를 넣지 않는다
+    if facts.get("dm_verbatim"):
+        f["pica_note"] = ""
+    f["pica_note"] = re.sub(r"\s+", " ", f.get("pica_note") or "").strip()
     changed = no_mobile(f)
     if changed:
         print(f"[문의] 개인 휴대폰 번호를 계정 DM 안내로 바꿈: {', '.join(changed)}")
@@ -201,6 +213,8 @@ body { background: #888; }
 .what li { font-size: 37px; font-weight: 700; line-height: 1.38; padding: 20px 0; border-bottom: 3px solid %(ink)s; }
 .what li:first-child { border-top: 3px solid %(ink)s; }
 .what li b { color: %(blue)s; }
+.what li.why { font-size: 35px; font-weight: 800; line-height: 1.34; color: %(ink)s; }
+.what li.why span { display: block; font-size: 25px; font-weight: 800; color: %(blue)s; margin-bottom: 8px; letter-spacing: 0; }
 
 /* 4. 가는 법 */
 .how ol { list-style: none; counter-reset: n; }
@@ -306,11 +320,15 @@ def slides_html(f: dict, poster: str, handle: str) -> list:
 
     # 3. 무엇
     what = f["what"] or ["자세한 내용은 공식 안내를 확인하세요."]
+    # 피카가 본 이유(2026-12-17): 칸이 좁아 «무엇» 줄을 3줄까지만 둔다
+    why = f'<li class="why"><span>피카가 본 이유</span>{esc(f["pica_note"])}</li>' if f.get("pica_note") else ""
+    if why:
+        what = what[:3]
     out.append(f"""
 <div class="slide what">{top(3)}
   <div class="pad disp h2 print" style="top:170px">어떤 {esc(f['category'])}?</div>
   {f'<div class="poster2"><img src="{poster}"></div>' if poster else ''}
-  <ul>{''.join(f'<li>{x}</li>' for x in what)}</ul>
+  <ul>{why}{''.join(f'<li>{x}</li>' for x in what)}</ul>
   {credit}
 </div>""")
 
@@ -421,7 +439,11 @@ def caption_text(f: dict, handle: str) -> str:
     tags = brand_hashtags(f["hashtags"])
     pool = [t if t.startswith("#") else f"#{t}" for t in f["hashtags_pool"] if t not in tags]
     hook_line = f["caption_lead"] or f["hook"].replace("\n", " ")
-    lines = [hook_line, "", f"📌 {f['title']}", f"🗓 {f['date_label']}" + (f" {f['time']}" if f["time"] else "")]
+    lines = [hook_line, ""]
+    if f.get("pica_note"):
+        # 이 줄 모양(«✉️ 피카가 본 이유: »)을 insta_queue.py mark 가 읽어 사이트 칸으로 옮긴다 — 바꾸면 둘 다 고친다
+        lines += [f"{NOTE_PREFIX}{f['pica_note']}", ""]
+    lines += [f"📌 {f['title']}", f"🗓 {f['date_label']}" + (f" {f['time']}" if f["time"] else "")]
     if f["venue"]:
         lines.append(f"📍 {f['venue']}" + (f" ({f['address']})" if f["address"] else ""))
     if f["price"]:
@@ -476,6 +498,7 @@ SCREEN_CSS = """
 .notice { border: none; border-left: 8px solid #2E6B4E; border-radius: 14px; background: #E6EFE9; }
 .what .poster2 { border: none; border-radius: 12px; box-shadow: 0 6px 20px rgba(30,26,21,.2); }
 .what li, .what li:first-child { border-color: #E3DBCD; }
+.what li.why { background: #E6EFE9; border: none; border-left: 8px solid #2E6B4E; border-radius: 14px; padding: 20px 24px; margin-bottom: 10px; }
 .how li::before { font-family: 'Space Grotesk', sans-serif; font-weight: 700; border-radius: 50%; box-shadow: none; }
 .cover .hook { font-size: 62px; line-height: 1.18; width: 400px; }
 .story .hook { font-size: 78px; }
