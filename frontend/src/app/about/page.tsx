@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cachedPublishedEvents } from "@/lib/publicCache";
+import { todayKST } from "@/lib/utils";
 
 // 피카 소개(일반 이용자). 초안 docs/partner/page_about.html(11/26)을 사이트 틀로 옮긴 것.
 // 숫자는 적은 날짜를 함께 쓴다. 기능이 바뀌면 이 페이지부터 고친다(헌장 I).
+// 2026-12-17 운영자 «피카 소개 화면 숫자도 고쳐»: 11/26에 손으로 적은 698·125 대신 공개 목록과 같은 조건(끝나지 않은 공개 행사, 숨김 분야 제외)으로 센다.
+// 10분마다 다시 만든다(공개 화면 DB 읽기 줄이기와 같은 캐시를 쓴다).
+export const revalidate = 600;
+
 export const metadata: Metadata = {
     title: "피카 소개 | 피카 pica",
     description: "가까운 공연·전시·축제를 공식 출처로 확인해 날짜순으로 알려 드려요. 큰 공연장부터 동네 소극장·서점 갤러리까지 같은 크기로.",
@@ -18,7 +24,11 @@ function Num({ n, label }: { n: string; label: string }) {
     );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+    const events = await cachedPublishedEvents();
+    const total = events.length;
+    const shows = events.filter((e: { category?: string }) => e.category === "전시").length;
+    const today = todayKST();
     return (
         <main className="min-h-screen pb-20">
             <div className="mx-auto max-w-2xl space-y-12 px-4 pt-20 sm:px-6 sm:pt-24">
@@ -34,11 +44,11 @@ export default function AboutPage() {
                 <section>
                     <h2 className="pica-display text-[24px] leading-tight text-ink">지금 실려 있는 것</h2>
                     <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-                        <Num n="698" label="진행·예정 행사" />
-                        <Num n="125" label="그중 전시" />
+                        <Num n={total.toLocaleString("ko-KR")} label="진행·예정 행사" />
+                        <Num n={shows.toLocaleString("ko-KR")} label="그중 전시" />
                         <Num n="19" label="부산과 18개 시군" />
                     </div>
-                    <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">2026-11-26 기준. 부산, 창원, 김해, 진주, 통영, 거제, 양산, 밀양 등. 숫자는 매일 바뀌어요.</p>
+                    <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">{today} 기준. 부산, 창원, 김해, 진주, 통영, 거제, 양산, 밀양 등. 숫자는 매일 바뀌어요.</p>
                 </section>
 
                 <section>
