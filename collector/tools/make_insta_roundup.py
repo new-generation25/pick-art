@@ -10,7 +10,7 @@
   python tools/make_insta_roundup.py <roundup.json> --out <DIR>
 
 roundup JSON 키: slug, chip, kicker, hook, cover_band, summary_title, sources,
-  items[]: tag, title, short, when, venue, price, what, poster, credit,
+  items[]: tag, title, short, when, venue, price, what, pica_note(피카가 본 이유 한 줄 — BRAND_GUIDE 7절), poster, credit,
            group(true 이면 parts[]: title, room, poster)
 """
 import argparse
@@ -117,7 +117,8 @@ def build(spec: dict) -> list:
 </div>""")
             continue
         kv = "".join(f'<div class="kv"><span>{k}</span>{esc(v)}</div>'
-                     for k, v in [("장소", it["venue"]), ("요금", it["price"]), ("한 줄", it.get("what", ""))] if v)
+                     for k, v in [("장소", it["venue"]), ("요금", it["price"]), ("한 줄", it.get("what", "")),
+                                   ("피카가 본 이유", it.get("pica_note", ""))] if v)
         out.append(f"""
 <div class="slide one">{top(i)}
   <div class="pad" style="top:170px"><span class="chip pink">{esc(it['tag'])}</span> <span class="chip">{esc(it.get('day', '오늘'))}</span></div>
