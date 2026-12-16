@@ -1,0 +1,31 @@
+// 공개 화면(홈·지역·행사 상세·장소·단체)이 서버에서 읽는 행사 자료를 5분 동안 재사용한다(Next.js 데이터 캐시).
+// 왜: 2026-12-16 Supabase 무료 한도(데이터 전송량) 초과 메일. 접속 로그(12/16)를 보니 사이트 서버가 화면을 그릴 때마다
+// Supabase 를 다시 읽어 하루 약 4.8만 건 — 새벽 검색 로봇 방문이 몰리면 «부산 진행 중 행사 전체(약 580KB)»만 하루 2,984번 읽었다.
+// 운영자 2026-12-17 «1~4 진행», «내가 관리하는데에 문제가 생기지는 않지? 업데이트가 느린다던지»:
+//   관리자 화면(/admin)은 이 캐시를 쓰지 않고 늘 DB 를 바로 읽는다. 공개 화면에서 관리자가 고치면(행사 상세의 관리자 칸)
+//   /api/revalidate-public 이 이 캐시를 바로 비운다. 수집기·공개 판단으로 새로 공개된 행사는 공개 화면에 최대 5분 뒤 보인다.
+// 이 파일은 서버(페이지·라우트)에서만 부른다. 브라우저 쪽 코드는 lib/supabase.ts 를 그대로 쓴다.
+
+import { unstable_cache } from "next/cache";
+import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo } from "./supabase";
+import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
+
+/** 공개 행사 캐시의 표시 — /api/revalidate-public 이 이것으로 비운다 */
+export const PUBLIC_TAG = "public-events";
+/** 재사용 시간(초) */
+export const PUBLIC_TTL = 300;
+
+const opts = { revalidate: PUBLIC_TTL, tags: [PUBLIC_TAG] };
+
+export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["published-events"], opts);
+export const cachedEventById = unstable_cache(getEventById, ["event-by-id"], opts);
+export const cachedVenueInfo = unstable_cache(getVenueInfo, ["venue-info"], opts);
+export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], opts);
+export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], opts);
+export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], opts);
+
+// Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다
+const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], opts);
+export async function cachedDistrictVenueIds(district: string): Promise<Set<string>> {
+    return new Set(await districtIds(district));
+}

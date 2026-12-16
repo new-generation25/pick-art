@@ -85,7 +85,7 @@ async function storePoster(sb: SupabaseClient, url: string, key: string, placeho
     if (placeholders.has(await sha256(b))) return { why: "안내 그림(«이미지 준비 중» 등)뿐" };
     const ext = ct === "image/png" ? "png" : ct === "image/webp" ? "webp" : ct === "image/gif" ? "gif" : "jpg";
     const path = `url-requests/${key}-${Date.now()}.${ext}`;
-    const up = await sb.storage.from("event-images").upload(path, b, { contentType: ct });
+    const up = await sb.storage.from("event-images").upload(path, b, { contentType: ct, cacheControl: "86400" });
     if (up.error) return { why: `포스터를 저장하지 못함: ${up.error.message}` };
     return { url: sb.storage.from("event-images").getPublicUrl(path).data.publicUrl };
 }

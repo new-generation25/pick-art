@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PlacePage } from "@/components/PlacePage";
 import { VenueFollowButton } from "@/components/ui/VenueFollowButton";
 import { VenueRoute } from "@/components/ui/VenueRoute";
-import { getVenuePage } from "@/lib/places";
+import { cachedVenuePage as getVenuePage } from "@/lib/publicCache";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 /** 공간(장소) 페이지 /venues/<id> (specs/012, 디자인 계획 D4). 좌표가 확인된 공개 장소만 */

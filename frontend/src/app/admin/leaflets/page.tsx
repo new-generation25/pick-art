@@ -143,7 +143,7 @@ export default function AdminLeafletsPage() {
             const { data: blob } = await supabase.storage.from("leaflets").download(s.image_path);
             if (blob) {
                 const path = `leaflets/${s.id}.jpg`;
-                const up = await supabase.storage.from("event-images").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+                const up = await supabase.storage.from("event-images").upload(path, blob, { contentType: "image/jpeg", upsert: true, cacheControl: "86400" });
                 if (!up.error) poster = supabase.storage.from("event-images").getPublicUrl(path).data.publicUrl;
             }
             if (!poster) { setMsg(m => ({ ...m, [s.id]: "포스터를 옮기지 못했습니다(포스터 없이 하려면 체크를 끄세요)" })); return; }

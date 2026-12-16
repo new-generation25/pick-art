@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlacePage } from "@/components/PlacePage";
-import { getOrgPage } from "@/lib/places";
+import { cachedOrgPage as getOrgPage } from "@/lib/publicCache";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 
 /**
