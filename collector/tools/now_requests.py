@@ -64,7 +64,9 @@ def build_prompt(rows):
             "## 카드 만들기 (kind=make)",
             "C:\\Users\\user4\\.claude\\scheduled-tasks\\pick-art-insta-daily\\SKILL.md 의 «웹 「카드」 — 맡길 글» 절을 읽고 그 방법대로,"
             " 아래 행사만 카드·캡션을 만들어(make_insta_cards.py) 업로드 대기열에 넣는다(insta_queue.py push)."
-            " 운영자가 제작을 요청한 행사라 승인한 것으로 넣는다(«올라갈 것»). 먼저 `insta_state.py can-post <event_id>` 가 ok 인지 본다 — 아니면 fail.",
+            " 운영자가 제작을 요청한 행사라 승인한 것으로 넣는다(«올라갈 것»). 먼저 `insta_state.py can-post <event_id>` 가 ok 인지 본다 — 아니면 fail."
+            " 이 경로는 운영자가 카드를 보기 전에 승인되므로 facts 에 `pica_note`(피카가 본 이유) 초안을 새로 쓰지 않는다 — 키를 넣지 않으면"
+            " 사이트에 이미 승인된 값만 쓰인다(2026-12-17 운영자 «AI 초안 쓰고 내가 승인하는 방식으로 해», 승인 전 초안은 나가지 않게).",
         ]
         for r in make:
             lines.append(f"- 요청 {r['id']} · 행사 {r.get('event_id') or '?'} · 대기함 글 {r.get('raw_post_id') or '?'} · {r.get('title') or ''}")
