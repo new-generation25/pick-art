@@ -299,6 +299,82 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
     </>);
 }
 
+/** «카드 아직» 행사 카드 — 승인 기다림·올라갈 것 카드(QueueCard)와 같은 틀·같은 머리 배지로, 누르면 자세히 보기
+ *  (운영자 2026-12-16 «카드들 보여지는 것을 같게 만들라니까», «고를것은 카드로 클릭이 왜 안돼») */
+function noCardBits({ raw, ev }: NoCard, today: string) {
+    const s = ymd(ev?.event_date_start), e = ymd(ev?.event_date_end) || ymd(raw.dend);
+    const stage = raw.make?.at ? `카드뉴스 제작 요청함 · ${fmtAt(raw.make.at || null)}` : raw.pick ? "운영자가 넘김 · 카드 아직" : "허락 받음 · 카드 아직";
+    const line = ev ? (ev.status === "PUBLISHED" ? (raw.make?.at ? "공개됨 · 다음 PC 인스타 회차(10:00·16:00)가 먼저 카드를 만들어 «올라갈 것»에 넣습니다" : "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다(«카드뉴스 제작»을 누르면 먼저)") : `행사 ${ev.status || ""}`) : `앱에 아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""} · «앱에 공개 승인»을 눌러야 카드를 만들 수 있습니다`;
+    return { s, e, left: remain(s, e, today), stage, line, temp: raw.consent?.status === "yes" || !!raw.consent?.at };
+}
+function NoCardHead({ nc, left, stage, temp }: { nc: NoCard; left: ReturnType<typeof remain>; stage: string; temp: boolean }) {
+    const { raw } = nc;
+    return (<>
+        <Badge color={raw.make?.at ? "pink" : "orange"} variant="light" radius="md" style={{ textTransform: "none" }}>{stage}</Badge>
+        <Text size="sm" fw={700}>피드</Text>
+        {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
+        {temp && <Badge color="gray" variant="light" size="sm" style={{ textTransform: "none" }}>{CONSENT_LABEL.temporary}</Badge>}
+        {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
+    </>);
+}
+function NoCardCard({ nc, today, onOpen, onDone }: { nc: NoCard; today: string; onOpen: () => void; onDone: (m: string) => void }) {
+    const { raw, ev } = nc;
+    const { s, e, left, stage, line, temp } = noCardBits(nc, today);
+    return (
+        <AdminEventCard thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"} onOpen={onOpen} openLabel="자세히"
+            dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
+            head={<NoCardHead nc={nc} left={left} stage={stage} temp={temp} />}
+            status={<>
+                <Text size="xs" fw={700} c={raw.make?.at ? "pink.8" : "orange.8"}>{line}</Text>
+                {raw.pick
+                    ? <Text size="xs">운영자가 공개 판단에서 넘김 {fmtAt(raw.pick.at || null)}{raw.pick.by ? ` · ${who(raw.pick.by)}` : ""}</Text>
+                    : <Text size="xs">허락 {consentLine(raw.consent) || "—"}</Text>}
+            </>}
+            originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url}
+            actions={<NoCardActions raw={raw} ev={ev} onDone={onDone} />}
+            note={<CardNote postId={raw.id} content={{ admin_notes: raw.notes }} />} />
+    );
+}
+function NoCardDetail({ nc, today, onClose, onDone }: { nc: NoCard; today: string; onClose: () => void; onDone: (m: string) => void }) {
+    const { raw, ev } = nc;
+    const { s, e, left, stage, line, temp } = noCardBits(nc, today);
+    const origin = raw.source_url || ev?.insta_post_url || ev?.original_url || null;
+    const isInsta = /instagram\.com/.test(origin || "");
+    const label = "text-[12px] font-semibold text-ink-soft";
+    return (
+        <div className="grid gap-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+            <div>
+                <Slides urls={ev?.poster_image_url ? [ev.poster_image_url] : []} />
+                {origin
+                    ? <a href={origin} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[14.5px] font-bold text-white no-underline">
+                        {isInsta ? <InstagramIcon size={18} /> : <ExternalLink size={16} aria-hidden />}{isInsta ? "인스타그램에서 원문 열기" : "원문 페이지 열기"}
+                    </a>
+                    : <p className="mt-3 rounded-[10px] bg-soft px-3 py-2 text-[12.5px] text-ink-soft">원문 주소 기록이 없습니다.</p>}
+            </div>
+            <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5"><NoCardHead nc={nc} left={null} stage={stage} temp={temp} /></div>
+                <h2 className="mt-1 text-[19px] font-bold leading-snug text-ink" style={{ wordBreak: "break-word" }}>{ev?.title || raw.title || "(제목 없음)"}</h2>
+                <p className="mt-1 text-[14px] text-ink">{periodText(s, e)} · {[ev?.region, ev?.venue].filter(Boolean).join(" · ") || "장소 없음"}{left ? ` · ${left.text}` : ""}</p>
+                <section className="mt-3 rounded-[14px] bg-[var(--pk-accent-soft)] px-4 py-3" aria-label="지금 단계">
+                    <p className={label}>지금 단계</p>
+                    <p className="text-[15px] font-bold text-ink">{line}</p>
+                    <p className="mt-1 text-[13px] text-ink-soft">카드가 만들어지면 «올라갈 것»에서 올릴 날·시각을 정합니다.</p>
+                </section>
+                <div className="mt-3 flex flex-wrap gap-2"><NoCardActions raw={raw} ev={ev} onDone={(m) => { onDone(m); onClose(); }} /></div>
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13.5px] leading-snug">
+                    <dt className="text-ink-soft">출처</dt><dd className="break-words text-ink">{raw.consent?.account ? <IgHandle handle={raw.consent.account} /> : "—"}</dd>
+                    <dt className="text-ink-soft">허락</dt><dd className="break-words text-ink">{raw.pick ? `운영자가 넘김 ${fmtAt(raw.pick.at || null)}` : consentLine(raw.consent) || "—"}</dd>
+                </dl>
+                <section className="mt-4" aria-label="운영자 메모">
+                    <p className={label}>운영자 메모</p>
+                    <div className="mt-1"><CardNote postId={raw.id} content={{ admin_notes: raw.notes }} /></div>
+                </section>
+                <div className="mt-4 flex justify-end"><Button variant="subtle" color="gray" size="xs" onClick={onClose}>닫기</Button></div>
+            </div>
+        </div>
+    );
+}
+
 /** 카드 그림 크게: 앞뒤 단추로 넘긴다 */
 function Slides({ urls }: { urls: string[] }) {
     const [i, setI] = useState(0);
@@ -405,6 +481,7 @@ export default function InstaQueuePage() {
     const [err, setErr] = useState("");
     const [msg, setMsg] = useState("");
     const [detailId, setDetailId] = useState<string | null>(null);
+    const [noCardId, setNoCardId] = useState<string | null>(null);   // «카드 아직» 행사 자세히 보기(운영자 2026-12-16 «고를것은 카드로 클릭이 왜 안돼»)
 
     const load = useCallback(async () => {
         const [live, done, inQueue, asked] = await Promise.all([
@@ -602,28 +679,7 @@ export default function InstaQueuePage() {
             {rows && !err && cur === "pick" && (
                 noCard.length ? (
                     <div className={`mt-3 ${grid}`}>
-                        {noCard.map(({ raw, ev }) => {
-                            const s = ymd(ev?.event_date_start), e = ymd(ev?.event_date_end) || ymd(raw.dend);
-                            const left = remain(s, e, today);
-                            return (
-                                <AdminEventCard key={raw.id} thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"}
-                                    dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
-                                    head={<>
-                                        <Badge color="gray" variant="light" radius="md" style={{ textTransform: "none" }}>{raw.pick ? "운영자가 넘김 · 카드 아직" : "허락 받음 · 카드 아직"}</Badge>
-                                        {raw.consent?.account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={raw.consent.account} /></Text>}
-                                        {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
-                                    </>}
-                                    status={<>
-                                        {raw.pick
-                                            ? <Text size="xs" fw={700}>운영자가 공개 판단에서 넘김 {fmtAt(raw.pick.at || null)}{raw.pick.by ? ` · ${who(raw.pick.by)}` : ""}</Text>
-                                            : <Text size="xs" fw={700}>허락 {consentLine(raw.consent) || "—"}</Text>}
-                                        <Text size="xs" c="dimmed">{ev ? (ev.status === "PUBLISHED" ? (raw.make?.at ? "공개됨 · 카드뉴스 제작 요청함 — 다음 PC 회차가 먼저 만듭니다" : "공개됨 · 다음 PC 정기 회차가 카드를 만듭니다(«카드뉴스 제작»을 누르면 먼저)") : `행사 ${ev.status || ""}`) : `앱에 아직 공개 전${raw.reason ? ` — ${raw.reason}` : ""} · «앱에 공개 승인»을 눌러야 카드를 만들 수 있습니다`}</Text>
-                                    </>}
-                                    originalUrl={raw.source_url || ev?.insta_post_url || ev?.original_url}
-                                    actions={<NoCardActions raw={raw} ev={ev} onDone={(m) => { setMsg(m); load(); }} />}
-                                    note={<CardNote postId={raw.id} content={{ admin_notes: raw.notes }} />} />
-                            );
-                        })}
+                        {noCard.map(nc => <NoCardCard key={nc.raw.id} nc={nc} today={today} onOpen={() => setNoCardId(nc.raw.id)} onDone={(m) => { setMsg(m); load(); }} />)}
                     </div>
                 ) : null
             )}
@@ -641,6 +697,10 @@ export default function InstaQueuePage() {
                 )) : <p className={`mt-3 ${box}`}>아직 없습니다.</p>
             )}
 
+            <Modal opened={!!noCardId} onClose={() => setNoCardId(null)} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">허락 받음 · 카드 아직 — 자세히 보기</span>}
+                classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
+                {(() => { const nc = noCard.find(x => x.raw.id === noCardId); return nc ? <NoCardDetail nc={nc} today={today} onClose={() => setNoCardId(null)} onDone={(m) => { setMsg(m); load(); }} /> : null; })()}
+            </Modal>
             <Modal opened={!!detail} onClose={() => setDetailId(null)} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">업로드 대기열 카드 자세히 보기</span>}
                 classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
                 {detail && <QueueDetail key={`${detail.id}-${detail.updated_at}`} r={detail} ev={detail.event_id ? events[detail.event_id] : undefined} rows={rows || []} warnRows={warnRows}
