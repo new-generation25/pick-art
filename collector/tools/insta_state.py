@@ -1260,7 +1260,7 @@ def main():
     sub.add_parser("standing").set_defaults(f=cmd_standing)
     p = sub.add_parser("ask-mark"); p.add_argument("url"); p.add_argument("--status", choices=["sent", "yes", "no"], default="sent")
     p.add_argument("--channel", default="DM"); p.add_argument("--account", default=""); p.set_defaults(f=cmd_ask_mark)
-    p = sub.add_parser("template"); p.add_argument("key", help="permission_dm | permission_thanks | partners_followup | all"); p.set_defaults(f=cmd_template)
+    p = sub.add_parser("template"); p.add_argument("key", help="permission_dm | permission_dm_again | permission_thanks | partners_followup | all"); p.set_defaults(f=cmd_template)
     p = sub.add_parser("standing-due"); p.add_argument("--n", type=int, default=3); p.add_argument("--days", type=int, default=30)
     p.set_defaults(f=cmd_standing_due)
     p = sub.add_parser("standing-visited"); p.add_argument("account"); p.add_argument("--found", type=int, default=0)
