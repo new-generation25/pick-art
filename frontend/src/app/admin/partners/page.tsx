@@ -218,8 +218,17 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
     );
 }
 
+/** 찾기 글자 → PostgREST or() 안에 넣어도 깨지지 않게: 앞의 @·주소 앞부분을 떼고 , ( ) % * \\ 를 지운다 */
+function agreementSearchTerm(raw: string): string {
+    return raw.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[,()%*\\"]/g, "").replace(/\/+$/, "").trim();
+}
+
 export default function AdminPartnersPage() {
     const [filter, setFilter] = useState<"todo" | "all">("todo");
+    // 찾기(운영자 2026-12-16 «넣어» — 확정된 정은정 신청이 «할 것» 보기에 없어 못 찾음): 글자가 있으면 보기와 상관없이 모든 상태에서 찾는다
+    const [typed, setTyped] = useState("");
+    const [query, setQuery] = useState("");
+    useEffect(() => { const t = setTimeout(() => setQuery(agreementSearchTerm(typed)), 250); return () => clearTimeout(t); }, [typed]);
     const [rows, setRows] = useState<Agreement[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [notes, setNotes] = useState<Record<string, string>>({});
@@ -231,12 +240,13 @@ export default function AdminPartnersPage() {
 
     const load = useCallback(async () => {
         let q = supabase.from("partner_agreements").select("*, orgs(name)").order("created_at", { ascending: false }).limit(200);
-        if (filter === "todo") q = q.or("status.eq.new,and(withdraw_requested_at.not.is.null,status.neq.withdrawn)");
+        if (query) q = q.or(["org_name", "official_url", "insta_handle", "contact_name"].map(c => `${c}.ilike.%${query}%`).join(","));
+        else if (filter === "todo") q = q.or("status.eq.new,and(withdraw_requested_at.not.is.null,status.neq.withdrawn)");
         const [{ data, error }, all] = await Promise.all([q, supabase.from("partner_agreements").select("status").limit(2000)]);
         if (error) setError(error.message);
         setRows((data || []) as Agreement[]);
         if (!all.error) setCounts(statusCounts(all.data || []));
-    }, [filter]);
+    }, [filter, query]);
 
     useEffect(() => { load(); }, [load]);
 
@@ -294,10 +304,13 @@ export default function AdminPartnersPage() {
                     <span className="text-ink-soft"> · 확인 대기 {counts.new} · 반려 {counts.rejected} · 철회 {counts.withdrawn}</span>
                 </p>
             )}
+            <TextInput mb="md" maw={420} label="신청 찾기" placeholder="이름·인스타 아이디·주소·담당자 (확정·반려 포함 전체에서)"
+                value={typed} onChange={e => setTyped(e.currentTarget.value)} />
+            {query && rows && <Text size="sm" c="dimmed" mb="sm" role="status">«{query}» 찾은 신청 {rows.length}건 — 할 것·전체 보기와 상관없이 모든 상태에서 찾았습니다.</Text>}
             {error && <Text className="pica-err" mb="md">{error}</Text>}
             {notice && <p className="pica-info mb-4" role="status">{notice}</p>}
             {rows === null ? <Loader size="sm" /> : rows.length === 0 ? (
-                <Text c="dimmed">{filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Text>
+                <Text c="dimmed">{query ? "찾는 신청이 없습니다." : filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Text>
             ) : (
                 <Stack gap="xl">
                     {/* 날짜별 묶음(운영자 2026-12-06 «협약 날짜 별로 묶어서 보여줘»): 처리한 신청은 처리한 날, 처리 전은 신청한 날 */}
