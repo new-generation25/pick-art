@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { HeaderSearch } from "./HeaderSearch";
 import { Avatar } from "./Avatar";
 import { AVATAR_EVENT, providerPhoto } from "@/lib/avatar";
+import { markOpsDevice } from "@/lib/opsDevice";
 
 /**
  * 맨 위 한 줄 (specs/014 시안 f01 → 운영자 11/27 머리 줄 시안 h01-B): 왼쪽 까치 그림 + 글자 로고 pica(끝 점만 초록), 오른쪽 찾기 · 내 정보(흰 원).
@@ -32,6 +33,8 @@ export function Header() {
                     .single();
                 setAvatarPath(profile?.avatar_path || null);
                 setAdminRole(profile?.role === 'admin');
+                // 관리자로 로그인한 기기는 방문 통계에서 뺀다(로그아웃 뒤에도)
+                if (profile?.role === 'admin') markOpsDevice();
             }
         };
         checkUser();
