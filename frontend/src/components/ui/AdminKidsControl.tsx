@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublic } from "@/lib/refreshPublic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -45,7 +46,7 @@ export function AdminKidsControl({ eventId, override, ruleGroup }: { eventId: st
             return;
         }
         setState("saved");
-        router.refresh();
+        await refreshPublic(router);
     };
 
     return (

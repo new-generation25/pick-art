@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublic } from "@/lib/refreshPublic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -40,7 +41,7 @@ export function AdminGenreControl({ eventId, category, sub, by, pending, evidenc
         const { data, error } = await supabase.from("events").update(patch).eq("id", eventId).select("id");
         if (error || !data?.length) { setState("error"); return; }
         setState("idle");
-        if (onSaved) onSaved(); else router.refresh();
+        if (onSaved) { void refreshPublic({ refresh: () => {} }); onSaved(); } else await refreshPublic(router);
     };
 
     return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublic } from "@/lib/refreshPublic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -30,7 +31,7 @@ export function AdminNoteControl({ eventId, note }: { eventId: string; note: str
         const { data, error } = await supabase.from("events").update({ pica_note: next }).eq("id", eventId).select("pica_note");
         if (error || !data?.length || (data[0].pica_note ?? null) !== next) { setState("error"); return; }
         setState("saved");
-        router.refresh();
+        await refreshPublic(router);
     };
 
     return (

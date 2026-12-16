@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getDistrictVenueIds, getPublishedEvents } from "@/lib/supabase";
+import { cachedDistrictVenueIds as getDistrictVenueIds, cachedPublishedEvents as getPublishedEvents } from "@/lib/publicCache";
 import { FeedSections } from "@/components/ui/FeedSections";
 import { FilterBar } from "@/components/ui/FilterBar";
 import { EventList } from "@/components/ui/EventList";

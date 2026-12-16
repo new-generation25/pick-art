@@ -75,7 +75,7 @@ async def process_and_upload_image(supabase: Client, img_url: str, storage_path:
         supabase.storage.from_("posters").upload(
             path=orig_path,
             file=orig_data,
-            file_options={"content-type": "image/webp", "upsert": "true"}
+            file_options={"content-type": "image/webp", "upsert": "true", "cache-control": "86400"}  # 2026-12-17 전송량: 캐시 없음(no-cache)이던 것을 1일로(같은 경로 덮어쓰기가 있어 1년은 안 씀)
         )
 
         # Public URL 가져오기

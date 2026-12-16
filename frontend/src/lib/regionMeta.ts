@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getDistrictVenueIds, getPublishedEvents } from "@/lib/supabase";
+import { cachedDistrictVenueIds as getDistrictVenueIds, cachedPublishedEvents as getPublishedEvents } from "@/lib/publicCache";
 import { addDays } from "@/lib/feedOrder";
 import { todayKST } from "@/lib/utils";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";

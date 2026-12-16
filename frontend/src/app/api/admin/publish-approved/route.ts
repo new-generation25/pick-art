@@ -7,6 +7,8 @@
 // DB 는 부른 관리자의 로그인 토큰으로 쓴다(RLS: 관리자만). 부산 공공 누리집·다봄에는 접속하지 않는다(HELD_HOSTS·쉬는 출처).
 
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { PUBLIC_TAG } from "@/lib/publicCache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { hostOf, imageSize, isHeld, isPrivateUrl, isSns } from "@/lib/urlIntake";
 import { sameEvent } from "@/lib/dupRules";
@@ -63,7 +65,7 @@ async function pickPoster(sb: SupabaseClient, r: RawRow, held: string[], placeho
         if (!isStorage(u) && (r.source === "인스타그램" || /instagram|fbcdn/.test(hostOf(u)))) {
             const ext = ct === "image/png" ? "png" : ct === "image/webp" ? "webp" : "jpg";
             const path = `approved/${r.id}-${Date.now()}.${ext}`;
-            const up = await sb.storage.from("event-images").upload(path, b, { contentType: ct });
+            const up = await sb.storage.from("event-images").upload(path, b, { contentType: ct, cacheControl: "86400" });
             if (up.error) { why = `포스터를 저장하지 못함: ${up.error.message}`; continue; }
             return { url: sb.storage.from("event-images").getPublicUrl(path).data.publicUrl, upload: true, why: "" };
         }
@@ -216,5 +218,6 @@ export async function POST(request: Request) {
         try { results.push(await publishOne(sb, id, ctx, { same_as: body.same_as, not_same: body.not_same })); }
         catch (e) { results.push({ id, title: "", state: "held", reason: `처리 중 오류: ${e instanceof Error ? e.message.slice(0, 200) : "알 수 없음"}` }); }
     }
+    revalidateTag(PUBLIC_TAG, { expire: 0 });   // 관리자가 공개한 행사는 공개 화면 캐시(5분)를 기다리지 않고 바로 보이게
     return NextResponse.json({ results });
 }

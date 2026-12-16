@@ -122,7 +122,7 @@ class Database:
             self.supabase.storage.from_("posters").upload(
                 path=storage_path,
                 file=image_data.getvalue(),
-                file_options={"content-type": response.headers.get("content-type", "image/jpeg")}
+                file_options={"content-type": response.headers.get("content-type", "image/jpeg"), "cache-control": "86400"}
             )
             
             # 공개 URL 반환

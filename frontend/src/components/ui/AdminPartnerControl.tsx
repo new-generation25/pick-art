@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublic } from "@/lib/refreshPublic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -48,7 +49,7 @@ export function AdminPartnerControl({ table, id, since }: { table: "venues" | "o
         const { data, error } = await supabase.from(table).update(patch).eq("id", id).select("id");
         if (error || !data?.length) { setState("error"); return; }
         setState("idle");
-        router.refresh();
+        await refreshPublic(router);
     };
 
     return (

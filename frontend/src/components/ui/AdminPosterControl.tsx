@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublic } from "@/lib/refreshPublic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -42,7 +43,7 @@ export function AdminPosterControl({ sha256, placeholder }: { sha256: string | n
             : await supabase.from("placeholder_images").insert({ sha256, note: note.trim().slice(0, 120) || null });
         if (error) { setState("error"); return; }
         setState("idle");
-        router.refresh();
+        await refreshPublic(router);
     };
 
     return (
