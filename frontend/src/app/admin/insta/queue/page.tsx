@@ -9,7 +9,7 @@
 // 카드는 공개 판단과 같은 관리자 카드 틀(components/admin/AdminEventCard) — 아래 줄 왼쪽 «원문 열기»·«자세히», 오른쪽 단추(거절 쪽 → 승인 맨 오른쪽).
 // 카드를 누르면 자세히 보기 창(카드 그림 크게·캡션·원문 링크·같은 단추).
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
 import { CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -175,7 +175,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         )}
         {r.status === "approved" && (
             // 예약 상태 표시(누르는 단추 아님) — 게시 회차가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
-            <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="다음 게시 회차가 Business Suite에 예약을 겁니다">예약 전</Button>
+            timeLate(r.planned_date || today, timeNow, today)
+                ? <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — 다음 게시 회차가 바로 올립니다">예약 전 · 시각 지남</Button>
+                : <NowButton ask={{ kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title }} label="예약 등록하기" disabled={busy}
+                    why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르지 않으면 다음 게시 회차가 겁니다)`} />
         )}
     </>) : isScheduled(r) ? (
         <Button component="span" variant="light" color="teal" size="xs" radius="xl" style={{ cursor: "default" }} leftSection={<CheckCircle size={14} />}
@@ -192,6 +195,27 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         </div>
     ) : null;
     return { busy, run, dateBox, buttons, rejectBox, timeNow };
+}
+
+/** «지금 제작»·«예약 등록하기» 요청(운영자 2026-12-16 «'지금제작'도 넣어서 누르면 클로드로 연결», «예약 등록하기 버튼은 없어?» → «10분으로»).
+ *  화면은 DB insta_now_requests 에 줄을 적고, PC 작업 «pick-art 지금 요청»(10분마다 collector/tools/now_requests.py check)이 Claude 로 처리한다. */
+type NowReq = { id: string; kind: "make" | "schedule"; raw_post_id: string | null; event_id: string | null; queue_id: string | null; status: string; requested_at: string; started_at: string | null; done_at: string | null; result: string | null };
+type NowAsk = { kind: "make" | "schedule"; raw_post_id?: string | null; event_id?: string | null; queue_id?: string | null; title?: string | null };
+const NowCtx = createContext<{ reqs: NowReq[]; ask: (x: NowAsk) => Promise<void> }>({ reqs: [], ask: async () => {} });
+function NowButton({ ask: payload, label, disabled, why }: { ask: NowAsk; label: string; disabled?: boolean; why?: string }) {
+    const { reqs, ask } = useContext(NowCtx);
+    const [busy, setBusy] = useState(false);
+    const last = reqs.find(q => q.kind === payload.kind && (payload.kind === "make" ? q.raw_post_id === payload.raw_post_id : q.queue_id === payload.queue_id));
+    if (last && (last.status === "pending" || last.status === "running"))
+        return <Button component="span" variant="light" color="violet" size="xs" radius="xl" style={{ cursor: "default" }}
+            title={`요청 ${fmtAt(last.requested_at)}${last.started_at ? ` · 시작 ${fmtAt(last.started_at)}` : ""}`}>{last.status === "pending" ? `${label} 요청함 · 10분 안에 PC가 시작` : `${label} 처리 중`}</Button>;
+    const failed = last?.status === "failed";
+    return (
+        <Button color="violet" size="xs" radius="xl" disabled={busy || disabled} title={failed ? `지난 요청이 끝나지 못했습니다: ${last?.result || ""}` : why}
+            onClick={async () => { setBusy(true); await ask(payload); setBusy(false); }}>
+            {failed ? `다시 ${label}` : label}
+        </Button>
+    );
 }
 
 /** 운영자 메모(처리한 세션이 «→ [처리됨 …]»을 덧붙인다) */
@@ -296,6 +320,8 @@ function NoCardActions({ raw, ev, onDone }: { raw: AskedRaw; ev?: EvRow; onDone:
                 onClick={() => patch(c => { c.insta_make = stamp(); }, "카드뉴스 제작을 요청했습니다 — 다음 PC 인스타 회차(10:00·16:00)가 먼저 만들어 «올라갈 것»에 넣습니다")} leftSection={<InstagramIcon size={14} />}>
                 카드뉴스 제작
             </Button>}
+        <NowButton ask={{ kind: "make", raw_post_id: raw.id, event_id: ev?.id, title: ev?.title || raw.title }} label="지금 제작" disabled={busy || !published}
+            why={published ? "10분 안에 PC가 Claude로 이 행사 카드를 만들어 «올라갈 것»에 넣습니다" : "앱에 공개된 뒤에 카드를 만들 수 있습니다"} />
     </>);
 }
 
@@ -481,9 +507,14 @@ export default function InstaQueuePage() {
     const [err, setErr] = useState("");
     const [msg, setMsg] = useState("");
     const [detailId, setDetailId] = useState<string | null>(null);
-    const [noCardId, setNoCardId] = useState<string | null>(null);   // «카드 아직» 행사 자세히 보기(운영자 2026-12-16 «고를것은 카드로 클릭이 왜 안돼»)
+    const [noCardId, setNoCardId] = useState<string | null>(null);
+    const [nowReqs, setNowReqs] = useState<NowReq[]>([]);   // «카드 아직» 행사 자세히 보기(운영자 2026-12-16 «고를것은 카드로 클릭이 왜 안돼»)
 
     const load = useCallback(async () => {
+        // 지금 요청(최근 3일) — 표가 없으면 단추만 «요청함» 표시 없이 보인다
+        void supabase.from("insta_now_requests").select("id,kind,raw_post_id,event_id,queue_id,status,requested_at,started_at,done_at,result")
+            .gte("requested_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("requested_at", { ascending: false })
+            .then(({ data }) => setNowReqs((data || []) as NowReq[]));
         const [live, done, inQueue, asked] = await Promise.all([
             supabase.from("insta_queue").select(COLS).in("status", ["queued", "approved", "hold", "posted"]).or(`status.neq.posted,planned_date.gte.${today}`),
             supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
@@ -624,14 +655,25 @@ export default function InstaQueuePage() {
     // 고를 것 = 승인 기다림(카드 있음 → «승인») + 허락 받음·카드 아직(→ «카드뉴스 제작»), 올라갈 것 = 승인함(예약 전) + 예약 완료
     const STEPS = [
         { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "운영자가 결정할 카드입니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. 카드 단추가 «예약 전»이면 다음 게시 회차가 올릴 시각(기본 11:00)으로 Meta Business Suite 예약을 걸고, 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
+        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르지 않으면 다음 게시 회차가 겁니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
         { k: "posted", n: groups.postedN, t: "게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
     ] as const;
     const step = STEPS.find(x => x.k === cur)!;
     const detail = detailId ? all.find(r => r.id === detailId) || (rows || []).find(r => r.id === detailId) || null : null;
 
+    const askNow = useCallback(async (x: NowAsk) => {
+        const { error } = await supabase.from("insta_now_requests").insert({ ...x, requested_by: email || "운영자" });
+        setMsg(error ? `요청하지 못했습니다: ${error.message}` : `${x.kind === "make" ? "지금 제작" : "예약 등록"}을 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
+        await load();
+    }, [email, load]);
+    // 요청이 기다리거나 도는 동안은 1분마다 다시 읽어 끝난 것을 보인다
+    const nowBusy = nowReqs.some(q => q.status === "pending" || q.status === "running");
+    useEffect(() => { if (!nowBusy) return; const t = window.setInterval(() => { void load(); }, 60_000); return () => window.clearInterval(t); }, [nowBusy, load]);
+    const nowCtx = useMemo(() => ({ reqs: nowReqs, ask: askNow }), [nowReqs, askNow]);
+
     return (
+        <NowCtx.Provider value={nowCtx}>
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
@@ -707,5 +749,6 @@ export default function InstaQueuePage() {
                     today={today} act={act} consent={consentOf(detail)} origin={originOf(detail)} onClose={() => setDetailId(null)} />}
             </Modal>
         </div>
+        </NowCtx.Provider>
     );
 }
