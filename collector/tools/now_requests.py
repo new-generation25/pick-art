@@ -113,6 +113,15 @@ def cmd_check(a):
     if not os.path.exists(exe):
         return out({"ok": False, "error": "claude 명령을 찾지 못함"})
     ids = [r["id"] for r in pending]
+    if not cli_logged_in(exe):
+        # 12/16 첫 시험: «OAuth session expired» 로 바로 끝났다 — 띄우지 않고 실패로 적어 화면에 보이게 한다.
+        # 카드 만들기는 제작 요청(insta_make)을 걸어 두어 다음 회차(10:00·16:00)가 만들게 한다.
+        why = "PC의 claude 명령 로그인이 풀려 시작하지 못함 — 운영자가 PC 터미널에서 `claude auth login` 을 해야 함. 다음 회차(10:00·16:00)가 대신 처리"
+        for r in pending:
+            if r["kind"] == "make" and r.get("raw_post_id"):
+                ensure_make_request(sb, r["raw_post_id"])
+        sb.table("insta_now_requests").update({"status": "failed", "done_at": now.isoformat(), "result": why}).in_("id", ids).execute()
+        return out({"ok": False, "error": why, "failed": ids})
     sb.table("insta_now_requests").update({"status": "running", "started_at": now.isoformat()}).in_("id", ids).execute()
     os.makedirs(LOGDIR, exist_ok=True)
     log = os.path.join(LOGDIR, datetime.now(KST).strftime("%Y%m%d_%H%M%S") + ".log")
@@ -126,6 +135,25 @@ def cmd_check(a):
                      cwd=HERE, stdout=open(log, "a", encoding="utf-8"), stderr=subprocess.STDOUT,
                      stdin=subprocess.DEVNULL, creationflags=flags, env=env)
     out({"ok": True, "started": ids, "log": log})
+
+
+def cli_logged_in(exe):
+    """`claude auth status` 의 loggedIn. 확인하지 못하면 False."""
+    try:
+        r = subprocess.run([exe, "auth", "status"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        return bool(json.loads(r.stdout or "{}").get("loggedIn"))
+    except Exception:
+        return False
+
+
+def ensure_make_request(sb, raw_id):
+    """대기함 글에 카드뉴스 제작 요청(content.insta_make)이 없으면 건다 — 정기 회차가 만들게."""
+    row = sb.table("raw_posts").select("content").eq("id", raw_id).maybe_single().execute()
+    c = (row.data or {}).get("content") or {} if row else {}
+    if c.get("insta_make"):
+        return
+    c["insta_make"] = {"at": datetime.now(timezone.utc).isoformat(), "by": "now_requests(지금 제작 대신)"}
+    sb.table("raw_posts").update({"content": c}).eq("id", raw_id).execute()
 
 
 def _finish(a, status):
