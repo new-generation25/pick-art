@@ -520,9 +520,14 @@ export default function InstaQueuePage() {
     // 예약 완료 줄은 실제로 올라갈 날(posted_at = 예약 시각), 나머지는 올릴 날
     const dayOf = (x: QRow) => isScheduled(x) ? postedDay(x) : (x.planned_date || "");
     const timeOf = (x: QRow) => isScheduled(x) ? fmtHm(x.posted_at) : (x.planned_time || DEFAULT_TIME).slice(0, 5);
-    const byDay = (list: QRow[]) => {
-        const shown = view([...list].sort((a, b) => (dayOf(a) || "9999").localeCompare(dayOf(b) || "9999") || timeOf(a).localeCompare(timeOf(b))));
-        if (sort === "urgent") return shown.length ? <div className={`mt-3 ${grid}`}>{shown.map(r => card(r))}</div> : <p className={`mt-3 ${box}`}>거른 조건에 맞는 카드가 없습니다.</p>;
+    // 운영자 2026-12-16 «올라갈것에도 게시할것 처럼 날짜별 묶어서»: «올라갈 것»은 «급한 순»과 상관없이 늘 날짜별(게시함과 같이) — byDate 를 넘긴다
+    const byDay = (list: QRow[], byDate = false) => {
+        if (sort === "urgent" && !byDate) {
+            const shown = view(list);
+            return shown.length ? <div className={`mt-3 ${grid}`}>{shown.map(r => card(r))}</div> : <p className={`mt-3 ${box}`}>거른 조건에 맞는 카드가 없습니다.</p>;
+        }
+        const shown = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion))
+            .sort((a, b) => (dayOf(a) || "9999").localeCompare(dayOf(b) || "9999") || timeOf(a).localeCompare(timeOf(b)));
         const ds = [...new Set(shown.map(dayOf))];
         if (!ds.length) return <p className={`mt-3 ${box}`}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
         return ds.map(d => {
@@ -533,7 +538,7 @@ export default function InstaQueuePage() {
                         {d ? dayLabel(d, today) : "날짜 없음"}
                         {d && <span className={`pica-num ml-2 text-[13px] font-semibold ${feed > FEED_CAP || story > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>}
                     </h3>
-                    <div className={grid}>{shown.filter(x => dayOf(x) === d).map(r => card(r))}</div>
+                    <div className={grid}>{shown.filter(x => dayOf(x) === d).map(r => card(r, true))}</div>
                 </section>
             );
         });
@@ -583,11 +588,11 @@ export default function InstaQueuePage() {
                         <option value="">지역 전체</option>
                         {regions.map(x => <option key={x} value={x}>{x}</option>)}
                     </select>
-                    <div className="inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="group" aria-label="정렬">
+                    {cur === "pick" && <div className="inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="group" aria-label="정렬">
                         {([["slot", "날짜별"], ["urgent", "급한 순"]] as const).map(([k, label]) => (
                             <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`h-9 px-3.5 font-bold ${sort === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
                         ))}
-                    </div>
+                    </div>}
                 </div>
             )}
 
@@ -622,7 +627,7 @@ export default function InstaQueuePage() {
                     </div>
                 ) : null
             )}
-            {rows && !err && cur === "ok" && byDay([...groups.ok, ...groups.sched])}
+            {rows && !err && cur === "ok" && byDay([...groups.ok, ...groups.sched], true)}
             {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(r => card(r, false))}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
             {rows && !err && cur === "posted" && (
                 groups.posted.length ? groups.posted.map(g => (
