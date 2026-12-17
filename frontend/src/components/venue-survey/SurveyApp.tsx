@@ -1,0 +1,339 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import { SITE_URL } from "@/lib/site";
+import { SURVEY } from "@/lib/venueSurveyDef";
+import {
+    buildPayload, checkPart, kstStamp, serverErrorText, typeFromAnswer, typeOption, visibleSections,
+    type Answers, type FieldError, type Item, type TypeId,
+} from "@/lib/venueSurvey";
+import { LandingBody, LandingHero, type LandingStats } from "./Landing";
+
+// 공간 안내 설문 (specs/033). 로그인 없이 연다. 읽기·쓰기는 DB 함수 get_venue_survey / submit_venue_survey 로만.
+// 토큰 링크(/venue-survey/<토큰>)는 공간 이름·유형이 미리 들어가고, 같은 링크로 이어서 답하거나 고친다.
+// 토큰 없는 «우리 공간도 답하기»는 1부를 보내면 그 공간 링크가 새로 생기고 주소가 그 링크로 바뀐다.
+
+type View = "loading" | "landing" | "form1" | "done1" | "form2" | "done2" | "bad";
+type Loaded = {
+    name: string; type: TypeId | null; source: string; answers: Answers; respondent: string | null;
+    has_contact: boolean; consent: boolean; photo_consent: boolean; part1_at: string | null; part2_at: string | null;
+};
+
+const btn = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15.5px] font-bold";
+const primary = `${btn} bg-[var(--pk-accent)] text-[var(--pk-on-accent)] disabled:opacity-50`;
+const secondary = `${btn} border-[1.5px] border-[var(--pk-ink)] bg-[var(--pk-card)] text-ink`;
+const field = "w-full border-[1.5px] border-line bg-[var(--pk-card)] px-3 py-3 text-[16px] text-ink";
+
+export function SurveyApp({ token: initialToken, stats }: { token?: string; stats: LandingStats }) {
+    const [token, setToken] = useState<string | null>(initialToken || null);
+    const [view, setView] = useState<View>(initialToken ? "loading" : "landing");
+    const [name, setName] = useState<string | null>(null);
+    const [answers, setAnswers] = useState<Answers>({});
+    const [hasContact, setHasContact] = useState(false);
+    const [part1At, setPart1At] = useState<string | null>(null);
+    const [part2At, setPart2At] = useState<string | null>(null);
+    const [venue, setVenue] = useState({ name: "", address: "", insta: "" });
+    const [errors, setErrors] = useState<FieldError[]>([]);
+    const [serverErr, setServerErr] = useState("");
+    const [sending, setSending] = useState(false);
+    const [copied, setCopied] = useState(false);
+
+    useEffect(() => {
+        if (!initialToken) return;
+        supabase.rpc("get_venue_survey", { p_token: initialToken }).then(({ data, error }) => {
+            if (error || !data) { setView("bad"); return; }
+            const d = data as Loaded;
+            const a: Answers = { ...(d.answers || {}) };
+            if (!a.c_type && d.type) a.c_type = typeOption(SURVEY, d.type);
+            if (d.respondent) a.c_respondent = d.respondent;
+            if (d.part1_at) a.c_consent = d.consent;
+            if (d.part2_at) a.c_photo_consent = d.photo_consent;
+            setName(d.name); setAnswers(a); setHasContact(d.has_contact); setPart1At(d.part1_at); setPart2At(d.part2_at);
+            setView("landing");
+        });
+    }, [initialToken]);
+
+    const type = typeFromAnswer(SURVEY, answers.c_type);
+    const self = !token;
+    const go = (v: View) => { setErrors([]); setServerErr(""); setView(v); window.scrollTo({ top: 0 }); };
+    const setA = (id: string, v: unknown) => {
+        setAnswers(a => ({ ...a, [id]: v }));
+        setErrors(es => es.filter(e => e.id !== id));
+    };
+
+    const submit = async (part: 1 | 2) => {
+        const errs = checkPart(SURVEY, part, type, answers, { hasContact });
+        if (part === 1 && self) {
+            if (!venue.name.trim()) errs.unshift({ id: "v_name", msg: "공간 이름을 적어 주세요." });
+            if (venue.address.trim().length < 2) errs.unshift({ id: "v_address", msg: "공간 주소를 적어 주세요." });
+        }
+        setErrors(errs);
+        setServerErr("");
+        if (errs.length) {
+            document.getElementById(`q-${errs[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        setSending(true);
+        const { data, error } = await supabase.rpc("submit_venue_survey", {
+            p_token: token, p_part: part, p_answers: buildPayload(SURVEY, part, type, answers),
+            p_venue: self ? { name: venue.name.trim(), address: venue.address.trim(), insta: venue.insta.trim() } : null,
+        });
+        setSending(false);
+        if (error) {
+            setServerErr(serverErrorText(error.message));
+            const id = error.message.match(/(?:bad_value|too_long|unknown_item):(\w+)/)?.[1];
+            if (id) setErrors([{ id, msg: "이 칸을 확인해 주세요." }]);
+            return;
+        }
+        const now = new Date().toISOString();
+        const newTok = (data as { token?: string } | null)?.token;
+        if (!token && newTok) {
+            setToken(newTok);
+            setName(venue.name.trim());
+            window.history.replaceState(null, "", `/venue-survey/${newTok}`);
+        }
+        if (part === 1) {
+            setPart1At(now);
+            if (answers.c_contact) { setHasContact(true); setAnswers(a => ({ ...a, c_contact: "" })); }
+            go("done1");
+        } else {
+            setPart2At(now);
+            go("done2");
+        }
+    };
+
+    const link = token ? `${SITE_URL}/venue-survey/${token}` : "";
+    const copyLink = async () => {
+        try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); }
+    };
+    const linkBox = token && (
+        <div className="mt-5 border-[1.5px] border-line bg-[var(--pk-card)] p-4 text-[14.5px] leading-relaxed text-ink">
+            <p className="font-bold">이 공간 설문 링크</p>
+            <p className="mt-1 break-all font-mono text-[13px] select-all">{link}</p>
+            <button type="button" onClick={copyLink} className="mt-2 min-h-11 text-[14px] font-bold underline underline-offset-4">{copied ? "복사했어요" : "링크 복사"}</button>
+            <p className="mt-1 text-ink-soft">이 링크로 들어오면 이어서 답하거나 고칠 수 있어요.</p>
+        </div>
+    );
+
+    if (view === "loading") return <Shell><p className="pt-24 text-[15px] text-ink-soft">설문을 여는 중…</p></Shell>;
+
+    if (view === "bad") {
+        return (
+            <Shell>
+                <div className="pt-24">
+                    <h1 className="pica-display text-[26px] leading-tight text-ink">링크를 열 수 없어요</h1>
+                    <p className="mt-3 text-[15.5px] leading-relaxed text-ink">링크가 맞지 않거나 끊겼어요. 인스타그램 @picka.news로 DM 주시면 새 링크를 보내 드려요.</p>
+                    <Link href="/venue-survey" className={`${secondary} mt-5`}>설문 안내 보기</Link>
+                </div>
+            </Shell>
+        );
+    }
+
+    if (view === "landing") {
+        const actions = (
+            <div className="mt-6 flex flex-wrap gap-3">
+                {part1At ? (
+                    <>
+                        <button type="button" className={primary} onClick={() => go("form2")}>{part2At ? "2부 고치기" : "2부 이어서 하기"}</button>
+                        <button type="button" className={secondary} onClick={() => go("form1")}>1부 고치기</button>
+                    </>
+                ) : (
+                    <button type="button" className={primary} onClick={() => go("form1")}>1부 시작하기</button>
+                )}
+                {self && <button type="button" className={secondary} onClick={() => go("form1")}>우리 공간도 답하기</button>}
+            </div>
+        );
+        return (
+            <Shell>
+                <div className="space-y-12 pt-20 sm:pt-24">
+                    <LandingHero name={name} stats={stats}>
+                        {part1At && (
+                            <p className="mt-3 text-[15px] leading-relaxed text-ink">
+                                1부를 {kstStamp(part1At)}에 받았어요{part2At ? `, 2부는 ${kstStamp(part2At)}에 받았어요` : ""}. 고칠 것이 있으면 아래에서 고쳐 주세요.
+                            </p>
+                        )}
+                        {actions}
+                    </LandingHero>
+                    <LandingBody actions={actions} />
+                </div>
+            </Shell>
+        );
+    }
+
+    if (view === "done1") {
+        return (
+            <Shell>
+                <div className="pt-24">
+                    <h1 className="pica-display text-[26px] leading-tight text-ink">1부를 받았어요. 고맙습니다.</h1>
+                    <p className="mt-3 text-[15.5px] leading-relaxed text-ink">피카가 확인한 뒤 공간 페이지에 실어요. 실리면 알려 드릴게요.</p>
+                    <p className="mt-2 text-[15.5px] leading-relaxed text-ink">2부(공간 이야기·숫자)도 답해 주시면 처음 가는 사람을 위한 콘텐츠와 지역 통계에 쓸 수 있어요.</p>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                        <button type="button" className={primary} onClick={() => go("form2")}>2부 이어서 하기</button>
+                        <button type="button" className={secondary} onClick={() => go("landing")}>나중에 할게요</button>
+                    </div>
+                    {linkBox}
+                </div>
+            </Shell>
+        );
+    }
+
+    if (view === "done2") {
+        return (
+            <Shell>
+                <div className="pt-24">
+                    <h1 className="pica-display text-[26px] leading-tight text-ink">2부까지 받았어요. 고맙습니다.</h1>
+                    <p className="mt-3 text-[15.5px] leading-relaxed text-ink">공간 이름이 나오는 문장은 싣기 전에 보여 드릴게요. 바뀐 것이 생기면 같은 링크로 언제든 고쳐 주세요.</p>
+                    <div className="mt-6 flex flex-wrap gap-3">
+                        <button type="button" className={secondary} onClick={() => go("landing")}>설문 안내로</button>
+                        <Link href="/" className={secondary}>피카 둘러보기</Link>
+                    </div>
+                    {linkBox}
+                </div>
+            </Shell>
+        );
+    }
+
+    // form1 · form2
+    const part: 1 | 2 = view === "form1" ? 1 : 2;
+    const sections = visibleSections(SURVEY, part, type, answers);
+    const errOf = (id: string) => errors.find(e => e.id === id)?.msg;
+    return (
+        <Shell>
+            <div className="pt-20 sm:pt-24">
+                <button type="button" onClick={() => go("landing")} className="min-h-11 text-[14px] font-bold text-ink-soft underline underline-offset-4">← 설문 안내</button>
+                <p className="mt-2 text-[13px] font-bold tracking-wide text-ink-soft">{name ? `${name} · ` : ""}공간 안내 설문</p>
+                <h1 className="pica-display mt-1 text-[28px] leading-tight text-ink">{part === 1 ? "1부 이용 안내" : "2부 공간 이야기·숫자"}</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+                    {part === 1 ? "* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요." : "모두 선택이에요. 아는 것만 답해 주세요."}
+                </p>
+
+                <form onSubmit={e => { e.preventDefault(); submit(part); }} noValidate className="mt-8 flex flex-col gap-10">
+                    {part === 1 && self && (
+                        <fieldset className="flex flex-col gap-4">
+                            <legend className="mb-3 text-[19px] font-bold text-ink">어느 공간인가요</legend>
+                            <TextField id="v_name" label="공간 이름 *" value={venue.name} max={60} error={errOf("v_name")} onChange={v => setVenue(s => ({ ...s, name: v }))} />
+                            <TextField id="v_address" label="주소 *" value={venue.address} max={120} placeholder="예: 부산 수영구 광남로 102" error={errOf("v_address")} onChange={v => setVenue(s => ({ ...s, address: v }))} />
+                            <TextField id="v_insta" label="인스타그램" value={venue.insta} max={40} placeholder="@계정" onChange={v => setVenue(s => ({ ...s, insta: v }))} />
+                        </fieldset>
+                    )}
+                    {sections.map(sec => (
+                        <fieldset key={sec.id} className="flex flex-col gap-7">
+                            <legend className="mb-1 text-[19px] font-bold leading-snug text-ink">{sec.label}</legend>
+                            {sec.intro && <p className="-mt-4 text-[14.5px] leading-relaxed text-ink-soft">{sec.intro}</p>}
+                            {sec.items.map(it => (
+                                <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} hasContact={hasContact} onChange={v => setA(it.id, v)} />
+                            ))}
+                        </fieldset>
+                    ))}
+                    {part === 1 && !type && <p className="text-[15px] text-ink-soft">공간 유형을 고르면 그 유형 문항이 이어서 나와요.</p>}
+
+                    {(errors.length > 0 || serverErr) && (
+                        <div className="border-l-4 border-[var(--pk-accent)] py-1 pl-4 text-[15px] text-ink" role="alert">
+                            {serverErr && <p>{serverErr}</p>}
+                            {errors.length > 0 && !serverErr && <p>답하지 않은 필수 문항 {errors.length}개가 있어요. 표시된 칸을 확인해 주세요.</p>}
+                        </div>
+                    )}
+                    <button type="submit" disabled={sending} className={`${primary} h-14 w-full`}>
+                        {sending ? "보내는 중…" : part === 1 ? "1부 보내기" : "2부 보내기"}
+                    </button>
+                </form>
+            </div>
+        </Shell>
+    );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+    return <main className="min-h-screen pb-24"><div className="mx-auto max-w-2xl px-4 sm:px-6">{children}</div></main>;
+}
+
+function TextField({ id, label, value, max, placeholder, error, onChange }: { id: string; label: string; value: string; max: number; placeholder?: string; error?: string; onChange: (v: string) => void }) {
+    return (
+        <div id={`q-${id}`}>
+            <label htmlFor={id} className="mb-1.5 block text-[16px] font-bold text-ink">{label}</label>
+            <input id={id} value={value} maxLength={max} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} ${error ? "border-[var(--pk-accent)]" : ""}`} />
+            {error && <p className="mt-1 text-[14px] font-bold text-accent">{error}</p>}
+        </div>
+    );
+}
+
+function Question({ it, value, error, hasContact, onChange }: { it: Item; value: unknown; error?: string; hasContact: boolean; onChange: (v: unknown) => void }) {
+    const contactSaved = it.id === "c_contact" && hasContact;
+    const star = it.required && !contactSaved ? " *" : "";
+    const head = <p className="text-[16.5px] font-bold leading-snug text-ink">{it.q}{star}</p>;
+    const err = error && <p className="mt-1.5 text-[14px] font-bold text-accent">{error}</p>;
+    const box = `rounded-[12px] border-[1.5px] ${error ? "border-[var(--pk-accent)]" : "border-transparent"}`;
+
+    if (it.kind === "photo") {
+        return (
+            <div id={`q-${it.id}`}>
+                {head}
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">사진은 지금 올리지 않아요. 보내 주실 사진이 있으면 인스타그램 @picka.news DM으로 보내 주세요.</p>
+            </div>
+        );
+    }
+    if (it.kind === "check") {
+        return (
+            <div id={`q-${it.id}`} className={box}>
+                <label className="flex cursor-pointer gap-3 border-[1.5px] border-line bg-[var(--pk-card)] p-4">
+                    <input type="checkbox" className="mt-0.5 h-6 w-6 flex-none accent-[var(--pk-accent)]" checked={value === true} onChange={e => onChange(e.currentTarget.checked)} />
+                    <span className="text-[16px] font-bold leading-snug text-ink">{it.q}{star}</span>
+                </label>
+                {err}
+            </div>
+        );
+    }
+    if (it.kind === "single" || it.kind === "multi") {
+        const multi = it.kind === "multi";
+        const arr = Array.isArray(value) ? (value as string[]) : [];
+        const full = multi && it.max_pick != null && arr.length >= it.max_pick;
+        return (
+            <div id={`q-${it.id}`}>
+                {head}
+                {multi && <p className="mt-0.5 text-[13.5px] text-ink-soft">{it.max_pick ? `${it.max_pick}개까지 골라 주세요` : "여러 개 고를 수 있어요"}</p>}
+                <div className={`mt-2.5 flex flex-col gap-2 ${box}`} role={multi ? "group" : "radiogroup"} aria-label={it.q}>
+                    {(it.options || []).map(o => {
+                        const on = multi ? arr.includes(o) : value === o;
+                        const disabled = multi && !on && full;
+                        return (
+                            <label key={o} className={`flex min-h-12 cursor-pointer items-center gap-3 border-[1.5px] bg-[var(--pk-card)] px-3.5 py-2.5 text-[15.5px] leading-snug text-ink ${on ? "border-[var(--pk-accent)] font-bold" : "border-line"} ${disabled ? "opacity-45" : ""}`}>
+                                <input
+                                    type={multi ? "checkbox" : "radio"} name={it.id} className="h-5 w-5 flex-none accent-[var(--pk-accent)]"
+                                    checked={on} disabled={disabled}
+                                    onChange={() => onChange(multi ? (on ? arr.filter(x => x !== o) : [...arr, o]) : o)}
+                                />
+                                <span className="min-w-0">{o}</span>
+                            </label>
+                        );
+                    })}
+                </div>
+                {!multi && !it.required && typeof value === "string" && value !== "" && (
+                    <button type="button" onClick={() => onChange("")} className="mt-1 min-h-10 text-[13.5px] text-ink-soft underline underline-offset-4">고른 것 지우기</button>
+                )}
+                {err}
+            </div>
+        );
+    }
+    // text · number · url
+    const str = value == null ? "" : String(value);
+    const long = it.kind === "text" && (it.max_len || 0) > 100;
+    const placeholder = contactSaved ? "저장돼 있어요. 바꿀 때만 적어 주세요" : it.example ? `예: ${it.example}` : it.kind === "url" ? "https://" : it.kind === "number" ? "숫자만" : "";
+    return (
+        <div id={`q-${it.id}`}>
+            <label htmlFor={`f-${it.id}`} className="block">{head}</label>
+            {long ? (
+                <textarea id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? "border-[var(--pk-accent)]" : ""}`} />
+            ) : (
+                <input
+                    id={`f-${it.id}`} value={str} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)}
+                    maxLength={it.kind === "text" ? it.max_len : it.kind === "url" ? 500 : 9}
+                    type={it.kind === "url" ? "url" : "text"} inputMode={it.kind === "number" ? "numeric" : it.kind === "url" ? "url" : undefined}
+                    className={`${field} mt-2.5 ${it.kind === "number" ? "max-w-[12rem]" : ""} ${error ? "border-[var(--pk-accent)]" : ""}`}
+                />
+            )}
+            {it.kind === "text" && it.max_len && <p className="mt-1 text-right text-[12.5px] text-ink-soft">{str.length}/{it.max_len}</p>}
+            {err}
+        </div>
+    );
+}
