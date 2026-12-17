@@ -1,0 +1,134 @@
+{
+  "version": "2026-12-17",
+  "title": "피카 공간 안내 설문",
+  "purpose": "협약 공간이 직접 답한 «처음 가는 사람이 알아야 할 것»을 공간 페이지·행사 상세·안내 글에 싣는다. 큰 공연장 규칙을 빌려 쓰지 않기 위해서다.",
+  "time_budget": "7분 안팎(공간 하나당 24~31문항) — 모든 공간 공통 18문항(필수 9) + 유형별 6~13문항, 대부분 고르기",
+  "show_targets": {
+    "venue": "공간 페이지 «처음 가는 분께» 칸",
+    "event": "행사 상세의 공간 요약 한 줄(좌석·늦게 오면·주차 등)",
+    "guide": "처음 가는 사람 안내 글의 근거(«공간 답변, 날짜»로 출처 표기)",
+    "filter": "목록 거르기(휠체어·주차·무료 등)",
+    "admin": "운영자만 본다(공개하지 않음)"
+  },
+  "common_option": "«행사마다 다름»이 있는 문항은 그 값을 고르면 단정하는 문장을 싣지 않고 «행사 안내를 확인하세요»로 보인다.",
+  "types": [
+    {"id": "theater", "label": "소극장", "desc": "객석이 있는 작은 공연장(연극·마술·다목적)", "partners": ["봉황예술극장(김해)", "드리운 스튜디오(창원, 마술 전용)"]},
+    {"id": "gallery", "label": "갤러리·전시공간", "desc": "전시를 여는 공간", "partners": ["공간 태오(부산 수영구)", "성원아트갤러리(부산 동래구)", "Space167(부산 수영구)"]},
+    {"id": "livehall", "label": "라이브홀", "desc": "밴드·대중음악 공연, 스탠딩이 가능한 곳", "partners": ["브릭홀(부산 남구)"]},
+    {"id": "salon", "label": "작은 음악홀·살롱", "desc": "클래식·어쿠스틱 위주의 작은 홀", "partners": ["문화공간 CCC(부산 남구)", "기타고라스 골방(부산 수영구)"]},
+    {"id": "cinema", "label": "상영관", "desc": "영화 상영이 중심인 공간", "partners": ["모퉁이극장(부산 중구)"]}
+  ],
+  "sections": [
+    {
+      "id": "common",
+      "label": "모든 공간",
+      "applies": ["theater", "gallery", "livehall", "salon", "cinema"],
+      "items": [
+        {"id": "c_type", "q": "이 공간을 한 가지로 고르면 무엇에 가장 가깝나요?", "kind": "single", "required": true, "options": ["소극장", "갤러리·전시공간", "라이브홀(밴드·스탠딩)", "작은 음악홀·살롱", "상영관", "기타(직접 적기)"], "show": ["admin"], "note": "고른 값에 따라 다음 묶음 문항이 열린다"},
+        {"id": "c_programs", "q": "이 공간에서 여는 행사를 모두 골라 주세요.", "kind": "multi", "required": true, "options": ["연극", "뮤지컬", "마술·서커스", "클래식", "재즈", "밴드·대중음악", "국악", "전시", "영화 상영", "강연·북토크", "워크숍·체험", "마켓"], "show": ["venue"]},
+        {"id": "c_floor", "q": "공간은 건물 몇 층에 있나요?", "kind": "single", "required": true, "options": ["1층", "2층 이상", "지하"], "show": ["venue", "event"]},
+        {"id": "c_entrance", "q": "처음 오는 사람이 입구를 찾는 방법을 한 줄로 적어 주세요.", "kind": "text", "max_len": 60, "required": false, "example": "편의점 옆 계단으로 2층", "show": ["venue", "event"]},
+        {"id": "c_elevator", "q": "엘리베이터가 있나요?", "kind": "single", "required": true, "options": ["있음", "없음(계단만)", "1층이라 필요 없음"], "show": ["venue", "filter"]},
+        {"id": "c_wheelchair", "q": "휠체어로 객석·전시장까지 들어갈 수 있나요?", "kind": "single", "required": true, "options": ["혼자 들어갈 수 있음", "도움을 받으면 들어갈 수 있음", "어려움"], "show": ["venue", "filter"]},
+        {"id": "c_restroom", "q": "화장실은 어디에 있나요?", "kind": "single", "required": false, "options": ["공간 안", "같은 건물(공용)", "없음"], "show": ["venue"]},
+        {"id": "c_parking", "q": "주차할 수 있나요?", "kind": "single", "required": true, "options": ["전용 주차(무료)", "건물·제휴 주차(유료)", "주차 공간 없음"], "show": ["venue", "event", "filter"]},
+        {"id": "c_transit", "q": "가까운 주차장이나 역·정류장을 알려 주세요.", "kind": "text", "max_len": 80, "required": false, "example": "광안역 3번 출구에서 걸어서 7분", "show": ["venue"]},
+        {"id": "c_booking", "q": "관객은 보통 어디서 예약하나요? (모두)", "kind": "multi", "required": true, "options": ["네이버 예약", "예매처(NOL 티켓·예스24 등)", "인스타 DM", "전화·문자", "구글폼", "현장 구매", "예약 필요 없음", "행사마다 다름"], "show": ["venue", "event"]},
+        {"id": "c_booking_url", "q": "예약 안내가 늘 같은 곳에 있으면 주소를 적어 주세요.", "kind": "url", "required": false, "show": ["venue"]},
+        {"id": "c_payment", "q": "현장에서 낼 수 있는 방법을 모두 골라 주세요.", "kind": "multi", "required": false, "options": ["카드", "현금", "계좌이체", "현장 결제 없음"], "show": ["venue"]},
+        {"id": "c_kids", "q": "아이와 함께 와도 되나요?", "kind": "single", "required": false, "options": ["대부분 행사에 가능", "행사마다 다름", "어린이 입장은 어려움"], "show": ["venue", "guide"]},
+        {"id": "c_food", "q": "음료·음식은 어떻게 되나요?", "kind": "single", "required": false, "options": ["안에서 사서 마실 수 있음", "뚜껑 있는 음료만 들고 들어올 수 있음", "들고 들어올 수 없음"], "show": ["venue"]},
+        {"id": "c_tip", "q": "처음 오는 사람에게 꼭 알려 주고 싶은 것 한 가지를 적어 주세요.", "kind": "text", "max_len": 80, "required": false, "example": "창가 쪽 자리에서 바다가 보여요. 일찍 오시면 고를 수 있어요", "show": ["venue", "guide"]},
+        {"id": "c_photos", "q": "입구·내부 사진을 올려 주세요. (3장까지)", "kind": "photo", "max_count": 3, "required": false, "show": ["venue"], "note": "협약의 이미지 사용 동의(image_use=yes)인 곳만 공개한다"},
+        {"id": "c_respondent", "q": "답한 분의 이름과 역할", "kind": "text", "max_len": 40, "required": true, "show": ["admin"]},
+        {"id": "c_consent", "q": "위 답을 피카 공간 페이지에 «공간 답변(날짜)»으로 싣는 데 동의합니다.", "kind": "check", "required": true, "show": ["admin"]}
+      ]
+    },
+    {
+      "id": "theater",
+      "label": "소극장",
+      "applies": ["theater"],
+      "items": [
+        {"id": "t_seats", "q": "객석은 몇 석인가요?", "kind": "number", "required": true, "show": ["venue", "event"]},
+        {"id": "t_seat_style", "q": "객석은 어떤 모양인가요?", "kind": "single", "required": false, "options": ["의자", "바닥 방석", "둘 다"], "show": ["venue"]},
+        {"id": "t_seat_assign", "q": "좌석은 어떻게 정하나요?", "kind": "single", "required": true, "options": ["지정석", "비지정석(먼저 온 순)", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "t_door", "q": "객석 입장은 보통 언제 시작하나요?", "kind": "single", "required": true, "options": ["공연 30분 전", "20분 전", "10분 전", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "t_late", "q": "늦게 온 관객은 어떻게 하나요?", "kind": "single", "required": true, "options": ["조용히 바로 들어감", "정해진 때만 들어감(장면이 바뀔 때 등)", "시작 뒤에는 못 들어감", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "t_photo", "q": "공연 중 촬영은요?", "kind": "single", "required": true, "options": ["안 됨", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "t_curtaincall", "q": "커튼콜 때 촬영은요?", "kind": "single", "required": true, "options": ["대부분 됨", "대부분 안 됨", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "t_participation", "q": "관객이 참여하는 장면이 있나요?", "kind": "single", "required": false, "options": ["자주 있음", "가끔 있음", "거의 없음"], "show": ["venue", "guide"]},
+        {"id": "t_participation_opt", "q": "참여가 부담스러운 관객을 위해 해 줄 수 있는 것이 있나요?", "kind": "single", "required": false, "options": ["미리 말하면 자리를 바꿔 줌", "따로 없음"], "show": ["venue"]},
+        {"id": "t_distance", "q": "무대와 첫 줄은 얼마나 가깝나요?", "kind": "single", "required": false, "options": ["아주 가까움(손 닿을 거리)", "보통", "조금 멂"], "show": ["venue", "guide"]},
+        {"id": "t_intermission", "q": "쉬는 시간(인터미션)이 있나요?", "kind": "single", "required": false, "options": ["대부분 없음", "대부분 있음", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "t_cloak", "q": "짐·외투는 어떻게 하나요?", "kind": "single", "required": false, "options": ["맡길 곳 있음", "객석에 두고 봄"], "show": ["venue"]},
+        {"id": "t_access", "q": "해 본 적 있는 것을 모두 골라 주세요.", "kind": "multi", "required": false, "options": ["한글 자막", "수어 통역", "음성 해설", "해 본 적 없음"], "show": ["venue", "filter"]}
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "갤러리·전시공간",
+      "applies": ["gallery"],
+      "items": [
+        {"id": "g_walkin", "q": "문 열린 시간에 그냥 들어와도 되나요?", "kind": "single", "required": true, "options": ["네, 누구나", "초인종을 누르거나 문을 두드리고", "예약한 사람만"], "show": ["venue", "event", "guide"]},
+        {"id": "g_hours", "q": "기본 운영 시간을 적어 주세요.", "kind": "text", "max_len": 40, "required": true, "example": "13:00~19:00", "show": ["venue", "event"]},
+        {"id": "g_closed", "q": "쉬는 요일을 모두 골라 주세요.", "kind": "multi", "required": true, "options": ["월", "화", "수", "목", "금", "토", "일", "공휴일", "전시마다 다름"], "show": ["venue", "event"], "note": "venues.closed_days 와 같은 값"},
+        {"id": "g_fee", "q": "관람료는요?", "kind": "single", "required": true, "options": ["늘 무료", "전시마다 다름", "유료"], "show": ["venue", "filter"]},
+        {"id": "g_staff", "q": "전시장을 지키는 사람이 있나요?", "kind": "single", "required": false, "options": ["늘 있음", "작가·기획자가 있을 때만", "무인"], "show": ["venue", "guide"]},
+        {"id": "g_photo", "q": "작품 사진은요?", "kind": "single", "required": true, "options": ["자유롭게 찍어도 됨", "플래시 없이 됨", "안 됨", "전시마다 다름"], "show": ["venue", "guide"]},
+        {"id": "g_stay", "q": "관람객은 보통 얼마나 머무나요?", "kind": "single", "required": false, "options": ["15분 안팎", "30분 안팎", "1시간 이상"], "show": ["venue", "guide"]},
+        {"id": "g_buy", "q": "작품 구매 문의를 받나요?", "kind": "single", "required": false, "options": ["받음", "전시마다 다름", "판매하지 않음"], "show": ["venue"]},
+        {"id": "g_opening", "q": "오프닝이나 작가와의 대화를 여나요?", "kind": "single", "required": false, "options": ["전시마다 거의 엶", "가끔 엶", "열지 않음"], "show": ["venue", "guide"]},
+        {"id": "g_kids_note", "q": "아이와 올 때 조심할 것이 있으면 적어 주세요.", "kind": "text", "max_len": 60, "required": false, "example": "바닥에 놓인 작품이 있어요", "show": ["venue", "guide"]}
+      ]
+    },
+    {
+      "id": "livehall",
+      "label": "라이브홀",
+      "applies": ["livehall"],
+      "items": [
+        {"id": "l_capacity_standing", "q": "스탠딩이면 몇 명까지 들어가나요?", "kind": "number", "required": false, "show": ["venue"]},
+        {"id": "l_capacity_seated", "q": "좌석이면 몇 석인가요?", "kind": "number", "required": false, "show": ["venue"]},
+        {"id": "l_style", "q": "관람은 보통 어떻게 하나요?", "kind": "single", "required": true, "options": ["스탠딩", "좌석", "공연마다 다름"], "show": ["venue", "event"]},
+        {"id": "l_entry_order", "q": "입장 순서는 어떻게 정하나요?", "kind": "single", "required": true, "options": ["예매 번호순", "먼저 온 순", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "l_minor", "q": "미성년자도 들어올 수 있나요?", "kind": "single", "required": true, "options": ["들어올 수 있음", "보호자와 함께면 됨", "공연마다 다름", "들어올 수 없음"], "show": ["venue", "guide"]},
+        {"id": "l_drink", "q": "음료는요?", "kind": "single", "required": true, "options": ["1드링크 필수", "바에서 사 마실 수 있음", "판매하지 않음"], "show": ["venue", "event"]},
+        {"id": "l_drink_price", "q": "1드링크 값은 얼마인가요? (원)", "kind": "number", "required": false, "show": ["venue", "event"]},
+        {"id": "l_locker", "q": "짐을 맡길 곳이 있나요?", "kind": "single", "required": false, "options": ["물품보관함·옷 맡기는 곳 있음", "없음"], "show": ["venue"]},
+        {"id": "l_reentry", "q": "나갔다가 다시 들어올 수 있나요?", "kind": "single", "required": false, "options": ["됨(손등 도장 등)", "안 됨", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "l_earplug", "q": "귀마개가 있나요?", "kind": "single", "required": false, "options": ["무료로 줌", "판매함", "없음"], "show": ["venue", "guide"]},
+        {"id": "l_phone", "q": "휴대전화 촬영은요?", "kind": "single", "required": true, "options": ["자유", "플래시·긴 영상만 안 됨", "아티스트마다 다름"], "show": ["venue", "guide"]},
+        {"id": "l_start", "q": "공연은 적힌 시각에 시작하나요?", "kind": "single", "required": false, "options": ["정각에 시작", "보통 10~20분 뒤 시작", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "l_after", "q": "공연 뒤 굿즈 판매나 아티스트 인사가 있나요?", "kind": "single", "required": false, "options": ["자주 있음", "가끔 있음", "없음"], "show": ["venue"]}
+      ]
+    },
+    {
+      "id": "salon",
+      "label": "작은 음악홀·살롱",
+      "applies": ["salon"],
+      "items": [
+        {"id": "s_seats", "q": "객석은 몇 석인가요?", "kind": "number", "required": true, "show": ["venue", "event"]},
+        {"id": "s_seat_assign", "q": "좌석은 어떻게 정하나요?", "kind": "single", "required": true, "options": ["지정석", "비지정석(먼저 온 순)", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "s_door", "q": "입장은 보통 언제 시작하나요?", "kind": "single", "required": true, "options": ["공연 30분 전", "20분 전", "10분 전", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "s_late", "q": "늦게 온 관객은 어떻게 하나요?", "kind": "single", "required": true, "options": ["곡과 곡 사이에 들어감", "조용히 바로 들어감", "시작 뒤에는 못 들어감", "공연마다 다름"], "show": ["venue", "event", "guide"]},
+        {"id": "s_applause", "q": "박수 타이밍을 따로 안내하나요?", "kind": "single", "required": false, "options": ["악장 사이에는 치지 않도록 안내함", "따로 안내하지 않음(편하게)", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "s_photo", "q": "촬영은요?", "kind": "single", "required": true, "options": ["연주 중엔 안 되고 커튼콜·앙코르만 됨", "모두 안 됨", "공연마다 다름"], "show": ["venue", "guide"]},
+        {"id": "s_meet", "q": "공연 뒤 연주자와 인사할 수 있나요?", "kind": "single", "required": false, "options": ["자주 있음", "가끔 있음", "없음"], "show": ["venue", "guide"]},
+        {"id": "s_drink", "q": "음료는요?", "kind": "single", "required": false, "options": ["무료로 줌", "판매함", "없음"], "show": ["venue"]},
+        {"id": "s_dress", "q": "옷차림은요?", "kind": "single", "required": false, "options": ["편한 옷 괜찮음", "공연마다 다름"], "show": ["venue", "guide"]}
+      ]
+    },
+    {
+      "id": "cinema",
+      "label": "상영관",
+      "applies": ["cinema"],
+      "items": [
+        {"id": "m_seats", "q": "좌석은 몇 석인가요?", "kind": "number", "required": true, "show": ["venue", "event"]},
+        {"id": "m_seat_assign", "q": "좌석은 어떻게 정하나요?", "kind": "single", "required": true, "options": ["지정석", "비지정석(먼저 온 순)", "상영마다 다름"], "show": ["venue", "event"]},
+        {"id": "m_schedule_url", "q": "상영 시간표를 보는 곳의 주소를 적어 주세요.", "kind": "url", "required": true, "show": ["venue", "event"]},
+        {"id": "m_late", "q": "상영이 시작된 뒤에도 들어갈 수 있나요?", "kind": "single", "required": true, "options": ["들어갈 수 있음", "10분 안쪽까지만", "들어갈 수 없음"], "show": ["venue", "event", "guide"]},
+        {"id": "m_gv", "q": "상영 뒤 대화(GV)를 여나요?", "kind": "single", "required": false, "options": ["자주 엶", "가끔 엶", "열지 않음"], "show": ["venue", "guide"]},
+        {"id": "m_access", "q": "해 본 적 있는 것을 모두 골라 주세요.", "kind": "multi", "required": false, "options": ["한글 자막 상영", "배리어프리 상영(화면해설·자막)", "해 본 적 없음"], "show": ["venue", "filter"]}
+      ]
+    }
+  ]
+}
