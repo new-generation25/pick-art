@@ -1,0 +1,801 @@
+{
+ "date": "2026-12-17",
+ "request": "신규계정 50개 발굴해 (운영자 12/16)",
+ "method": "pica 브라우저(@picka.news) 인스타 계정 검색(지역+분야 낱말) → 부산·경남 공연장·연합회 팔로우 목록(비바아첼·부산소공연장연합회·아트올타·필아르테·브릭홀·스페이스167·공간결·서점 크레타·김해문화의전당) → insta_state.py known 중복 검사 → 프로필 소개·최근 글 확인, 지역이 소개에 없으면 ig_slides --caption 으로 최근 글 캡션 확인",
+ "dedupe_rule": "known 이 whitelist·candidates·dm 의 같은 @계정을 거른다. 같은 단체의 다른 계정(대표 개인·부계정·사업 계정)은 단체 계정 하나만 넣는다.",
+ "passed": [
+  {
+   "h": "the_crescendo_ensemble",
+   "name": "더 크레센도 앙상블",
+   "role": "group",
+   "field": "음악",
+   "region": "김해",
+   "basis": "소개 «경상남도 전문 예술 법인 단체, 김해 중심 부산·창원·양산 연주», 최근 글 Dg(12월)"
+  },
+  {
+   "h": "hyowon.clarinet",
+   "name": "효원 클라리넷 앙상블",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "음악가/밴드, 부산대(효원) 클라리넷 앙상블, 비바아첼·센텀아트홀 팔로우, 최근 글 Dg"
+  },
+  {
+   "h": "people.in.busan",
+   "name": "부산사람들 오케스트라",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "소개 «부산아마추어오케스트라», 제6회 정기연주회 준비, 2026 게시"
+  },
+  {
+   "h": "b.charitychamber",
+   "name": "부산 채리티 챔버 오케스트라",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "이름 «부산 채리티 챔버 오케스트라», 최근 글 Dg(12월)"
+  },
+  {
+   "h": "conbrio_pnu",
+   "name": "부산대학교 아마추어 오케스트라 콘브리오",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "소개 «부산대 아마추어 오케스트라 공식», 제23회 정기연주회, 게시 272"
+  },
+  {
+   "h": "theater_heim",
+   "name": "뮤지컬 극단 하임(HEIM)",
+   "role": "group",
+   "field": "뮤지컬",
+   "region": "부산",
+   "basis": "소개 «부산 뮤지컬 극단 하임», 최근 글 10월"
+  },
+  {
+   "h": "lyre_musicalteam",
+   "name": "뮤지컬 극단 리라",
+   "role": "group",
+   "field": "뮤지컬",
+   "region": "부산",
+   "basis": "소개 «뮤지컬 극단 리라 | 부산 뮤지컬», 12/12 Merry Musical 공연"
+  },
+  {
+   "h": "pnuchorus",
+   "name": "PNU Chorus(부산대학교 합창단)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "소개 «부산대학교 합창단 Since 1968», 금정구, 최근 글 Dg"
+  },
+  {
+   "h": "_melodigm_",
+   "name": "부산 뮤지컬 합창단 멜로다임",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "소개 «비영리 전문 예술 단체, 매년 연말 대극장 정기공연», 2026 정기공연"
+  },
+  {
+   "h": "busan_dongrae_gugak",
+   "name": "부산 동래 국악단",
+   "role": "group",
+   "field": "전통",
+   "region": "부산",
+   "basis": "이름 «부산 동래 국악단», 젊은풍류·움프로젝트, 최근 글 2026-08"
+  },
+  {
+   "h": "a8641066",
+   "name": "김해미술협회 갤러리 공감",
+   "role": "venue",
+   "field": "미술",
+   "region": "김해",
+   "basis": "소개 «김해미술협회가 운영하는 갤러리 스페이스 공감 전시소식», 김해시 구지로, 최근 글 2026-07"
+  },
+  {
+   "h": "gallery_dame",
+   "name": "김해 장유 갤러리 담",
+   "role": "venue",
+   "field": "미술",
+   "region": "김해",
+   "basis": "김해시 대청로 26번길9, 최근 글 11월"
+  },
+  {
+   "h": "jumalcomedy.busan",
+   "name": "소극장 주말",
+   "role": "venue",
+   "field": "코미디",
+   "region": "부산",
+   "basis": "«부산 서면 코미디 소극장», 부산진구 부전로95, 토요일 공연"
+  },
+  {
+   "h": "dongrami_keukdan",
+   "name": "동그라미 극단",
+   "role": "group",
+   "field": "인형극",
+   "region": "경남",
+   "basis": "«어린이 인형극·동극, 경남 초등학교·도서관 공연», 최근 글 12월"
+  },
+  {
+   "h": "changwon_youth_orchestra",
+   "name": "창원 청년 오케스트라",
+   "role": "group",
+   "field": "음악",
+   "region": "창원",
+   "basis": "이름 «창원 청년 오케스트라», 단원 모집 양식, 최근 글 2026-07"
+  },
+  {
+   "h": "playgoer_deu_",
+   "name": "연극아이(동의대 연극동아리)",
+   "role": "group",
+   "field": "연극",
+   "region": "부산",
+   "basis": "소개 «동의대학교 연극동아리 연극아이», 2026 〈진지함의 중요성〉, 최근 글 12월"
+  },
+  {
+   "h": "gangakim_pianist",
+   "name": "피아니스트 김강아",
+   "role": "artist",
+   "field": "음악",
+   "region": "창원",
+   "basis": "창원대·인제대·부산예고 외래교수, 경남페스티벌앙상블 대표, 마산드림청소년오케스트라, 최근 글 10월"
+  },
+  {
+   "h": "lifestory__books",
+   "name": "책방 기억의 숲",
+   "role": "venue",
+   "field": "문학",
+   "region": "부산",
+   "basis": "«부산독립서점», 기장군 기장대로 82, 북토크·시낭송·낭독 모임, 최근 글 12월"
+  },
+  {
+   "h": "gilart_hall",
+   "name": "유럽길 GIL 아트홀",
+   "role": "venue",
+   "field": "음악",
+   "region": "창원",
+   "basis": "«창원 공연장», 창원시 의창구 동읍로 238, 클래식·재즈·연극 소공연장, 최근 글 11월"
+  },
+  {
+   "h": "frame_pan_gallery",
+   "name": "PAN GALLERY",
+   "role": "venue",
+   "field": "미술",
+   "region": "부산",
+   "basis": "«Gallery & Custom Framing, Busan», 판화 스튜디오 연계, 최근 글 12월"
+  },
+  {
+   "h": "jeong.a.bang",
+   "name": "방정아",
+   "role": "artist",
+   "field": "미술",
+   "region": "부산",
+   "basis": "부산 화가, 부산시립미술관 전시(~2027-02-14), 오지호 미술상, 최근 글 12월"
+  },
+  {
+   "h": "bssogong",
+   "name": "부산소공연장연합회",
+   "role": "group",
+   "field": "복합",
+   "region": "부산",
+   "basis": "«민간 소공연장 대표들 중심 연합회, 지역예술가 창작 지원», 최근 글 12월(비바아첼 팔로우 목록)"
+  },
+  {
+   "h": "space_kyul",
+   "name": "공간결 Space Kyul",
+   "role": "venue",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«부산 광안리 민락수변공원 복합문화공간 소공연장», 하우스콘서트, 최근 글 2026(비바아첼 팔로우 목록)"
+  },
+  {
+   "h": "ilikeclassic.official",
+   "name": "아이라이크클래식",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«만 0세부터 함께하는 부산 키즈 클래식 콘서트», 공연 일정 하이라이트, 최근 글 12월"
+  },
+  {
+   "h": "miri._.hwang",
+   "name": "플루티스트 황미리",
+   "role": "artist",
+   "field": "음악",
+   "region": "부산",
+   "basis": "Flutist, 하이라이트 «부산젊은예술가상», 비바아첼·OMF 팔로우, @picka.news 맞팔, 최근 글 12월"
+  },
+  {
+   "h": "vivaacell_international_phil",
+   "name": "비바아첼 인터내셔널 필하모닉(VIP)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "소개 «부산시 지정 전문예술단체», 12/18 찾아가는음악회·12/20 실내악페스티벌(공연장 비바아첼과 별개 연주단체)"
+  },
+  {
+   "h": "band_tipsy",
+   "name": "밴드 팁시",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "캡션 «부산 인디밴드 BandTipsy», 부산문화재단·타이페이문화재단 교류 쇼케이스, 최근 글 12월"
+  },
+  {
+   "h": "blending_art_company",
+   "name": "(주)블렌딩 아트 컴퍼니",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«예술가의 꿈을 지키는 기업», 11/20 금정문화회관 펄플루트앙상블코리아 정기연주회 기획"
+  },
+  {
+   "h": "pianist.h9",
+   "name": "피아니스트 하부성",
+   "role": "artist",
+   "field": "음악",
+   "region": "부산",
+   "basis": "분트앙상블 12/15 광안리 엘림아트홀 살롱음악회, #부산클래식공연"
+  },
+  {
+   "h": "luminous.sax_ensemble",
+   "name": "루미너스색소폰 앙상블",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«Luminous Saxophone Ensemble», 2026 정기연주회(11/8 부산 대동대 디아트홀), 필아르테 팔로우 목록"
+  },
+  {
+   "h": "fun_changwon",
+   "name": "뻔한창원(문화기획사)",
+   "role": "group",
+   "field": "축제",
+   "region": "창원",
+   "basis": "«창원 문화기획사, 지역콘텐츠 개발·행사 기획», 최근 글 11월, 필아르테 팔로우 목록"
+  },
+  {
+   "h": "like_ensemble",
+   "name": "LI.K.E 앙상블(리베디클라식)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "연주문의 051 국번, 12/28 원먼스페스티벌 로드아트센터 공연, 최근 글 12월"
+  },
+  {
+   "h": "gimdolib",
+   "name": "경상남도교육청 김해도서관",
+   "role": "official",
+   "field": "문학",
+   "region": "김해",
+   "basis": "공식 계정, «문화행사·프로그램 안내», 최근 글 12월"
+  },
+  {
+   "h": "id_o_it",
+   "name": "Id-두잇!(부산 인디 음악 탐험대)",
+   "role": "informant",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«매주 부산·울산·경남 공연정보, 신곡·아티스트 소개», 최근 글 12월, 브릭홀 팔로우 목록"
+  },
+  {
+   "h": "mbab_mag",
+   "name": "MBAB MAGAZINE(엠밥 매거진)",
+   "role": "informant",
+   "field": "복합",
+   "region": "부산",
+   "basis": "«Meet Being Artists in Busan» 부산 예술가 기록 잡지, 최근 글 12월 — 단서용(언론 성격)"
+  },
+  {
+   "h": "_ianarthall",
+   "name": "이안아트홀",
+   "role": "venue",
+   "field": "복합",
+   "region": "창원",
+   "basis": "공연·전시·세미나 공간, 캡션 «창원에서 펼쳐지는… 이안아트홀(마산역)», 필아르테 팔로우 목록"
+  },
+  {
+   "h": "hongyoungho_trio",
+   "name": "홍영호 트리오",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "재즈, 12/1 2026 부산 원먼스페스티벌 공간결 공연(홍영호 퀸텟), 비바아첼 팔로우"
+  },
+  {
+   "h": "localsound.kr",
+   "name": "로컬사운드 LOCAL SOUND",
+   "role": "informant",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«로컬 인디 아티스트·음악씬 기록», 최근 글 밴드기린 〈MADE IN BUSAN〉(상상마당 부산)"
+  },
+  {
+   "h": "seoulbusanincheon",
+   "name": "서울부인(밴드)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«서울 부산 인천 락커연합», 26 민락페스타·26 부롱나잇·깽판 «부산» 쇼케이스, 최근 글 12월"
+  },
+  {
+   "h": "nanaandfelix",
+   "name": "Nana & Felix(작가 듀오)",
+   "role": "artist",
+   "field": "미술",
+   "region": "부산",
+   "basis": "개인전 진행(11/27~12/28 @ex.nakwon 등), 부산 한성1918 입주작가, 최근 글 12월"
+  },
+  {
+   "h": "b__rass",
+   "name": "비라스 B'rass",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«부산·경남·울산 여성 금관5중주», 문화공연·행사, 부산심포니 팔로우, 최근 글 11~12월"
+  },
+  {
+   "h": "naughty.muse.studios",
+   "name": "Naughty Muse Studios",
+   "role": "venue",
+   "field": "미술",
+   "region": "부산",
+   "basis": "«Independent Art residency and creative co-working space in Busan», 하이라이트 BusanArtSpaces, 최근 글 12월(스페이스167 팔로우 목록)"
+  },
+  {
+   "h": "odeon_busan",
+   "name": "ODEON BUSAN(오데온부산)",
+   "role": "venue",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«부산의 새로운 음악문화공간», 부산대역 1번 출구, 리사이틀홀·하우스콘서트 — 개관 예정(게시물 0), @picka.news 맞팔"
+  },
+  {
+   "h": "bmecenat",
+   "name": "부산메세나협회",
+   "role": "group",
+   "field": "복합",
+   "region": "부산",
+   "basis": "비영리 사단법인(기업·예술 연결), 해양음악제·사회공헌 나눔축제, 최근 글 11월(공간결 팔로우 목록)"
+  },
+  {
+   "h": "doodoodibooks",
+   "name": "두두디북스(Book Doodoodi)",
+   "role": "venue",
+   "field": "문학",
+   "region": "부산",
+   "basis": "«북카페·문화기획·공간대여 Since 2016», 2호점 커넥트현대(부산), 동구문화플랫폼 팔로우, 최근 글 12월"
+  },
+  {
+   "h": "chilam_library",
+   "name": "김해시 칠암도서관",
+   "role": "official",
+   "field": "문학",
+   "region": "김해",
+   "basis": "«김해시 칠암도서관», 최근 글 12월(크레타 팔로우 목록)"
+  },
+  {
+   "h": "busanpcia",
+   "name": "부산출판문화산업협회",
+   "role": "group",
+   "field": "문학",
+   "region": "부산",
+   "basis": "«부산 지역출판 활성화·연대», 동구문화플랫폼·크레타 팔로우, 최근 글 12월"
+  },
+  {
+   "h": "nook_n_book",
+   "name": "서재이자서점",
+   "role": "venue",
+   "field": "문학",
+   "region": "부산",
+   "basis": "«영도 봉래동 서재이자 서점», 북토크·소모임, 최근 글 12월"
+  },
+  {
+   "h": "euneunhan_book",
+   "name": "은은한, 책",
+   "role": "venue",
+   "field": "문학",
+   "region": "부산",
+   "basis": "«작은 동네 책방», 부산진구 백양순환로 119번길 9, 최근 글 12월"
+  },
+  {
+   "h": "daltugi2021",
+   "name": "홍안의상상(달뚜기예술기획)",
+   "role": "group",
+   "field": "미술",
+   "region": "부산",
+   "basis": "예술창작·문화예술기획, 12/16~1/11 190아트로드 작업실 예술기부행사(부민지역아동센터 등), 예술도깨비 팔로우"
+  }
+ ],
+ "excluded": [
+  {
+   "h": "dandco_musical",
+   "why": "교육 사업(어린이 영어뮤지컬 단원 모집·체험), 학원 성격"
+  },
+  {
+   "h": "bongraetang",
+   "why": "동네 목욕탕(문화 비중 낮음)"
+  },
+  {
+   "h": "bgcontents",
+   "why": "무대의상 대여·자격증 사업"
+  },
+  {
+   "h": "laboratory_dance_project",
+   "why": "최근 글 2023, 서울 대학로 공연 중심"
+  },
+  {
+   "h": "0n_dance",
+   "why": "최근 글 2024 이전"
+  },
+  {
+   "h": "kukaktanduymaa",
+   "why": "게시물 0"
+  },
+  {
+   "h": "artstellar_changwon",
+   "why": "최근 글 2024"
+  },
+  {
+   "h": "spacena.ra",
+   "why": "소개 «문화예술복합공간~close», 최근 글 2025-10"
+  },
+  {
+   "h": "mul.deul_official",
+   "why": "같은 팀: 밴드 계정 @bandcbgd 가 이미 출처"
+  },
+  {
+   "h": "phas_live",
+   "why": "게시물 1"
+  },
+  {
+   "h": "galleria_jinju",
+   "why": "백화점"
+  },
+  {
+   "h": "orosi_salon_official",
+   "why": "2030 독서·영화·와인 모임 커뮤니티(문화 행사 출처 아님)"
+  },
+  {
+   "h": "und_archiving",
+   "why": "같은 곳: und_space(언드) 기록용 부계정"
+  },
+  {
+   "h": "pianistyoungminsong",
+   "why": "서울 활동(성동문화재단·아트센터 도암)"
+  },
+  {
+   "h": "jazmine_jazzband",
+   "why": "최근 공연 국립제주박물관, 부산·경남 근거 없음"
+  },
+  {
+   "h": "kukak_humming",
+   "why": "최근 공연 세종호수공원, 부산·경남 근거 없음"
+  },
+  {
+   "h": "random_noname_kim",
+   "why": "관객 개인 계정"
+  },
+  {
+   "h": "bof_arthall",
+   "why": "부산 중구 대영로222, 최근 글 2025 중반 — 활동 뜸함"
+  },
+  {
+   "h": "hue_official_2023",
+   "why": "일본 활동 듀오(소개 일본어)"
+  },
+  {
+   "h": "fl_seok",
+   "why": "같은 단체: 블렌딩아트컴퍼니 대표·VIP 단무장 개인 계정 — 단체 계정으로 넣음"
+  },
+  {
+   "h": "soyeon_cl",
+   "why": "개인 일상·여행 계정"
+  },
+  {
+   "h": "musica.felice",
+   "why": "같은 단체: ASY Art Company — soprano.jieun(박지은 ASY)이 이미 출처"
+  },
+  {
+   "h": "sax_bong",
+   "why": "같은 단체: 루미너스색소폰 지휘자 개인 계정 — 단체 계정으로 넣음 · 루미너스 색소폰 정기연주회(11/8 대동대 디아트홀), 비바아첼·OMF 팔로우"
+  },
+  {
+   "h": "ardito_musik",
+   "why": "최근 글 대구 앞산 겨울정원 이벤트"
+  },
+  {
+   "h": "madline_marching.band",
+   "why": "정기연주회 대구콘서트하우스"
+  },
+  {
+   "h": "homac_jurye",
+   "why": "호떡·맥주 주점"
+  },
+  {
+   "h": "hee_1_",
+   "why": "개인 연주자 — 여러 팀(@b__rass 등) 소속, 단체 계정 쪽으로 판단"
+  },
+  {
+   "h": "u_toc",
+   "why": "개인 — 밴드 @band_utpa 쪽으로 판단"
+  },
+  {
+   "h": "ah_ha.mag",
+   "why": "과학·기술 3D 영상 채널(문화 행사 아님)"
+  },
+  {
+   "h": "sukyounglee_hwadang",
+   "why": "개인 일상·여행 계정"
+  },
+  {
+   "h": "ghcf_rainbow",
+   "why": "최근 글 2025 이전, 김해문화재단 사업 계정"
+  },
+  {
+   "h": "_gaggum",
+   "why": "같은 단체: 가꿈아트협의회(gaggum_art)가 이미 출처"
+  },
+  {
+   "h": "sarajung_calli",
+   "why": "캘리그라피 공방·강의"
+  },
+  {
+   "h": "teleport_busan",
+   "why": "VR 체험 매장(상업 체험)"
+  },
+  {
+   "h": "siotzieut",
+   "why": "공예 클래스(교육) 스튜디오"
+  },
+  {
+   "h": "jjja_lu",
+   "why": "행사 섭외용 어린이 마술사, 프로필 «AI로 생성», 지역 미확인"
+  },
+  {
+   "h": "sdk_tazan",
+   "why": "댄스 학원(시간표·지망반 모집) 중심, «부산춤판 운영»은 별도 확인 필요"
+  },
+  {
+   "h": "ksb_spring",
+   "why": "개인 일상 계정"
+  },
+  {
+   "h": "see.record.comment",
+   "why": "게시물 2, 오래전 글"
+  },
+  {
+   "h": "saengsanso",
+   "why": "최근 활동 부여 장암면"
+  },
+  {
+   "h": "book_gardener_ar",
+   "why": "독서·그림책 강사 개인(교육)"
+  },
+  {
+   "h": "_six_seasons_",
+   "why": "음식점(파스타 밀키트)"
+  },
+  {
+   "h": "mons.book",
+   "why": "라이프스타일 출판사, 지역 행사 아님"
+  },
+  {
+   "h": "thyncndolab.official",
+   "why": "컨설팅 대행사"
+  }
+ ],
+ "held": [
+  {
+   "h": "sg_youth_orchestra",
+   "why": "게시 15, 최근 글 2026-01 무렵 — 활동 뜸함"
+  },
+  {
+   "h": "ugodan545",
+   "why": "글·그림·영화 창작 개인, 지역 미확인"
+  },
+  {
+   "h": "dan_chuu_art",
+   "why": "최근 글이 2025 이전, 지역 미확인"
+  },
+  {
+   "h": "busangallery1",
+   "why": "같은 이름 busangallery 가 이미 출처 — 같은 곳의 다른 계정인지 미확인"
+  },
+  {
+   "h": "allthatripens_report",
+   "why": "지역 미확인(2026UIAF)"
+  },
+  {
+   "h": "artofmagic_show",
+   "why": "행사 섭외용 불쇼·마술 공연 계정, 본거지 미확인"
+  },
+  {
+   "h": "rimmchae",
+   "why": "전국 아트페어 활동 작가, 본거지 미확인"
+  },
+  {
+   "h": "magicgate_jena",
+   "why": "최근 공연 서울 삼청각, 본거지 미확인(진주시 팔로우)"
+  },
+  {
+   "h": "mezcla_tangoband",
+   "why": "경남도지사 취임식 연주, 본거지 미확인"
+  },
+  {
+   "h": "rizzmin_gallery",
+   "why": "최근 글 작가노트, 위치 미확인"
+  },
+  {
+   "h": "kimddubuck",
+   "why": "부산 이야기·일상 기록 계정, 문화 행사 비중 미확인"
+  },
+  {
+   "h": "esangband_official",
+   "why": "전국 활동 국악밴드, 본거지 미확인"
+  },
+  {
+   "h": "tenore.bang",
+   "why": "개인 성악가, 지역 미확인(김해 합창단 팔로우)"
+  },
+  {
+   "h": "hadaproject_official",
+   "why": "캡션에도 지역 없음(리딩랩 후기)"
+  },
+  {
+   "h": "k_gugakstudio",
+   "why": "부산 국악 작업실(2026-08 개업), 공연·교육 중 무엇인지 미확인"
+  },
+  {
+   "h": "ho_show",
+   "why": "프로필이 열리지 않음"
+  },
+  {
+   "h": "benyand_official",
+   "why": "성악 공연팀, 최근 글 축가 — 지역 미확인"
+  },
+  {
+   "h": "kim_yoonseon",
+   "why": "캡션에 지역 없음"
+  },
+  {
+   "h": "pianist.sim",
+   "why": "캡션에 지역 없음"
+  },
+  {
+   "h": "jinhan_co",
+   "why": "예비사회적기업, 벚꽃장(장터)·리사이클밴드 — 문화 비중·지역 미확인"
+  },
+  {
+   "h": "gongbang_music",
+   "why": "재즈 바이올리니스트, «문신에서 태어난 음악» 프로젝트 — 본거지 명시 없음"
+  },
+  {
+   "h": "bandesum_muse",
+   "why": "«Busan, Korea» 이지만 게시 4, 본 계정(@ESUM.band) 따로 있음"
+  },
+  {
+   "h": "iloveok_ok",
+   "why": "행사 섭외 전문 버스커, 본거지 미확인(김해 계정 팔로우)"
+  },
+  {
+   "h": "paperriver.band",
+   "why": "«From Changwon» 밴드, 최근 글 2025-09 — 활동 뜸함"
+  },
+  {
+   "h": "tmm.tmm.mag",
+   "why": "잡지(인터뷰·칼럼), 지역 미확인"
+  },
+  {
+   "h": "band_utpa",
+   "why": "소개에 지역 없음(멤버 유톡은 한성1918·브릭홀 팔로우)"
+  },
+  {
+   "h": "hibodot",
+   "why": "2026 울산 레지던시·울산 전시, 본거지 미확인"
+  },
+  {
+   "h": "keemcool_",
+   "why": "12/12 브릭홀 공연(부산) — 본거지 미확인, 비슷한 이름 _kim_cool_(김쿨)이 이미 출처"
+  },
+  {
+   "h": "9_dimensions",
+   "why": "소개 «Busan», 분야 미확인(캡션 «화려했던 10월»)"
+  },
+  {
+   "h": "naanal_0513",
+   "why": "캡션에 지역 없음"
+  },
+  {
+   "h": "slur__sea",
+   "why": "캡션에 지역 없음(12/6 단독공연)"
+  },
+  {
+   "h": "sue_spielraum",
+   "why": "«Based in korea», 지역 미확인"
+  },
+  {
+   "h": "jungkowoon_",
+   "why": "소개에 지역 없음"
+  },
+  {
+   "h": "kimnanyong_cosmic",
+   "why": "작품 판매·전시 개인 작가, 지역 미확인"
+  },
+  {
+   "h": "half.daze",
+   "why": "덕천 바(위스키·칵테일) + 공연기획 — 12/12 기준 «바»는 뺐음, 사람 판단 필요"
+  },
+  {
+   "h": "lefrenchcode",
+   "why": "아티스트·공연기획 에이전시, 본거지 미확인"
+  },
+  {
+   "h": "alittleanchor",
+   "why": "해운대 카페형 공유서재(모임 대관) — 문화 행사 비중 미확인"
+  },
+  {
+   "h": "yoonseulfull",
+   "why": "망미동 복합문화공간(분류 음식점) — 문화 행사 비중 미확인"
+  },
+  {
+   "h": "moonsu.kwon",
+   "why": "스페이스 움 전속 공연 사진가 — 행사 출처보다 기록 계정"
+  },
+  {
+   "h": "hyunjung_pianist",
+   "why": "최근 글 김해 진영 거점오케스트라 정기연주회 협연 — 본거지 명시 없음"
+  },
+  {
+   "h": "nanulak_official",
+   "why": "하우스파티 공연, 캡션에 지역 없음(비바아첼·OMF 팔로우)"
+  },
+  {
+   "h": "passionfilmlim",
+   "why": "최근 글 서울 공모전 수상, 본거지 미확인"
+  },
+  {
+   "h": "qum.art",
+   "why": "12/25 쿰아트홀 크리스마스 콘서트, 홀 위치 미확인"
+  },
+  {
+   "h": "lifeofbig_bscf",
+   "why": "같은 단체: 부산문화재단(bscf2009) 사업 계정 — 따로 넣을지 사람 판단"
+  },
+  {
+   "h": "todays_day.png",
+   "why": "영도구 대평로 예약제 공간(책·차) — 문화 행사 비중 미확인"
+  },
+  {
+   "h": "osmanthus.oldthings",
+   "why": "헌책방, 소개에 지역 없음"
+  },
+  {
+   "h": "3feet_bookstore",
+   "why": "바다 앞 야외서점, 위치 명시 없음"
+  },
+  {
+   "h": "book.and.space",
+   "why": "책·포스터 판매, 위치 명시 없음"
+  }
+ ],
+ "inserted": {
+  "whitelist": 50,
+  "candidates": 50
+ },
+ "consent_added": [
+  {
+   "h": "ilikeclassic.official",
+   "post": "DgOzMWCGcWL",
+   "raw": "ea9764f5-aab8-454d-a7ec-290f80c5d848",
+   "event": "아이 라이크 클래식 12월 공연 12-19·12-26 전포 필슈파스 콘서트홀"
+  }
+ ],
+ "consent_skipped": [
+  {
+   "h": "vivaacell_international_phil",
+   "post": "Dg-LrWLNgbc",
+   "why": "같은 행사 «VIP 실내악 페스티벌 Ⅲ. 12월의 세레나데»가 이미 DB에 있음"
+  }
+ ],
+ "no_upcoming": "나머지 통과 계정의 최근 글은 지난 행사(12/12 이전)이거나 행사 글이 아님 — 다음 정기 수집이 새 글을 읽는다",
+ "dm": "보내지 않음(요청 범위 밖). 동의 필요에 넣은 1건은 정기 회차 consent-queue 가 허락 DM 대상으로 잡는다"
+}

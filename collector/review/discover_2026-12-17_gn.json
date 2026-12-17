@@ -1,0 +1,664 @@
+{
+ "date": "2026-12-17",
+ "request": "경남에서 50개 더 찾아 (운영자 12/17) + 카페 기준 변경 «카페라도 정기적으로 공연을 하고 있거나 갖추어진 전시를 하고 있다면 등록해도 돼»",
+ "rule_change": "INSTA_ENGAGE 출처 기준·daily SKILL ①·memory source-criteria 에 카페·바 기준 추가",
+ "cafe_recheck": [
+  {
+   "h": "half.daze",
+   "verdict": "pass",
+   "why": "덕천 바 겸 공연기획 — 원먼스페스티벌 문화살롱 페스타·청년 콘서트 기획, 공연 글 되풀이"
+  },
+  {
+   "h": "oasishub_official",
+   "verdict": "pass",
+   "why": "거제 옥포 와인바 — 12/7·12/14·12/15 공연 포스터(언드·거제보이 등), 공연이 되풀이됨"
+  },
+  {
+   "h": "whiterabbit_bookbar",
+   "verdict": "excluded",
+   "why": "마산 북바 — 공연은 소개에 링크된 기획팀 너드긱프맄(nerdgeekfreak_, 이미 출처)이 올림, 같은 운영 묶음"
+  },
+  {
+   "h": "cheshirecat_bookbar",
+   "verdict": "excluded",
+   "why": "창원 소답동 북바 — 위와 같은 운영 묶음(nerdgeekfreak_ 이미 출처)"
+  },
+  {
+   "h": "our.oom",
+   "verdict": "excluded",
+   "why": "사진 스튜디오, 글 4개·마지막 6월"
+  },
+  {
+   "h": "hansthomas_main",
+   "verdict": "excluded",
+   "why": "초읍 카페, 최근 글이 메뉴·원두 판매뿐"
+  },
+  {
+   "h": "jingonggwan",
+   "verdict": "held",
+   "why": "사천 LP 살롱, 최근 글에서 공연·전시 되풀이 확인 못 함"
+  },
+  {
+   "h": "yoonseulfull",
+   "verdict": "held",
+   "why": "망미동 복합공간, 피아노·포스터 글 있으나 정기 공연인지 미확인"
+  }
+ ],
+ "method": "pica 브라우저(@picka.news): 경남음악창작소·극단 여백·한국연극협회 경남지회 팔로우 목록, 언드·샴록·극단 여백·상상창꼬·곰치·씨네플루·책방익힘 «비슷한 계정», 경남문화예술진흥원 팔로우 1,806곳을 분야 낱말·경남 지명으로 거르기 → known 중복 검사 → 프로필·캡션 확인",
+ "stopped": "1차: «비슷한 계정» 빈 결과 4번에 멈춤(규칙을 지나치게 넓게 적용 — 운영자 «계속해»로 재개). 2차: 거제·진주·김해·통영 문화재단 팔로워·팔로우 목록을 분야 낱말로 거름",
+ "passed": [
+  {
+   "h": "cine_flu",
+   "name": "단편영화상영관 씨네플루",
+   "role": "group",
+   "field": "영화",
+   "region": "창원",
+   "basis": "«경남 마산에 위치한 단편영화 상영관, 매주 금·토 정기상영», 최근 글 12월(극단 여백 팔로우 목록)"
+  },
+  {
+   "h": "shamrock_geoje",
+   "name": "샴록(ShamRock) 거제 라이브펍",
+   "role": "group",
+   "field": "음악",
+   "region": "거제",
+   "basis": "옥포 라이브펍 «Live gig every Friday night», 12/12·12/17·12/18·12/19 공연 글 — 카페·바 기준(운영자 12/17) 충족, 거제문화예술재단이 팔로우"
+  },
+  {
+   "h": "ikhimbooks",
+   "name": "책방익힘",
+   "role": "group",
+   "field": "문학",
+   "region": "거제",
+   "basis": "«거제도 장승포로1길13» 독립서점, 하이라이트에 행사 날짜(10/2·8/21·7/31·5/30·4/25…)가 되풀이 — 북토크·모임 행사, 거제문화예술재단·장승포도서관이 팔로우"
+  },
+  {
+   "h": "ovantgarde",
+   "name": "오방가르드 Ovantgarde",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "«BUSAN MUSIC VENUE & PUB», 공연 있는 일요일 영업·코미디 오픈마이크(12/11)·밴드 공연 글 되풀이 — 카페·바 기준 충족(부산, 경남 50곳과 별도)"
+  },
+  {
+   "h": "with_artwork",
+   "name": "아트워크(Artwork)",
+   "role": "group",
+   "field": "음악",
+   "region": "경남",
+   "basis": "소개 «경상남도 전문예술단체», 2026 퇴근길콘서트·무대위의나, 산청문화예술회관 공연(10월), 창원산단 노동자 동호회 하이라이트 — 시군은 미확정이라 경남"
+  },
+  {
+   "h": "text_hipbooks",
+   "name": "텍스트힙(창원 가로수길 서점)",
+   "role": "group",
+   "field": "문학",
+   "region": "창원",
+   "basis": "«창원 가로수길 인문큐레이션 서점», 11/28 달력·12/6 포스터 등 행사 안내 글 되풀이, 서점 크레타·봉황예술극장이 팔로우"
+  },
+  {
+   "h": "bookcafe_anon",
+   "name": "북카페 안온",
+   "role": "group",
+   "field": "문학",
+   "region": "창원",
+   "basis": "«창원 도계동 북카페 — 독서모임·북토크», 하이라이트에 작가 북토크(은희경·김애란·안희연 등) 되풀이, 12/14 달력 글 — 카페 기준 충족"
+  },
+  {
+   "h": "gipsy_eum",
+   "name": "[이음] 함께하는 가치",
+   "role": "group",
+   "field": "복합",
+   "region": "통영",
+   "basis": "소개 «예술·기획·교육, 지역과 사람을 연결», 하이라이트 Exhibition·2026 어린이문화탐험대·통영스탬프여권, 최근 글 통영 행사(12/1 통영리스타트플랫폼) — 문화 비중 확인, 일부는 청년 포럼"
+  },
+  {
+   "h": "geoje_arthall",
+   "name": "거제아트홀",
+   "role": "group",
+   "field": "음악",
+   "region": "거제",
+   "basis": "100석 소규모 연주홀, 기획공연 «첼로듀오 리사이틀» 등 연주회 포스터(11/27·12/3), 거제문화예술재단이 팔로우 — 같은 곳의 아카데미 원생 발표회는 학원 행사로 빼야 함"
+  },
+  {
+   "h": "jinju_wind_orchestra",
+   "name": "진주관악단",
+   "role": "group",
+   "field": "음악",
+   "region": "진주",
+   "basis": "«진주관악단 Jinju Wind Orchestra», 하이라이트 «제58회 정기연주»·«승리의 진주대첩», 네이버 예약, 최근 글 10~12월, 경남진흥원이 팔로우"
+  },
+  {
+   "h": "allcomuseum",
+   "name": "국립저작권박물관",
+   "role": "official",
+   "field": "전시",
+   "region": "진주",
+   "basis": "국립 박물관, 제3회 기획전 〈음악, 전달자 이야기〉·주말 가족 교육프로그램 안내(캡션에 진주), 하이라이트 문화행사·전시"
+  },
+  {
+   "h": "cat_community_center",
+   "name": "고양이회관",
+   "role": "group",
+   "field": "문학",
+   "region": "통영",
+   "basis": "«통영 대안마을의 고양이 북카페», 그림책 작가 운영, 《고양이 원정대》 북토크(창원 냥집사 학교 12월) 등 행사 글 — 카페 기준 충족"
+  },
+  {
+   "h": "gym_since2021",
+   "name": "경남청년음악인협의회",
+   "role": "group",
+   "field": "음악",
+   "region": "경남",
+   "basis": "경남 청년 음악인 단체, 블렌딩아트컴퍼니와 공연(6월·7월 글), 필아르테·아트올타 등 14곳이 팔로우 — 최근 글 7/14로 6개월 안"
+  },
+  {
+   "h": "nesta_geojeyouth",
+   "name": "거제청년문화단체 네스타",
+   "role": "group",
+   "field": "복합",
+   "region": "거제",
+   "basis": "«거제 2030 청년들을 위한 문화·취미 놀이터», 크라임씬 행사(10/17)·공연 관람·팝업 글, 거제문화예술재단이 팔로우 — 규모 작음(팔로워 23)"
+  },
+  {
+   "h": "artplan_moum",
+   "name": "문화공간;모음",
+   "role": "group",
+   "field": "전시",
+   "region": "거제",
+   "basis": "«거제향교 앞, 문화예술사업 기획 및 미술 기반 전시 공간», 경남 거제시 거제면 기성로 47-2, 11/22·11/25 전시 포스터"
+  },
+  {
+   "h": "lesbois_ensemble",
+   "name": "레 브와 앙상블",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "목관 앙상블, 송년음악회 〈Adieu 2026〉·부산 감천문화마을 〈슈만과 어린왕자〉·셀라스 공연, 필아르테·BCP 오케스트라 등 14곳이 팔로우 — 부산(경남 50곳과 별도)"
+  },
+  {
+   "h": "ensemble_arto",
+   "name": "앙상블 아토",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "창단 10년 앙상블, 9번째 정기연주회 〈시간의 선율, 그리그〉 2026-07-26 금정문화회관, 아트올타·마르테가 팔로우 — 부산(경남 50곳과 별도)"
+  },
+  {
+   "h": "gimcine_official",
+   "name": "김해시민영화제 김씨네",
+   "role": "group",
+   "field": "영화",
+   "region": "김해",
+   "basis": "«2026 김해시민영화제» 예매 링크, 10~11월 상영 일정·포스터 글, 김해 클레이아크미술관 등이 팔로우"
+  },
+  {
+   "h": "11miraclelibrary",
+   "name": "김해기적의도서관",
+   "role": "official",
+   "field": "문학",
+   "region": "김해",
+   "basis": "«경상남도 김해시 율하1로 55», 하이라이트 «그림책 읽어주는 도서관», 12/7·12/14 프로그램 달력·포스터 — 도서관 행사 정보"
+  },
+  {
+   "h": "catbookmyomi",
+   "name": "책방묘미",
+   "role": "group",
+   "field": "문학",
+   "region": "김해",
+   "basis": "«김해의 고양이책방», 독서모임·영화모임·냥작소 운영, 12/1 나무옷 설치 등 행사 글, 서점 크레타 등 9곳이 팔로우"
+  },
+  {
+   "h": "sogong_my",
+   "name": "국악자매앙상블 소공",
+   "role": "group",
+   "field": "국악",
+   "region": "진주",
+   "basis": "가야금병창·판소리 자매 앙상블, 11/22 진주전통예술회관 «소리공간» 정기공연, 10~11월 공연 포스터"
+  },
+  {
+   "h": "gh_seaofwisdom",
+   "name": "경상남도교육청 김해지혜의바다도서관",
+   "role": "official",
+   "field": "문학",
+   "region": "김해",
+   "basis": "교육청 도서관, 글 2,057개·11~12월 프로그램 포스터·달력, 필아르테·창원시민뮤지컬단 등 19곳이 팔로우"
+  }
+ ],
+ "excluded": [
+  {
+   "h": "wednesdayoff_",
+   "why": "«Jeju, Korea» 밴드"
+  },
+  {
+   "h": "grassofsummernight",
+   "why": "«경주 어쿠스틱밴드»(경북)"
+  },
+  {
+   "h": "red_contents",
+   "why": "로컬 콘텐츠·창업 기업(문화 행사 출처 아님)"
+  },
+  {
+   "h": "nemodon",
+   "why": "개인 사진 계정"
+  },
+  {
+   "h": "gongter_da",
+   "why": "구미(경북) 금오시장로"
+  },
+  {
+   "h": "thu_pm4",
+   "why": "로스터리 카페, 최근 글이 커피·디저트(공연·전시 되풀이 없음)"
+  },
+  {
+   "h": "human_stage_",
+   "why": "무대기계 설비 업체"
+  },
+  {
+   "h": "zz_galeria",
+   "why": "개인 풍경 사진가(전국 여행), 전시 공간 아님"
+  },
+  {
+   "h": "smallbar29",
+   "why": "옥포 술집 — 크리스마스 마켓 1회 외 공연·전시 되풀이 없음"
+  },
+  {
+   "h": "geojeboi",
+   "why": "지역 인플루언서(광고·협찬 글)"
+  },
+  {
+   "h": "un._.diary",
+   "why": "언드(und_space, 이미 출처)의 부계정 — 같은 단체"
+  },
+  {
+   "h": "kimmurmurr",
+   "why": "개인 계정"
+  },
+  {
+   "h": "heatwave_studio",
+   "why": "녹음 스튜디오(행사 출처 아님), 지역 미확인"
+  },
+  {
+   "h": "kumhoarthall",
+   "why": "서울 연세 공연장"
+  },
+  {
+   "h": "oddjazzstudio",
+   "why": "음악 학원(«통영 성인취미/청소년전문 음악학원»)"
+  },
+  {
+   "h": "gyeongseongtt",
+   "why": "영화 홍보 계정(극장 개봉작)"
+  },
+  {
+   "h": "geoje_gilson",
+   "why": "거제 동부면 카페, 최근 글이 음료·디저트"
+  },
+  {
+   "h": "localstitch_tongyeong",
+   "why": "숙소"
+  },
+  {
+   "h": "pyeonghaengsun",
+   "why": "카페, 최근 글이 케이크·메뉴"
+  },
+  {
+   "h": "mongin_acting",
+   "why": "연기 입시 학원"
+  },
+  {
+   "h": "dawon_baegilhyo",
+   "why": "개인 사진가 계정(운영 공간은 @jinju_dawon 따로 확인)"
+  },
+  {
+   "h": "gomlab2024",
+   "why": "디저트 카페"
+  },
+  {
+   "h": "como_coffeebar",
+   "why": "에스프레소 바(카페), 공연·전시 없음"
+  },
+  {
+   "h": "studio_untitled01",
+   "why": "개인 기타리스트, 지역 미확인"
+  },
+  {
+   "h": "woo_joosun",
+   "why": "«Since 2018, 인천» 가족극 극단"
+  },
+  {
+   "h": "tarantism.club",
+   "why": "대학로 혜화 소극장 공연 극단"
+  },
+  {
+   "h": "the__atto",
+   "why": "«#인천극단»"
+  },
+  {
+   "h": "sachungibook",
+   "why": "서울 마포 서점"
+  },
+  {
+   "h": "friend__official_",
+   "why": "소개 «청소년극단 아띠의 막을 내리도록 하겠습니다»(활동 종료, 극단 미소로 안내)"
+  },
+  {
+   "h": "co_ensemble",
+   "why": "마지막 글 2023-04(활동 없음)"
+  },
+  {
+   "h": "j_1949_",
+   "why": "마지막 글 2021-09(활동 없음)"
+  },
+  {
+   "h": "geoje_rococo",
+   "why": "마지막 글 2019-10"
+  },
+  {
+   "h": "ku.__.acting",
+   "why": "마지막 글 2023-11"
+  },
+  {
+   "h": "ky_composers",
+   "why": "글 1개(2022-03)"
+  },
+  {
+   "h": "marinsunset",
+   "why": "싱어송라이터 개인, 지역 미확인"
+  },
+  {
+   "h": "play_daum",
+   "why": "제주 낭독회(12/23·12/30)"
+  },
+  {
+   "h": "tycc_2018",
+   "why": "마지막 글 2021-07"
+  },
+  {
+   "h": "cwgreenhall2021",
+   "why": "청소년수련·체육시설, 문화 행사 비중 낮음"
+  },
+  {
+   "h": "changwon_city.museum",
+   "why": "마지막 글 2022-09"
+  },
+  {
+   "h": "changwon_cultural_city",
+   "why": "글 14개, 화면에 최근 글 없음"
+  },
+  {
+   "h": "gonggam_gallery_frame",
+   "why": "샐러드 카페·액자점, 작가·기간이 있는 전시 글 없음"
+  },
+  {
+   "h": "140gallery_cafe",
+   "why": "카페, 마지막 글 6월·전시 안내 없음"
+  },
+  {
+   "h": "changwon_yesjam",
+   "why": "개인 지역 홍보(인플루언서 활동) 계정"
+  },
+  {
+   "h": "go_together_gaya",
+   "why": "마지막 글 2018"
+  },
+  {
+   "h": "artschule_geojo",
+   "why": "이름 «아트슐레 예술학원» — 학원"
+  },
+  {
+   "h": "academydsac_official",
+   "why": "예술 아카데미(학원)"
+  },
+  {
+   "h": "the_oegan",
+   "why": "이름 «거제카페·한옥카페» — 카페"
+  },
+  {
+   "h": "ateria_plate",
+   "why": "도자기 공방(수업)"
+  },
+  {
+   "h": "aninmo_pianist",
+   "why": "개인 연주자, 지역 미확인"
+  },
+  {
+   "h": "hanchang_2026",
+   "why": "게시물 0"
+  },
+  {
+   "h": "band_knock",
+   "why": "«전남 로컬 인디밴드»"
+  },
+  {
+   "h": "gugakgroup_woollim",
+   "why": "서울어텀페스타·강남문화재단 활동"
+  },
+  {
+   "h": "nada.art_lounge",
+   "why": "취미미술·작품연구 교습 공간(학원류)"
+  },
+  {
+   "h": "choa_band",
+   "why": "사운드팩토리 판(이미 출처) 소속 그룹 — 같은 단체"
+  },
+  {
+   "h": "soosoofavorit",
+   "why": "최근 글이 2023년대 코드, 서울 공연 홍보 위주"
+  },
+  {
+   "h": "ensemble_haneum_",
+   "why": "«전남광주에서 활동»"
+  },
+  {
+   "h": "sowol___moon",
+   "why": "«#대구 #경북»"
+  },
+  {
+   "h": "yeo_um_",
+   "why": "«#대구», 마지막 글 2025-02"
+  },
+  {
+   "h": "theater_ganda",
+   "why": "서울 예스24아트원 공연"
+  },
+  {
+   "h": "haddangse",
+   "why": "서울 극단(이름으로 판단, 프로필 미확인)"
+  },
+  {
+   "h": "uniqueyoung_band",
+   "why": "전국 섭외 공연 재즈밴드(서울 행사 등), 지역 미확인"
+  },
+  {
+   "h": "imagine_club_",
+   "why": "인형극 극단, 서울 강북구 공연·최근 글 2월"
+  },
+  {
+   "h": "gallery_dandy",
+   "why": "글 2개, 마지막 2020"
+  },
+  {
+   "h": "woolabong",
+   "why": "카페 릴스(쌍욕라떼) 계정, 공연·전시 되풀이 없음(위스키 밤 영업 준비)"
+  },
+  {
+   "h": "lveb_ensemble",
+   "why": "마지막 글 2020, 대구"
+  },
+  {
+   "h": "sorisomoonbooks",
+   "why": "제주 책방"
+  },
+  {
+   "h": "ujd.bookshop",
+   "why": "서울 마포 책방"
+  }
+ ],
+ "held": [
+  {
+   "h": "chaerycherish",
+   "why": "소개에 지역 없음"
+  },
+  {
+   "h": "grand_bookstore",
+   "why": "창원 성산구 동네서점(책거실 대관) — 문화 행사 비중 미확인"
+  },
+  {
+   "h": "up_un",
+   "why": "프로필이 읽히지 않음(비공개 또는 오류)"
+  },
+  {
+   "h": "oddcoffeeworks",
+   "why": "로스터리 카페 — 12/24 재즈라이브는 기획팀 oddprojject(이미 출처)가 올림, «매주 재즈 라이브»는 계획 단계라 아직 되풀이 확인 못 함"
+  },
+  {
+   "h": "jinju_dawon",
+   "why": "1982년 카페, «다원극장» 하이라이트가 있으나 최근 글은 음료 — 정기 공연·전시 되풀이 미확인"
+  },
+  {
+   "h": "theater_pinksocks",
+   "why": "마리오네트·광대극 극단, 본거지 미확인(안동·춘천 공연)"
+  },
+  {
+   "h": "nm_arthall",
+   "why": "김해 율하 공연장·갤러리(예매·대관 번호 있음) — 화면에 보인 글이 2025-05~07뿐, 최근 6개월 행사 글 미확인"
+  },
+  {
+   "h": "here_stage",
+   "why": "해마다 여는 창원 인디 페스티벌, 마지막 글 2025-08 — 최근 6개월 글 없음"
+  },
+  {
+   "h": "allot_2",
+   "why": "마산 창동·상상마당 부산 공연 글, 본거지 미확인"
+  },
+  {
+   "h": "band.route",
+   "why": "경남음악창작소 팔로우, 캡션·소개에 지역 없음"
+  },
+  {
+   "h": "band_gomchi",
+   "why": "함양 운곡리 공연 등, 본거지 미확인"
+  },
+  {
+   "h": "icontact_kr",
+   "why": "공연예술단체, 12/19 김해봉황극장 〈룸메이트: 스파이크〉·부산 산타마을 성가대 — 본거지(부산/김해) 미확인"
+  },
+  {
+   "h": "artspace_gok",
+   "why": "김웅 작가 상설 갤러리 카페 — 기간 있는 전시 글 드묾(최근 7월)"
+  },
+  {
+   "h": "moan_yongho",
+   "why": "경남 무형유산 전수관(상설공연) — 화면에 보인 글이 2023-12뿐, 최근 활동 미확인"
+  },
+  {
+   "h": "chu.com.pa",
+   "why": "프로필이 읽히지 않음(주소 오기 가능)"
+  },
+  {
+   "h": "amici_musicali",
+   "why": "성악 아카펠라 앙상블, 2026 통영 프린지 공연 — 본거지 미확인"
+  },
+  {
+   "h": "queenmuse_ensemble",
+   "why": "«부산·경남 지방에서 활동», 결혼식 반주·행사 섭외 연주 위주(밀양 꽃길 행사 등) — 12/17 기준 섭외용 계정은 보류"
+  },
+  {
+   "h": "lato_ensemble",
+   "why": "글 15개·섭외 문의 위주, 지역 미확인"
+  },
+  {
+   "h": "b._.plan",
+   "why": "배리어프리 극단((주)바이주나), 모두예술극장 공연 — 본거지 미확인"
+  },
+  {
+   "h": "budi_ensemble",
+   "why": "예식·행사 섭외 연주 위주, 지역 미확인"
+  },
+  {
+   "h": "gallerytwostones",
+   "why": "상업 갤러리(해외 아트페어 참가), 지역 미확인"
+  },
+  {
+   "h": "prime_arts_company",
+   "why": "12/6 팩 패밀리 콘서트, 지역 미확인(진주픽이 팔로우)"
+  },
+  {
+   "h": "theatre.pooha",
+   "why": "연극 〈스위트 홈〉 네이버 예매, 김해문화의전당이 팔로우 — 본거지 미확인"
+  }
+ ],
+ "consent_added": [
+  {
+   "h": "shamrock_geoje",
+   "post": "Dg9D2XUC6D5",
+   "event": "소울보이즈 첫 무대 12/19"
+  },
+  {
+   "h": "shamrock_geoje",
+   "post": "Dg9DMNXCCxY",
+   "event": "알렉스 어쿠스틱 밴드 12/18"
+  },
+  {
+   "h": "lesbois_ensemble",
+   "post": "DhAfXTdBQ2U",
+   "event": "송년음악회 〈Adieu 2026〉 12/24 부산 셀라스"
+  }
+ ],
+ "next_queue": {
+  "note": "아직 프로필을 보지 않은 후보 — 다음 회차에서 이어서 확인",
+  "handles": [
+   "ggamzack_nolja",
+   "zeinxeno",
+   "gallerywalking",
+   "band_a_train",
+   "band_trevery",
+   "official_band_happening",
+   "arimori_fusionensemble",
+   "bellereve0221",
+   "chalumeu_clarinet__ebsemble",
+   "ensemble_momentum",
+   "ensemblejoyinus",
+   "smi_orchestra",
+   "bust_orchestra_official",
+   "dreamon_orchestra_",
+   "k.esti_official",
+   "likegugak",
+   "kirin._.a",
+   "wisehall_official",
+   "2020theater",
+   "storagebookandfilm",
+   "at_storage",
+   "chaegbangyeonhui",
+   "now_afterbooks",
+   "thepollack5",
+   "musabooks",
+   "yellowbook640",
+   "simdabooks",
+   "dalibom.book",
+   "masilbooks",
+   "artninecinema",
+   "artmoment.doksan",
+   "artcompanydalmoon",
+   "artfingers.official",
+   "artracompany",
+   "love_artplus",
+   "art_terorr_arkdangmoim_",
+   "_scenic_dami",
+   "k_traveling_witch",
+   "rainbow_gimhae",
+   "may_sumsum",
+   "sammoondang_coffee_company",
+   "yang_bass1107",
+   "pianist_jang_boyoung",
+   "smokin_lee",
+   "_etemour",
+   "yebin_bongbong",
+   "jwj_oe",
+   "m_the_whopper",
+   "_idhn",
+   "dwjh__23"
+  ]
+ },
+ "pool_note": "경남 인스타 출처가 이미 439곳(12/17 기준)이라 새 후보 대부분이 이미 등록됐거나 서울·대구·전남 단체, 학원, 카페, 활동 끊긴 계정 — 2차 통과율 약 20%"
+}

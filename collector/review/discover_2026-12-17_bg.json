@@ -1,0 +1,1824 @@
+{
+ "date": "2026-12-17",
+ "request": "운영자: «오늘 부산경남 추가로 50개(검색레벨 3/3), 타지역(1/3)» · «문화가 있는 날·방방곡곡 출연팀, 공연팀 중계 사이트, 갤러리 커뮤니티, 공공 웹진도 찾아봐» · «지역공연 ON도 브라우저로 바로 읽어»",
+ "method_review": "앞 회차(재단 팔로우 목록 훑기)는 지역 밖·휴면 계정이 대부분이었고, 본거지 미확인을 웹검색 없이 보류했으며 개인 예술인을 거의 빠뜨렸다. 이번 회차는 지역에 묶인 경로부터 썼다.",
+ "channels": {
+  "보류 재확인(웹검색)": "보류 23+지역미확인 제외 5 → 부산·경남 6 통과, 다른 지역 6 기록, 15곳 검색 결과 없음",
+  "인스타 해시태그 검색(Relay 저장소에서 글쓴이 읽기)": "#창원전시·#창원공연·#부산전시. #부산전시는 관람 후기 계정이 대부분",
+  "웹검색 후보": "64곳(경남 41, 다른 지역 23) — 웹검색 한도로 중단",
+  "디렉터리(한국화랑협회 회원 지도, art-culture.co.kr, 주간 전시 모음 기사, 경남신문)": "246곳 → 출처에 없는 부산·경남 111곳 계정 찾기",
+  "공공사업(청춘마이크·상주단체·경남연극제 등)": "220팀(기반 미상 160) → 부산·경남 31팀 계정 찾기. 청춘마이크 운영 계정(ks_youngmic, ks_symic)은 못 봄",
+  "지역공연 ON(culture.go.kr/localperform)": "예술인·단체 부산 11·경남 3, 진행 공연 부산 13·경남 9 → 16곳 계정 찾기",
+  "가장 효율이 좋았던 방법": "인스타 상단 사용자 검색창에 디렉터리 단체명을 직접 입력(«소극장·극장» 이름은 실패)"
+ },
+ "passed_count": 52,
+ "passed": [
+  {
+   "handle": "icontact_kr",
+   "name": "극단 아이컨택",
+   "role": "group",
+   "field": "연극",
+   "region": "부산",
+   "basis": "동서대 연기과 출신 부산 청년극단(2026-05 부산일보 대표 인터뷰), 7/21 밀양공연예술축제 〈룸메이트: 페널티킥〉, 12/19 김해봉황극장 〈룸메이트: 스파이크〉 글",
+   "found_via": null
+  },
+  {
+   "handle": "nm_arthall",
+   "name": "남명아트홀",
+   "role": "group",
+   "field": "복합",
+   "region": "김해",
+   "basis": "김해 율하 145석 공연장 겸 갤러리(율하4로 46 남명엔스퀘어 9층), 예매·대관 번호, 8/15 콘서트 예매처 등록",
+   "found_via": null
+  },
+  {
+   "handle": "jinju_dawon",
+   "name": "카페 다원",
+   "role": "group",
+   "field": "음악",
+   "region": "진주",
+   "basis": "1982년 개업 진주 카페, 록·포크·재즈·국악 공연장으로 쓰인다는 여행기사 + 계정 «다원극장» 하이라이트(카페라도 정기 공연 규칙 12/17)",
+   "found_via": null
+  },
+  {
+   "handle": "band_gomchi",
+   "name": "곰치",
+   "role": "group",
+   "field": "음악",
+   "region": "경남",
+   "basis": "경남 청년 버스킹 챌린지 선발팀, 10/31 경남 청년페스타 양산 버스킹, 창원 인디밴드 공연 출연",
+   "found_via": null
+  },
+  {
+   "handle": "queenmuse_ensemble",
+   "name": "퀸뮤즈 앙상블",
+   "role": "group",
+   "field": "음악",
+   "region": "경남",
+   "basis": "계정 소개 «부산·경남 지방에서 활동», 밀양 꽃길 행사 등 공연 글",
+   "found_via": null
+  },
+  {
+   "handle": "allot_2",
+   "name": "allot",
+   "role": "group",
+   "field": "음악",
+   "region": "경남",
+   "basis": "마산 창동·상상마당 부산 공연 글 되풀이(부산·경남에서 공연)",
+   "found_via": null
+  },
+  {
+   "handle": "ogallery.official",
+   "name": "O GALLERY(오갤러리)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «부산 해운대구 중동1로19번길 15 1층 오갤러리»; 최준상 개인전(11/04~12/12), artG 2026 참가 게시 26-12-14",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "_josun__",
+   "name": "조선화(창원 수채화작가)",
+   "role": "artist",
+   "field": "전시",
+   "region": "창원",
+   "basis": "바이오 «수채화 작가 조선화 … 📍창원 남양동 조선화 아트»(화실 겸함); 아트글로벌&경남 참가 게시 26-12-16",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "ehlee6303",
+   "name": "이은희(서양화 작가)",
+   "role": "artist",
+   "field": "전시",
+   "region": "창원",
+   "basis": "바이오 «그리다 아트 스튜디오(창원) | 그리다 갤러리(진주)», 개인전 15회·그리다 정기전; 전시 예고 게시 26-12-16",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "707cafe707",
+   "name": "갤러리카페707",
+   "role": "group",
+   "field": "전시",
+   "region": "창원",
+   "basis": "바이오 «봉림동707-5번지»(창원 의창구) 갤러리카페, 운영자 민화작가; 기획전 2회째 «소리미소 방은영 디지털민화x민화 전시» 26-10-28 게시(여행·출장커피 글 섞임)",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "good.carpenters",
+   "name": "GOOD CARPENTERS",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "바이오 «Cultural production company and record label 📍Based in Busan»; 인디 공연 [ZERO VOL.0] 킴쿨 @브릭홀 12/12 게시 26-12-16",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "sojin_geulssi",
+   "name": "소진글씨(윤영, 캘리그라퍼)",
+   "role": "artist",
+   "field": "전시",
+   "region": "김해",
+   "basis": "이름 «소진글씨 | 김해캘리그라피», 출강·행사; 토끼글숲 회원전 예고 26-12-17, 한글일일달력전 참여 26-12-13",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "youngjin6514",
+   "name": "임영진 작가(수채·유화)",
+   "role": "artist",
+   "field": "전시",
+   "region": "부산",
+   "basis": "하이라이트 «부산대학위청구전시», 부산 이젤갤러리 첫 초대개인전, 제4회 부산미술원로작가회전 «청년작가 조명전» 수채화 분과 초대(26-11-17~20 게시); 최근 게시 26-12-16",
+   "found_via": "#창원전시"
+  },
+  {
+   "handle": "seohamoon",
+   "name": "딸기작가 문서하",
+   "role": "artist",
+   "field": "전시",
+   "region": "진주",
+   "basis": "바이오 «진주미술협회/진주서양화작가회 회원»; 8번째 개인전 합천 바람흔적미술관 26-11-28 게시",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "boriskimeunjin",
+   "name": "보리김은진(서양화 작가)",
+   "role": "artist",
+   "field": "전시",
+   "region": "창원",
+   "basis": "바이오 «개인전 35회, 국전초대작가 … 창원문화재단이사»; 11인 초대전 ART ON THE TABLE(김해 더갤러리137, 11/1~12/29) 26-11-06 게시",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "hggtm_museum_",
+   "name": "해금강 테마박물관(유경미술관)",
+   "role": "group",
+   "field": "전시",
+   "region": "거제",
+   "basis": "웹 «거제 해금강테마박물관», 2F 유경미술관; 제12회 거제 국제아트페스티벌(10월 오픈) 전시 중 안내 26-12-08",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "sun_sweetviolin",
+   "name": "강선혜(Kang Sunhye, 바이올리니스트)",
+   "role": "artist",
+   "field": "음악",
+   "region": "창원",
+   "basis": "바이오 «창원시립교향악단 제1바이올린 수석»; 12번째 독주회(25-09), 리릭챔버앙상블 송년음악회 공동게시(26-11-26·12-11) 프로필에 노출",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "espacerhizome",
+   "name": "에스빠스리좀·씨네아트리좀",
+   "role": "group",
+   "field": "영화",
+   "region": "창원 마산",
+   "basis": "바이오 «마산 창동 예술영화관 복합문화공간 … B1 씨네아트리좀»; 주간 상영시간표·개봉작 게시 26-12-10",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "jinjuwater",
+   "name": "진주M2페스티벌(Jinju Music & Media Festival)",
+   "role": "official",
+   "field": "축제",
+   "region": "진주",
+   "basis": "바이오 «2026.8.7(금)~8(토) 진주 촉석루 맞은편 남강둔치 일원»; 타임테이블·현장 공지 26-08-07(연 1회 축제, 다음 게시는 2027년 여름 예상)",
+   "found_via": "웹검색"
+  },
+  {
+   "handle": "gn.youthmusic.society",
+   "name": "경남청년뮤직소사이어티",
+   "role": "group",
+   "field": "음악",
+   "region": "창원",
+   "basis": "바이오 «경남 지역 기반 청년 전문 연주기획 단체»; 기획연주 Piano Festival 12/14 국립창원대 가온홀(26-12-10 게시), 10·11월 기획연주",
+   "found_via": "#창원공연"
+  },
+  {
+   "handle": "wonkilee_clarinet",
+   "name": "이원기(클라리네티스트)",
+   "role": "artist",
+   "field": "음악",
+   "region": "창원",
+   "basis": "바이오 «창원시향 Clarinetist»; 뮤직파라디소 송년의 밤 12/10(창원 의창구) 26-12-02 게시, 창원시민교향악단·윈드오케스트라 정기연주(9~10월)",
+   "found_via": "#창원공연"
+  },
+  {
+   "handle": "branjack_rooftop",
+   "name": "브랜잭루프탑(창원 재즈바)",
+   "role": "group",
+   "field": "음악",
+   "region": "창원",
+   "basis": "바이오 «창원에 하나밖에 없는 재즈바 … 매주 토 정기공연»; 이번 주 공연 «써니의 재즈 다이어리» 26-12-15 게시(게스트 파티 등 바 홍보 섞임)",
+   "found_via": "#창원공연"
+  },
+  {
+   "handle": "musicfestivalchangwon",
+   "name": "뮤직페스티벌창원",
+   "role": "group",
+   "field": "축제",
+   "region": "창원",
+   "basis": "바이오 «제10회 뮤직페스티벌창원 2026 | 2026.10.29 - 11.07 창원 성산아트홀», 음악감독 김덕우; 게시 26-10-19(연 1회)",
+   "found_via": "#창원공연"
+  },
+  {
+   "handle": "gallery__joy",
+   "name": "갤러리조이(Gallery joy)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «해운대구 달맞이길 65번길, 56»; 이로사 개인전 «몸 없는 몸들» 12/4~12/26 게시 26-12-15",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "gallerymac",
+   "name": "맥화랑(Gallery MAC)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «Dalmaji-gil 117beonna-gil, Haeundae-gu, Busan»; 김현수 개인전 예고 26-12-14",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "gallery__artsoop",
+   "name": "갤러리아트숲(Gallery Artsoop)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «부산광역시 해운대구 달맞이길 187 3F»; 박은정 전시 게시 26-12-03, Art Taipei 참가 11월",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "gallery_interface",
+   "name": "갤러리 인터페이스(송협주)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 부산진구",
+   "basis": "바이오 «갤러리 인터페이스 | 문화예술복합공간»(디렉터리 부산진구); 한불 140년 청년작가 현대미술 교류전 게시 26-12-13",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "johyungallery",
+   "name": "조현화랑",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «171 Dalmaji-gil 65 Beon-gil, Haeundae-Gu, Busan», Collections 해운대 11/17~12/26; 조종성 전시 게시 26-12-10",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "mikwangart",
+   "name": "미광화랑(대표 김기봉)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 수영구",
+   "basis": "바이오 «부산의 근대미술과 형상미술을 주로 취급 … 갤러리», www.mkart.net; 주정이 목판화전 11/11~30(26-11-17), 이선옥 전시 소식 26-12-07",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "galleryhas",
+   "name": "갤러리하스",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "디렉터리 해운대구; 바이오 «이영인 특별전 2026.10.24~11.30», 《THE LINEAGE OF WHITE》 종료 게시 26-08-13, 최근 게시 26-10-21(게시 빈도 낮음)",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "franceartspace_busan",
+   "name": "부산 프랑스문화원 ART SPACE(고은사진미술관 별관)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «16, Haeun-daero 452beon-gil, Haeundae-gu, Busan», 현재전시 아드리앙 바르고즈 《Les lisières 경계》 12/10~1/31 게시 26-12-15. 주의: 고은사진미술관(기존 출처 goeun_museum_of_photography) 별관 — 같은 재단",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "goeun_gibson_museum",
+   "name": "고은 깁슨 사진미술관",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 해운대",
+   "basis": "바이오 «부산 해운대구 중동1로37번길 10», 현재전시 랄프 깁슨 《French Allure》 2026.6.17~2027.4.10, 게시 26-11-14. 주의: 고은사진미술관(기존 출처) 계열 — 같은 재단",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "leogallery2024",
+   "name": "레오앤갤러리",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 강서구",
+   "basis": "디렉터리 부산 강서구(개관 2주년전); 전시 «공감» 최례·김효은 게시 26-12-02, 12/9 행사 초대 26-12-04",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "kaf_museum",
+   "name": "킴스아트필드미술관",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 기장군",
+   "basis": "디렉터리 기장군(20주년 아카이브전); 바이오 «제46회 특별전 《백지가 비었던 적은 없다》 진행 중», 게시 26-11-19",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "busan_saemo",
+   "name": "부산복합문화공간 새모",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 영도",
+   "basis": "«영도 해양박물관 건너편 부산복합문화공간 새모»; 전시 «무민 가족의 모험전»(26-08-28), «천재들의 생각비법» 체험전(26-11-20), 겨울공방 클래스 26-12-15",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "dmj.lab",
+   "name": "다면적실험실, 부산(ART SPACE FESTIVAL)",
+   "role": "group",
+   "field": "축제",
+   "region": "부산",
+   "basis": "바이오 «부산 동구,수영구,해운대구 15개 전시공간 ART SPACE FESTIVAL 2026.09.05-10.31»; 전시투어 게시 26-09-29(연 1회 행사형)",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "gallerysap_official",
+   "name": "갤러리삽(Gallery SAP)",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 중구",
+   "basis": "바이오 «14F, Gudeok-ro, Jung-gu, Busan»; 비앙키 드로잉 개인전 연장·종료(26-07-03, 07-16), 이후 상설전시(26-09-01). 활동 뜸함",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "easel_gallery",
+   "name": "이젤갤러리",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 수영구",
+   "basis": "바이오 «수영구 연수로335번길 22»; 박근형 개인전 <心綠> 11/1~11/11 게시 26-11-02(게시 뜸함)",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "m543cafe.gallery__official",
+   "name": "M543 Cafe. Gallery",
+   "role": "group",
+   "field": "전시",
+   "region": "부산 북구",
+   "basis": "바이오 «부산광역시 북구 구만덕로59번길 42-10»; 경보미술 단체전 «Along the Way» 11/18~12/14(26-11-21), 라온나래 정기전 10/20~11/15 — 카페 겸 정기 전시",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "hongtiartcenter",
+   "name": "홍티아트센터",
+   "role": "official",
+   "field": "전시",
+   "region": "부산 사하구",
+   "basis": "바이오 «다대포 무지개공단에 위치한 예술가를 위한 레지던시 … 부산광역시 사하구 다산로106번길»(부산문화재단 운영); SAMO 개인전 「스텔스」 12/9~12/23 게시 26-12-12",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "beoksugol",
+   "name": "극단벅수골",
+   "role": "group",
+   "field": "연극",
+   "region": "통영",
+   "basis": "디렉터리 통영 극단; «봄이 오면» 일본 도쿄 공연(11/25) 게시 26-11-23~26",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "hathaw9y",
+   "name": "해서웨이(hathaw9y)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "디렉터리 부산 밴드; 2027 새해 단독공연 <Departure> 부산 1/2 금사락·서울 1/8 게시 26-12-03~04",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "tj_busangroove",
+   "name": "조태준과 부산그루브",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "바이오 «부산 로컬 밴드, 조태준과 부산그루브»; 2026 라라라온 공연(공동게시 DdkUL7oy8we, 26-09), 프로필 노출 게시 26-12-01(작업실 근황)",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "booknkid",
+   "name": "책과아이들",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 연제구",
+   "basis": "바이오 «어린이 문학 … 동네 책방 📍 연제구 교대로 16번길 20»; 김나월 작가 북토크 12/23 예고 26-12-10(독서반 모집 섞임)",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "maenbaldongmoo_library",
+   "name": "맨발동무도서관",
+   "role": "group",
+   "field": "문학",
+   "region": "부산 북구",
+   "basis": "바이오 «부산시 북구 양달로 64 (화명2동 대천마을) #사립공공도서관»; 매달 첫째주 토요일 책문화공연 «찰방찰방» 게시 26-11-21, 동아리 발표회 26-12-04",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "tunalabel",
+   "name": "튜나레이블",
+   "role": "group",
+   "field": "음악",
+   "region": "통영",
+   "basis": "디렉터리 통영(대표 김호진, 통영 사운즈 쇼케이스); 바이오 «음악과 지역 중심의 다양한 일»; 서울인디뮤직페스타 부산대구서울 인디교류전 11/6 부산 공연 안내 26-11-04",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "geumjeongculturalcenter",
+   "name": "금정문화회관",
+   "role": "official",
+   "field": "복합",
+   "region": "부산 금정구",
+   "basis": "링크 art.geumjeong.go.kr; 브런치 콘서트·<이희문 프로젝트 : 날>·<금정의 편지> 등 기획공연 게시 26-10-29",
+   "found_via": "디렉터리"
+  },
+  {
+   "handle": "bmc1972_official",
+   "name": "부산시립합창단",
+   "role": "official",
+   "field": "음악",
+   "region": "부산",
+   "basis": "바이오 «부산의 목소리, 부산시립합창단 1972년 전국 최초 시립 단체»; 제201회 정기연주회 <2026 Summer Fantasy - 리듬>(7월) 게시, 최근 26-10-22",
+   "found_via": "공공사업"
+  },
+  {
+   "handle": "talpi__",
+   "name": "모던국악밴드 탈피(TALPI)",
+   "role": "group",
+   "field": "전통",
+   "region": "부산",
+   "basis": "«2026 부산문화재단 우수예술지원사업 선정 공연 《숨(息), 바다에 울리다》» 게시 26-10-09~19(공공사업 목록 부산)",
+   "found_via": "공공사업"
+  },
+  {
+   "handle": "the_tunas_official",
+   "name": "The Tunas(더 튜나스)",
+   "role": "group",
+   "field": "음악",
+   "region": "부산",
+   "basis": "바이오 «바다를 노래하는 청춘들»(공공사업 목록 부산, 광안리 기반); 서울 공연 후기 26-11-04, 라이브 클립 26-12-06",
+   "found_via": "공공사업"
+  },
+  {
+   "handle": "p.ark_official",
+   "name": "피아크(P.ARK)",
+   "role": "group",
+   "field": "복합",
+   "region": "부산 영도",
+   "basis": "바이오 «PLATFORM OF ARK FOR CREATORS … 공간 대관 | 전시 및 팝업»(지역공연ON 부산); 전시 〈푸룻푸룻 프렌즈: 빠씨를 찾아서 2〉 게시 26-12-09·10, «Bite of Busan» 행사 — 카페·상업 팝업 성격 섞임",
+   "found_via": "지역공연ON"
+  },
+  {
+   "handle": "_mmkofficial_",
+   "name": "국립해양박물관",
+   "role": "official",
+   "field": "전시",
+   "region": "부산 영도",
+   "basis": "국립해양박물관(부산 영도 동삼동) 공식 계정; 전시·체험 프로그램 게시 26-12-16(전시 제목 맞히기 이벤트·크리스마스 행사)",
+   "found_via": "#부산전시"
+  }
+ ],
+ "judgement_notes": [
+  "franceartspace_busan·goeun_gibson_museum: 고은사진미술관과 같은 재단의 별도 전시관 — 재단과 공연장 계정을 따로 둔 선례(changwonculture·315_arthall)에 따라 넣음",
+  "yeonja_busan: 굿카펜터스 소속 기획자라 같은 단체로 보고 제외",
+  "sorisoop_official: 부산 근거 약함·웹검색 결과 없음 → 보류"
+ ],
+ "other_region": "expansion_sources 표에 기록(오늘 누적 84곳)",
+ "consent_added": [
+  "sojin_geulssi 토끼글숲 회원전 12/23~29",
+  "boriskimeunjin ART ON THE TABLE ~12/29",
+  "branjack_rooftop 토요 재즈 12/19(포스터 저장 실패)",
+  "gallerymac 김현수 개인전 12/17~1/9",
+  "johyungallery Collections ~12/26",
+  "booknkid 김나월 북토크 12/23"
+ ],
+ "excluded": [
+  {
+   "handle": "grand_bookstore",
+   "why": "문화 출처 아님(서점 판매·추천·후기 위주): 최근 6개월 북토크·강좌·전시 게시 없음. 문화 관련은 26-07-12 책거실 수요 독서모임(지혜학교) 안내, 26-08-22 웅진씽크빅 글쓰기 프로그램 공유뿐. 최근 게시 26-11-24"
+  },
+  {
+   "handle": "band.route",
+   "why": "2026-06 이후 공연(라이브 일정) 게시 없음: 26-07-07 «너만있다면» 협업 영상, 26-11-30 신곡 〈파도〉 발매·12/01 가사영상·12/04 홍보만. 마지막 공연 게시 26-05-25 «PAMU CON.». 활동 중인 밴드라 공연 공지 생기면 재검토"
+  },
+  {
+   "handle": "here_stage",
+   "why": "휴면: 2026년 게시 없음, 마지막 게시 25-08-06(제9.5회 여기스테이지 마무리). 창원 경남인디뮤직페스티벌"
+  },
+  {
+   "handle": "spa_thespace",
+   "why": "온천·스파 시설(창원 마산합포 구산면). 부속 «더 갤러리» 전시는 간헐적, 마지막 전시 게시 26-05-12(이환희 «연필心 펜話»), 2026-06-17 이후 전시·공연 게시 없음(12/10 그리드 이미지는 캡션 없음)"
+  },
+  {
+   "handle": "thinkmuseum",
+   "why": "문화 출처 아님: 아동 대상 인문·예술교육 수업(키즈아틀리에, 방학특강, 서울 박물관 견학 프로그램) 모집 위주 교육업체"
+  },
+  {
+   "handle": "goolygooly",
+   "why": "전시·공연 없음: 일러스트레이터·캐릭터 굿즈(달력·카드) 판매와 그림책 출간 게시 위주, 지역 표기 없음(최근 게시 26-12-14)"
+  },
+  {
+   "handle": "cwyp1996",
+   "why": "휴면: 창원미술청년작가회(창원아시아미술제 공동 운영), 마지막 게시 24-10-20(꿈다락 결과전시)"
+  },
+  {
+   "handle": "misug1520",
+   "why": "휴면: 게시물 2개, 마지막 게시 21-06-20(창원 마산 창동예술촌 장미숙 갤러리 대표 개인 계정)"
+  },
+  {
+   "handle": "jomisuk4311",
+   "why": "최근 6개월 전시 게시 없음(진주 수채화 작가 조미숙, 경남미술협회): 26-08-07 대한민국미술대전 입상 소식, 26-11-11 캡션 없는 릴스뿐. 마지막 전시 게시 26-05-30 제22회 진주사생회전(경남문화예술회관)"
+  },
+  {
+   "handle": "gallery_yigang",
+   "why": "휴면: 이강갤러리카페(창원 용호동) 마지막 게시 24-06-11, 최근 게시도 야생화 사진 위주"
+  },
+  {
+   "handle": "315_artcenter",
+   "why": "계정 없음: «죄송합니다. 페이지를 사용할 수 없습니다»(핸들 오류 또는 삭제). 3·15아트센터는 기존 315_arthall로 대체"
+  },
+  {
+   "handle": "gallerygeoje_",
+   "why": "휴면: 갤러리거제(거제시 거제면 읍내로 29) 마지막 게시 24-08-10(flowerpia展 연장)"
+  },
+  {
+   "handle": "greenvilla_band",
+   "why": "휴면: 창원 밴드 그린빌라, 바이오 «임시 휴업», 마지막 게시 23-09-17"
+  },
+  {
+   "handle": "panema_sound",
+   "why": "휴면: 밴드 파네마, 마지막 게시 25-12-13(서울 재미공작소 단독공연 후기), 2026년 게시 없음"
+  },
+  {
+   "handle": "shmusic_company",
+   "why": "휴면: 뮤직컴퍼니 SH(진주 중심 경남 청년 뮤지션 단체), 마지막 게시 23-10-18(클랑앙상블 11/3 영성아트홀 공연)"
+  },
+  {
+   "handle": "pinetree_of_paris",
+   "why": "비공개 계정(창원시립교향악단 바이올리니스트 서영희), 게시물 확인 불가"
+  },
+  {
+   "handle": "hi.aay",
+   "why": "다른 계정: 게시물 1개·이름 «Aay»·Entertainment, 갤러리 프로젝트 아이와 무관(프로젝트 아이는 hi.aaay로 추정, 아래 별도 확인)"
+  },
+  {
+   "handle": "gallery_iimok",
+   "why": "계정 없음: «페이지를 사용할 수 없습니다»(핸들 오류 또는 삭제)"
+  },
+  {
+   "handle": "genesiusmagic",
+   "why": "같은 사람 중복: 신용운 개인 일상 계정(바이오 «일상을 기록하는 계정 | Artwork: @gxd.art»), 출처는 기존 gxd.art로 충분"
+  },
+  {
+   "handle": "leeartmuseum",
+   "why": "휴면: 사천 리미술관(사천읍 읍내로 52) 마지막 게시 21-08-22"
+  },
+  {
+   "handle": "minhwa_damjin",
+   "why": "휴면: 담진김경애(진해 민화명장) 마지막 게시 21-09-16, 게시도 공방 수업 위주. (최근 활동은 707cafe707 26-12-09 게시에 언급됨)"
+  },
+  {
+   "handle": "koo_kim_",
+   "why": "문화 출처 아님(공예 판매 브랜드): 구김도자기 부부작가 브랜드, 최근 게시는 B급세일·부산핸드메이드페어·마켓 판매 안내(26-12-16), 작품 전시 게시 없음"
+  },
+  {
+   "handle": "jeonggyeong_love_swsy",
+   "why": "개인 일상 계정(이름만, 캡션 없음) — #창원공연 관객 게시"
+  },
+  {
+   "handle": "cwnu._.glocal",
+   "why": "대학 사업단 계정(국립창원대 글로컬대학사업단)"
+  },
+  {
+   "handle": "anbyeongju29",
+   "why": "개인 일상 계정(생활체육·일상)"
+  },
+  {
+   "handle": "dreaming_byori",
+   "why": "개인 관람 후기 계정(창원시립합창단 관람)"
+  },
+  {
+   "handle": "bboddolove",
+   "why": "개인 일상 계정(경남 국제합창제 홍보 공유)"
+  },
+  {
+   "handle": "pilyosaem",
+   "why": "개인 계정(공연 소감·공유)"
+  },
+  {
+   "handle": "nolmeokku_mood",
+   "why": "관람·맛집 블로거형 개인 계정"
+  },
+  {
+   "handle": "jinhae_nolja",
+   "why": "진해 맛집·카페 홍보 계정"
+  },
+  {
+   "handle": "trevier_eonyang",
+   "why": "울산 언양 브루어리 펍(음식점)"
+  },
+  {
+   "handle": "melon_ticket",
+   "why": "전국 예매 플랫폼(언론·플랫폼)"
+  },
+  {
+   "handle": "bohyemia",
+   "why": "개인 계정(스탠드업 코미디 관람 공유)"
+  },
+  {
+   "handle": "gokams_org",
+   "why": "전국 기관(예술경영지원센터)"
+  },
+  {
+   "handle": "munjisuk51tt",
+   "why": "왁싱숍"
+  },
+  {
+   "handle": "ddalki88705",
+   "why": "개인 가족 계정"
+  },
+  {
+   "handle": "artecon_dance",
+   "why": "전국 무용 포털(언론성 플랫폼)"
+  },
+  {
+   "handle": "mrs.jones.life",
+   "why": "개인 라이프 계정(관람 후기)"
+  },
+  {
+   "handle": "hsjang401",
+   "why": "개인 계정(혜선, 25-07 게시)"
+  },
+  {
+   "handle": "handeulsandeul",
+   "why": "문화 출처 아님: 창원 봉림동 사회적협동조합(비누 판매·마을 탄소중립 활동), 공연은 아르스챔버오케스트라 연주회 공유(26-12-08)뿐"
+  },
+  {
+   "handle": "__ouga__",
+   "why": "문화 출처 아님: 창원 한옥 베이커리카페(식품점), 공연은 26-11-02 클래식의 밤 1회뿐·정기 공연 아님, 나머지 디저트 홍보"
+  },
+  {
+   "handle": "swmp_official",
+   "why": "문화 출처 아님: 배우 매니지먼트사(SWMP), 소속 배우 방송·연극 출연 홍보"
+  },
+  {
+   "handle": "hwa_rangent",
+   "why": "지역 기반 아님: 전국 순회 가족뮤지컬 제작·기획사(로보카폴리 대전·창원·진주·울산 등, 옥토넛 의정부·부산 등). 참고: [창원] 로보카폴리 12/25(Dgr9QomJVCd), [진주] 2027-01(Dg7dXlQzuGc), [부산] 호두까기인형 12/25"
+  },
+  {
+   "handle": "stageplusmusic",
+   "why": "문화 출처 아님: 해외 클래식 스트리밍 서비스(STAGE+, 도이치그라모폰)"
+  },
+  {
+   "handle": "thecloud43_cafe",
+   "why": "같은 조직 중복·카페: 창원 시티7 43층 카페 더클라우드, 공연은 기존 출처 cloud43_arthall(클라우드 아트홀) 신년음악회 공유(26-11-30)뿐, 나머지 메뉴 홍보"
+  },
+  {
+   "handle": "rye_korea",
+   "why": "문화 출처 아님: 국악 교육업체(예케이교육), 교육 프로그램·악기 액세서리 판매·공연팀 소개 위주, 구체 공연 일정 게시 없음"
+  },
+  {
+   "handle": "_gil1004",
+   "why": "문화 출처 아님: 창원 행사대행·디자인 회사(이안프렌즈) — 대학·기관 행사 대행 기록 위주. 소속 공연장 _ianarthall 은 별도 확인"
+  },
+  {
+   "handle": "gallery_idm",
+   "why": "휴면에 가까움: 갤러리 이듬(부산 해운대 달맞이길) 게시물 1개뿐, 26-05-12 서대호 전시 게시 이후 없음"
+  },
+  {
+   "handle": "meemyobook",
+   "why": "행사 게시 없음: 부산 중구 동광동 예약제 서점 미묘북, 최근 게시는 서점 일상·책 소개(26-12-16), 북토크·전시·모임 등 자체 행사 게시 확인 안 됨"
+  },
+  {
+   "handle": "_live_book",
+   "why": "휴면: 책방 산·책(마산 창동, 가배소극장 건물 3층) 마지막 게시 20-07-22"
+  },
+  {
+   "handle": "gallery_gowoon",
+   "why": "휴면: 갤러리고운(창원 의창구) 마지막 게시 18-12-09"
+  },
+  {
+   "handle": "_sharon57_",
+   "why": "개인 일상 계정(«Lee_Bae_Busan», 갤러리 이배와 무관)"
+  },
+  {
+   "handle": "gallery_artsoop",
+   "why": "같은 조직 중복(추정): 갤러리아트숲 보조/옛 계정, 출처는 gallery__artsoop 사용(미방문)"
+  },
+  {
+   "handle": "city._.gallery",
+   "why": "다른 계정: 게임 밈 계정(«도시 갤러리» 이름만 같음, 부산 수영구 도시갤러리와 무관)"
+  },
+  {
+   "handle": "bomsamuso",
+   "why": "다른 계정: 서울 마포 연남동 일러스트 소품숍 «봄사무소»(부산 동구 봄사무소와 무관)"
+  },
+  {
+   "handle": "youngjumansion",
+   "why": "운영 종료: 예술공간 영주맨션 바이오 «운영종료(2018-2025)», 마지막 게시 26-02-11 아카이브 책 발간"
+  },
+  {
+   "handle": "open_helloartist",
+   "why": "최근 6개월 전시·행사 게시 없음: 안녕, 예술가(부산 중앙동, 2019~2025) 26-08-25 «보수동으로 거점 이전, 새 공간 프랙티스 유기력(POP)» 안내뿐. 새 공간 계정 있으면 그쪽이 출처 후보"
+  },
+  {
+   "handle": "dashprotects",
+   "why": "휴면·무관: «deepsleepcoffee 딥슬립커피» 이름이나 게시물 2개(20-08, 해외·쇼핑 스팸)"
+  },
+  {
+   "handle": "easelly_official",
+   "why": "휴면: 이젤리(부산 수영구 좌수영로 127 3F — 갤러리 이배와 같은 건물) 마지막 게시 25-10-23(Art Taipei 2025)"
+  },
+  {
+   "handle": "ip_che",
+   "why": "다른 계정: 디자인 오브제 편집숍 ipche(극단 입체와 무관)"
+  },
+  {
+   "handle": "bosudongcooler",
+   "why": "해산: 보수동쿨러(2018~2025) 25-02-13 해산 공지, 마지막 게시 25-03-31"
+  },
+  {
+   "handle": "soumbalgwang_official",
+   "why": "공연 휴지기: 소음발광(부산 펑크록) 2026-06 이후 공연 게시 없음, 앨범 녹음 중 «라이브는 2027년 4-5월부터 재개»(26-11-25). 2027년 봄 재검토"
+  },
+  {
+   "handle": "gruzzzam_official",
+   "why": "휴면: 그루잠(통영 용남면·거제 공연 밴드) 마지막 게시 23-07-08"
+  },
+  {
+   "handle": "gongbang2014",
+   "why": "휴면: 김해공방마을(묘리단길) 마지막 게시 24-10-09(2024 김해핸드메이드축제)"
+  },
+  {
+   "handle": "_gaggum",
+   "why": "휴면·판매: 김해 가꿈(문화콘텐츠 브랜드·아트마켓) 마지막 게시 25-12-19 휴점 안내. 관련 @gaggum_art(가꿈아트협의회)는 미확인"
+  },
+  {
+   "handle": "sohyangtheater_shinhancardhall",
+   "why": "휴면(옛 계정): 소향씨어터 신한카드홀 마지막 게시 22-08-08. 현 계정은 sohyangtheatre(우리은행홀)"
+  },
+  {
+   "handle": "sohyangtheatre",
+   "why": "계정 이전·휴면: 소향씨어터 우리은행홀 26-01-20 «공식 계정 @nol.theater로 통합» 공지 후 게시 없음. nol.theater는 전국 NOL씨어터 통합 계정(지역 출처 아님)"
+  },
+  {
+   "handle": "gsma_busan",
+   "why": "휴면·같은 조직: 금정문화회관 금샘미술관 게시물 6개, 마지막 25-05-07(출처는 geumjeongculturalcenter로 충분)"
+  },
+  {
+   "handle": "442hz_official",
+   "why": "다른 계정: 유튜브 토크 채널 «사람 사는 이야기-442hz»(종료 공지 26-11-27), 공연단체 사람과사람사이442Hz와 무관"
+  },
+  {
+   "handle": "poyongstage",
+   "why": "최근 6개월 게시 없음(경계선): 극단 포용무대(부산, 장애인 포용 극단) 게시물 8개, 마지막 26-06-01 창단기념 공연 《청춘사진관》. 신생 단체라 다음 공연 공지 시 재검토"
+  },
+  {
+   "handle": "gnsov_musicnib",
+   "why": "최근 6개월 게시 없음: 경남성악연구회 게시물 9개, 마지막 26-03-18(오페라 «리타» 나비아트홀)"
+  },
+  {
+   "handle": "busan_metropolitan_chorus",
+   "why": "같은 조직 중복(추정): 부산시립합창단 다른 계정, 출처는 bmc1972_official 사용(미방문)"
+  },
+  {
+   "handle": "cheap.n.sweet",
+   "why": "최근 6개월 게시 없음: 칩앤스위트(부산 개러지밴드) 마지막 게시 26-01-07"
+  },
+  {
+   "handle": "seaweedmustache",
+   "why": "공연 공지 게시 확인 안 됨: 미역수염(부산 밴드) 최근 게시(26-10~12)는 신곡·합주·일상 영상, 구체 공연 일정 게시 없음. 활동 중이라 공연 공지 생기면 재검토"
+  },
+  {
+   "handle": "cbi.busan",
+   "why": "언론성 매체(출처 아님, 단서용): 컴바인 COMBINE 부산 로컬 미디어(공간·맛집·행사 소개), 팔로워 13.7만"
+  },
+  {
+   "handle": "herman_gallery",
+   "why": "추정 핸들 오류: 게시물 0개(허먼갤러리 실제 계정 아님)"
+  },
+  {
+   "handle": "jdmusic_kimhae",
+   "why": "휴면: 김해음악장독대(공연기획) 마지막 게시 24-10-04"
+  },
+  {
+   "handle": "spacena.ra",
+   "why": "운영 종료·휴면: 공간 나.라(부산 수영로) 바이오 «문화예술복합공간~close», 마지막 게시 25-11-11"
+  },
+  {
+   "handle": "vonahmabjvikzvusa",
+   "why": "휴면: 작은영화영화제(공간 나.라 프로젝트) 마지막 게시 19-12-11"
+  },
+  {
+   "handle": "mangmi.romain_gary",
+   "why": "문화 출처 아님: 망미동 카페 «지상의 주민들»(시·일기 글 게시, 행사 게시 없음)"
+  },
+  {
+   "handle": "amazing.grace_mag",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "b.scene365",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "go_yong.hee",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "haon.on",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "hitmi.xoxo",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "leopa_rd7952",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "myunivlifeis",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "palman_bigbook",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "pionarius",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "yu_.zip",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "suuvee_",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "jh_chahahahah",
+   "why": "개인 관람·대외활동 계정(#부산전시 관람 후기)"
+  },
+  {
+   "handle": "artculture_365",
+   "why": "언론성 매체(문화예술신문)"
+  },
+  {
+   "handle": "busanplanet",
+   "why": "부산 맛집·여행 홍보 계정"
+  },
+  {
+   "handle": "choksense1",
+   "why": "부동산·생활정보 계정"
+  },
+  {
+   "handle": "travel_anyong",
+   "why": "여행 계정"
+  },
+  {
+   "handle": "travelmonkr",
+   "why": "여행 계정"
+  },
+  {
+   "handle": "good_or_verygood",
+   "why": "캐릭터 팝업 기획사(상업 전시 대행)"
+  },
+  {
+   "handle": "green_art_schole",
+   "why": "아동미술 학원 본사"
+  },
+  {
+   "handle": "metaseum",
+   "why": "문화예술 컨시어지·큐레이션 매체"
+  },
+  {
+   "handle": "pnumuseum",
+   "why": "대학 기관 계정(부산대학교 박물관) — 대학 제외 기준"
+  },
+  {
+   "handle": "maisondeartcafe",
+   "why": "문화 출처 아님: 부산 기장 드로잉체험 브런치카페(클래스·출강 위주), 월 «메종기획전»은 소규모 카페 전시"
+  }
+ ],
+ "held": [
+  {
+   "handle": "woojee_1",
+   "name": "우지원(WOOJEEWON, 싱어송라이터)",
+   "what_was_checked": "인스타: 바이오에 지역 없음; 12/04~05 경남도립미술관 소리 워크샵(초청), 2집 라이브클립(못섬·마트 등), 10/16 리스닝세션(장소 미기재), 서울 성북 Long Vacance 사진전 참여. 웹검색 2회(«우지원 싱어송라이터 2집», «우지원 뮤지션 경남 창원 통영»): 활동 지역 기사 없음"
+  },
+  {
+   "handle": "6en1qhw",
+   "name": "정희정(한국화 작가, @z2z.artwork)",
+   "what_was_checked": "인스타: 바이오에 지역 없음; 개인전 «Forevermore» BNK경남은행 Art Gallery(창원) 8/31~9/18(26-08-30 게시), 26-02 서울 은평 청년문화예술발전소 졸전 연장전, 9월 마포대교 글. 웹검색 «정희정 작가 Forevermore BNK경남은행 아트갤러리»: 관련 기사 없음"
+  },
+  {
+   "handle": "theweave_official",
+   "name": "더위브(The Weave, 아트컴퍼니)",
+   "what_was_checked": "인스타: 바이오에 지역 없음(작품 구매·공간 큐레이션), 최근 기획전 《사물의 재구성》 11/24~12/13 광주 뉴스뮤지엄ACC; 부산·경남 활동 흔적 없음. 웹검색 «더위브 아트컴퍼니 theweave.co.kr»: 정보 없음"
+  },
+  {
+   "handle": "갤러리 이배(LEE & BAE)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(인스타 사용자 검색 «갤러리 이배»: leebae.art=작가 이배, _sharon57_=개인; 웹검색도 계정 없음)"
+  },
+  {
+   "handle": "피카소화랑",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «피카소화랑»)"
+  },
+  {
+   "handle": "갤러리 우(기장)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «갤러리우 기장»)"
+  },
+  {
+   "handle": "갤러리 화인",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «갤러리화인»)"
+  },
+  {
+   "handle": "데이트 갤러리",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «데이트갤러리» 결과 0)"
+  },
+  {
+   "handle": "부산공간화랑",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "국제갤러리 부산점",
+   "name": "",
+   "what_was_checked": "별도 계정 미확인(본점 계정은 서울 중심), 검색 생략"
+  },
+  {
+   "handle": "갤러리361(마산아트센터)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «갤러리361»)"
+  },
+  {
+   "handle": "갤러리 kasa(양산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «갤러리 kasa 양산»)"
+  },
+  {
+   "handle": "연아트오브갤러리",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "채스아트센터",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "갤러리 재희",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "space bv",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «space bv 부산»)"
+  },
+  {
+   "handle": "아스티갤러리",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "뮤지엄 원",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «뮤지엄원 부산»)"
+  },
+  {
+   "handle": "부산공예예술문화협회",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "한로즈",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «한로즈 작가»)"
+  },
+  {
+   "handle": "유니언 갤러리",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "갤러리 이비나인",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "복병산작은미술관",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "비주류사진관",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "창작공간 온그루 그루브존",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «온그루 그루브존»)"
+  },
+  {
+   "handle": "오케이앤피 부산",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "메종드카린",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색; caringallery «CARIN 카린»은 별도 확인 필요)"
+  },
+  {
+   "handle": "김해신포니에타",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "극단 번작이",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "섬데이(금정)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «섬데이 부산», «섬데이 라이브»)"
+  },
+  {
+   "handle": "베이스먼트(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «베이스먼트 부산», «부산베이스먼트»)"
+  },
+  {
+   "handle": "영광도서",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "스페이스펀",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "가배소극장",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "창동갤러리",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "유라시아(밴드)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «밴드 유라시아»)"
+  },
+  {
+   "handle": "통영교방",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "통영 리스타트플랫폼 아트홀 통",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «리스타트플랫폼»)"
+  },
+  {
+   "handle": "윤이상기념관",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "문화지음(거제)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «문화지음 거제»)"
+  },
+  {
+   "handle": "페브레로(김해)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «페브레로 김해»)"
+  },
+  {
+   "handle": "구복예술촌",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "서이재(영도)",
+   "name": "",
+   "what_was_checked": "계정 불확실(사용자 검색: ii.jae_roum «서이재» 미확인, stay.seoijae는 마산 펜션)"
+  },
+  {
+   "handle": "전포이층서점",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색)"
+  },
+  {
+   "handle": "도시갤러리(부산 수영구)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «도시갤러리» 결과 city._.gallery는 게임 밈 계정)"
+  },
+  {
+   "handle": "봄사무소(부산 동구)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «봄사무소» 최상위 bomsamuso는 서울 일러스트 소품숍)"
+  },
+  {
+   "handle": "딥슬립커피",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 dashprotects는 휴면 스팸성; vonahmabjvikzvusa «작은영화영화제는 첫수요일에(딥슬립커피…)» 확인 예정)"
+  },
+  {
+   "handle": "극단 고도(창원)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «극단 고도» 결과 thegodot1995는 대구 극단고도)"
+  },
+  {
+   "handle": "극단 입체(거창)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «극단 입체» 결과는 디자인숍·성형외과 등)"
+  },
+  {
+   "handle": "공간소극장(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «공간소극장», 지역공연ON)"
+  },
+  {
+   "handle": "일터 소극장(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «일터소극장», 지역공연ON)"
+  },
+  {
+   "handle": "피아크(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «피아크 부산», 지역공연ON)"
+  },
+  {
+   "handle": "훈댄스컴퍼니(경남)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «훈댄스컴퍼니», 지역공연ON)"
+  },
+  {
+   "handle": "가로수극장(경남)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «가로수극장», 지역공연ON)"
+  },
+  {
+   "handle": "몰입공유연습실(경남)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색, 지역공연ON)"
+  },
+  {
+   "handle": "사람과사람사이442Hz(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 442hz_official은 유튜브 토크 채널)"
+  },
+  {
+   "handle": "극단 입체(거창, 공공사업)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «극단 입체»)"
+  },
+  {
+   "handle": "경남도립극단",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «경남도립극단» 결과 무관)"
+  },
+  {
+   "handle": "문화판모이라(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «문화판모이라»)"
+  },
+  {
+   "handle": "부산국악오케스트라(BKO)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «부산국악오케스트라»)"
+  },
+  {
+   "handle": "더 날개 오케스트라(부산)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "기라성(경남)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «기라성 밴드»)"
+  },
+  {
+   "handle": "Gwandhi(관디)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 «Gwandhi»)"
+  },
+  {
+   "handle": "꼬메무스 누벵(거제)",
+   "name": "",
+   "what_was_checked": "인스타 계정 못 찾음(사용자 검색 결과 0)"
+  },
+  {
+   "handle": "gunwoointhenight",
+   "name": "김건우(Stereophonic Jade, 싱어송라이터)",
+   "what_was_checked": "인스타: 바이오에 지역 없음; YORU vol.1(부산 노가다 1/16) 출연 예정, 26.12.21 «이리» 게시, 9월 «Soul Station» 공연 시리즈(장소 미기재). 웹검색 안 함(시간)"
+  },
+  {
+   "handle": "kimsuminart",
+   "name": "김수민(유화 작가)",
+   "what_was_checked": "인스타: 바이오에 지역 없음; 2026 부산국제아트페어(BIAF) 신진작가 A13 부스 12/3~6(26-12-02). 부산 기반 여부 미확인, 웹검색 안 함"
+  },
+  {
+   "handle": "art.j_eun01",
+   "name": "김지은(젤리작가, 유화)",
+   "what_was_checked": "인스타: 바이오에 지역 없음; 부산국제아트페어 12/3~6, BAMA 호텔아트페어(갤러리 지앤) 11월 참가. 부산 기반 여부 미확인"
+  }
+ ],
+ "remaining_next_run": [
+  {
+   "item": "정미나",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "이지연",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "김진휘",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "한성규",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "문수민",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "양희연",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "임희정",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "단(이승은)",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "김경현",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "송영은",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "송해주",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "윤복희",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "윤형근",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "전귀련",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "김정련",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "진경호",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "갤러리 현장A라운드",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "신세계갤러리 센텀시티",
+   "source": "dir_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "예술중심 현장",
+   "source": "dir_lookup",
+   "status": "기존출처추정(hj_theater 극단 현장)"
+  },
+  {
+   "item": "세이수미",
+   "source": "dir_lookup",
+   "status": "기존출처(saysueme)"
+  },
+  {
+   "item": "휴고",
+   "source": "dir_lookup",
+   "status": "기존출처(band.hugo)"
+  },
+  {
+   "item": "이치종",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "조윤경",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "한상민",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "이계영",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "전재석",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "서강현진",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "경남시조명인회",
+   "source": "lon_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "김윤호",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "안석진",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "오수빈",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "전지원",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "송진호",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "정해빈",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "신건",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "이채영",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "범석",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "효정",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "수노",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "인환",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "Harry G(해리 지)",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "부산시립소년소녀합창단",
+   "source": "pub_lookup",
+   "status": "미검색"
+  },
+  {
+   "item": "ks_youngmic / ks_symic",
+   "source": "청춘마이크",
+   "status": "미착수"
+  },
+  {
+   "item": "say.soom.ii",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "gongsil.nampo",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "street27kwanganli",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "ktf_busan2026",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "hnj_samuso",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "busan.minyechong",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "sweetspot_bar",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "gruejarm",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "helloartists_programs",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "shiloh_busan",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "shirost.lee",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "mooingallery",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "ssam_gallery",
+   "source": "dir검색중발견",
+   "status": "미확인"
+  },
+  {
+   "item": "beatlesking",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "dwjh__23",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "mansu_leeoree",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "knoonssup",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "bcbc__27",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "rock_on_local",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "ahrumjang",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "jjun.violin",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "matta_cello38",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "olalim00",
+   "source": "프로필단서",
+   "status": "미확인"
+  },
+  {
+   "item": "o_soo_gyoem",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "dns_musician",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "goodconcert",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "lartemeut.classic",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "composer_haeum",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "cheshirecat_bookbar",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "team_yuz_",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "iruda_pk",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "gayatumuli",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "dodoart_management",
+   "source": "#창원공연",
+   "status": "미확인"
+  },
+  {
+   "item": "awe_someleather",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "hwalan.w",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "oporto27",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "sea_eun_park",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "seryeong.calli",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "studiodomokomo",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "vgp.busan",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "won75b",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "handmade_fair_busan",
+   "source": "#부산전시",
+   "status": "미확인"
+  },
+  {
+   "item": "choims63",
+   "source": "#부산전시",
+   "status": "미확인"
+  }
+ ],
+ "events_seen": [
+  {
+   "handle": "_josun__",
+   "post_code": "Dg4CAfbTO2Z",
+   "title": "2026 제13회 아트글로벌&경남(경남국제아트페어) 우갤러리 부스 A-11 참가",
+   "start": "2026-12-18",
+   "end": "2026-12-20",
+   "venue": "창원컨벤션센터(CECO)"
+  },
+  {
+   "handle": "ehlee6303",
+   "post_code": "DhAbQgchBo7",
+   "title": "소담한 선물전(출품작 «산책»)",
+   "start": "2026-12-19",
+   "end": "2027-01-12",
+   "venue": "서울 대학로 혜화아트센터"
+  },
+  {
+   "handle": "icontact_kr",
+   "post_code": "Dg17PNah7uQ",
+   "title": "룸메이트: 스파이크 (16:00·19:00, 전석 무료·예매, 15세이상; 게시자 bh_arts_theater 공동게시 @icontact_kr)",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "venue": "김해 봉황예술극장(김해봉리단길)"
+  },
+  {
+   "handle": "sojin_geulssi",
+   "post_code": "DhB34VAhXIk",
+   "title": "토끼글숲 1st 정기회원전 «글, 숲이 되다»(캘리그라피 8인)",
+   "start": "2026-12-23",
+   "end": "2026-12-29",
+   "venue": "김해 모단아트(봉황동)"
+  },
+  {
+   "handle": "youngjin6514",
+   "post_code": "DhBWxdTTjNE",
+   "title": "《물드는 시간》 染時 그룹전(플랫폼702)",
+   "start": "2026-12-18",
+   "end": "2027-02-24",
+   "venue": "서울 롯데백화점 청량리역점 8F 카페 드 페소니아(커넥트플레이스)"
+  },
+  {
+   "handle": "seohamoon",
+   "post_code": "DgOi9i4TgkA",
+   "title": "서울아트쇼 2026(블루엠갤러리 부스 참가)",
+   "start": "2026-12-23",
+   "end": "2026-12-27",
+   "venue": "서울 코엑스 A홀"
+  },
+  {
+   "handle": "boriskimeunjin",
+   "post_code": "DfYiH4ez2MA",
+   "title": "ART ON THE TABLE «자연, 그리고 삶의 빛» 11인 작가 초대 단체전(진행 중)",
+   "start": "2026-11-01",
+   "end": "2026-12-29",
+   "venue": "김해 더갤러리137(김해시 삼계로 137 더테이블 1·2층)"
+  },
+  {
+   "handle": "hggtm_museum_",
+   "post_code": "DgrZ-JgsjTk",
+   "title": "제12회 거제 국제아트페스티벌 국제전(진행 중, 10월 개막)",
+   "start": "",
+   "end": "2026-12-25",
+   "venue": "거제 해금강테마박물관"
+  },
+  {
+   "handle": "sun_sweetviolin",
+   "post_code": "Dgz9Yqix7t5",
+   "title": "리릭챔버앙상블 WINTER CONCERT «당신의 사연이 음악이 되는 밤»(게시자 lyric_chamber_ensemble, 공동게시)",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "venue": "김해 장유 언엔드"
+  },
+  {
+   "handle": "branjack_rooftop",
+   "post_code": "Dg9_YwsSGP2",
+   "title": "토요 정기공연 «써니의 재즈 다이어리»(Voc 써니, P 이혜원, B 박지원) — 날짜는 «이번 주» 토요일로 추정",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "venue": "창원 브랜잭루프탑"
+  },
+  {
+   "handle": "gallery__joy",
+   "post_code": "Dg9Rj3wE9aH",
+   "title": "이로사 개인전 «몸 없는 몸들 : Touch Me More»(진행 중)",
+   "start": "2026-12-04",
+   "end": "2026-12-26",
+   "venue": "부산 해운대 갤러리조이"
+  },
+  {
+   "handle": "gallerymac",
+   "post_code": "Dg6-WzjH5X5",
+   "title": "김현수 개인전 《빛이 머무르는 곳 Where Light Lingers》",
+   "start": "2026-12-17",
+   "end": "2027-01-09",
+   "venue": "부산 해운대 맥화랑"
+  },
+  {
+   "handle": "johyungallery",
+   "post_code": "Dg1PtkZxJIs",
+   "title": "Collections 소장품전(정광호 등, 진행 중)",
+   "start": "2026-11-17",
+   "end": "2026-12-26",
+   "venue": "부산 해운대 조현화랑"
+  },
+  {
+   "handle": "franceartspace_busan",
+   "post_code": "Dg9ZGYwiqmd",
+   "title": "아드리앙 바르고즈 고은 사진 레지던시전 《Les lisières 경계》(진행 중)",
+   "start": "2026-12-10",
+   "end": "2027-01-31",
+   "venue": "부산 프랑스문화원 ART SPACE(해운대)"
+  },
+  {
+   "handle": "hongtiartcenter",
+   "post_code": "Dg1OZD0xRUs",
+   "title": "2026 입주작가 ∑Mmm(이음)전 6 — SAMO 개인전 「스텔스」(진행 중)",
+   "start": "2026-12-09",
+   "end": "2026-12-23",
+   "venue": "부산 사하구 홍티아트센터"
+  },
+  {
+   "handle": "hathaw9y",
+   "post_code": "DghBa-qmNke",
+   "title": "해서웨이 2027 새해 단독공연 <Departure> 부산",
+   "start": "2027-01-02",
+   "end": "2027-01-02",
+   "venue": "부산 금사락"
+  },
+  {
+   "handle": "booknkid",
+   "post_code": "DgwmDKQynoD",
+   "title": "김나월 작가 북토크 «11번의 사인볼을 찾아라»(13:30)",
+   "start": "2026-12-23",
+   "end": "2026-12-23",
+   "venue": "부산 연제구 책과아이들 1층"
+  },
+  {
+   "handle": "yeonja_busan",
+   "post_code": "Dg7opcAyO5f",
+   "title": "YORU vol.1 夜/밤 (Shirost Lee, 大督 Daitoku, 김건우)",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "venue": "부산 노가다(nogada)"
+  }
+ ]
+}
