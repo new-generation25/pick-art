@@ -2,15 +2,17 @@
 // 공간 안내 설문(specs/033): 문항 고르기·검사·보낼 값
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { buildPayload, checkPart, serverErrorText, typeFromAnswer, typeOption, visibleSections } from "../venueSurvey.ts";
 
 const copy = readFileSync(new URL("../../content/venue_survey_items.json", import.meta.url), "utf8");
-const origin = readFileSync(new URL("../../../../docs/partner/venue_survey_items.json", import.meta.url), "utf8");
+// docs 원본은 작업 브랜치에만 있다(main 에는 화면용 복사본만). 없으면 비교를 건너뛴다.
+const originUrl = new URL("../../../../docs/partner/venue_survey_items.json", import.meta.url);
+const origin = existsSync(originUrl) ? readFileSync(originUrl, "utf8") : null;
 const def = JSON.parse(copy);
 const ids = (secs) => secs.flatMap(s => s.items.map(i => i.id));
 
-test("화면용 복사본이 docs 원본과 같다", () => {
+test("화면용 복사본이 docs 원본과 같다", { skip: origin === null && "docs 원본 없음" }, () => {
     assert.deepEqual(JSON.parse(copy), JSON.parse(origin));
 });
 
