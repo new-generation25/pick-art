@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { VenueSurveyAdmin } from "@/components/admin/VenueSurveyAdmin";
 
 /**
  * 장소 좌표 확인 (specs/002-nearby-events FR-011, contracts/venue-geocode.md)
@@ -71,6 +72,11 @@ export default function AdminVenuesPage() {
     const [email, setEmail] = useState<string>("admin");
     const [paste, setPaste] = useState<Record<string, string>>({});
     const [mergeTo, setMergeTo] = useState<Record<string, string>>({});
+    // 「공간 설문」 탭 (specs/033 공간 안내 설문). 주소 끝 #survey 로 바로 연다
+    const [tab, setTab] = useState<"geo" | "survey">("geo");
+    useEffect(() => {
+        if (window.location.hash === "#survey") setTab("survey");
+    }, []);
 
     const load = async () => {
         setLoading(true);
@@ -138,7 +144,22 @@ export default function AdminVenuesPage() {
 
     return (
         <div className="pb-10">
-            <div className="pt-8">
+            <div className="flex flex-wrap gap-2 pt-8" role="tablist" aria-label="장소 관리">
+                {([["geo", "좌표 확인"], ["survey", "공간 설문"]] as const).map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k}
+                        onClick={() => { setTab(k); history.replaceState(null, "", k === "survey" ? "#survey" : location.pathname); }}
+                        className={`h-9 rounded-full px-4 text-[14px] font-bold ${tab === k ? "bg-[var(--pk-ink)] text-[var(--pk-paper)]" : "bg-card text-ink shadow-[0_1px_5px_rgba(30,26,21,.13)]"}`}>
+                        {label}
+                    </button>
+                ))}
+            </div>
+            {tab === "survey" ? (
+                <div className="pt-6">
+                    <h1 className="pica-display text-[25px] leading-tight text-ink">공간 안내 설문</h1>
+                    <VenueSurveyAdmin />
+                </div>
+            ) : (
+            <div className="pt-6">
                 <h1 className="pica-display text-[25px] leading-tight text-ink">장소 좌표 확인</h1>
                 <p className="mt-1 text-[13px] text-ink-soft">
                     「내 주변」 거리 계산에 쓰는 장소 좌표입니다. 확정된 장소만 공개 화면에 거리가 표시됩니다.
@@ -224,6 +245,7 @@ export default function AdminVenuesPage() {
                     </ul>
                 )}
             </div>
+            )}
         </div>
     );
 }
