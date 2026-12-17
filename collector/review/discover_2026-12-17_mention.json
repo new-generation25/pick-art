@@ -1,0 +1,2010 @@
+{
+ "date": "2026-12-17",
+ "request": "운영자 «이미 수집한 갤러리나 공연장 계정에서 이전에 공연이나 전시했던 사람들의 게시물을 확인하면 더 많이 나올것 같은데. 계정태그나 정보도 있을거고» → 지금 시작(«하고 있어?»)",
+ "method": [
+  "raw_posts(인스타) 본문 @멘션 중 whitelist·expansion_sources에 없는 핸들 추출(이메일 제외 약 480개) → insta_state known으로 거름",
+  "언급 맥락으로 먼저 분류: 사진기자단·SNS 서포터즈·포스터 디자이너·조명/음향 스태프·식당/찻집·후원사는 프로필을 열지 않고 뺌",
+  "출처 공간 계정의 «태그됨» 탭(/<venue>/tagged/)에서 Relay store로 글쓴이·캡션·날짜 읽기(공간 101곳: 19+45+37). 2026-06 이후 글의 새 글쓴이만 분류",
+  "프로필 확인은 pica 브라우저 작업자 1명이 순서대로(페이지 사이 10초). 판정 기준: 부산·경남 기반 + 공연·전시 안내 + 2026-06 이후 활동, 학원·상권·같은 단체 다른 계정 제외"
+ ],
+ "result": {
+  "멘션 1차(3회 이상 언급)": {
+   "passed": 13,
+   "other": 9,
+   "excluded": 21,
+   "held": 3
+  },
+  "멘션 2차 앞": {
+   "passed": 30,
+   "other": 21,
+   "excluded": 67,
+   "held": 9
+  },
+  "멘션 2차 뒤": {
+   "passed": 20,
+   "other": 29,
+   "excluded": 75,
+   "held": 5
+  },
+  "추가 후보": {
+   "passed": 2,
+   "other": 0,
+   "excluded": 2,
+   "held": 0
+  },
+  "태그 1차 글쓴이": {
+   "passed": 15,
+   "other": 12,
+   "excluded": 29,
+   "held": 3
+  },
+  "태그 2차 글쓴이": {
+   "passed": 18,
+   "other": 6,
+   "excluded": 16,
+   "held": 2
+  },
+  "태그 3차 글쓴이": {
+   "passed": 12,
+   "other": 5,
+   "excluded": 12,
+   "held": 2
+  }
+ },
+ "passed": [
+  {
+   "handle": "band_lort",
+   "name": "러트 LORT",
+   "region": "거제",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "밴드. 거제 언드(und) 연말 기획 '일단락' 오프닝(2026-12-12, 2025년에도 출연), 〈gaze : UNNAMED〉 부산 오방가르드 공연(2026-12-26) 안내. 본거지는 거제 언드 반복 출연으로 추정. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "dangamjah",
+   "name": "단감자",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "밴드. 광안리 에이리언즈 연말 파티(2026-12-31), 부산 브릭홀 ZERO VOL.0(12-12), 부산국제락페스티벌 라이브, 창원 체셔캣 공연 글. 구 미확인. 마지막 글 2026-12"
+  },
+  {
+   "handle": "ex.nakwon",
+   "name": "전시공간 낙원",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "바이오 주소 'B1, 12, Chaekbanggolmok-gil, Jung-gu, Busan'. 나나와펠릭스 《외눈박이의 발라드》 2026.11.27~12.20(한성1918 BCP 연계). 마지막 글 2026-12-13"
+  },
+  {
+   "handle": "gallery_moi_",
+   "name": "갤러리 무아",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "배우미 개인전 2026.11.24~12.15, 함보경 개인전 11.07~22 등 전시 안내. 위치는 옛 계정 gallery_moi 바이오(해운대구 달맞이길 30 엘시티관·동백관)와 배우미 작가 글('부산 해운대에서 개인전')로 확인. 마지막 글 2026-11-25"
+  },
+  {
+   "handle": "inesbriz",
+   "name": "이내 Ine Kim",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "싱어송라이터. 부산 작은가게 만만(Meet & Make) 운영, 소공연02 출연·공연 포스터 글(2026-12). 마지막 글 2026-12-13"
+  },
+  {
+   "handle": "jsanband",
+   "name": "jsan band",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "밴드. KT&G 상상마당 부산·무사이 공연 포스터, 화명생태공원 라이브 영상. 마지막 글 2026-12-07"
+  },
+  {
+   "handle": "mosshill_theband",
+   "name": "모스힐 Mosshill",
+   "region": "경남",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "밴드. 미러볼뮤직이 경남 밴드 신 신인으로 소개(웹검색). 부산 오방가르드 공연 글, 2026-12 치앙마이 투어 글. 시군 미확인. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "shortbus_station",
+   "name": "숏버스 스테이션 버추얼팝업스페이스",
+   "region": "부산",
+   "field": "복합",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "부산대역 1번 출구(퍼니콘 운영, 051 번호). '오후의 필름레터' 무료 영화 상영(2026-12), 글쓰기 클래스, 보드게임파티(12-12~13) 안내. 마지막 글 2026-12-15"
+  },
+  {
+   "handle": "yongwonkim_artarchive",
+   "name": "김용원 Yongwon Kim",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "시각예술가. 부산근현대역사관×한국은행 《해시계, 바다와 도시를 잇다》(2026.12.01~2027.3.28) 참여, 가덕도 다큐 〈잊다·잇다〉 상영회 안내, MASS MoCA 레지던시. 구 미확인. 마지막 글 2026-12"
+  },
+  {
+   "handle": "dasein_kimpro",
+   "name": "DASEIN 김프러",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "음악가·DJ. STEREO SPECIAL DJ 릴레이(2026-12-11, 부산진구) 안내, Dance Project EGERO 정기공연 음악 작업 글. 마지막 글 2026-12-10"
+  },
+  {
+   "handle": "jusin_min",
+   "name": "민주신 MinJusin",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "재즈 피아니스트(민주신 트리오). 재즈프레소 Okubo Shigeki Trio(2026-11-06), BIFF 동네방네비프×금정구 부산대 SHORTBUS 공연, 살롱드계단길 공연 글. 마지막 글 2026-11-17"
+  },
+  {
+   "handle": "metal_inchanmon",
+   "name": "박인찬",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "재즈 색소폰. 재즈프레소 라이브(2026-11-06) 공동 게시, 더플레이어스빅밴드 부산재즈 영상, 2026-09·10 공연 태그 글. 마지막 글 2026-11"
+  },
+  {
+   "handle": "dkbassmusic_",
+   "name": "김대경 Dae Kyung Kim",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 1차(3회 이상 언급)",
+   "basis": "베이시스트(The Voyager). 2026 세계 재즈의 날 부산 기념공연, BIFF 동네방네비프 부산대 공연, 2026-10 공연 포스터 공동 게시 여러 개. 마지막 글 2026-12"
+  },
+  {
+   "handle": "ahacity",
+   "name": "아하시티",
+   "region": "김해",
+   "field": "복합",
+   "round": "멘션 2차 앞",
+   "basis": "김해 청년문화 단체(김해 문화도시 포럼 '청년문화지원' 세션 발제 고윤정·아하시티). 바이오 '바다의 스승들 전시 ~26.12.27', 2026-11~12 포스터 글 다수. 마지막 글 2026-12-09"
+  },
+  {
+   "handle": "aliens.unofficial",
+   "name": "에이리언즈",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "바이오 '바·독립 예술 공간·작업실·합주실 / 부산 수영구 민락로 33번길 16 지하'. 연말 파티 공연(12-31), 공연 태그 글 다수. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "baby.strings",
+   "name": "베이비스트링스",
+   "region": "진주",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "경상국립대 밴드 동아리(SINCE 1978). 공연 포스터 2026-11-30 3장, 2026-05 공연. 마지막 글 2026-11-30"
+  },
+  {
+   "handle": "band_brightstars",
+   "name": "기라성",
+   "region": "진주",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "경상국립대 락밴드 동아리(Since 1983). 매 학기 공연 포스터(2026-11-29, 2026-05, 2025-12 등). 마지막 글 2026-11-29"
+  },
+  {
+   "handle": "gnu_band_namgaram",
+   "name": "남가람",
+   "region": "진주",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "경상국립대 밴드. 공연 포스터 2026-11-24·10-06 등. 마지막 글 2026-11-24"
+  },
+  {
+   "handle": "gnu_haetgui",
+   "name": "햇귀",
+   "region": "진주",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "경상국립대 밴드 동아리(SINCE 1987). 공연 포스터 2026-12-12 3장·11-08, 대동제 공연 영상. 마지막 글 2026-12-12"
+  },
+  {
+   "handle": "bakkak2024",
+   "name": "밖-앝 Bakkatt",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 앞",
+   "basis": "전시공간. 《필드코밍》(2026 가을), 2026-05~06 전시 글, 〈당신은 그곳에 잘 있나요〉(부산 사람들 영상). 구 미확인. 마지막 글 2026-10"
+  },
+  {
+   "handle": "band.cyann",
+   "name": "밴드 시안",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "#부산밴드. 부산시민회관 소극장·송도 버스킹·부산불꽃축제 관련 공연 글, 노가다펍 공연(2026-12-12). 마지막 글 2026-12-12"
+  },
+  {
+   "handle": "band_ee2s",
+   "name": "E의2승",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "#부산밴드. 브릭홀 공연(2026-11-30), 경성대 바이널언더그라운드, 부산원먼스페스티벌 라이징팀 우수상. 글 14개로 적음. 마지막 글 2026-11-30"
+  },
+  {
+   "handle": "endthesedays",
+   "name": "End These Days",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "2013년 부산 결성 메탈코어 밴드(위키백과 웹검색). 민락페스타 공연, 2026-09~11 공연 글. 마지막 글 2026-11-16"
+  },
+  {
+   "handle": "roots_redeem",
+   "name": "루츠리딤",
+   "region": "부산",
+   "field": "전통",
+   "round": "멘션 2차 앞",
+   "basis": "전통·퓨전 음악 팀. 'WAVES FROM BUSAN' 영상(@busancity·@bscf2009 태그), 2026-12 공연 태그, 서울뮤직위크 출연. 마지막 글 2026-12-15"
+  },
+  {
+   "handle": "billcheti",
+   "name": "빌체티",
+   "region": "진주",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "#진주 그라운드헤븐 공연, 남강 야경 정기 공연(세 번째 공연) 안내, 공연 포스터 2026-12-12·10-21. 마지막 글 2026-12-12"
+  },
+  {
+   "handle": "pnu_woodenkid",
+   "name": "우든키드",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "부산대 밴드 중앙동아리. 공연 포스터(2026-11-18), 경부전 연합공연(2026-08-28), 브릭홀 공연. 마지막 글 2026-11-24"
+  },
+  {
+   "handle": "busanbom",
+   "name": "부산영화체험박물관",
+   "region": "부산",
+   "field": "영화",
+   "round": "멘션 2차 앞",
+   "basis": "공식 계정. 2026-11~12 프로그램 포스터 다수. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "changwoncheoncheonheeee",
+   "name": "창원천천히",
+   "region": "창원",
+   "field": "복합",
+   "round": "멘션 2차 앞",
+   "basis": "창원천 로컬 진 발행(19~22호), 경남도립미술관 《기계 유령 인간》 참여·연계 워크숍 〈우리천천히〉, 밀양 느린물결마켓 참가. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "durudurucollective",
+   "name": "두루두루 콜렉티브",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 앞",
+   "basis": "《애물단지》 전시와 연계 행사 집들이·한이불 워크숍(2026-12-13, 오픈스페이스 배), 2026-07 공간뽕 전시. 본거지는 전시 장소로 판단(확인 약함). 마지막 글 2026-12-10"
+  },
+  {
+   "handle": "downtowner_zine",
+   "name": "다운타우너 동네진페어",
+   "region": "부산",
+   "field": "문학",
+   "round": "멘션 2차 앞",
+   "basis": "제1회 망미편 2026.11.14~15(낙수의 언덕~어라이즈, 망미동), 진 129종. 정기 개최 여부는 아직 모름. 마지막 글 2026-11"
+  },
+  {
+   "handle": "gj.library",
+   "name": "금정도서관",
+   "region": "부산",
+   "field": "문학",
+   "round": "멘션 2차 앞",
+   "basis": "바이오 '부산광역시 금정구 금정도서관로 33, 어린이 복합문화공간 들락날락'. 2026-11~12 프로그램 포스터 다수. 마지막 글 2026-12-08"
+  },
+  {
+   "handle": "gwanganbookist",
+   "name": "광안리해변도서전",
+   "region": "부산",
+   "field": "축제",
+   "round": "멘션 2차 앞",
+   "basis": "주최 수영구·문화도시수영, 공동기획 부산출판문화산업협회. 2026.11.13~18 도서전·북마켓·해변북라운지. 마지막 글 2026-11-18"
+  },
+  {
+   "handle": "gwangbok_treefestival",
+   "name": "광복로 겨울빛 트리축제",
+   "region": "부산",
+   "field": "축제",
+   "round": "멘션 2차 앞",
+   "basis": "2026.12.4~2027.1.31 광복로 일원(@bsjunggu 태그), 프로그램 신청·겨울빛 콘서트 안내. 마지막 글 2026-12-10"
+  },
+  {
+   "handle": "haemosu_pnu",
+   "name": "부산대 해모수",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "부산대 밴드. 부산대 락 페스티벌 라인업, 경부전, 브릭홀 공연(2026-11-24). 마지막 글 2026-11-24"
+  },
+  {
+   "handle": "khj.band",
+   "name": "김현정밴드",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "경성대앞 브릭홀 공연(2026-11-22), 서면 하드앤헤비 공연(11-30), 2026-10~11 공연 포스터 다수. 마지막 글 2026-11-30"
+  },
+  {
+   "handle": "demeok_workroom",
+   "name": "민화 드미옥작업실",
+   "region": "사천",
+   "field": "전시",
+   "round": "멘션 2차 앞",
+   "basis": "바이오 '한국화작가와 함께하는 화실 / 사천읍 두량로12 2층', 무료 수강 모집·풍류진주 워크숍 모집, 〈체류의 기술〉 참여. 화실(수강)이지만 워크숍·전시 안내가 있음. 마지막 글 2026-12-15"
+  },
+  {
+   "handle": "doremiworks",
+   "name": "도레미웍스",
+   "region": "부산",
+   "field": "공예",
+   "round": "멘션 2차 앞",
+   "basis": "바이오 'Design & Letterpress, Busan', 레터프레스 클래스 '레미레미' 안내, 전시 〈종이를 만지며 읽을…〉 참여. 마지막 글 2026-11-19"
+  },
+  {
+   "handle": "2_anna_",
+   "name": "이안나 Anna Lee",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "피아니스트. 〈총성 이후의 숨〉 부산문화회관 챔버홀(2026-11-15), 부산 재즈 연주자(jusin_min·hooniperc)와 공연, 2026-09~11 포스터 글 여러 개. 마지막 글 2026-11-30"
+  },
+  {
+   "handle": "radiorevolutioner",
+   "name": "라디오혁명 radio revolution",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "DJ·라디오(RRRR RADIO). 부산 Listening Lounge·부산 모닝레이브 소개(팀원 euna34everywhere 글: '이곳은 베를린이 아닌, 부산입니다'), 2026-12 공연 포스터 여러 개. 본거지는 행사 장소로 판단(확인 약함). 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "kimildu",
+   "name": "김일두",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "싱어송라이터(김일두와 달별들). TGC 라이브, 공연 포스터 2026-09-25·10-09. 지역은 멘션 글의 '부산 가수'로 판단. 마지막 글 2026-11-26"
+  },
+  {
+   "handle": "hooniperc",
+   "name": "이영훈",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "바이오 'Busan Percussion / 마르리듬공방 / @chinchintango'. 오방가르드 공연, 공연 포스터 2026-10~11. 마지막 글 2026-11-16"
+  },
+  {
+   "handle": "ks_unny",
+   "name": "강소연",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 앞",
+   "basis": "바이올리니스트, 탱고 앙상블 @chinchintango. 부산문화회관 챔버홀 공연, 공연 포스터 2026-09-20·11-08. 마지막 글 2026-11-08"
+  },
+  {
+   "handle": "jochangmin64",
+   "name": "조태성 작가(부모 운영 계정)",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 앞",
+   "basis": "부산 조태성 작가 활동을 올리는 계정(작가 계정 @jotaesung01·@jotaesung_artist 따로 있음). 2026 부산국제아트페어(벡스코, 12-03~), 부산문화재단 청년작가 '구독' 전시, 동구플랫폼 《블루: 만나다》, 보수동 책마을 체험. 마지막 글 2026-12"
+  },
+  {
+   "handle": "jinjuptero",
+   "name": "진주익룡발자국전시관",
+   "region": "진주",
+   "field": "전시",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '천연기념물 진주 충무공동 익룡·새·공룡 발자국 화석산지' 전시관. 2026-11~12 기획전·프로그램 글 다수. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "mechanics_pnu",
+   "name": "미케닉스",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "부산대 밴드 중앙동아리. 부산대 락 페스티벌(2026-09-17), 2학기 동아리인의 날(11-06), 브릭홀 공연(11-24). 마지막 글 2026-11-24"
+  },
+  {
+   "handle": "platform_stereo",
+   "name": "플랫폼 스테레오",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "부산 인디록 4인조(웹검색: Rock'n Seoul 2019 인터뷰). 거제 언드 굿바이 2026(12-26), 광안리 유기체 '비수기의 전문가들', 대구 꼬뮨 공연. 마지막 글 2026-12-01"
+  },
+  {
+   "handle": "tetrapod_band",
+   "name": "테트라포드",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "'부산 밴드 테트라포드' 소개 글, 오방가르드 공연(2026-10-31), 블립스앤치츠·거제 언드 공연 포스터. 마지막 글 2026-11"
+  },
+  {
+   "handle": "wussami_",
+   "name": "우주왕복선싸이드미러",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "전포와일드클럽 공연, 광안리 에이리언즈 어쿠스틱 공연(2026-12-16), 공연 포스터 2026-10. 본거지는 공연지로 판단(웹검색 결과 없음, 확인 약함). 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "rockabillyhoppers_official",
+   "name": "하퍼스 HOPPERS",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 'Rockabilly band HOPPERS in Busan, Korea'. 정규 1집 MV, 공평사운즈 출연, 2026-09~12 공연 태그. 마지막 글 2026-12-12"
+  },
+  {
+   "handle": "sd_museum_of_art",
+   "name": "동아대 석당미술관",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '동아대학교 부민캠퍼스 석당뮤지엄 내 석당미술관, 051-200-8749'. 특별전 〈동아 80년〉(~2026-12-27) 등. 마지막 글 2026-12"
+  },
+  {
+   "handle": "pungryudabang",
+   "name": "풍류다방",
+   "region": "부산",
+   "field": "복합",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '비영리 복합문화예술공간, 송이공방(윗반송로51번길)', 상주예술가 @ensemble_ido. 2026-09~11 해운대구·부산시 태그 프로그램 글 다수, 캔들 만들기 등. 마지막 글 2026-11-26"
+  },
+  {
+   "handle": "spacena_ra",
+   "name": "프랑스영화살롱 뤼미에르",
+   "region": "부산",
+   "field": "영화",
+   "round": "멘션 2차 뒤",
+   "basis": "'공간 나.라의 새 계정', ㅎ:곶(@hgot.35n.129e, 좌표 35N 129E = 부산)에서 2026-11~12 상영회 포스터 다수. 구 미확인. 마지막 글 2026-12-14"
+  },
+  {
+   "handle": "suyeongcc",
+   "name": "대한민국 문화도시 수영",
+   "region": "부산",
+   "field": "복합",
+   "round": "멘션 2차 뒤",
+   "basis": "수영구 문화도시 공식 계정. 2026-12 프로그램 포스터 다수(민락수변공원·수영사적공원). 마지막 글 2026-12-14"
+  },
+  {
+   "handle": "zandiezandie831",
+   "name": "갤러리 현(김지현 관장)",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 뒤",
+   "basis": "관장 개인 계정. 바이오 '부산 가덕도 gallery_현 대표'. 김도희 초대전·조서경 전시 안내 글 다수(일상 글도 섞임). 마지막 글 2026-12"
+  },
+  {
+   "handle": "utc.busan",
+   "name": "언더더코너 UTC",
+   "region": "부산",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "광안리 LP바. 2026-07~12 디제이·라이브 포스터 다수(ONETAE 11-06 등). 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "somssigarden_official",
+   "name": "솜씨정원",
+   "region": "김해",
+   "field": "공예",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '김해 공방 AI 활용·디지털 공예·워터클레이'. 클래스·체험 부스 안내(부산 핸드메이드페어 윈터, 대구 엑스코). 마지막 글 2026-12-09"
+  },
+  {
+   "handle": "sooeundam21",
+   "name": "수은담",
+   "region": "김해",
+   "field": "공예",
+   "round": "멘션 2차 뒤",
+   "basis": "김해 진영 은점토 공방. 원데이·키즈 클래스, 세라투어 순은반지 체험(2026-11). 마지막 글 2026-12-04"
+  },
+  {
+   "handle": "supum_studio",
+   "name": "수품",
+   "region": "김해",
+   "field": "공예",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '김해시 금관대로1190번길 62', 원데이·정기수강 안내, 세라투어 도자기 체험, 부산 핸드메이드페어. 마지막 글 2026-12"
+  },
+  {
+   "handle": "bluesalley_cafe",
+   "name": "카페 블루스앨리",
+   "region": "창원",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '창원시 마산회원구 3.15대로 723'. 라이브 공연 안내(2026-12-27), 지난 콘서트 글, 블루스앨리뮤직컴퍼니 공연. 메뉴 글이 섞임. 마지막 글 2026-12"
+  },
+  {
+   "handle": "iumpottery_",
+   "name": "이음포터리",
+   "region": "김해",
+   "field": "공예",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 '김해도자기공방, 원데이클래스 신청'. 찻잔 원데이 클래스, 도자그룹 形 정기전, 김해 로컬투어 〈흔한치유〉. 최근 글은 날짜 표기 없음(2026 가을로 판단)"
+  },
+  {
+   "handle": "redhong30",
+   "name": "김대홍",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 뒤",
+   "basis": "바이오 'multidisciplinary artist, based in Busan and Da Lat'. 오픈스페이스배 '정지된 부산 2050'(2026.06.20~09.06), 2026-09 전시 등. 마지막 글 2026-12-04"
+  },
+  {
+   "handle": "smokin_lee",
+   "name": "스모킹리",
+   "region": "거제",
+   "field": "음악",
+   "round": "멘션 2차 뒤",
+   "basis": "'거제의 기타리스트 Smoking Lee', 언드(@und_space) 공연, 광안리 에이리언즈, @wav3_gwangan 포스터 등 2026-11~12 공연 글 다수. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "won_mon_artist",
+   "name": "원몬(박지원)",
+   "region": "부산",
+   "field": "전시",
+   "round": "멘션 2차 뒤",
+   "basis": "국회부산도서관 개인전(2026.08.10~11.27), 망미동 개인전(06~07), 영도문화예술 개인전(05), 한성1918 오픈스튜디오. 마지막 글 2026-11-02"
+  },
+  {
+   "handle": "blroom",
+   "name": "전시공간 블레싱룸",
+   "region": "부산",
+   "field": "전시",
+   "round": "추가 후보",
+   "basis": "바이오 '부산시 금정구 금정로 187', 노윤재 개인전 《이게 좋아》(2026.12.15~31), 《나를 위한 작은 우주》 등 2026-10~12 전시 글 다수. 마지막 글 2026-12-16"
+  },
+  {
+   "handle": "purf_festival",
+   "name": "PURF 부산대 락페스티벌",
+   "region": "부산",
+   "field": "축제",
+   "round": "추가 후보",
+   "basis": "바이오 'Pusan national University Rock Festival 2026', @pnu__jangjeon 등 부산대 밴드 동아리 공동. 2026-09 라인업·현장 글 33개. 연 1회 행사라 글이 9~10월에 몰려 있음(확인 약함). 마지막 글 2026-10-09"
+  },
+  {
+   "handle": "kaionsha_univ",
+   "name": "카이온샤(서브컬쳐 엔터테인먼트 연합 동아리)",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "'부산 남부권 정기 겐바 라이브', 광안리 정기 버스킹(2026-08), 브릭홀 파트너십, 출항 Vol.2 등. 마지막 2026-12-03"
+  },
+  {
+   "handle": "side_b.busan",
+   "name": "음악창작자 커뮤니티 Side B",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 베이스캠프 @the_vinyl_underground 등 부산 공간, Original Showcase Vol.1(2026-11-15), B면 쇼케이스 2회. 글 13개로 적음(확인 약함). 마지막 2026-12-01"
+  },
+  {
+   "handle": "ha_jae_hyun",
+   "name": "하재현",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 @band.hugo 총괄·@getz_busan 단장·@tandanji_official. 광안리 발코니음악회, 동래문화회관 부산-후쿠오카 색소폰앙상블(10/27), 모바일 스테이지 프로젝트(11/21). 개인 계정(확인 약함, 단체 계정들이 따로 있음). 마지막 2026-11-25"
+  },
+  {
+   "handle": "sea_movement_",
+   "name": "세아무브먼트",
+   "region": "부산",
+   "field": "무용",
+   "round": "태그 1차 글쓴이",
+   "basis": "부산 백양시네마(백양문화예술회관)·모퉁이극장 공연, 부산시민스포츠영화제 파트너, 2027 움직임 아틀리에 모집. 글 27개, 바이오에 지역 없음(활동지로 판단). 마지막 2026-12-17"
+  },
+  {
+   "handle": "just0nefoundation",
+   "name": "정원문화재단",
+   "region": "부산",
+   "field": "복합",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 '부산의 문화·예술·체육 인프라', 소리의 정원 라이브(광안리 밀락더마켓 11/21), 영화감독과의 만남(모퉁이극장 12월), 도시정원 요가. 글 44개. 마지막 2026-12-10"
+  },
+  {
+   "handle": "hoodvibeskr",
+   "name": "Hood Vibes 후드바이브스",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 '2026 부산 최대 규모 힙합 파티, 11.28 영도 P.ARK'. hoodVibes VOL.1 라인업·후기 글 다수, 재즈프레소 바이닐 파티 글(11/08). 글 48개, 정기 시리즈인지는 아직 VOL.1뿐(확인 약함). 마지막 2026-12-15"
+  },
+  {
+   "handle": "slur__sea",
+   "name": "슬러",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "부산진구 우수 버스커(서면 놀이마루·서면거리예술축제·백양문화예술회관 기획공연), 단독공연 〈딸기라떼 세 모금〉(12/6), 밀양 공연. 글 43개. 마지막 2026-12-15"
+  },
+  {
+   "handle": "lee_hyeonjeong73",
+   "name": "이현정",
+   "region": "부산",
+   "field": "전시",
+   "round": "태그 1차 글쓴이",
+   "basis": "홍티아트센터 입주작가: 《물:집》(2026-08 홍티), 홍티 오픈라운지 《우연의 접점》(12/5). 타이베이 교환 레지던시 개인전(10월). 입주 기간 뒤 본거지는 미확인(확인 약함). 마지막 2026-12-06"
+  },
+  {
+   "handle": "cinema_unknown",
+   "name": "시네마 언노운",
+   "region": "부산",
+   "field": "영화",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 '한 달에 두세 번 상영회'. 2026 부산커뮤니티시네마페스티벌, 부산독립영화제 번외 낮술국밥파티, 김응수 감독 특별전(무사이), 〈지난 여름〉 GV. 마지막 2026-12-15"
+  },
+  {
+   "handle": "moyeora_concert",
+   "name": "모여라 MOYEORA",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 '민락인디트레이닝센터 민락기획단 제작 공연'. Vol.01~03 시리즈(문화골목 노가다 10/11, YAMAN 11/29). 글 38개. 마지막 2026-11-29"
+  },
+  {
+   "handle": "onehour_officia1",
+   "name": "ONE HOUR 원아워",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "매주 금요일 19시 인디 라이브 시리즈, 장소 KT&G 상상마당 부산 1층 라운지(캡션). 12월 감귤서리단·단감자·블루파프리카, 12/25 조선 펑크 데이. 마지막 2026-12-12"
+  },
+  {
+   "handle": "caumont__",
+   "name": "코몽 Caumont",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "싱어송라이터, 듀오 @cabane_duo. 캡션 장소: 부산대 앞 샬레스위스(금정구) 단독공연, 부산음악창작소 공연(11/27), 롯데월드 어드벤처(부산인지 서울인지 미표기). 글 16개로 적음(확인 약함). 마지막 2026-12-12"
+  },
+  {
+   "handle": "band_nines",
+   "name": "밴드나인즈 Band Nines",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "부산음악창작소×부산프리미엄아울렛 버스킹(9월), 동래구청 예술의 거리, 서면 롯데백화점 쌈지공원, 부산 네트워킹 파티. 글 74개이나 공연 글은 드문드문(확인 약함). 마지막 2026-11-27"
+  },
+  {
+   "handle": "ohiobluetip_official",
+   "name": "오하이오블루팁 OHIO BLUE TIP",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "바이오 '12/27 원먼스페스티벌 Young @더락, 01/25 Delay Relay @ovantgarde'(부산 원먼스페스티벌·오방가르드), 부산음악창작소 태그. 서울 제임스레코드 공연(12/6)도 있음(확인 약함). 마지막 2026-12-12"
+  },
+  {
+   "handle": "cs_music1330",
+   "name": "창신대학교 뮤직공연예술학과",
+   "region": "창원",
+   "field": "음악",
+   "round": "태그 1차 글쓴이",
+   "basis": "창신대(창원 마산회원구) 학과 계정. 제34회 클래식·실용 정기연주회(11월), 졸업공연(12월), 가을 버스킹. 마지막 2026-12-15"
+  },
+  {
+   "handle": "homilbooks",
+   "name": "주식회사 호밀밭(출판사)",
+   "region": "부산",
+   "field": "문학",
+   "round": "태그 2차 글쓴이",
+   "basis": "부산 출판사. 북토크(12/25 부산 동구 나숨갤러리 『오월의 야구』), 망미도시대학 축제·전시(망미동), 남포문고 행사. 신간 홍보 비중이 커 확인 약함. 마지막 2026-12-17"
+  },
+  {
+   "handle": "liquidartsnetwork",
+   "name": "The Liquid Arts Network",
+   "region": "부산",
+   "field": "복합",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 'open stage & curated events in Busan, Korea'. Liquid Arts Open Stage +46(2026-11-28) 출연자 소개 연재, 갤러리조이 기획전 안내. 마지막 2026-12-02"
+  },
+  {
+   "handle": "anus_comedy",
+   "name": "아누(박혜윤)",
+   "region": "부산",
+   "field": "복합",
+   "round": "태그 2차 글쓴이",
+   "basis": "공개 개인, 글 249개. 바이오에 지역 없음 → 최근 공연지: 광안리 어댑터 코미디쇼(11/28), Arise 수영구(11/21), 부산코미디클럽. 모두 부산. 마지막 2026-12-15"
+  },
+  {
+   "handle": "xineoh",
+   "name": "Oh Christine(크리스틴 오)",
+   "region": "부산",
+   "field": "전시",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 'Busan', 회화·커뮤니티(@coab.art 운영 참여). 개인전 《나를 받아줄 장소》(Arise, 11/14~25), Weaving Together Roots 워크숍(11/14). 사진만 있는 글도 많음. 마지막 2026-11-19"
+  },
+  {
+   "handle": "sodamsodam_gugak",
+   "name": "국악앙상블 소담소담",
+   "region": "부산",
+   "field": "국악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 지역 없음 → 공연지: 공간결 월간 하우스콘서트(광안리, 5월·11월), 금정도서관 금정 뮤직 페스타, 영도 초하우스 추석 콘서트. 모두 부산. 글 14개뿐이라 확인 약함. 마지막 2026-11-11"
+  },
+  {
+   "handle": "dodam_ensemble",
+   "name": "도담앙상블",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 지역 없음 → 공연지: 공간결 하우스콘서트(광안리), 부산근현대역사관, 거제 오션빌리지 캔들라이트, 독우회 정기연주회. 부산·경남. 마지막 2026-12-15"
+  },
+  {
+   "handle": "merriy__melody",
+   "name": "메리멜로디(메리 스트링 앙상블)",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 지역 없음 → 공연지: 공간결(11/29), 원먼스페스티벌(2025-11), 영도 놀이마루, 민락동 라움프라다바코. 모두 부산. 단체지만 글 10개뿐이라 확인 약함. 마지막 2026-12-15"
+  },
+  {
+   "handle": "hae_tti",
+   "name": "해금앙상블 해띠",
+   "region": "부산",
+   "field": "국악",
+   "round": "태그 2차 글쓴이",
+   "basis": "자칭 '부산해금앙상블 해띠'. 공연지: 공간결 원먼스페스티벌(10/13), 정기연주회(대동대 D'art hall, 북구문화예술회관). 글 15개로 적고 연 1~2회 정기연주 위주라 확인 약함. 마지막 2026-10-20"
+  },
+  {
+   "handle": "2nd.balcony",
+   "name": "artist group 2ndbalcony(세컨발코니)",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '전문예술단체'(지역 없음) → 공연지: 문화공간CCC 《재즈로 듣는 클래식》(11/04·06, 부산 남구), 삼성여고 감명비전홀 뮤지컬 갈라(12/04), 《모래폭풍을 지나서》 쇼케이스(장소 글에 없음). 마지막 2026-12-11"
+  },
+  {
+   "handle": "eojin.jung",
+   "name": "정어진(클래식 기타리스트)",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '부산 클래식 기타리스트'. 로드아트센터 연주(12/16), <부산, 기타로 잇다.>(11~12월), 무지크라움 월간무지크 《계절의 경계》, 금정 뮤직 페스타, CCC 개관 연주. 마지막 2026-12-16"
+  },
+  {
+   "handle": "minkim_piano",
+   "name": "피아니스트 김민정",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 'Busan'. Becoming 독주회(CCC, 10월), 민락해변공원 콘서트(11/13), Play + The Piano(12/03). 연습·코칭 글도 섞임. 마지막 2026-12-14"
+  },
+  {
+   "handle": "hyunjung_pianist",
+   "name": "피아니스트 윤현정(로빛예술기획·Inner Klang)",
+   "region": "경남",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 지역 없음 → 공연지: 진영대창초 & 진영 거점 오케스트라 정기연주회(김해, 12/14), 문화공간CCC(부산). 독주회 〈건반 위의 시간여행〉·《여섯 손으로 떠나는 클래식 여행》 장소는 글에 없음, 교회 연주 글 섞임. 글 37개로 확인 약함. 마지막 2026-12-14"
+  },
+  {
+   "handle": "leejinviolin",
+   "name": "바이올리니스트 이진",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 비바아첼(부산)·V.I.P·거제필·라이크앙상블. 부산 독주회(11/06 부산문화회관), 거제필 정기연주회(12/11 거제문화예술회관), 라이크앙상블 원먼스페스티벌(12/28), VIP 실내악(12/20). 바이올린클래스 발표회 글도 섞임. 마지막 2026-12-13"
+  },
+  {
+   "handle": "monghwa_artist",
+   "name": "몽화 Monghwa(그림책 작가)",
+   "region": "부산",
+   "field": "문학",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오에 지역 없음 → 행사지: 광안리해변어린이도서전(9월, 3건), 두더지 북페어(스페이스 별일, 7월). 둘 다 부산. 책 홍보·일상 글이 많아 확인 약함. 마지막 2026-12-12"
+  },
+  {
+   "handle": "moments.official_",
+   "name": "도시콘텐츠기획사 모먼츠",
+   "region": "부산",
+   "field": "복합",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '여행/체험/공간/교육 콘텐츠 기획', 문의 busanycy. 부산대 C-게릴라 문화행사 버스킹·벌룬쇼 주간 안내(11~12월), 두더지 북페어 홍보, 김해·영천 행사 아카이브도 섞임. 마지막 2026-12-03"
+  },
+  {
+   "handle": "whyohoh.books",
+   "name": "유승현(와이오오 부산, 독립출판)",
+   "region": "부산",
+   "field": "문학",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '부산 노포동 청년'. 북페어 참가 안내: 두더지 북페어(별일, 7월), 마우스 북페어(서면), 광안리 해변 도서전, 창비부산 / 전주·대구도 일부. 글 빈도 낮음(월 1~2회)이라 확인 약함. 마지막 2026-07-22"
+  },
+  {
+   "handle": "shasha_nim",
+   "name": "연결기획자 이성희(샤샤), 이룬(LEELOON) 대표",
+   "region": "사천",
+   "field": "복합",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '현재 사천에서 활동하는 문화•연결기획자'. 공간브로큰 예술동행 수업, 〈진삼선, 그 자리에〉 프로젝트, 금문마을 농촌문화예술축제(10/9), 로컬크리에이터 <달빛마당>. 마지막 2026-11-18"
+  },
+  {
+   "handle": "orizinals.works",
+   "name": "Orizinals Works(지역경영회사 오리지널스)",
+   "region": "통영",
+   "field": "복합",
+   "round": "태그 2차 글쓴이",
+   "basis": "바이오 '오리지널 로컬 브랜드 & 도시 매니지먼트'(지역 없음) → 글 모두 통영: [통영도감, 그 다음] 전시(12/21~1/3), 딥다이브 통영 창작자 프로그램, 통영아트위크, 강구안 웰컴센터 공동게시. 같은 회사 계정 @orizinals.kr 따로 있음(미확인)라 확인 약함. 마지막 2026-12-16"
+  },
+  {
+   "handle": "art_comes01",
+   "name": "Art comes",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "공연기획 매니지먼트, 세미톤 프로젝트 공연(가람아트홀·감만) 공지. 글 10개뿐·약함"
+  },
+  {
+   "handle": "getz_busan",
+   "name": "겟츠 Getz",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "부산 라틴 재즈 밴드(바이오), 쿠바·경성사운드워크·부산프린지 공연 공지"
+  },
+  {
+   "handle": "soundwalk1010",
+   "name": "경성사운드워크",
+   "region": "부산",
+   "field": "축제",
+   "round": "태그 3차 글쓴이",
+   "basis": "부산 골목 음악축제(바이오 주소 남구 수영로322번길). 연 1회 행사라 해마다 이어지는지 불확실·약함"
+  },
+  {
+   "handle": "unitedkorean.orch",
+   "name": "유나이티드코리안오케스트라",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "공연지 부산문화회관·낙동아트센터·사천(부산시립합창단 협연). 새 계정(옛 계정 @united_korean_orchestra는 쓰지 않음)"
+  },
+  {
+   "handle": "monemone136",
+   "name": "최모세",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "바리톤, 부산 대학 외래교수(바이오), 공연지 부산문화회관·부산예술회관·낙동아트센터·창원. 아르떼 포르투나(@arte_fortuna) 대표라 그 계정이 DB에 있으면 중복"
+  },
+  {
+   "handle": "10min.suyeong",
+   "name": "수영10분문화로드",
+   "region": "부산",
+   "field": "축제",
+   "round": "태그 3차 글쓴이",
+   "basis": "수영구 창작공방 체험 행사 '수영 10분 문화권'(수영사적공원, 2026.11.20~22). 연 1회 행사라 평소 공지는 드묾·약함"
+  },
+  {
+   "handle": "airymovement",
+   "name": "에어리 무브먼트",
+   "region": "부산",
+   "field": "무용",
+   "round": "태그 3차 글쓴이",
+   "basis": "현대무용·예술교육 단체, 활동지 초량·영도·부산대 금정산·항해력(부산문화재단). 대표 이재은(@_jeun.lee) 개인 계정 따로 있음"
+  },
+  {
+   "handle": "ongru_busan",
+   "name": "장애예술인 창작공간 온그루",
+   "region": "부산",
+   "field": "복합",
+   "round": "태그 3차 글쓴이",
+   "basis": "바이오 주소 수영구 망미번영로 25-2, 전시·음악회 공지. 부산문화재단 운영 시설(@bscf2009와는 별개 공간 계정)"
+  },
+  {
+   "handle": "busancityoffilm",
+   "name": "유네스코 영화 창의도시 부산",
+   "region": "부산",
+   "field": "영화",
+   "round": "태그 3차 글쓴이",
+   "basis": "부산 영화 상영회·영화제(커뮤니티시네마페스티벌, 우리동네시네마 등) 공지 다수"
+  },
+  {
+   "handle": "su.lee.sfk",
+   "name": "Studio frische Klänge",
+   "region": "부산",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "바이오 'Based in Busan & Florida', 현대음악 콜렉티브. 오션 사운드 심포니(스페이스원지)·부산 공연. 미국 활동·교회 글 섞임, 대표 개인 계정 @su.lee.komponist 있음·약함"
+  },
+  {
+   "handle": "feliceyoon",
+   "name": "윤오건",
+   "region": "부산·경남",
+   "field": "음악",
+   "round": "태그 3차 글쓴이",
+   "basis": "바리톤, 바이오에 장소 없음. 최근 공연지 덕천도서관(부산)·진주·통영·경남문화예술회관·영도 스페이스원지 다수, 서울 1회"
+  },
+  {
+   "handle": "seokjeongminn",
+   "name": "석정민",
+   "region": "부산",
+   "field": "전시",
+   "round": "태그 3차 글쓴이",
+   "basis": "바이오에 장소 없음. 최근 활동지 18-1갤러리 개인전·산타페어(중구)·다운타우너 진마켓(망미)·부산일러스트레이션페어 모두 부산. 작품 사진 글도 많아 약함"
+  }
+ ],
+ "other_region_count": 101,
+ "held": [
+  {
+   "handle": "sosf_korea",
+   "why": "바이오 '김포, 서울·부산 예매링크' — 순회 과학 공연(무대위과학자들 TO THE MOON). 부산 공연은 금정구 1회. 웹검색 '무대위과학자들 TO THE MOON 공연 단체' 1회: 놀티켓 김포 상품만 나오고 단체 소재지 없음. 부산·경남 기반 아닐 가능성 높음(수도권 추정)"
+  },
+  {
+   "handle": "stagem_ensemble",
+   "why": "바이오: 공연일정 @hello_stagem, 회사 @franzclassic, 0507 번호. 글은 전국투어(인천·서귀포·충주, 수원 크리스마스) 위주, 마지막 글 2026-08. 웹검색 '스테이지엠 프란츠클래식 앙상블 소재지' 1회: 소재지 없음. 멤버 2명은 대구·서울권 활동 확인"
+  },
+  {
+   "handle": "yezy_art",
+   "why": "바이오에 지역 없음(koreanartist.com 링크). 2026-08 모란미술관(경기 남양주) 단체전 《대항해 시대, 미확정 지도》 참여 글, 2025 아트부산 태그. 2026년 글 4개로 드묾. 웹검색 '서예지 작가 회화 개인전' 1회: 결과 없음"
+  },
+  {
+   "handle": "basementzerofloor",
+   "why": "밴드 비제로. 대구 제임스레코드·꼬뮨 공연이 많고(12.31 카운트다운), 부산 오방가르드 공연도 있음. 웹검색 '비제로 BASEMENTZEROFLOOR 밴드 Match Composition' 1회 결과 없음. 대구 추정"
+  },
+  {
+   "handle": "edit.city.official",
+   "why": "도시 브랜딩 스튜디오(바이오 'Brand Urbanism Studio', ECP Lab 편집소, 양재 벨트 글). 최근 글은 통영 콜라주 프로젝트(@cccweek.tongyeong) 위주. 웹검색 '에딧시티 editcity 편집소 ECP Lab 통영' 1회 결과 없음"
+  },
+  {
+   "handle": "furo_band",
+   "why": "밴드 후로. 부산 노가다펍 공연(2026-12-12, band.cyann과 같은 무대), 일본어 행사 영상. 글 18개. 웹검색 '후로밴 furō 밴드 Hello, world 싱글' 1회 결과 없음"
+  },
+  {
+   "handle": "gallerycolorbeat",
+   "why": "갤러리 컬러비트. 전시 글이 활발함(COLORBEAT SALON 12.08~26 등). 바이오·글에 주소 없음. 웹검색 '갤러리 컬러비트 GALLERY COLORBEAT 위치' 1회 결과 없음"
+  },
+  {
+   "handle": "bomnunbyeol",
+   "why": "개인(음악·퍼포먼스, 비건 생활). 부산 동구 낭만시간연구소 퍼포먼스 1회(curated 글). 바이오에 지역 없음. 개인 계정이라 웹검색은 안 함"
+  },
+  {
+   "handle": "choi_boryeon",
+   "why": "개인(사운드·리스닝룸 행사). @2bpencil.online 행사 태그 여러 개. 바이오에 지역 없음. 개인 계정이라 웹검색은 안 함"
+  },
+  {
+   "handle": "ghimwoojin",
+   "why": "개인(작가). 《지렁이 Earthworm》 2026.9.5~25 수치(@suchi.info). 바이오에 지역 없음. 개인 계정이라 웹검색은 안 함"
+  },
+  {
+   "handle": "hanjin1225",
+   "why": "개인(작가 최한진). 2026-10~11 포스터 글 4~5개. 바이오에 지역 없음. 개인 계정이라 웹검색은 안 함"
+  },
+  {
+   "handle": "he_joli",
+   "why": "개인(작가 이희조, 팔로워 1.2만). 부산 gallery_h_u_e 전시(2026-12), scroll.nyc. 작가 본거지 미표기. 개인 계정이라 웹검색은 안 함"
+  },
+  {
+   "handle": "nobodycallsmechicken.official",
+   "why": "팝펑크 밴드 NCMC. 글 10개. 스모킹구스·위닝샷과 공동 공연, 거제 옥포동 소닉붐 공연. 웹검색 'Nobody Calls Me Chicken 밴드 팝펑크 NCMC' 1회 결과 없음"
+  },
+  {
+   "handle": "sonicboom_project",
+   "why": "공연 기획사 소닉붐(바이오 '로컬 브랜딩 공연 기획'). 스모킹구스 전국 투어(거제·울산·전주·수원·대전) 기획, 거제 언드·광주 부드러운직선 공연 다수. 웹검색 1회 결과 없음"
+  },
+  {
+   "handle": "junu911208",
+   "why": "개인(일러스트 박준우). 그림책 〈숲, 꽃, 배〉(창원·울산 수채 기록) 전시, 2026-11~12 전시 포스터 2개. 전시 장소가 글에 없어 본거지를 판단하지 못함"
+  },
+  {
+   "handle": "norandole",
+   "why": "개인(작가 정지영). 전시연계 프로그램 Night Owls(2026-10-04), 에세이필름 트레일러. 전시 장소가 글에 없어 본거지를 판단하지 못함"
+  },
+  {
+   "handle": "youngsiki0cha",
+   "why": "개인(문자그림 작가 박지후, 팔로워 8천). 바이오 〈가갸거겨고!〉 상상마당 부산 2026.10.5~2027.2.14, 진주 남강유등축제(2025), 서울 망원한강공원 글. 장소가 부산·경남과 서울로 섞여 있음"
+  },
+  {
+   "handle": "pp_official_2022",
+   "why": "큐레토리얼 콜렉티브 PP, 글 17개. 전시지가 부산(홍티아트센터 《도착 이후의 도시들》, 갤러리궁)과 경기(예술공장 성남 프리뷰)로 섞이고 《비정형 사용자 안내서》 장소는 글에 없음"
+  },
+  {
+   "handle": "beardman.choi",
+   "why": "유리공예 작가 최상준. 개인전 《Bleach : Beard》(nnh, 2026-11~12, 장소 지역은 글에 없음), 충북 진천 공예마을 sight_B, 부산 스페이스 토핑 기획전 참여. 전시지가 섞여 본거지를 판단하지 못함"
+  },
+  {
+   "handle": "artist_sira",
+   "why": "미디어 작가 강시라. 최근 전시지가 베를린 p61gallery·린츠 Ars Electronica·APE CAMP·PROMPT TRYOUT(지역 미표기) 등으로 해외 비중이 크고, 부산은 스페이스 토핑 1회. 국내 본거지를 판단하지 못함"
+  },
+  {
+   "handle": "darkdegary_comedyclub",
+   "why": "코미디 쇼 제작(대표 @fernando.comedy), 글 1,026개. 바이오·최근 10개 글에 장소 없음(코미디 클립·스페인어·성경 콘텐츠 위주, 공연 공지 없음). 웹 검색 1회(에스콰이어 코리아 기사)에서도 공연장 위치 미확인"
+  },
+  {
+   "handle": "cellodave_",
+   "why": "첼리스트 김대준, 바이오에 지역 없음. 최근 글 대부분 일상(육아·여행), 공연은 부산 비바아첼홀 독주회(7/26)·울산 중구문화의전당 헬로첼로(9/2)·더스트링스 챔버(9/5, 장소 없음 '먼길') 3건뿐이라 본거지·공지 빈도 판단 못함. 마지막 공연 글 2026-09-07"
+  },
+  {
+   "handle": "lefrenchcode",
+   "why": "아티스트·공연기획 에이전시. 바이오에 위치 없음, 최근 공연지가 속초·고성·서울·부산(효정리)으로 섞여 본거지 판단 불가"
+  },
+  {
+   "handle": "cowchips_official",
+   "why": "블루스 밴드(전국 투어). 바이오 비어 있음, 최근 공연지 거제·강릉·부산·서울(홍대)로 섞임. 부산 다른 팀 공연 홍보도 올려 부산 기반 가능성 있으나 근거 없음"
+  }
+ ],
+ "moved_out_of_whitelist": [
+  {
+   "moved_at": "2026-12-17",
+   "handle": "_ballplayclub",
+   "to": "expansion_sources(서울)",
+   "reason": "태그됨 탭 공연이 모두 서울(마포아트센터 낭독극 〈갈매기〉 2026-11-29, 아르코꿈밭극장 〈무화과2〉, 안착한 청소년극 페스티벌, 서울어텀페스타). 부산은 영화의전당 〈말린 고추와 복숭아향 립스틱〉 2026-08-15 1회(KOPIS)",
+   "whitelist_row": {
+    "id": "92d18638-5348-4917-b089-a99e9d0b27f8",
+    "type": "instagram",
+    "value": "https://www.instagram.com/_ballplayclub/",
+    "name": "공놀이클럽",
+    "auto_publish": false,
+    "schedule": "mon,thu",
+    "created_at": "2026-11-25T15:13:02.116146+00:00",
+    "role": "group",
+    "score": null,
+    "score_detail": "2026-11-26 Claude 판단: KOPIS 최근 6개월 부산·경남 공연 기록 + 인스타 계정 검색으로 단체명 일치 확인. 분야:연극 지역:부산 · 최근 공연 〈말린 고추와 복숭아향 립스틱〉 (재) 영화의전당 2026.08.15 시작",
+    "field": "연극",
+    "consent": "none",
+    "consent_at": null,
+    "consent_evidence": null,
+    "paused_reason": null,
+    "region": "부산",
+    "district": "해운대구"
+   }
+  },
+  {
+   "moved_at": "2026-12-17",
+   "handle": "aram_arthall",
+   "to": "expansion_sources(서울)",
+   "reason": "프로필 바이오 «2, 3호선 교대역 도보 3분», 최근 글 «남부터미널 도보 3분» → 서울 서초구(부산 교대역은 1·3호선). 태그된 글도 서울 교대역 연습실 안내(afterwork_newjazz·afterwork_bigband)",
+   "whitelist_row": {
+    "id": "fac1665f-7120-4448-bb2c-7d291cc38373",
+    "type": "instagram",
+    "value": "https://www.instagram.com/aram_arthall/",
+    "name": "아람아트홀",
+    "auto_publish": false,
+    "schedule": "sun",
+    "created_at": "2026-11-25T14:11:02.253097+00:00",
+    "role": "group",
+    "score": null,
+    "score_detail": "2026-11-25 Claude 판단(@picka.news 브라우저, 최근 6개월 활동·부산경남·소규모 확인) 분야:음악 지역:부산 · 부산 교대역 민간 공연장, 하우스 콘서트",
+    "field": "음악",
+    "consent": "none",
+    "consent_at": null,
+    "consent_evidence": null,
+    "paused_reason": null,
+    "region": "부산",
+    "district": "연제구"
+   }
+  }
+ ],
+ "dropped_after_check": {
+  "lalalaon_official": "전국 53개 공연장 행사, 본거지 부산·경남 아님 → 보류",
+  "ggarssamtj": "조태준과 부산그루브(tj_busangroove) 있음",
+  "minjikomedy": "부산코미디클럽 운영자",
+  "dawon_baegilhyo": "카페 다원 운영자",
+  "semoro_official": "야시장·상권 행사 중심",
+  "piachamber_ensemble": "피아챔버 스튜디오&아트홀과 같은 단체",
+  "funnycon_shortfilm": "숏버스 스테이션 운영사(퍼니콘)",
+  "bongnaearchive": "사업 기간 종료(마지막 글 2026-10-30)",
+  "space.teo.busan/band.janmulgyeol/artspace_dugu/ksu_theater_alimi": "이미 출처 목록에 있음"
+ },
+ "next_run": {
+  "tagged_venues_not_done": "출처 공간 약 90곳(대부분 갤러리 — 태그 글이 관람객·체험단 위주라 우선순위 낮음)",
+  "ideas": [
+   "공연장(소극장·라이브클럽) 태그 우선, 갤러리는 전시 참여작가 멘션이 더 효율적",
+   "excluded 중 경계선: warmpaper_(금정 한지공예), taegoan, shin.jeheon(창원조각비엔날레), radiorevolutionreadingroom(라디오혁명 단체 계정 후보)"
+  ]
+ },
+ "passed_count": 110,
+ "excluded": {
+  "ig5": [
+   {
+    "handle": "65bngl",
+    "reason": "자수 작품·일상 사진 위주, 최근 12개 중 전시 글 2개(같은 개인전: 통영 갤러리 봉선화 '바늘 그림 40년' 하나). 마지막 글 2026-12-13"
+   },
+   {
+    "handle": "chungnokpa",
+    "reason": "고양이·식물 일상 위주, 최근 12개 중 전시 안내 글 없음"
+   },
+   {
+    "handle": "gallery_moi",
+    "reason": "마지막 글 2023-01(활동 멈춤). gallery_moi_와 같은 갤러리 무아(부산 해운대)의 옛 계정"
+   },
+   {
+    "handle": "sidekick_production",
+    "reason": "창원 영상 제작사. 지난 행사 스케치 영상·작업 브이로그 위주, 공연·전시 안내 글 없음"
+   },
+   {
+    "handle": "small_giant.31",
+    "reason": "비공개"
+   },
+   {
+    "handle": "nvyhso",
+    "reason": "글 12개(2017~2026-05)뿐, 공연 안내 글 확인 안 됨, 마지막 글 2026-05"
+   },
+   {
+    "handle": "ebm.x6",
+    "reason": "글 1개(2026-04)뿐"
+   },
+   {
+    "handle": "gx.qyuxg_",
+    "reason": "비공개(게시물 0)"
+   },
+   {
+    "handle": "changju_0809",
+    "reason": "글 8개, 일상 위주, 공연 안내 글 없음"
+   },
+   {
+    "handle": "_godmsfuf",
+    "reason": "일상(여행·가족) 위주, 최근 12개 중 공연글 1개(2026-11 415 theatre 포스터)"
+   },
+   {
+    "handle": "sksmsdmstpek_",
+    "reason": "일상(여행) 위주, 공연 안내 글 없음"
+   },
+   {
+    "handle": "2015.alice_",
+    "reason": "게시물 0"
+   },
+   {
+    "handle": "bsheeheehee",
+    "reason": "일상(캠핑·여행·가족) 위주, 마지막 글 2025-10"
+   },
+   {
+    "handle": "hyun__moon_",
+    "reason": "글 11개(2023~2026)뿐, 공연 관련 글 1개(2026-12-14 태그)"
+   },
+   {
+    "handle": "mywoomh8040",
+    "reason": "글 1개(2017-12)뿐"
+   },
+   {
+    "handle": "rramflower",
+    "reason": "비공개"
+   },
+   {
+    "handle": "baechanghoon2",
+    "reason": "비공개(게시물 3)"
+   },
+   {
+    "handle": "pxtxr_1219",
+    "reason": "글 8개(2021~2026)뿐, 공연 안내 글 없음(취미 연주 영상·태그 사진)"
+   },
+   {
+    "handle": "hee_1_",
+    "reason": "글 33개로 드묾(2026년 3개), 공연 후기 위주·안내 글 1개. 소속 팀 계정(@b__rass, @paperriver.band, @rooted_sounds__)이 더 나은 후보"
+   },
+   {
+    "handle": "gr_maeng",
+    "reason": "비공개"
+   },
+   {
+    "handle": "hyjazzdrum",
+    "reason": "글 1개(2024-03)뿐"
+   }
+  ],
+  "ig6": [
+   {
+    "handle": "a_zimuthuk",
+    "reason": "해외(영국 기반 노마딕 플랫폼, Chisenhale Art Place. 홍티아트센터와 협업)"
+   },
+   {
+    "handle": "allover_company",
+    "reason": "김해 카페·베이커리. 메뉴·영업 안내만 있음"
+   },
+   {
+    "handle": "art.innovation.gallery",
+    "reason": "게시물 0. 계정 이전(@disiva.project)"
+   },
+   {
+    "handle": "artsplace_dugu",
+    "reason": "없는 페이지(핸들 오기). 올바른 계정 artspace_dugu를 PASS에 기록"
+   },
+   {
+    "handle": "awordlessorangeband",
+    "reason": "해외(중국 우한 밴드)"
+   },
+   {
+    "handle": "band.uncommon",
+    "reason": "글 9개, 팔로워 39명. 공연 안내 글이 확인되지 않음(진주 하대동)"
+   },
+   {
+    "handle": "blueheaven_pnu54th",
+    "reason": "기수 계정(54기). 글 2개, 일회성. 본 계정 @blueheaven_pnu는 글 20개로 드묾"
+   },
+   {
+    "handle": "damc_1990",
+    "reason": "동아대학교병원 홍보 계정. 문화 정보 아님"
+   },
+   {
+    "handle": "elder_franc_juyak",
+    "reason": "진주 베이커리 카페. 메뉴·영업 안내만 있음"
+   },
+   {
+    "handle": "firealbum_official",
+    "reason": "파이어 퍼포먼스 섭외팀. 행사 출연 후기 위주이고 공개 공연 안내가 없음. 본거지 미표기"
+   },
+   {
+    "handle": "hadoken_fuk",
+    "reason": "없는 페이지"
+   },
+   {
+    "handle": "hard.n.heavy_rock_metalpub",
+    "reason": "서면 락 바. 최근 12개가 음반·맥주 사진이고 공연 안내가 없음"
+   },
+   {
+    "handle": "paperriver.band",
+    "reason": "마지막 글 2025-10(창원 밴드)"
+   },
+   {
+    "handle": "1kyochoi",
+    "reason": "작업 사진 위주. 전시 안내 2개(스페이스포포, 2026-10). 본거지 미표기"
+   },
+   {
+    "handle": "bb__kiki",
+    "reason": "글 드묾(2026년 2개)"
+   },
+   {
+    "handle": "333.3300",
+    "reason": "글 14개, 일상 위주"
+   },
+   {
+    "handle": "__chwe_",
+    "reason": "글 6개"
+   },
+   {
+    "handle": "aneunzin",
+    "reason": "비공개(글 8개)"
+   },
+   {
+    "handle": "ddksqhrudd",
+    "reason": "일상 위주(한예종 학생). 공연 안내 없음"
+   },
+   {
+    "handle": "3cco2kstan",
+    "reason": "글 12개, 일상(스케이트)"
+   },
+   {
+    "handle": "ajmschofi",
+    "reason": "없는 페이지"
+   },
+   {
+    "handle": "alexandra.pasali.art",
+    "reason": "해외(방콕 기반 작가)"
+   },
+   {
+    "handle": "artist_sungyujin",
+    "reason": "마지막 글 2025-05"
+   },
+   {
+    "handle": "bac.jungwon",
+    "reason": "마지막 글 2026-04(부산 화가)"
+   },
+   {
+    "handle": "beomsoo1204",
+    "reason": "작품 사진뿐(캡션 없음). 전시 안내가 확인되지 않음"
+   },
+   {
+    "handle": "parksung_ok",
+    "reason": "부산 일러스트레이터. 작품(그림) 게시 위주이고 전시 안내가 확인되지 않음"
+   },
+   {
+    "handle": "blues_alley_",
+    "reason": "재즈·샹송 보컬. 일상·커버 영상 위주, 공연 안내 1개. 운영 카페 @bluesalley_cafe는 따로 있음"
+   },
+   {
+    "handle": "cheerfu1224",
+    "reason": "해외(대만 작가)"
+   },
+   {
+    "handle": "chopfromthejopp",
+    "reason": "부산 DJ. 월별 후기 사진 위주, 공연 안내 2개"
+   },
+   {
+    "handle": "euna34everywhere",
+    "reason": "radiorevolutioner와 같은 팀(@radiorevolutionreadingroom). 같은 행사를 함께 게시함"
+   },
+   {
+    "handle": "day30ng",
+    "reason": "일상 위주, 최근 글 드묾(2026년 2~3개)"
+   },
+   {
+    "handle": "fireflower2049",
+    "reason": "일상(운동·산) 위주, 공연 글 1개"
+   },
+   {
+    "handle": "mintheelephant",
+    "reason": "디자인 작업물 위주. 공연·전시 안내가 적음"
+   },
+   {
+    "handle": "e_unche",
+    "reason": "광고·여행·일상 위주"
+   },
+   {
+    "handle": "summer.treee",
+    "reason": "글 26개, 공연 후기 위주"
+   },
+   {
+    "handle": "fire_song_msg",
+    "reason": "firealbum_official 소속 퍼포머. 행사 출연 후기 위주(경기 기흥 버스킹 등)"
+   },
+   {
+    "handle": "mikmagicshow",
+    "reason": "마지막 글 2025-09"
+   },
+   {
+    "handle": "g2in0",
+    "reason": "일러스트 작업물 위주. 전시 안내 1~2개(아마도책방)"
+   },
+   {
+    "handle": "geshkhey",
+    "reason": "마지막 글 2025-02, 일상"
+   },
+   {
+    "handle": "heeelboy_",
+    "reason": "비공개(게시물 0)"
+   },
+   {
+    "handle": "wandokimm",
+    "reason": "일상(스케이트) 위주"
+   },
+   {
+    "handle": "gini0314",
+    "reason": "글 15개. 공연 태그 몇 개뿐"
+   },
+   {
+    "handle": "titicaca_mj",
+    "reason": "글 드묾(2026년 2~3개)"
+   },
+   {
+    "handle": "seoyoung__0_",
+    "reason": "마지막 글 2025-12"
+   },
+   {
+    "handle": "happy_won_15",
+    "reason": "일상 위주. 공연 안내 2개(부산 DJ)"
+   },
+   {
+    "handle": "hitpew",
+    "reason": "durudurucollective 멤버. 콜렉티브 글을 함께 게시함"
+   },
+   {
+    "handle": "visions_0f_",
+    "reason": "durudurucollective 멤버. 콜렉티브 글을 함께 게시함"
+   },
+   {
+    "handle": "hxxn_bass",
+    "reason": "글 드묾. 공연 안내 소수(#부산)"
+   },
+   {
+    "handle": "howisrok",
+    "reason": "영화 작업 소식 드묾(2026년 5개). 본거지 미표기"
+   },
+   {
+    "handle": "konyonjin",
+    "reason": "비공개(글 2개)"
+   },
+   {
+    "handle": "hwang_seongje_art",
+    "reason": "포트폴리오 계정. 마지막 글 2025-10(본 계정 @hwang_seongje)"
+   },
+   {
+    "handle": "junsoo_cubeart",
+    "reason": "글 26개, 마지막 글 2026-08. 드묾"
+   },
+   {
+    "handle": "hy._.ni_",
+    "reason": "비공개"
+   },
+   {
+    "handle": "hyeringwonandon",
+    "reason": "글 5개"
+   },
+   {
+    "handle": "ichkike",
+    "reason": "비공개"
+   },
+   {
+    "handle": "teo.dorokim",
+    "reason": "글 19개로 드묾. 운영 공간 @space.teo.busan을 PASS에 기록"
+   },
+   {
+    "handle": "ouoyozu",
+    "reason": "게시물 0"
+   },
+   {
+    "handle": "igeosibagchigiya",
+    "reason": "해외(일본 후쿠오카 기반으로 판단: 일본어 글, GALLERY SOAP·artbase88 후쿠오카). 2026 홍티아트센터 입주작가로 부산 전시 중"
+   },
+   {
+    "handle": "iii.i.i_archive",
+    "reason": "글 11개"
+   },
+   {
+    "handle": "imgookk",
+    "reason": "일상(반려동물) 위주"
+   },
+   {
+    "handle": "jeaney22_",
+    "reason": "비공개"
+   },
+   {
+    "handle": "vinsun75",
+    "reason": "작업·일상 위주, 전시 안내 2개. 작업 계정 @leesunkyung.works 따로 있음"
+   },
+   {
+    "handle": "soyeong2195",
+    "reason": "마지막 글 2024-11"
+   },
+   {
+    "handle": "frc.notes",
+    "reason": "책 작업·여행 위주. 진페어 등 행사 태그 소수"
+   },
+   {
+    "handle": "j2.j2ong",
+    "reason": "마지막 글 2023-01"
+   },
+   {
+    "handle": "pro___walker",
+    "reason": "일상(산책·풍경) 위주"
+   },
+   {
+    "handle": "dandolee666",
+    "reason": "밴드 잔물결(@band.janmulgyeol) 리더. 밴드 글을 함께 게시함. 밴드 계정을 PASS에 기록"
+   }
+  ],
+  "ig7": [
+   {
+    "handle": "ksu__theater",
+    "reason": "경성대 연극전공 학생회 계정. 공연 정보는 같은 학과의 @ksu_theater_alimi로 모음(PASS에 기록)"
+   },
+   {
+    "handle": "ksu_dragon",
+    "reason": "일회성(2학년 2학기 정기 워크숍 〈야끼니꾸 드래곤〉 2026.12.3~5 공연 계정)"
+   },
+   {
+    "handle": "mur_murism",
+    "reason": "일회성(연극 〈라흐스트〉 한 편 홍보, 팔로워 19명)"
+   },
+   {
+    "handle": "lonesomegorge",
+    "reason": "글 23개, 공연 안내 없음, 마지막 날짜 표기 글 2025-06"
+   },
+   {
+    "handle": "millac_the_market_official",
+    "reason": "광안리 상업시설(밀락더마켓). 쇼핑·팝업·식음 위주이고 공연·전시 글은 소수"
+   },
+   {
+    "handle": "official_daunt",
+    "reason": "카페 브랜드(다운트). 메뉴·영업 안내 위주"
+   },
+   {
+    "handle": "onestage.gnu",
+    "reason": "일회성(2026 GNU ONE STAGE 홍보 글 12개, 모두 2026-10)"
+   },
+   {
+    "handle": "prewussami",
+    "reason": "우주왕복선싸이드미러 멤버 개인 계정. 밴드 @wussami_를 PASS에 기록"
+   },
+   {
+    "handle": "nojeon_yo",
+    "reason": "하동 도예가. 글 38개로 드묾, 작품·차 사진 위주이고 체험 안내가 정기적이지 않음"
+   },
+   {
+    "handle": "organichouse_busan",
+    "reason": "전포동 바. 메뉴·영업 위주, 쇼케이스 1~2건"
+   },
+   {
+    "handle": "todam7330",
+    "reason": "심리상담센터 연계 공방. 학교·돌봄 프로그램 후기 위주이고 일반 공개 체험 안내가 적음"
+   },
+   {
+    "handle": "jewelrystudio_ju",
+    "reason": "김해 금속공예 공방. 글 43개, 작업 사진 위주이고 체험 안내 1~2건"
+   },
+   {
+    "handle": "kkak_dang",
+    "reason": "목공예·원목가구 주문제작. 판매·주문 위주"
+   },
+   {
+    "handle": "radiorevolutionreadingroom",
+    "reason": "radiorevolutioner(B1에서 PASS)와 같은 팀의 라디오·공간 계정(바이오 '::BUSAN'). 같은 행사를 함께 게시함. 둘 중 하나만 둔다면 이 계정이 단체 대표 계정"
+   },
+   {
+    "handle": "jaehyuk621",
+    "reason": "작품 사진 위주, 전시 안내가 확인되지 않음"
+   },
+   {
+    "handle": "jhyundrums",
+    "reason": "연습·레슨 영상 위주, 공연 안내 1~2개"
+   },
+   {
+    "handle": "jieunpark_art",
+    "reason": "작품 위주, 전시 안내 소수(아트소향)"
+   },
+   {
+    "handle": "jiminkang_engraving_artist",
+    "reason": "작품·일상 위주, 전시 안내 없음"
+   },
+   {
+    "handle": "jjin._.yu",
+    "reason": "글 8개"
+   },
+   {
+    "handle": "jkwxon",
+    "reason": "글 12개"
+   },
+   {
+    "handle": "joo_minkyeong",
+    "reason": "글 5개"
+   },
+   {
+    "handle": "jugbee108",
+    "reason": "작품 사진 위주(캡션 없음), 전시 안내가 확인되지 않음"
+   },
+   {
+    "handle": "jujaearm",
+    "reason": "글 12개"
+   },
+   {
+    "handle": "gudwnsidentt",
+    "reason": "마지막 글 2025-04"
+   },
+   {
+    "handle": "minhyeong.i",
+    "reason": "비공개"
+   },
+   {
+    "handle": "kwonkonic",
+    "reason": "글 4개"
+   },
+   {
+    "handle": "z_rxh",
+    "reason": "유화 작품 위주, 전시 안내 1~2개"
+   },
+   {
+    "handle": "lee_chan0210",
+    "reason": "일상(스케이트) 위주"
+   },
+   {
+    "handle": "miiiiucat_",
+    "reason": "없는 페이지"
+   },
+   {
+    "handle": "luckhee_di",
+    "reason": "부산 중앙동 술집 영업 계정(작가 '럭희'와 같은 이름이지만 술집 계정)"
+   },
+   {
+    "handle": "seasonal_wave",
+    "reason": "게시물 0"
+   },
+   {
+    "handle": "lxx_hhye",
+    "reason": "커버·릴스 위주, 공연 안내 2개(밴드 @top_less_band 따로 있음)"
+   },
+   {
+    "handle": "meot_jin",
+    "reason": "글 14개, 공연 안내 1~2개"
+   },
+   {
+    "handle": "midasbeats",
+    "reason": "마지막 글 2026-05"
+   },
+   {
+    "handle": "mihwa4839",
+    "reason": "마지막 글 2025-12, 글 15개"
+   },
+   {
+    "handle": "minjazzdrums",
+    "reason": "영상·일상 위주, 공연 태그 2~3개"
+   },
+   {
+    "handle": "onewayticket.hye",
+    "reason": "비공개(게시물 0)"
+   },
+   {
+    "handle": "phaksangyong",
+    "reason": "해외(최근 공연·전시 대부분 스페인 그란카나리아, 부산 해운대 행사 1건)"
+   },
+   {
+    "handle": "rlatpfls__",
+    "reason": "재즈 학원(오드재즈스튜디오) 레슨·수강생 정기연주회 위주"
+   },
+   {
+    "handle": "pmlydon",
+    "reason": "환경·일상 위주. 공연 안내 2개(오디디 프로젝트 멤버). @oddprojject, @oddcoffeeworks가 따로 있음"
+   },
+   {
+    "handle": "minyoung_noung",
+    "reason": "글 13개, 일상 위주"
+   },
+   {
+    "handle": "like__wy",
+    "reason": "마지막 글 2026-04, 글 15개"
+   },
+   {
+    "handle": "rjsgmleyo",
+    "reason": "일상(제주살이) 위주"
+   },
+   {
+    "handle": "s.min_62",
+    "reason": "글 1개"
+   },
+   {
+    "handle": "yoonserok",
+    "reason": "코미디 릴스 위주(파이어앨범 소속)"
+   },
+   {
+    "handle": "niallruddyphoto",
+    "reason": "@arise_artspace 운영자(공간 계정은 이미 출처 목록에 있음). 사진 작업 위주"
+   },
+   {
+    "handle": "livenowsh_p",
+    "reason": "디자인 작업 위주, 마지막 날짜 표기 글 2024-09"
+   },
+   {
+    "handle": "moar.chive",
+    "reason": "디자인 작업 위주, 글 드묾(2026년 2~3개)"
+   },
+   {
+    "handle": "sean00wang",
+    "reason": "비공개"
+   },
+   {
+    "handle": "seohjihi",
+    "reason": "없는 페이지(seohjihii와 같은 사람. B1에서 other 서울로 기록)"
+   },
+   {
+    "handle": "wuhyeongbeen",
+    "reason": "글 20개, 작품 위주"
+   },
+   {
+    "handle": "shin.jeheon",
+    "reason": "조각 작품 위주, 전시 안내 2개(트라이보울 인천, 창원조각비엔날레)"
+   },
+   {
+    "handle": "whaleshark_k",
+    "reason": "글 23개로 드묾(부산 영도)"
+   },
+   {
+    "handle": "yewon._.lee",
+    "reason": "글 14개, 커버 영상 위주"
+   },
+   {
+    "handle": "sueun_pansori",
+    "reason": "없는 페이지"
+   },
+   {
+    "handle": "suhakguisin",
+    "reason": "프로듀싱·작업 크레딧 위주, 공연 안내 1~2개(@pandagetdummy 관련)"
+   },
+   {
+    "handle": "ttttahyun",
+    "reason": "단감자(@dangamjah, 1차 PASS) 보컬. 같은 팀"
+   },
+   {
+    "handle": "sungshin_7614422",
+    "reason": "학원(성신뮤직스쿨학원, 진주) 연주회·홍보"
+   },
+   {
+    "handle": "taegoan",
+    "reason": "조각 작품 위주, 전시 안내 2개(울산 호텔아트쇼, 가덕도 갤러리 현)"
+   },
+   {
+    "handle": "teayjay",
+    "reason": "차 생활 위주, 북토크 일부. 본거지 미표기"
+   },
+   {
+    "handle": "warry.warry",
+    "reason": "@chinchintango(이미 출처 목록에 있음) 밴드 마스터. 같은 팀 공연을 함께 게시함"
+   },
+   {
+    "handle": "y.chae__va",
+    "reason": "글 10개"
+   },
+   {
+    "handle": "yoon.canvas",
+    "reason": "글 17개, 일상 위주"
+   },
+   {
+    "handle": "yoon_jinseok_art_official_",
+    "reason": "포트폴리오 계정(본 계정 @yunjinseog98)"
+   },
+   {
+    "handle": "yoonzzinn",
+    "reason": "글 10개"
+   },
+   {
+    "handle": "youngerisbetterr",
+    "reason": "글 드묾(2026년 2개), 마지막 날짜 표기 글 2026-01"
+   },
+   {
+    "handle": "studio_hyeon",
+    "reason": "한복 디자이너 브랜드(패션). 문화 정보 아님"
+   },
+   {
+    "handle": "yunyeojin000",
+    "reason": "글 36개로 드묾, 전시 안내 2개"
+   },
+   {
+    "handle": "warmpaper_",
+    "reason": "부산 금정구 한지공예 작가. 작품·DIY 영상 위주, 체험 안내가 적음(공간 @blroom이 따로 있음)"
+   },
+   {
+    "handle": "sleepyhead_0423",
+    "reason": "firealbum 소속 퍼포머. 방송·행사 출연 영상 위주"
+   },
+   {
+    "handle": "stick_junho",
+    "reason": "firealbum 소속 무대감독. 작업 영상 위주"
+   },
+   {
+    "handle": "sjntrk",
+    "reason": "글 1개"
+   },
+   {
+    "handle": "yzz.ziz",
+    "reason": "글 25개, 일상(스케이트)"
+   },
+   {
+    "handle": "wondo._",
+    "reason": "글 6개"
+   },
+   {
+    "handle": "zihadahl",
+    "reason": "마지막 글 2026-04(가수 호란, 서울 활동)"
+   }
+  ],
+  "ig8": [
+   {
+    "handle": "oddcoffeeworks",
+    "reason": "통영 로스터리 카페(바이오 '신죽 1길 90'). 메뉴·영업 글 위주이고 공연은 2026-12-24 오디디 프로젝트 첫 기획공연 1건(정기 공연 아님). 공연팀 @oddprojject는 따로 있음"
+   },
+   {
+    "handle": "top_less_band",
+    "reason": "부산 커버 밴드(해운대 깐따라운지 공연). 글 33개 중 커버·릴스 위주, 공연 안내는 2026-01·02 포스터 2개. 마지막 글 2026-08-24"
+   }
+  ],
+  "ig9": [
+   {
+    "handle": "s.t.p_project",
+    "reason": "일회성(부산 공연단체 연합 프로젝트 공연 〈Save the Place〉 2026-10 한 번, 글 30개 모두 이 공연)"
+   },
+   {
+    "handle": "busan_munhwa_saenghwal",
+    "reason": "마지막 글 2024-08(초대권 이벤트 계정)"
+   },
+   {
+    "handle": "busan_youngp",
+    "reason": "마지막 글 2021-07"
+   },
+   {
+    "handle": "sanghwa1919",
+    "reason": "포토에세이·일상 글 위주, 영화읽기 행사 안내 1~2개(부산 백양문화예술회관·서부산영상미디어센터)"
+   },
+   {
+    "handle": "runningtimeis77",
+    "reason": "글 8개, 영화 한 편(〈러닝타임은 77분〉) 홍보 계정. 부산 상영은 1회(정원문화재단)"
+   },
+   {
+    "handle": "jung5191",
+    "reason": "어린이 댄서 개인 계정, 댄스 배틀·대회 영상 위주. 공연 안내는 백양시네마 왁스락스 1~2개"
+   },
+   {
+    "handle": "dajungyi",
+    "reason": "아트살롱샘(광안리) 대표 개인 계정. 일상·공사 글 섞임. 공간 계정 @artsalonsamlove가 따로 있음(바이오)"
+   },
+   {
+    "handle": "flydaze_j",
+    "reason": "밴드 @band_flydaze 키보드 멤버 개인 계정. 공연지는 인천 공감·대전 등(부산·경남 아님)"
+   },
+   {
+    "handle": "yoon_hwan",
+    "reason": "무대감독 개인 계정(P.A.D.T COMPANY). 일상·작업 글 위주, 공연 안내 1~2개(오아시스세탁소 습격사건). 공연지는 서울 성북·세이레아트센터"
+   },
+   {
+    "handle": "playone2014",
+    "reason": "창원 인형극단(바이오 '창원에서 활동'). 마지막 글 2026-04-22(6월 이후 글 없음)"
+   },
+   {
+    "handle": "haegil_official",
+    "reason": "진주 보컬단체(축가 영업 겸함). 마지막 글 2026-04-25(6월 이후 글 없음)"
+   },
+   {
+    "handle": "zammppa",
+    "reason": "또따또가 센터장 개인 계정(바이오 @totatoga.busan). 프로젝트 글은 실험실C(@labc.3f)·또따또가 것으로, 공간·단체 계정이 따로 있음"
+   },
+   {
+    "handle": "shul__________",
+    "reason": "부산현대미술관 큐레이터 개인 계정. 일상·여행·결혼 글 위주"
+   },
+   {
+    "handle": "bemywinter",
+    "reason": "코아브(@coab.art) 큐레토리얼 디렉터 개인 계정, 일상 글 섞임. 단체 계정 @coab.art가 따로 있음(바이오, 'in Busan')"
+   },
+   {
+    "handle": "pado_bookclub",
+    "reason": "발달장애인 포용 북클럽(화명동 책방 무사이). 모임 기록 위주이고 공개 행사 안내가 아님. 글 32개"
+   },
+   {
+    "handle": "movingmoments_studio",
+    "reason": "영화 한 편(다큐 〈수능 창시자〉) 배급·홍보 계정. 전국 개봉관·언론보도 글 위주"
+   },
+   {
+    "handle": "flyingtempo",
+    "reason": "큐레이터·소규모 출판사 운영자 개인 계정. 일상·글 위주, 행사 안내 거의 없음"
+   },
+   {
+    "handle": "armioneart",
+    "reason": "큐레이터·통번역가 개인 계정. 서울·도쿄 전시 관람기 위주이고 자기 행사 안내가 아님"
+   },
+   {
+    "handle": "vagyoomoo",
+    "reason": "작품·작업 과정 글 위주, 전시 안내 1~2개(옥상팩토리 《대각선의 대화》, 부산 스페이스 토핑 개인전 2026-03~04)"
+   },
+   {
+    "handle": "rabbitandhanna",
+    "reason": "매일 드로잉 작품 글 위주, 전시 안내가 거의 없음"
+   },
+   {
+    "handle": "an_da_eun_art",
+    "reason": "작품·일상·여행 글 위주, 전시 안내 1~2개(서울 용산 웰컴아트스페이스 2인전 2026-07, 부산 스페이스 토핑 2025)"
+   },
+   {
+    "handle": "lee__chae",
+    "reason": "작품·해외 레지던시(라트비아)·아트페어(키아프, 이스탄불) 글 위주, 부산·경남 전시 안내는 2025 스페이스 토핑 1회"
+   },
+   {
+    "handle": "hhaesoo__",
+    "reason": "글 17개, 커버 영상 위주. 공연 안내는 부산음악창작소 버스킹(12/3) 1개"
+   },
+   {
+    "handle": "kymjunhwi",
+    "reason": "글 33개, 사진 위주. 공연 안내 2개(부산대역 문화나눔터 11/30, SANBU PRESENTS live session)"
+   },
+   {
+    "handle": "kim.korean_alphabet",
+    "reason": "관객 개인의 관람 기록(부산 에저또소극장·조은극장·영화의전당 등 싸인·포토타임). 자기 행사 안내가 아님(단서로만 쓸 수 있음)"
+   },
+   {
+    "handle": "bsjinpublic",
+    "reason": "부산진문화재단(@bsjincf) 사업 '오픈마이크 챌린지' 아카이브 계정. 2026년 글 3개(마지막 06-11), 행사 안내보다 인물 소개 위주. 주최 재단 계정이 따로 있음"
+   },
+   {
+    "handle": "seochanse",
+    "reason": "작가 개인 계정, 그림·에세이 글 위주. 행사 안내는 워크숍 〈HOME SWEET HOME〉(2026-09) 등 1~2개"
+   },
+   {
+    "handle": "hyesu.hyesu",
+    "reason": "해외(바이오 'Raised in Busan, Based in Tokyo', 큐레이터·연구자. 최근 글은 일본 ARCUS Project 등)"
+   },
+   {
+    "handle": "missinsin",
+    "reason": "작품·해외 레지던시(몽트리올 Le Livart, 호주 Naughty Muse) 글 위주. 부산 전시는 오픈스페이스 배 개인전(2025-06) 1회"
+   }
+  ],
+  "ig10": [
+   {
+    "handle": "byme_company0214",
+    "reason": "상권기획·창업 컨설팅 회사(바이오 '브랜딩&창업 컨설팅 "
+   },
+   {
+    "handle": "kate.faulds.art",
+    "reason": "해외(바이오 'Boorloo (Perth, Western Australia) artist', 부산 Arise 개인전은 일본 Studio Kura 레지던시와 묶인 한 번의 방문 전시)"
+   },
+   {
+    "handle": "pearl_haegeum_studio",
+    "reason": "학원(해금 레슨 스튜디오, 바이오 '부산 금정구 국악 해금레슨 전문'. 정기연주회는 수강생 발표회)"
+   },
+   {
+    "handle": "kim._.g0",
+    "reason": "개인 계정 글 12개 이하(12개, 경희대 재학 연주자)"
+   },
+   {
+    "handle": "charibo0305",
+    "reason": "개인 일상·종교(교회·사역연구소) 글이 대부분이고 공연 안내는 공간결 이길승 공연 2건뿐, 문화 정보 계정 아님"
+   },
+   {
+    "handle": "pianist_sunghoon_simon_hwang",
+    "reason": "학원 성격(바이오 '부산예중고 출강, 연주·레슨문의 DM', 최근 글이 황성훈 Piano Class·제자 합격·온라인 레슨 홍보와 연주 영상 위주. 공연 공지는 서울 갤러리 디아르테 청담 1건. 부산 마스터클래스는 공간결 태그로만 확인)"
+   },
+   {
+    "handle": "harutogether",
+    "reason": "문화 정보 비중 낮음(부산 발달장애가족 모임, 최근 글이 회원 농구단·러닝크루·나들이 위주. 공개 행사는 CCC 전시 《숲의 앙상블》(7월)·그림책 만들기 정도)"
+   },
+   {
+    "handle": "rkfka2016",
+    "reason": "개인 계정 글 12개 이하(6개, 예고 학생 연주자. 트리오 벨라르테 카페 벨베데레 공연 1회)"
+   },
+   {
+    "handle": "gyusize_115",
+    "reason": "문화 정보 비중 낮음(부산 대학생 코미디언, 글 45개. 최근 글이 동의대 입학식·축제 MC, 방송 출연, 팟캐스트 기록 위주이고 공개 공연 공지는 BIFF 동네방네 비프 1건)"
+   },
+   {
+    "handle": "woodangtang.company",
+    "reason": "문화 정보 비중 낮음(캐릭터 일러스트·굿즈 계정, 글 2,585개 대부분 일상 짤. 전시 공지는 스페이스 별일 개인전 《쉬어가는 순간들》(10월) 한 건)"
+   },
+   {
+    "handle": "juhyeonji831",
+    "reason": "일회성(동서대 1학년 학생 개인 계정, 글 29개 대부분 일상 사진. 문화 글은 학과 전시 《눈꽃마을 축제》(별일, 12월) 한 건)"
+   },
+   {
+    "handle": "gah.lee",
+    "reason": "문화 정보 비중 낮음(사천 한국화가 이가형 개인 계정, 최근 글 대부분 육아·카페정미소 일상. 전시 공지는 사천미술관 2027-01 전시 예고 1건. 바이오에 작품 계정 @ssallbob 따로 있음, 미확인)"
+   },
+   {
+    "handle": "dagam.fw",
+    "reason": "문화 정보 비중 낮음(배우 개인 계정, 글 74개 대부분 프로필·일상. 공연 공지는 「(당)신의 재판 2」(창원 나비아트홀, 11월) 1건)"
+   },
+   {
+    "handle": "welcomecenter_ty",
+    "reason": "일회성(통영 강구안 상권활성화 웰컴센터, 글 14개, 2026-12-14 '2026 강구안 웰컴센터 서비스 종료' 공지. 월간 프로그램 캘린더는 상위 계정 @ganguan_town 것)"
+   },
+   {
+    "handle": "jihyekim.m",
+    "reason": "문화 정보 비중 낮음(통영 일상·맛집·카페 인플루언서 계정, 글 842개. 전시 소개는 김재신뮤지엄 1건)"
+   },
+   {
+    "handle": "2suan_89",
+    "reason": "문화 정보 비중 낮음(개인 일상·반려견 계정. 텍스트힙 문화수요일 참여기·관람 후기 정도, 행사 공지 아님)"
+   }
+  ],
+  "ig11": [
+   {
+    "handle": "hwa_____1103",
+    "reason": "문화 정보 비중 낮음(개인 일상·여행 계정, 공연 홍보 2건뿐)"
+   },
+   {
+    "handle": "heavymetalflower_",
+    "reason": "문화 정보 비중 낮음(남해 식물 작업실·상점, 공연·전시 공지 없음)"
+   },
+   {
+    "handle": "allnight.official_",
+    "reason": "아마추어 동호회(부산 직장인 댄스 동호회, 정모 위주)"
+   },
+   {
+    "handle": "woonilight.c",
+    "reason": "문화 정보 비중 낮음(부산 개인 사진가, 행사 촬영 기록 위주·공지 아님)"
+   },
+   {
+    "handle": "pianist_han",
+    "reason": "중복: @lord_arts_center (운영자 개인 계정, 바이오에 로드아트센터 연락처·로드 시그니처 공연 공지)"
+   },
+   {
+    "handle": "press.print.party",
+    "reason": "해외(인도네시아 아트북페어, 글이 인도네시아어·족자카르타 관련)"
+   },
+   {
+    "handle": "bisff_inside",
+    "reason": "중복: @busanshortfilmfest (부산국제단편영화제 부계정, 바이오에 명시. 달빛극장 등 상영 공지가 여기에만 올라오는 점은 참고)"
+   },
+   {
+    "handle": "shutupandpacino",
+    "reason": "중복: @icontact_kr (극단 아이컨택 대표 개인 계정, 바이오에 @icontact_kr·@busan_fringe_kr·@bicfest_official)"
+   },
+   {
+    "handle": "junghamuk",
+    "reason": "문화 정보 비중 낮음(부산 작가·의학 일러스트레이터, 작품 사진 위주. 전시 공지는 2026-12 산타페어 1건, 그 전은 2023)"
+   },
+   {
+    "handle": "ah.young.ee",
+    "reason": "문화 정보 비중 낮음(바이오 '일상계정', 작업 계정은 @yo_mi_cat 따로 있음)"
+   },
+   {
+    "handle": "thread_lab_889",
+    "reason": "일회성(2026-09 18-1갤러리 7일 전시 기록용 계정, 글 16개, 이후 글 없음)"
+   },
+   {
+    "handle": "mookyoungshin",
+    "reason": "개인 글 14개(12개 남짓·부산 조각가로 보이나 활동 글 드묾)"
+   }
+  ]
+ }
+}
