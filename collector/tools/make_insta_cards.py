@@ -95,6 +95,73 @@ def esc(s) -> str:
     return html.escape(str(s or "")).replace("\n", "<br>")
 
 
+# 제목 띠 줄바꿈 (BRAND_GUIDE 5-4 «제목 띠가 두 줄이 될 때», 2026-12-17 운영자 «2줄이 될 경우에는 보기 좋게 정렬»)
+# 브라우저가 아무 데서나 끊어 «… An Unnamed / Origin》»처럼 낱말 하나가 다음 줄로 떨어지던 것을 막는다.
+# 후보를 좋은 순서로 만들어 data-v 에 넣고, render() 의 JS 가 띠 너비에 맞는 첫 후보를 고른다.
+_OPEN = "《〈「『"
+_LATIN_TAIL = re.compile(r"\s+[A-Za-z][A-Za-z0-9 '’:&,.\-!?]*$")
+
+
+def _drop_latin(s: str) -> str:
+    """한글 제목 뒤에 붙은 영문 병기를 뺀다(괄호 안·밖 모두). 영문만 있는 제목은 그대로 둔다."""
+    def strip_inner(m):
+        inner = m.group(2)
+        cut = _LATIN_TAIL.sub("", inner)
+        return m.group(1) + (cut if re.search(r"[가-힣]", cut) else inner) + m.group(3)
+    s2 = re.sub(r"([《〈「『])([^》〉」』]+)([》〉」』])", strip_inner, s)
+    m = re.search(r"(?<=[가-힣])" + _LATIN_TAIL.pattern, s)  # 괄호 밖은 한글 바로 뒤에 붙은 영문만(콜론 뒤 작품명은 남긴다)
+    if s2 == s and m:
+        s2 = s[:m.start()]
+    return s2
+
+
+def _split_point(s: str):
+    """뜻 단위로 끊을 자리: ① 여는 괄호(《〈「『) 앞 ② 콜론·대시 뒤 ③ 한글 뒤 영문이 시작하는 앞. 없으면 None."""
+    for i, ch in enumerate(s):
+        if ch in _OPEN and i > 0 and s[:i].strip():
+            return s[:i].rstrip(), s[i:]
+    m = re.search(r"\s*[:：–—-]\s+", s)
+    if m and m.start() > 0:
+        return s[:m.start()] + s[m.start():m.end()].strip(), s[m.end():]
+    m = re.search(r"(?<=[가-힣])\s+(?=[A-Za-z])", s)
+    if m:
+        return s[:m.start()], s[m.end():]
+    return None
+
+
+def title_band(title: str) -> str:
+    """제목 띠 <div class="t">. 후보: 한 줄 → 뜻 단위 두 줄 → 영문 병기 뺀 한 줄 → 뺀 뒤 두 줄. 다 안 맞으면 글자 한 단계 작게, 그래도 안 되면 균형 줄바꿈."""
+    t = str(title or "").strip()
+    cands = [esc(t)]
+    sp = _split_point(t)
+    if sp:
+        cands.append(esc(sp[0]) + "<br>" + esc(sp[1]))
+    short = _drop_latin(t)
+    if short != t:
+        cands.append(esc(short))
+        sp2 = _split_point(short)
+        if sp2:
+            cands.append(esc(sp2[0]) + "<br>" + esc(sp2[1]))
+    data = html.escape(json.dumps(cands, ensure_ascii=False), quote=True)
+    return f'<div class="t" data-v="{data}">{esc(t)}</div>'
+
+
+# render() 가 스크린샷 전에 돈다. 후보마다 «한 줄 = 1줄, <br> 후보 = 각 줄이 한 줄에 들어감»을 재서 처음 맞는 것을 쓴다.
+_TITLE_FIT_JS = """() => {
+  document.querySelectorAll('.titlebox .t[data-v]').forEach(el => {
+    const cands = JSON.parse(el.dataset.v);
+    const fits = (h) => { el.innerHTML = h; const n = (h.match(/<br>/g) || []).length + 1;
+                          const lh = parseFloat(getComputedStyle(el).lineHeight);
+                          return el.getBoundingClientRect().height <= lh * n + 2; };
+    for (const size of [null, 38]) {
+      if (size) el.style.fontSize = size + 'px';
+      for (const h of cands) if (fits(h)) return;
+    }
+    el.style.fontSize = ''; el.innerHTML = cands[0]; el.style.textWrap = 'balance';
+  });
+}"""
+
+
 def poster_data_uri(url: str) -> str:
     if not url:
         return ""
@@ -297,7 +364,7 @@ def slides_html(f: dict, poster: str, handle: str) -> list:
   {f'<div class="poster"><img src="{poster}"></div>' if poster else ''}
   {f'<div class="sticker">{esc(f["cover_note"])}</div>' if f["cover_note"] else ''}
   <div class="hook disp print">{esc(f['hook'])}</div>
-  <div class="titlebox band"><div class="t">{esc(f['title'])}</div>
+  <div class="titlebox band">{title_band(f['title'])}
     <div class="s">{esc(' · '.join(x for x in [f['time'], f['venue']] if x))}</div></div>
   <div class="swipe">넘겨서 보기 →</div>
   {credit}
@@ -403,7 +470,7 @@ def story_html(f: dict, poster: str, handle: str) -> str:
   <div class="chips"><span class="chip pink">{esc(f['chip'])}</span><span class="chip">{esc(f['kicker'])}</span></div>
   <div class="hook disp print">{esc(hook)}</div>
   {f'<div class="poster"><img src="{poster}"></div>' if poster else ''}
-  <div class="titlebox band"><div class="t">{esc(f['title'])}</div><div class="s">{esc(sub)}</div></div>
+  <div class="titlebox band">{title_band(f['title'])}<div class="s">{esc(sub)}</div></div>
   <div class="more">{esc(f['poster_credit'])}<br>자세한 안내는 프로필 링크(피카)에서 · 방문 전 공식 안내 확인</div>
 </div>"""
 
@@ -560,6 +627,7 @@ def render(pages: list, out_dir: str, slug: str, height: int = H, names: list = 
             }}""")
         except Exception as e:  # noqa: BLE001
             print(f"[경고] 글꼴 확인 실패 — 대체 글꼴로 그려졌을 수 있다: {e}", file=sys.stderr)
+        pg.evaluate(_TITLE_FIT_JS)  # 제목 띠 줄바꿈(BRAND_GUIDE 5-4)
         for i, el in enumerate(pg.query_selector_all(".slide"), 1):
             png = os.path.join(out_dir, f"{slug}_{names[i - 1]}.png" if names else f"{slug}_{i:02d}.png")
             el.screenshot(path=png)
