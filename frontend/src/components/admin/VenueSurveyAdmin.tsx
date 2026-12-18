@@ -85,6 +85,12 @@ export function VenueSurveyAdmin() {
                 공간에 보낸 설문 링크와 받은 답입니다. 「확인」한 답만 공개 화면에 씁니다. 연락처는 이 화면에서만 보입니다.
                 랜딩: <a className="font-semibold text-accent underline" href="/venue-survey" target="_blank" rel="noopener noreferrer">/venue-survey</a>
             </p>
+            {/* 2026-12-18 운영자 «2부화면 어디 있냐고» — 저장되지 않는 미리보기(유형은 미리보기 화면 위 단추로 바꾼다) */}
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
+                미리보기(저장 안 됨):
+                <a className="rounded-full bg-card px-3 py-1 font-semibold text-accent no-underline shadow-[inset_0_0_0_1px_var(--pk-line)]" href="/venue-survey/preview?part=1&type=theater" target="_blank" rel="noopener noreferrer">1부 미리보기</a>
+                <a className="rounded-full bg-card px-3 py-1 font-semibold text-accent no-underline shadow-[inset_0_0_0_1px_var(--pk-line)]" href="/venue-survey/preview?part=2&type=theater" target="_blank" rel="noopener noreferrer">2부 미리보기</a>
+            </p>
             <div className="mt-5 flex flex-wrap gap-2">
                 {(Object.keys(FILTER_KO) as Filter[]).map(f => (
                     <button key={f} type="button" onClick={() => setFilter(f)} className={pill(filter === f)}>{FILTER_KO[f]} {count(f)}</button>
