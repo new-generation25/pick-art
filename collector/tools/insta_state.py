@@ -664,7 +664,16 @@ def _db_whitelist_ig():
         from dotenv import load_dotenv
         load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
         from database import Database
-        rows = Database().supabase.table("whitelist").select("value").eq("type", "instagram").limit(5000).execute().data or []
+        # .limit(5000) 을 줘도 Supabase 는 1000줄까지만 준다(2026-12-19: 인스타 출처 1202곳) — 뒤쪽 계정을 «새 계정»으로 잘못 봤다.
+        # 1000줄씩 나눠 받는다. created_at 이 같은 줄이 있어 id 로 한 번 더 정렬한다
+        db, rows, start = Database(), [], 0
+        while True:
+            part = db.supabase.table("whitelist").select("value").eq("type", "instagram") \
+                .order("created_at").order("id").range(start, start + 999).execute().data or []
+            rows += part
+            if len(part) < 1000:
+                break
+            start += 1000
     except Exception:
         return None
     return {norm(r["value"].rstrip("/").split("/")[-1]) for r in rows if r.get("value")}
