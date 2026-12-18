@@ -116,6 +116,33 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 .fake .seg button{font:inherit;cursor:pointer;border:0;background:#fff;color:var(--ink);height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--outline)}
 .fake .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .fake .more{border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);padding:14px 16px;font-size:14px;font-weight:700}
+.fake .f{display:grid;gap:8px}
+.fake .lab{font-size:15px;font-weight:700;padding:0}
+.fake .lab i{font-style:normal;color:var(--accent)}
+.fake .lab em,.fake .sl{font-style:normal;font-weight:500;font-size:13px;color:var(--sub)}
+.fake .sl{font-weight:600;color:var(--ink)}
+.fake input.in,.fake select.in{width:100%;border:0;font:inherit;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.fake input.in::placeholder{color:#A39A8C}
+.fake .in:focus{box-shadow:inset 0 0 0 2px var(--accent);background:#fff}
+.fake .grp{border:0;margin:0;padding:16px;border-radius:16px;background:var(--paper);display:grid;gap:12px}
+.fake .grp legend{float:left;width:100%;margin-bottom:2px}
+.fake .grp .in{background:#fff}
+.fake .grp.bad{box-shadow:inset 0 0 0 2px #B3261E}
+.fake .err{margin:0;font-size:13px;line-height:1.5;color:#B3261E;font-weight:600}
+.fake .ok{margin:0;font-size:14px;color:var(--accent);font-weight:700;text-align:center}
+.fake .chips{display:flex;flex-wrap:wrap;gap:8px}
+.fake .chips button{height:40px;padding:0 16px;border-radius:20px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--outline);cursor:pointer}
+.fake .chips button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fake .chips.sub button{height:36px;font-size:14px;padding:0 13px}
+.fake .ck{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;margin-top:12px}
+.fake .ck input{width:22px;height:22px;accent-color:var(--accent)}
+.fake #orgOnly{display:grid;gap:0}
+.fake #orgOnly[hidden],.fake [hidden]{display:none!important}
+.fake #addrBox{margin-top:12px}
+.fake .more{border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);padding:0 16px}
+.fake .more summary{min-height:52px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}
+.fake .morebody{display:grid;gap:12px;padding-bottom:16px}
+.fake .morebody span{display:grid;gap:12px}
 .fake .agree{border-radius:14px;background:var(--paper);padding:14px 16px;font-size:14px;line-height:1.6}
 .formnote{font-size:12px;color:var(--sub);margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 
@@ -254,17 +281,50 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
   <p class="lead">한 번 동의해 주시면 그다음 공지부터는 묻지 않고 바로 실어요. 언제든 그만둘 수 있어요.</p>
   <div class="join">
     <p class="cnt" style="margin:0">지금까지 <b>45</b>곳이 함께하고 있어요</p>
-    <div class="fake">
+    <form class="fake" id="pf" novalidate>
       <div class="seg" role="radiogroup" aria-label="누구인가요"><button type="button" class="on" data-t="person" aria-pressed="true">개인 · 작가·연주자</button><button type="button" data-t="org" aria-pressed="false">단체·공간</button></div>
-      <div><p class="lab" style="margin:0 0 8px" id="nameLab">활동 이름</p><div class="in" id="nameIn">작가 이름, 활동명</div></div>
-      <div><p class="lab" style="margin:0 0 8px">공식 SNS·누리집 주소</p><div class="in">https://instagram.com/계정</div></div>
-      <div><p class="lab" style="margin:0 0 8px">담당자 이름 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">연락받을 분 이름</div></div>
-      <div><p class="lab" style="margin:0 0 8px">담당 연락처 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">전화 또는 메일</div></div>
-      <div class="more" id="more" hidden>더 적기 (선택) · 대표자 · 고유번호·사업자등록번호</div>
+
+      <label class="f"><span class="lab" id="nameLab">활동 이름 <i>*</i></span><input class="in" id="fName" placeholder="작가 이름, 활동명"></label>
+
+      <div class="f"><span class="lab">활동 분야 <em>고르면 알맞은 분야에 실어요</em></span>
+        <div class="chips" id="grp"><button type="button" data-g="공연">공연</button><button type="button" data-g="전시">전시</button><button type="button" data-g="그 밖">그 밖</button></div>
+        <div class="chips sub" id="sub" hidden></div>
+      </div>
+
+      <fieldset class="grp" id="linkBox"><legend class="lab">공식 계정 <i>*</i> <em>둘 중 하나는 꼭 적어 주세요</em></legend>
+        <label class="f"><span class="sl">인스타그램</span><input class="in" id="fInsta" placeholder="@계정"></label>
+        <label class="f"><span class="sl">홈페이지</span><input class="in" id="fWeb" inputmode="url" placeholder="https://"></label>
+        <p class="err" id="linkErr" hidden>인스타그램이나 홈페이지 가운데 하나는 적어 주세요. 피카가 이곳에 올라오는 공지를 찾아 실어요.</p>
+      </fieldset>
+
+      <label class="f"><span class="lab">주로 활동하는 곳 <em>선택</em></span><select class="in" id="fRegion"><option value="">고르기</option><option>창원</option><option>김해</option><option>진주</option><option>통영</option><option>거제</option><option>양산</option><option>밀양</option><option>사천</option><option>함안</option><option>고성</option><option>합천</option><option>거창</option><option>함양</option><option>창녕</option><option>의령</option><option>남해</option><option>하동</option><option>산청</option><option>부산</option></select></label>
+
+      <div id="orgOnly" hidden>
+        <label class="f"><span class="lab">주로 쓰는 공연장·전시장 <em>선택</em></span><input class="in" placeholder="예) ○○소극장"></label>
+        <label class="ck"><input type="checkbox" id="fOwn"> 직접 운영하는 공간이에요</label>
+        <label class="f" id="addrBox" hidden><span class="lab">공간 주소 <em>지도·길찾기에 써요</em></span><input class="in" placeholder="도로명 주소"></label>
+      </div>
+
+      <label class="f"><span class="lab">담당자 이름 <i>*</i> <em>공개하지 않아요</em></span><input class="in" id="fCName" placeholder="연락받을 분 이름"></label>
+
+      <fieldset class="grp" id="contactBox"><legend class="lab">연락처 <i>*</i> <em>둘 중 하나는 꼭 · 공개하지 않아요</em></legend>
+        <label class="f"><span class="sl">전화</span><input class="in" id="fTel" inputmode="tel" placeholder="010-0000-0000"></label>
+        <label class="f"><span class="sl">이메일</span><input class="in" id="fMail" inputmode="email" placeholder="노출·클릭 정리와 안내를 보낼 곳"></label>
+        <p class="err" id="contactErr" hidden>전화나 이메일 가운데 하나는 적어 주세요.</p>
+      </fieldset>
+
+      <details class="more"><summary>더 적기 (선택)</summary>
+        <div class="morebody">
+          <span id="orgMore" hidden><label class="f"><span class="sl">대표자</span><input class="in"></label><label class="f"><span class="sl">고유번호·사업자등록번호</span><input class="in" inputmode="numeric"></label></span>
+          <label class="f"><span class="sl">공개해도 되는 문의 연락처</span><input class="in" placeholder="예매 문의 전화 등"></label>
+        </div>
+      </details>
+
       <div class="agree">☐ <b>아래 내용에 모두 동의해요</b><br><span style="color:var(--sub)" id="agreeList">게재 · 자동 수집 · 확인 · 연락처(개인정보)</span></div>
-      <a class="pill fill wide" href="#">로그인하고 보내기</a>
-    </div>
-    <p class="formnote">시안 메모: 양식 칸과 순서는 지금 AgreementForm 그대로 둡니다. 흰 둥근 상자 안에 넣고 칸 높이·둥글기만 맞춥니다.</p>
+      <button type="submit" class="pill fill wide" style="border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer">로그인하고 보내기</button>
+      <p class="ok" id="okMsg" hidden>시안이라 보내지는 않아요. 필수 칸은 다 찼어요.</p>
+    </form>
+    <p class="formnote">시안 메모: 바뀐 칸 — 공식 계정(인스타그램·홈페이지, 하나 필수), 연락처(전화·이메일, 하나 필수), 활동 분야·활동 지역을 «더 적기» 밖으로, 단체·공간만 «주로 쓰는 공연장·전시장»·«직접 운영하는 공간이에요 → 주소». 대표자·고유번호는 지금처럼 «더 적기»(선택). 동의 칸 내용은 그대로.</p>
   </div>
   <p class="quiet">메일로 보내셔도 돼요: <b style="color:var(--ink)">pick.art.pica@gmail.com</b></p>
 </section>
@@ -290,15 +350,35 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 <!-- 아래 고정 버튼: 신청 칸이 보이면 숨김 -->
 <div class="bar hide" id="bar"><a class="pill fill wide" href="#join">무료로 파트너십 맺기</a></div>
 <script>
-// 개인/단체 전환: 지금 AgreementForm 과 같은 차이(이름 칸 문구, 단체만 대표자·고유번호와 «권한» 동의)
+// 신청 칸 시안: 개인/단체 전환, 활동 분야 2단계, «하나는 꼭» 두 묶음 확인
+const SUB={"공연":["연극","뮤지컬","클래식·오페라","국악·전통연희","대중음악","무용","서커스·마술"],"전시":["회화·드로잉","사진","조각·설치","미디어","공예","디자인·건축","서예"],"그 밖":["축제","강연·북토크","상영회","마켓","체험·워크숍","교육·강좌","기획","기타"]};
+const $=id=>document.getElementById(id);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
   const org=b.dataset.t==='org';
   document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
-  document.getElementById('nameLab').textContent=org?'단체·활동 이름':'활동 이름';
-  document.getElementById('nameIn').textContent=org?'극단 이름, 갤러리 이름, 활동명':'작가 이름, 활동명';
-  document.getElementById('more').hidden=!org;
-  document.getElementById('agreeList').textContent=org?'게재 · 자동 수집 · 확인 · 연락처(개인정보) · 권한':'게재 · 자동 수집 · 확인 · 연락처(개인정보)';
+  $('nameLab').innerHTML=(org?'단체·활동 이름':'활동 이름')+' <i>*</i>';
+  $('fName').placeholder=org?'극단 이름, 갤러리 이름, 활동명':'작가 이름, 활동명';
+  $('orgOnly').hidden=!org; $('orgMore').hidden=!org;
+  $('agreeList').textContent='게재 · 자동 수집 · 확인 · 연락처(개인정보)'+(org?' · 권한':'');
 }));
+$('grp').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const on=!b.classList.contains('on');
+  $('grp').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&on));
+  $('sub').hidden=!on;
+  $('sub').innerHTML=on?SUB[b.dataset.g].map(v=>`<button type="button">${v}</button>`).join(''):'';
+});
+$('sub').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) b.classList.toggle('on');});
+$('fOwn').addEventListener('change',e=>{$('addrBox').hidden=!e.target.checked;});
+const need=(box,err,a,b)=>{const ok=!!($(a).value.trim()||$(b).value.trim());$(box).classList.toggle('bad',!ok);$(err).hidden=ok;return ok;};
+['fInsta','fWeb'].forEach(id=>$(id).addEventListener('input',()=>{if(!$('linkErr').hidden)need('linkBox','linkErr','fInsta','fWeb')}));
+['fTel','fMail'].forEach(id=>$(id).addEventListener('input',()=>{if(!$('contactErr').hidden)need('contactBox','contactErr','fTel','fMail')}));
+$('pf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const a=need('linkBox','linkErr','fInsta','fWeb'), c=need('contactBox','contactErr','fTel','fMail');
+  $('okMsg').hidden=!(a&&c);
+  if(!a) $('linkBox').scrollIntoView({block:'center'}); else if(!c) $('contactBox').scrollIntoView({block:'center'});
+});
 // 첫 화면 버튼이 보이는 동안, 그리고 신청 칸에 닿은 뒤에는 숨긴다
 const bar=document.getElementById('bar'),join=document.getElementById('join'),hero=document.getElementById('heroCta');
 let heroIn=true,joinIn=false,joinPast=false;
