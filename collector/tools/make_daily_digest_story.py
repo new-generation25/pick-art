@@ -13,6 +13,8 @@
 - 대상: docs/insta/posted.json 에서 posted_at 이 그날이고 format 이 story 가 아닌 줄(피드), 올린 순서대로.
   DB 업로드 대기열(insta_queue)의 그날 게시함 피드 줄도 합친다(Business Suite 예약 게시는 posted.json 에 없다).
   예약 시각이 아직 안 된 피드는 고르지 않고 "later" 에 제목만 준다.
+- 전날 16시 이후에 올라간 피드(그날 2회차보다 늦은 예약 게시)도 앞에 붙여 고른다(items 의 "carried_from" 에 전날 날짜).
+  전날·오늘 digest_stories.json 에 이미 있는 행사는 뺀다.
 - 첫 장: docs/insta/<날짜>/facts/*.json 중 event_id 가 같은 facts 의 slug 로 jpeg_for_api/<slug>_01.jpg 를 찾는다(모든 날짜 폴더).
 - 같은 날 이미 스토리로 올린 행사(digest_stories.json 그날 frames 줄의 event_ids)는 뺀다. 그래서 같은 날 두 번 돌려도
   새로 올린 피드만 나온다(2026-12-02 운영자가 낮에 추가 발행분을 먼저 스토리로 올리게 함 → 16시는 남은 것만).
@@ -118,10 +120,33 @@ def storied(day: str) -> set:
     return {e for r in rows if r.get("date") == day and r.get("frames") for e in r.get("event_ids", [])}
 
 
+CARRY_FROM_HOUR = 16  # 2회차(16시) 뒤에 올라간 전날 피드는 다음 날 2회차가 함께 올린다
+
+
+def carried_rows(day: str) -> list:
+    """전날 16시 이후에 올라간(대개 Business Suite 예약) 피드 — 그날 2회차보다 늦어 앞장 스토리에서 빠졌던 것.
+    2026-12-18 운영자 «네, 그렇게 해»(16시 이후 예약 피드는 다음 날 2회차가 함께 올린다)."""
+    prev = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+    rows, _ = feed_rows(prev, datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=KST))
+    out = []
+    for r in rows:
+        at = datetime.fromisoformat(str(r["posted_at"]).replace("Z", "+00:00")).astimezone(KST)
+        if at.hour >= CARRY_FROM_HOUR:
+            out.append(dict(r, carried_from=prev))
+    return out
+
+
 def pick(day: str, only=None) -> dict:
-    done = storied(day)
+    prev = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+    done = storied(day) | storied(prev)  # 전날 몫을 오늘 기록해도, 오늘 두 번 돌려도 같은 행사를 다시 고르지 않는다
     feed, later = feed_rows(day)
-    rows = [r for r in feed if r["event_id"] not in done and (not only or r["event_id"] in only)]
+    feed = carried_rows(day) + feed
+    rows, seen = [], set()
+    for r in feed:
+        if r["event_id"] in done or r["event_id"] in seen or (only and r["event_id"] not in only):
+            continue
+        seen.add(r["event_id"])
+        rows.append(r)
     if not rows:
         return {"ok": False, "date": day, "error": "그날 스토리로 올릴 피드 없음(피드 없음 또는 모두 이미 스토리로 올림)",
                 "later": later}
@@ -138,7 +163,10 @@ def pick(day: str, only=None) -> dict:
             if found:
                 break
         if found:
-            items.append({"file": found, "title": r.get("title"), "post_url": r.get("post_url"), "event_id": r["event_id"]})
+            it = {"file": found, "title": r.get("title"), "post_url": r.get("post_url"), "event_id": r["event_id"]}
+            if r.get("carried_from"):
+                it["carried_from"] = r["carried_from"]
+            items.append(it)
         else:
             missing.append(r.get("title"))
     if not items:
