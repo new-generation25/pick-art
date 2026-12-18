@@ -16,7 +16,7 @@ import { LandingBody, LandingHero, type LandingStats } from "./Landing";
 // 토큰 없는 «우리 공간도 답하기»는 1부를 보내면 그 공간 링크가 새로 생기고 주소가 그 링크로 바뀐다.
 // 2026-12-18 운영자 «2부화면 어디 있냐고», «링크주소로 열으라고»:
 //  - /venue-survey/<토큰>?part=2 → 1부를 냈으면 바로 2부, 안 냈으면 1부를 먼저 열고 안내. ?part=1 → 바로 1부
-//  - /venue-survey/preview?part=1|2&type=theater|gallery|music|special → 운영자 미리보기. DB 를 읽지도 쓰지도 않는다(보내기는 검사만)
+//  - (2026-12-19 부터 /venue-survey/preview 는 새 설문 v2 의 관리자 미리보기(PreviewV2)다. 아래 preview 모드는 지금 쓰지 않는다)
 
 type View = "loading" | "landing" | "form1" | "done1" | "form2" | "done2" | "bad";
 type Loaded = {
