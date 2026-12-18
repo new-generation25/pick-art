@@ -664,10 +664,35 @@
  ],
  "expansion_region_normalized": "2026-12-18 사용자 «응, 맞춰 줘»: expansion_sources.region을 시·도 단위로 통일(46행 수정, 원래 표기는 region_evidence 앞 «[원래 지역 표기: …]»로 보존)",
  "source_review_suggestions": [
-  "k_museum_ieum(뮤지엄 이음): 거제로 등록됐으나 한국박물관협회 전국 사업 계정으로 보임 — 태그 24건 모두 타지역 박물관",
-  "sd_museum_of_art: 태그 대부분이 동아대 석당박물관(@dongamuseum) 특별전 글",
-  "mo.jgallery: 본점 서울 한남동, 부산 전시 2026-09 1건",
-  "santafair18_1: 18-1갤러리 연례 행사 계정(@18_1gallery 따로)",
-  "태그 0건·2026년 거의 없음: oceangallery1, frame_pan_gallery, gallery___h, ingyumlife, zandiezandie831, galleryhee, haejoum, ujumuseum"
+  "처리함 — k_museum_ieum(뮤지엄 이음): 타지역(전국 사업) 계정이라 출처 목록에서 빼고 확장 표(지역 «여러 지역»)로 옮김. 원래 행은 moved_out_of_whitelist",
+  "그대로 둠 — sd_museum_of_art(석당미술관): 12/17 바이오 확인 결과 석당뮤지엄 안의 별도 미술관 계정. 태그 글이 석당박물관 특별전 위주인 것은 같은 건물이라서이고, 같은 기관이라는 근거는 찾지 못함(웹검색 1회)",
+  "그대로 둠 — santafair18_1: @18_1gallery와 같은 갤러리의 행사 계정(단체 단위 중복). 다만 산타페어(12/10~25) 동의 기록이 이 행에 걸려 있어 행사가 끝난 뒤(12/26 이후) 빼는 것이 맞음",
+  "그대로 둠 — mo.jgallery: 부산 지점이 실제로 있고 9월 부산 전시가 있음(기준 충족). 본점이 서울이라 부산 글 비중은 낮음",
+  "그대로 둠 — 태그 0건·2026년 태그 거의 없음(oceangallery1, frame_pan_gallery, gallery___h, ingyumlife, zandiezandie831, galleryhee, haejoum, ujumuseum): 태그 수는 출처 기준이 아님. 출처 자체 글은 정기 수집에서 판단"
+ ],
+ "moved_out_of_whitelist": [
+  {
+   "moved": "2026-12-18",
+   "reason": "타지역(전국 사업) — 한국박물관협회 '뮤지엄 이음' 사업 계정으로 보임. 태그됨 탭 24건이 모두 부천·경북대·연세대 등 다른 지역 박물관 글, 거제 근거는 12/12 해금강테마박물관 특별전 게시 1건",
+   "row": {
+    "id": "f0983d48-cead-4300-9bd3-76ec16c1142f",
+    "type": "instagram",
+    "value": "https://www.instagram.com/k_museum_ieum/",
+    "name": "뮤지엄 이음",
+    "auto_publish": false,
+    "schedule": "tue",
+    "created_at": "2026-12-12T06:24:55.916385+00:00",
+    "role": "group",
+    "score": null,
+    "score_detail": "2026-12-12 Claude 판단(발굴 #거제전시 캡션 작성자) 분야:전시 지역:거제 · 활동 해금강테마박물관 특별전 〈표어를 보면, 그 시절이 보인다〉 · 계정근거 거제 박물관 전시 게시",
+    "field": "전시",
+    "consent": "none",
+    "consent_at": null,
+    "consent_evidence": null,
+    "paused_reason": null,
+    "region": "거제",
+    "district": null
+   }
+  }
  ]
 }
