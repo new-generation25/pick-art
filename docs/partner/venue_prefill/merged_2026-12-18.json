@@ -1221,12 +1221,12 @@
      "kind": "공식"
     },
     "hours": {
-     "value": "화~일 10:00~18:00 (영문 안내는 3~10월 19:00까지)",
+     "value": "화~일 10:00~18:00",
      "source_url": "https://www.goeunmuseum.kr/bbs/page.php?hid=menu01_3",
      "quote": "화요일 - 일요일 10:00 ~ 18:00",
      "source_date": "2026-12-18 조회",
      "kind": "공식",
-     "note": "국문·영문 안내가 다름 — 확인 필요"
+     "note": "국문·영문 안내가 다름 — 확인 필요 / 영문 안내는 3~10월 19:00까지 — 국문 안내를 따름, 공간에 확인"
     },
     "closed_days": {
      "value": "매주 월요일, 1월 1일, 설·추석 연휴",
@@ -1236,12 +1236,12 @@
      "kind": "공식"
     },
     "fee": {
-     "value": "무료 (영문 안내에는 3,000원·초등 이하 무료로 남아 있음)",
+     "value": "무료",
      "source_url": "https://www.goeunmuseum.kr/bbs/page.php?hid=menu01_1",
      "quote": "사진을 사랑하는 모든 분들께 무료로 개방되어 있습니다",
      "source_date": "2026-12-18 조회",
      "kind": "공식",
-     "note": "영문 관람안내의 3,000원과 어긋남 — 확인 필요"
+     "note": "영문 관람안내의 3,000원과 어긋남 — 확인 필요 / 영문 안내에는 3,000원·초등 이하 무료로 남아 있음 — 국문 안내를 따름, 공간에 확인"
     },
     "parking": {
      "value": "미술관 전용 주차장 있음(대수·요금 미기재)",
@@ -2721,12 +2721,12 @@
      "kind": "관광정보"
     },
     "hours": {
-     "value": "10:00~17:00 (영문 안내는 3~10월 17:30까지)",
+     "value": "10:00~17:00",
      "source_url": "https://www.ktriptips.com/kor/culture/130692",
      "quote": "10:00~17:00",
      "source_date": "2026-12-17 수정",
      "kind": "관광정보",
-     "note": "영문 관광 안내와 다름 — 확인 필요"
+     "note": "영문 관광 안내와 다름 — 확인 필요 / 영문 안내는 3~10월 17:30까지 — 국문 안내를 따름, 공간에 확인"
     },
     "closed_days": {
      "value": "매주 월·화요일, 1월 1일, 설·추석 당일",
@@ -3509,12 +3509,6 @@
      "quote": "대관 · 하우스콘서트 · 콘텐츠 및 공연기획 · 문화예술교육",
      "source_date": "2026-12-18 조회",
      "kind": "공식"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004864",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 공간결"
     }
    },
    "kopis": [
@@ -3655,12 +3649,6 @@
      "source_date": "2026-12-18 조회",
      "kind": "공식",
      "partial": true
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC003380",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 기타고라스"
     },
     "address": {
      "value": "부산광역시 수영구 망미로28번길 19(망미동)",
@@ -3829,12 +3817,6 @@
      "quote": "공연 관람, 공연장 및 합주실 대여를 모두 할 수 있다",
      "source_date": "2026-06-25",
      "kind": "후기"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC003908",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 문기타, 문씨어터 [진주]"
     }
    },
    "kopis": [
@@ -4092,12 +4074,6 @@
      "quote": "공연기획 및 대관, 클래스 운영",
      "source_date": "2026-12-18 조회",
      "kind": "공식"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004684",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 비바아첼 Chamber Hall & Academy"
     }
    },
    "kopis": [
@@ -4289,12 +4265,6 @@
      "source_date": "2026-12-18 조회",
      "kind": "공식"
     },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC002241",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 오방가르드"
-    },
     "address": {
      "value": "부산광역시 남구 용소로7번길 15-1 (대연동)",
      "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC002241",
@@ -4362,12 +4332,6 @@
      "source_date": "2026-12-18 조회",
      "kind": "공식",
      "partial": true
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC002868",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 유럽길아트(구. 창원 스타인웨이홀 (상상플레이스, G.I.L. 아트홀))"
     }
    },
    "kopis": [
@@ -4410,12 +4374,6 @@
      "quote": "하우스 콘서트ㅣ 작‧편곡 공연 기획",
      "source_date": "2026-12-18 조회",
      "kind": "공식"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC003969",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 음악이주는선물"
     },
     "address": {
      "value": "경상남도 김해시 강동로 81 (강동)",
@@ -4868,12 +4826,6 @@
      "source_date": "2026-12-18 조회",
      "kind": "공식"
     },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004332",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 필슈파스 [부산진구]"
-    },
     "parking": {
      "value": "주차장 등록됨",
      "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004332",
@@ -5226,12 +5178,6 @@
      "quote": "최민재의 몰입형 마술공연 SEQUENCE 예매하기",
      "source_date": "2026-12-18 조회",
      "kind": "링크페이지"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004780",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 드리운 스튜디오"
     },
     "address": {
      "value": "경상남도 창원시 성산구 중앙대로 111 (중앙동)",
@@ -6271,12 +6217,6 @@
      "source_date": "2026-12-18 조회",
      "kind": "공식",
      "partial": true
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC004269",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 언드 (und)"
     }
    },
    "kopis": [
@@ -6896,12 +6836,6 @@
      "quote": "책과 커피 그리고 사람이",
      "source_date": "2026-12-18 조회",
      "kind": "공식"
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC003970",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 책방익힘 북스앤커피"
     }
    },
    "kopis": [
@@ -7903,12 +7837,6 @@
      "source_date": "2026",
      "kind": "기사",
      "partial": true
-    },
-    "seats_or_capacity": {
-     "value": "0석",
-     "source_url": "https://www.kopis.or.kr/por/db/pblprfrFclty/pblprfrFcltyView.do?mt10Id=FC003932",
-     "kind": "KOPIS",
-     "quote": "KOPIS 공연시설 사랑새아트홀"
     },
     "address": {
      "value": "경상남도 창원시 성산구 용지로169번길 11-26 (용호동)",

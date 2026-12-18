@@ -51,7 +51,7 @@ for k in kop:
 
 # KOPIS 칸 → 웹 조사 키
 KOPIS_FIELDS = {
-    "seats_or_capacity": lambda k: f"{k['seats']}석" + (f" (관 {len(k['halls'])}개)" if len(k.get("halls") or []) > 1 else "") if k.get("seats") else None,
+    "seats_or_capacity": lambda k: f"{k['seats']}석" + (f" (관 {len(k['halls'])}개)" if len(k.get("halls") or []) > 1 else "") if str(k.get("seats") or "").strip() not in ("", "0") else None,  # KOPIS 0 = 미등록
     "open_year": lambda k: k.get("open_year") or None,
     "parking": lambda k: "주차장 등록됨" if k.get("parking") == "Y" else None,
     "elevator": lambda k: "엘리베이터 등록됨" if k.get("elevator") == "Y" else None,
