@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-17b",
+  "version": "2026-12-18b",
   "title": "피카 공간 안내 설문",
   "purpose": "공간이 직접 답한 내용으로 ① 처음 가는 사람의 낯섦·걱정을 덜어 주는 콘텐츠를 만들고 ② 부산·경남 민간 문화공간의 모습을 숫자로 보여 주며 ③ 공간 페이지·행사 상세에 이용 안내를 싣는다.",
-  "structure": "1부 이용 안내(필수 위주, 5분) → 2부 공간 이야기·숫자(선택, 5분). 1부만 내고 끝낼 수 있고, 2부는 나중에 같은 링크로 이어서 답할 수 있다.",
+  "structure": "1부-가 피카가 찾은 우리 공간 정보(맞아요·고칠게요·모르겠어요) → 1부-나 못 찾은 것만(유형별, 필수는 별표) → 공간 소개 글 → 2부 유형별 숫자·이야기·사진(모두 선택, 1부 뒤 바로 이어짐) → 끝(설문 링크 공유·파트너십). 토큰 없는 공용 랜딩은 1부-가 없이 «어느 공간인가요» + 전체 질문.",
   "publish_levels": {
     "public": "공간 이름과 함께 공개(공간 답변 · 날짜 표시)",
     "stat": "공간 이름 없이 지역·유형 합계로만 공개. 개별 값은 운영자만 본다",
@@ -17,6 +17,299 @@
     "admin": "운영자 업무(연락·협조)"
   },
   "common_option": "«행사마다 다름»을 고른 문항은 단정하는 문장을 싣지 않고 «행사 안내를 확인하세요»로 보인다.",
+  "confirm_status": {
+    "confirmed": "맞아요(예매처 값이면 «늘 같아요»)",
+    "corrected": "고칠게요 — 원래 문항 또는 글칸으로 고친 값",
+    "unknown": "모르겠어요",
+    "varies": "공연마다 달라요(예매처 값)"
+  },
+  "prefill_fields": [
+    {
+      "key": "address",
+      "label": "주소",
+      "items": []
+    },
+    {
+      "key": "hours",
+      "label": "운영 시간",
+      "items": [
+        "g_hours",
+        "x_hours"
+      ]
+    },
+    {
+      "key": "closed_days",
+      "label": "쉬는 날",
+      "items": [
+        "g_closed"
+      ]
+    },
+    {
+      "key": "floor",
+      "label": "층",
+      "items": [
+        "c_floor"
+      ]
+    },
+    {
+      "key": "entrance",
+      "label": "입구 찾는 법",
+      "items": [
+        "c_entrance"
+      ]
+    },
+    {
+      "key": "transit",
+      "label": "가는 길",
+      "items": [
+        "c_transit"
+      ]
+    },
+    {
+      "key": "parking",
+      "label": "주차",
+      "items": [
+        "c_parking"
+      ]
+    },
+    {
+      "key": "elevator",
+      "label": "엘리베이터",
+      "items": [
+        "c_elevator"
+      ]
+    },
+    {
+      "key": "wheelchair",
+      "label": "휠체어",
+      "items": [
+        "c_wheelchair"
+      ]
+    },
+    {
+      "key": "restroom",
+      "label": "화장실",
+      "items": [
+        "c_restroom"
+      ]
+    },
+    {
+      "key": "seats_or_capacity",
+      "label": "객석·수용 인원",
+      "items": [
+        "t_seats",
+        "h_seats",
+        "m_capacity",
+        "x_capacity"
+      ]
+    },
+    {
+      "key": "booking",
+      "label": "예약·예매",
+      "items": [
+        "c_booking"
+      ]
+    },
+    {
+      "key": "booking_url",
+      "label": "예약 안내 주소",
+      "items": [
+        "c_booking_url"
+      ]
+    },
+    {
+      "key": "payment",
+      "label": "현장 결제",
+      "items": [
+        "c_payment"
+      ]
+    },
+    {
+      "key": "ticket_pickup",
+      "label": "표 받는 법",
+      "items": [
+        "t_ticket"
+      ]
+    },
+    {
+      "key": "entry_start",
+      "label": "입장 시작",
+      "items": [
+        "t_door"
+      ]
+    },
+    {
+      "key": "seat_assign",
+      "label": "자리 정하는 법",
+      "items": [
+        "t_seat_assign"
+      ]
+    },
+    {
+      "key": "late_entry",
+      "label": "늦게 오면",
+      "items": [
+        "t_late"
+      ]
+    },
+    {
+      "key": "discounts",
+      "label": "할인",
+      "items": [
+        "t_discount"
+      ]
+    },
+    {
+      "key": "running_time",
+      "label": "공연 길이",
+      "items": [
+        "t_running"
+      ]
+    },
+    {
+      "key": "participation",
+      "label": "관객 참여",
+      "items": [
+        "t_participation"
+      ]
+    },
+    {
+      "key": "photo",
+      "label": "촬영",
+      "items": [
+        "t_photo",
+        "g_photo",
+        "m_photo"
+      ]
+    },
+    {
+      "key": "cover_charge",
+      "label": "음악 감상료",
+      "items": [
+        "b_cover"
+      ]
+    },
+    {
+      "key": "sets",
+      "label": "셋 수·시작 시각",
+      "items": [
+        "b_sets"
+      ]
+    },
+    {
+      "key": "jam_session",
+      "label": "잼 세션",
+      "items": [
+        "b_jam"
+      ]
+    },
+    {
+      "key": "minors",
+      "label": "미성년자 입장",
+      "items": [
+        "m_minor"
+      ]
+    },
+    {
+      "key": "standing_or_seated",
+      "label": "서서 보는지·앉아서 보는지",
+      "items": [
+        "l_stand"
+      ]
+    },
+    {
+      "key": "entry_order",
+      "label": "입장 순서",
+      "items": [
+        "m_entry_order"
+      ]
+    },
+    {
+      "key": "walk_in",
+      "label": "그냥 들어와도 되는지",
+      "items": [
+        "g_walkin"
+      ]
+    },
+    {
+      "key": "staff",
+      "label": "지키는 사람",
+      "items": [
+        "g_staff"
+      ]
+    },
+    {
+      "key": "price_inquiry",
+      "label": "가격 문의",
+      "items": [
+        "g_price"
+      ]
+    },
+    {
+      "key": "opening",
+      "label": "오프닝",
+      "items": [
+        "g_opening"
+      ]
+    },
+    {
+      "key": "fee",
+      "label": "관람료·입장료",
+      "items": [
+        "g_fee",
+        "x_fee"
+      ]
+    },
+    {
+      "key": "what",
+      "label": "하는 일",
+      "items": [
+        "x_what"
+      ]
+    },
+    {
+      "key": "visit_without_event",
+      "label": "행사 없는 날 방문",
+      "items": [
+        "x_visit"
+      ]
+    },
+    {
+      "key": "regular_program",
+      "label": "정기 프로그램",
+      "items": [
+        "x_regular"
+      ]
+    },
+    {
+      "key": "kids",
+      "label": "아이 동반",
+      "items": [
+        "c_kids"
+      ]
+    },
+    {
+      "key": "food_drink",
+      "label": "음료·음식",
+      "items": [
+        "c_food"
+      ]
+    },
+    {
+      "key": "operator",
+      "label": "운영 주체",
+      "items": [
+        "n_operator"
+      ]
+    },
+    {
+      "key": "open_year",
+      "label": "문 연 해",
+      "items": [
+        "n_open_year"
+      ]
+    }
+  ],
   "content_plan": [
     {
       "type": "theater",
@@ -88,23 +381,73 @@
   "types": [
     {
       "id": "theater",
-      "label": "연극 소극장",
-      "desc": "연극을 주로 올리는 작은 극장"
+      "label": "연극·소극장(마술·코미디 포함)",
+      "desc": "객석이 있는 작은 극장 — 연극·마술·코미디",
+      "photo_slots": [
+        "입구",
+        "객석",
+        "표 받는 곳"
+      ]
+    },
+    {
+      "id": "rental_hall",
+      "label": "대관 소공연장·연주홀",
+      "desc": "여러 장르가 빌려 쓰는 작은 공연장·연주홀",
+      "photo_slots": [
+        "입구",
+        "객석",
+        "무대"
+      ]
+    },
+    {
+      "id": "live_club",
+      "label": "라이브클럽·인디 공연장",
+      "desc": "밴드·인디 공연을 여는 라이브클럽",
+      "photo_slots": [
+        "입구",
+        "무대",
+        "바·표 받는 곳"
+      ]
+    },
+    {
+      "id": "music_bar",
+      "label": "재즈바·음악 바·음악 카페",
+      "desc": "술·음료와 함께 라이브를 듣는 곳",
+      "photo_slots": [
+        "입구",
+        "무대",
+        "바석"
+      ]
+    },
+    {
+      "id": "salon_classical",
+      "label": "하우스콘서트·살롱·실내악홀",
+      "desc": "가까이서 듣는 작은 클래식·살롱 음악회",
+      "photo_slots": [
+        "입구",
+        "연주 공간",
+        "객석"
+      ]
     },
     {
       "id": "gallery",
-      "label": "전시 갤러리",
-      "desc": "전시를 주로 여는 공간"
-    },
-    {
-      "id": "music",
-      "label": "음악 공연장",
-      "desc": "라이브홀·재즈바·작은 음악홀·살롱"
+      "label": "갤러리·전시공간",
+      "desc": "전시를 여는 공간",
+      "photo_slots": [
+        "입구",
+        "전시장",
+        "안내 데스크"
+      ]
     },
     {
       "id": "special",
-      "label": "특수·복합 문화공간",
-      "desc": "영화관·마술 극장·책방·카페 공연장·작업실·복합공간"
+      "label": "책방·카페·레지던시 등 복합 문화공간",
+      "desc": "책방·카페·작업실·레지던시·영화관 등",
+      "photo_slots": [
+        "입구",
+        "안",
+        "행사 모습"
+      ]
     }
   ],
   "sections": [
@@ -114,8 +457,11 @@
       "label": "모든 공간 — 찾아오기와 이용",
       "applies": [
         "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
         "gallery",
-        "music",
         "special"
       ],
       "items": [
@@ -125,10 +471,13 @@
           "kind": "single",
           "required": true,
           "options": [
-            "연극 소극장",
-            "전시 갤러리",
-            "음악 공연장(라이브홀·재즈바·작은 음악홀)",
-            "특수·복합 문화공간(영화관·마술·책방·카페·작업실 등)"
+            "연극·소극장(마술·코미디 포함)",
+            "대관 소공연장·연주홀",
+            "라이브클럽·인디 공연장",
+            "재즈바·음악 바·음악 카페",
+            "하우스콘서트·살롱·실내악홀",
+            "갤러리·전시공간",
+            "책방·카페·레지던시 등 복합 문화공간"
           ],
           "use": [
             "admin"
@@ -354,41 +703,16 @@
       ]
     },
     {
-      "id": "theater",
+      "id": "perf",
       "part": 1,
-      "label": "연극 소극장 — 문 열고 들어가 앉기까지",
+      "label": "공연 보러 가는 날 — 표와 입장",
       "applies": [
-        "theater"
+        "theater",
+        "rental_hall",
+        "live_club",
+        "salon_classical"
       ],
       "items": [
-        {
-          "id": "t_seats",
-          "q": "객석은 몇 석인가요?",
-          "kind": "number",
-          "required": true,
-          "use": [
-            "venue",
-            "event",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "t_seat_style",
-          "q": "객석은 어떤 모양인가요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "의자",
-            "바닥 방석",
-            "둘 다"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
         {
           "id": "t_ticket",
           "q": "예약한 관객은 표를 어떻게 받나요?",
@@ -408,13 +732,34 @@
           "publish": "public"
         },
         {
+          "id": "t_ticket_start",
+          "q": "표는 언제부터 나눠 주나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "공연 1시간 전",
+            "30분 전",
+            "20분 전",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
           "id": "t_seat_assign",
           "q": "좌석은 어떻게 정하나요?",
           "kind": "single",
           "required": true,
           "options": [
-            "지정석",
+            "지정석(예매 때 고름)",
             "비지정석(먼저 온 순)",
+            "예매 순서대로 배정",
+            "표 받은 순서대로 배정",
+            "공간이 정해 줌",
+            "서서 보는 공연이 대부분",
             "공연마다 다름"
           ],
           "use": [
@@ -422,22 +767,6 @@
             "event",
             "content",
             "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "t_lobby",
-          "q": "공연 전에 관객은 어디서 기다리나요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "로비·대기 공간이 있음",
-            "계단·복도에서 기다림",
-            "바로 객석에 들어가 앉음"
-          ],
-          "use": [
-            "venue",
-            "content"
           ],
           "publish": "public"
         },
@@ -478,6 +807,97 @@
             "stat"
           ],
           "publish": "public"
+        },
+        {
+          "id": "t_discount",
+          "q": "늘 있는 할인을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "학생·청소년",
+            "장애인",
+            "경로",
+            "재관람",
+            "지역 주민",
+            "예술인",
+            "없음",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "theater",
+      "part": 1,
+      "label": "연극·소극장 — 문 열고 들어가 앉기까지",
+      "applies": [
+        "theater"
+      ],
+      "items": [
+        {
+          "id": "t_seats",
+          "q": "객석은 몇 석인가요?",
+          "kind": "number",
+          "required": true,
+          "use": [
+            "venue",
+            "event",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "t_seat_style",
+          "q": "객석은 어떤 모양인가요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "의자",
+            "바닥 방석",
+            "둘 다"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "t_lobby",
+          "q": "공연 전에 관객은 어디서 기다리나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "로비·대기 공간이 있음",
+            "계단·복도에서 기다림",
+            "바로 객석에 들어가 앉음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "t_coat",
+          "q": "외투·짐은 어디에 두나요?",
+          "kind": "single",
+          "options": [
+            "객석 안 내 자리",
+            "따로 맡기는 곳이 있어요",
+            "둘 곳이 마땅치 않아요"
+          ]
         },
         {
           "id": "t_distance",
@@ -561,6 +981,23 @@
             "content"
           ],
           "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "t_restroom_mid",
+          "q": "공연 중에 화장실에 다녀올 수 있나요?",
+          "kind": "single",
+          "options": [
+            "다녀와도 돼요",
+            "쉬는 시간에만",
+            "공연 중엔 어려워요",
+            "공연마다 달라요"
+          ]
         },
         {
           "id": "t_photo",
@@ -649,13 +1086,789 @@
             "stat"
           ],
           "publish": "public"
+        },
+        {
+          "id": "t_first_seat",
+          "q": "처음 온 분께 권하는 자리가 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60,
+          "example": "가운데 셋째 줄 — 배우 얼굴이 잘 보이고 참여 걱정이 적어요"
+        }
+      ]
+    },
+    {
+      "id": "rental_hall",
+      "part": 1,
+      "label": "대관 소공연장·연주홀 — 공연마다 다른 것",
+      "applies": [
+        "rental_hall"
+      ],
+      "items": [
+        {
+          "id": "h_seats",
+          "q": "객석은 몇 석인가요?",
+          "kind": "number",
+          "required": true,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "unit": "석"
+        },
+        {
+          "id": "h_ticket_by",
+          "q": "표 받는 곳·입장 방법은 누가 정하나요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "공간이 늘 같은 방법으로",
+            "공연마다 기획사가 정함",
+            "섞여 있음"
+          ],
+          "use": [
+            "admin"
+          ],
+          "publish": "admin"
+        },
+        {
+          "id": "h_default",
+          "q": "«공연마다 다름»인 항목을 공간의 기본 안내로 보여 줘도 될까요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "네, 기본 안내로 보여 줘도 돼요",
+            "아니요, 공연마다 안내해 주세요"
+          ],
+          "use": [
+            "admin"
+          ],
+          "publish": "admin"
+        },
+        {
+          "id": "m_start",
+          "q": "공연은 적힌 시각에 시작하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "정각에 시작",
+            "보통 10~20분 뒤 시작",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_photo",
+          "q": "촬영은요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "자유",
+            "플래시·긴 영상만 안 됨",
+            "연주 중엔 안 되고 커튼콜·앙코르만 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "live_club",
+      "part": 1,
+      "label": "라이브클럽 — 처음 가는 밤",
+      "applies": [
+        "live_club"
+      ],
+      "items": [
+        {
+          "id": "m_capacity",
+          "q": "최대 몇 명이 들어오나요?",
+          "kind": "number",
+          "required": true,
+          "use": [
+            "venue",
+            "stat"
+          ],
+          "publish": "public",
+          "unit": "명"
+        },
+        {
+          "id": "l_entry",
+          "q": "입장할 때 돈은 어떻게 내나요? (모두)",
+          "kind": "multi",
+          "required": true,
+          "options": [
+            "예매",
+            "현장 결제",
+            "나갈 때 자율 모금",
+            "무료",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_drink",
+          "q": "음료는요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "1드링크 필수",
+            "사 마실 수 있음(필수 아님)",
+            "판매하지 않음"
+          ],
+          "use": [
+            "venue",
+            "event",
+            "content",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_drink_price",
+          "q": "1드링크 값은 얼마인가요? (원)",
+          "kind": "number",
+          "required": false,
+          "show_if": {
+            "m_drink": "1드링크 필수"
+          },
+          "use": [
+            "venue",
+            "event",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_minor",
+          "q": "미성년자도 들어올 수 있나요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "들어올 수 있음",
+            "보호자와 함께면 됨",
+            "공연마다 다름",
+            "들어올 수 없음"
+          ],
+          "use": [
+            "venue",
+            "content",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "l_id",
+          "q": "나이 확인(신분증)을 하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "확인함",
+            "확인 안 함",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "l_stand",
+          "q": "관객은 서서 보나요, 앉아서 보나요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "서서",
+            "앉아서",
+            "둘 다",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_entry_order",
+          "q": "입장 순서는 어떻게 정하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "예매 번호순",
+            "먼저 온 순",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "l_bands",
+          "q": "한 밤에 보통 몇 팀이, 팀당 얼마나 하나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 40,
+          "example": "3팀, 팀당 40분"
+        },
+        {
+          "id": "m_reentry",
+          "q": "나갔다가 다시 들어올 수 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "됨(손등 도장 등)",
+            "안 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_locker",
+          "q": "짐을 맡길 곳이 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "물품보관함·옷 맡기는 곳 있음",
+            "없음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_earplug",
+          "q": "귀마개가 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "무료로 줌",
+            "판매함",
+            "없음"
+          ],
+          "use": [
+            "venue",
+            "content",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_open_stage",
+          "q": "누구나 무대에 설 수 있는 날(오픈 마이크·잼)이 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "정기적으로 있음",
+            "가끔 있음",
+            "없음"
+          ],
+          "use": [
+            "venue",
+            "content",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_genre",
+          "q": "주로 하는 음악을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": true,
+          "options": [
+            "인디·록",
+            "재즈",
+            "힙합·전자",
+            "포크·어쿠스틱",
+            "클래식",
+            "국악",
+            "월드뮤직"
+          ],
+          "use": [
+            "venue",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_photo",
+          "q": "촬영은요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "자유",
+            "플래시·긴 영상만 안 됨",
+            "연주 중엔 안 되고 커튼콜·앙코르만 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "music_bar",
+      "part": 1,
+      "label": "재즈바·음악 바 — 주문과 감상료",
+      "applies": [
+        "music_bar"
+      ],
+      "items": [
+        {
+          "id": "m_capacity",
+          "q": "최대 몇 명이 들어오나요?",
+          "kind": "number",
+          "required": true,
+          "use": [
+            "venue",
+            "stat"
+          ],
+          "publish": "public",
+          "unit": "명"
+        },
+        {
+          "id": "b_cover",
+          "q": "음악 감상료(커버 차지)는요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "입장할 때 정해진 금액",
+            "공연 뒤 자율로",
+            "없음",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "b_cover_price",
+          "q": "감상료는 보통 얼마인가요? (원)",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "unit": "원",
+          "max_num": 1000000,
+          "show_if": {
+            "b_cover": "입장할 때 정해진 금액"
+          }
+        },
+        {
+          "id": "b_min_order",
+          "q": "최소 주문이 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "1인 1음료",
+            "없음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "b_nonalc",
+          "q": "술을 안 마셔도 되나요?",
+          "kind": "single",
+          "options": [
+            "무알코올 음료가 있어요",
+            "술만 있어요"
+          ]
+        },
+        {
+          "id": "b_sets",
+          "q": "하루 몇 셋, 첫 셋은 몇 시에 시작하나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 40,
+          "example": "2셋, 첫 셋 저녁 8시"
+        },
+        {
+          "id": "b_set_ticket",
+          "q": "셋마다 감상료를 따로 내나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "한 번 내면 끝까지",
+            "셋마다 따로",
+            "해당 없음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "b_reserve",
+          "q": "자리를 예약해야 하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "예약하는 게 좋음",
+            "그냥 와도 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "b_bar_seat",
+          "q": "혼자 앉기 좋은 바 자리가 있나요?",
+          "kind": "single",
+          "options": [
+            "바 자리가 있어요",
+            "테이블만 있어요"
+          ]
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "b_talk",
+          "q": "연주 중 대화는요?",
+          "kind": "single",
+          "options": [
+            "조용히 들어 주세요",
+            "작게는 괜찮아요",
+            "편하게 이야기해도 돼요"
+          ]
+        },
+        {
+          "id": "b_jam",
+          "q": "잼 세션이 있으면 요일과 시간을 적어 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 40,
+          "example": "매주 화요일 밤 9시"
+        },
+        {
+          "id": "m_minor",
+          "q": "미성년자도 들어올 수 있나요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "들어올 수 있음",
+            "보호자와 함께면 됨",
+            "공연마다 다름",
+            "들어올 수 없음"
+          ],
+          "use": [
+            "venue",
+            "content",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_genre",
+          "q": "주로 하는 음악을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": true,
+          "options": [
+            "인디·록",
+            "재즈",
+            "힙합·전자",
+            "포크·어쿠스틱",
+            "클래식",
+            "국악",
+            "월드뮤직"
+          ],
+          "use": [
+            "venue",
+            "stat"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_photo",
+          "q": "촬영은요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "자유",
+            "플래시·긴 영상만 안 됨",
+            "연주 중엔 안 되고 커튼콜·앙코르만 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "salon_classical",
+      "part": 1,
+      "label": "하우스콘서트·살롱 — 가까이서 듣는 음악회",
+      "applies": [
+        "salon_classical"
+      ],
+      "items": [
+        {
+          "id": "m_capacity",
+          "q": "최대 몇 명이 들어오나요?",
+          "kind": "number",
+          "required": true,
+          "use": [
+            "venue",
+            "stat"
+          ],
+          "publish": "public",
+          "unit": "명"
+        },
+        {
+          "id": "k_form",
+          "q": "공간은 어떤 모양인가요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "집·작은 방",
+            "카페·살롱",
+            "작은 연주홀"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "k_shoes",
+          "q": "신발을 벗고 들어가나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "벗고 들어감",
+            "신고 들어감"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "k_seat",
+          "q": "좌석은요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "바닥 방석",
+            "의자",
+            "둘 다"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "k_distance",
+          "q": "연주자와 첫 줄은 얼마나 가깝나요?",
+          "kind": "single",
+          "options": [
+            "1~2m",
+            "3~5m",
+            "그보다 멀어요"
+          ]
+        },
+        {
+          "id": "k_talk",
+          "q": "연주자가 곡을 말로 소개하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "대부분 함",
+            "가끔",
+            "거의 안 함"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "k_after",
+          "q": "연주 뒤 다과나 대화 시간이 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "대부분 있음",
+            "가끔",
+            "없음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "k_kids",
+          "q": "아이는 몇 살부터 들어올 수 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 30,
+          "example": "초등학생부터"
+        },
+        {
+          "id": "m_applause",
+          "q": "박수 타이밍을 따로 안내하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "악장 사이에는 치지 않도록 안내함",
+            "따로 안내하지 않음(편하게)",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "m_dress",
+          "q": "옷차림은요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "편한 옷 괜찮음",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "m_late",
+          "q": "늦게 온 관객은 어떻게 하나요?",
+          "kind": "single",
+          "options": [
+            "곡과 곡 사이에 들어와요",
+            "조용히 바로 들어와요",
+            "시작 뒤에는 못 들어와요",
+            "연주회마다 달라요"
+          ]
+        },
+        {
+          "id": "m_photo",
+          "q": "촬영은요?",
+          "kind": "single",
+          "required": true,
+          "options": [
+            "자유",
+            "플래시·긴 영상만 안 됨",
+            "연주 중엔 안 되고 커튼콜·앙코르만 됨",
+            "공연마다 다름"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
         }
       ]
     },
     {
       "id": "gallery",
       "part": 1,
-      "label": "전시 갤러리 — 그냥 들어가도 되는지",
+      "label": "갤러리·전시공간 — 그냥 들어가도 되는지",
       "applies": [
         "gallery"
       ],
@@ -765,6 +1978,22 @@
           "publish": "public"
         },
         {
+          "id": "g_price",
+          "q": "가격표나 가격 문의는요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "가격표가 있음",
+            "물어보면 알려 줌",
+            "판매하지 않음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
           "id": "g_staff",
           "q": "전시장을 지키는 사람이 있나요?",
           "kind": "single",
@@ -848,6 +2077,41 @@
           "publish": "public"
         },
         {
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "id": "g_opening_open",
+          "q": "오프닝에 아무나 와도 되나요?",
+          "kind": "single",
+          "options": [
+            "누구나 와도 돼요",
+            "초대한 분만",
+            "행사마다 달라요"
+          ],
+          "show_if": {
+            "g_opening": [
+              "전시마다 거의 엶",
+              "가끔 엶"
+            ]
+          }
+        },
+        {
+          "id": "g_artist_day",
+          "q": "작가가 나와 있는 날이 있으면 적어 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 40,
+          "example": "토요일 오후"
+        },
+        {
           "id": "g_kids_note",
           "q": "아이와 올 때 조심할 것이 있으면 적어 주세요.",
           "kind": "text",
@@ -863,358 +2127,9 @@
       ]
     },
     {
-      "id": "music",
-      "part": 1,
-      "label": "음악 공연장 — 몰라서 생기는 걱정",
-      "applies": [
-        "music"
-      ],
-      "items": [
-        {
-          "id": "m_form",
-          "q": "공연은 주로 어떤 형태인가요?",
-          "kind": "single",
-          "required": true,
-          "options": [
-            "스탠딩 라이브 위주",
-            "좌석 음악회 위주",
-            "둘 다"
-          ],
-          "use": [
-            "venue",
-            "event",
-            "stat"
-          ],
-          "publish": "public",
-          "note": "고른 값에 따라 아래 «스탠딩»·«좌석» 문항이 열린다"
-        },
-        {
-          "id": "m_genre",
-          "q": "주로 하는 음악을 모두 골라 주세요.",
-          "kind": "multi",
-          "required": true,
-          "options": [
-            "인디·록",
-            "재즈",
-            "힙합·전자",
-            "포크·어쿠스틱",
-            "클래식",
-            "국악",
-            "월드뮤직"
-          ],
-          "use": [
-            "venue",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_capacity",
-          "q": "최대 몇 명이 들어오나요?",
-          "kind": "number",
-          "required": true,
-          "use": [
-            "venue",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_price",
-          "q": "관람료는 보통 얼마인가요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "무료",
-            "1만 원 미만",
-            "1만~3만 원",
-            "3만 원 이상",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_drink",
-          "q": "음료는요?",
-          "kind": "single",
-          "required": true,
-          "options": [
-            "1드링크 필수",
-            "사 마실 수 있음(필수 아님)",
-            "판매하지 않음"
-          ],
-          "use": [
-            "venue",
-            "event",
-            "content",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_drink_price",
-          "q": "1드링크 값은 얼마인가요? (원)",
-          "kind": "number",
-          "required": false,
-          "show_if": {
-            "m_drink": "1드링크 필수"
-          },
-          "use": [
-            "venue",
-            "event",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_minor",
-          "q": "미성년자도 들어올 수 있나요?",
-          "kind": "single",
-          "required": true,
-          "options": [
-            "들어올 수 있음",
-            "보호자와 함께면 됨",
-            "공연마다 다름",
-            "들어올 수 없음"
-          ],
-          "use": [
-            "venue",
-            "content",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_entry_order",
-          "q": "입장 순서는 어떻게 정하나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "스탠딩 라이브 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "예매 번호순",
-            "먼저 온 순",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_locker",
-          "q": "짐을 맡길 곳이 있나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "스탠딩 라이브 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "물품보관함·옷 맡기는 곳 있음",
-            "없음"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_reentry",
-          "q": "나갔다가 다시 들어올 수 있나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "스탠딩 라이브 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "됨(손등 도장 등)",
-            "안 됨",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_earplug",
-          "q": "귀마개가 있나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "스탠딩 라이브 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "무료로 줌",
-            "판매함",
-            "없음"
-          ],
-          "use": [
-            "venue",
-            "content",
-            "stat"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_start",
-          "q": "공연은 적힌 시각에 시작하나요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "정각에 시작",
-            "보통 10~20분 뒤 시작",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_seat_assign",
-          "q": "좌석은 어떻게 정하나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "좌석 음악회 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "지정석",
-            "비지정석(먼저 온 순)",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "event"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_late",
-          "q": "늦게 온 관객은 어떻게 하나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "좌석 음악회 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "곡과 곡 사이에 들어감",
-            "조용히 바로 들어감",
-            "시작 뒤에는 못 들어감",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "event",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_applause",
-          "q": "박수 타이밍을 따로 안내하나요?",
-          "kind": "single",
-          "required": false,
-          "show_if": {
-            "m_form": [
-              "좌석 음악회 위주",
-              "둘 다"
-            ]
-          },
-          "options": [
-            "악장 사이에는 치지 않도록 안내함",
-            "따로 안내하지 않음(편하게)",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_dress",
-          "q": "옷차림은요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "편한 옷 괜찮음",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_photo",
-          "q": "촬영은요?",
-          "kind": "single",
-          "required": true,
-          "options": [
-            "자유",
-            "플래시·긴 영상만 안 됨",
-            "연주 중엔 안 되고 커튼콜·앙코르만 됨",
-            "공연마다 다름"
-          ],
-          "use": [
-            "venue",
-            "content"
-          ],
-          "publish": "public"
-        },
-        {
-          "id": "m_open_stage",
-          "q": "누구나 무대에 설 수 있는 날(오픈 마이크·잼)이 있나요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "정기적으로 있음",
-            "가끔 있음",
-            "없음"
-          ],
-          "use": [
-            "venue",
-            "content",
-            "stat"
-          ],
-          "publish": "public"
-        }
-      ]
-    },
-    {
       "id": "special",
       "part": 1,
-      "label": "특수·복합 문화공간 — 무엇을 하는 곳인지",
+      "label": "복합 문화공간 — 무엇을 하는 곳인지",
       "applies": [
         "special"
       ],
@@ -1371,16 +2286,59 @@
       ]
     },
     {
+      "id": "intro",
+      "part": 1,
+      "label": "공간 소개 글",
+      "applies": [
+        "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
+        "gallery",
+        "special"
+      ],
+      "intro": "피카 공간 페이지 «공간 소개» 칸에 적어 주신 그대로 싣습니다. 비워 두셔도 돼요.",
+      "items": [
+        {
+          "id": "c_intro",
+          "q": "피카 공간 페이지에 실을 소개 글을 적어 주세요. (200자 안팎)",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue"
+          ],
+          "publish": "public",
+          "max_len": 250,
+          "example": "광안리 골목 지하에 있는 80석 소극장이에요. 2015년부터 코미디 연극을 매일 올리고 있어요.",
+          "note": "적어 준 그대로 공간 페이지 «공간 소개» 칸에 싣는다(docs/plan/venue_pages_plan_2026-12-18.md 3절)"
+        },
+        {
+          "id": "c_publish_consent",
+          "q": "소개 글과 2부의 한마디·사진을 피카 공간 페이지와 콘텐츠에 공간 이름과 함께 싣는 데 동의합니다.",
+          "kind": "check",
+          "required": false,
+          "use": [
+            "admin"
+          ],
+          "publish": "admin"
+        }
+      ]
+    },
+    {
       "id": "submit",
       "part": 1,
       "label": "1부 보내기",
       "applies": [
         "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
         "gallery",
-        "music",
         "special"
       ],
-      "intro": "여기까지 보내면 1부가 저장됩니다. 2부(공간 이야기·숫자)는 이어서 답하거나 같은 링크로 나중에 답할 수 있어요.",
+      "intro": "여기까지 보내면 1부가 저장되고 바로 2부(공간 이야기·숫자, 모두 선택)로 넘어가요. 2부는 건너뛰어도 돼요.",
       "items": [
         {
           "id": "c_respondent",
@@ -1422,8 +2380,11 @@
       "label": "공간 이야기 — 콘텐츠 재료",
       "applies": [
         "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
         "gallery",
-        "music",
         "special"
       ],
       "intro": "답해 주신 문장은 피카 콘텐츠(공간 소개 카드, 처음 가는 사람 안내 글)에 공간 이름과 함께 씁니다. 실을 때는 미리 보여 드립니다.",
@@ -1442,40 +2403,16 @@
           "publish": "public"
         },
         {
-          "id": "s_worry",
-          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
-          "kind": "multi",
-          "required": false,
-          "options": [
-            "비쌀 것 같다",
-            "아는 사람만 가는 곳 같다",
-            "혼자 가면 어색할 것 같다",
-            "조용히 해야 해서 불편할 것 같다",
-            "옷을 차려입어야 할 것 같다",
-            "공연·작품을 이해 못 할 것 같다",
-            "뭔가 사야 할 것 같다",
-            "입구 찾기 어려울 것 같다",
-            "관객 참여를 시킬 것 같다"
-          ],
-          "use": [
-            "content",
-            "stat"
-          ],
-          "publish": "stat",
-          "note": "유형별로 «걱정하지 않아도 되는 것» 순위를 만든다"
-        },
-        {
-          "id": "s_worry_answer",
-          "q": "그 걱정에 한마디로 답해 주세요.",
+          "id": "s_story",
+          "q": "이 공간을 열게 된 이유를 짧게 들려주세요.",
           "kind": "text",
-          "max_len": 80,
+          "max_len": 300,
           "required": false,
-          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
           "use": [
-            "venue",
             "content"
           ],
-          "publish": "public"
+          "publish": "public",
+          "note": "공간 소개 시리즈 재료. 실을 때 공간에 미리 보여 준다"
         },
         {
           "id": "s_first_q",
@@ -1502,32 +2439,1061 @@
             "content"
           ],
           "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "theater_2",
+      "part": 2,
+      "label": "연극·소극장 — 규모와 관객",
+      "applies": [
+        "theater"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "th_works",
+          "q": "지난 1년 올린 작품 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performances"
         },
         {
-          "id": "s_story",
-          "q": "이 공간을 열게 된 이유를 짧게 들려주세요.",
+          "id": "th_days",
+          "q": "지난 1년 공연한 날 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "일",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performance_days"
+        },
+        {
+          "id": "th_shows",
+          "q": "지난 1년 공연 횟수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "회",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "th_own",
+          "q": "그중 직접 만든 작품 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "th_audience",
+          "q": "한 회 평균 관객",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "th_first_ratio",
+          "q": "처음 온 관객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "th_solo_ratio",
+          "q": "혼자 오는 관객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "th_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "배우와 너무 가까울 것 같다",
+            "관객을 무대로 불러낼 것 같다",
+            "늦으면 못 들어갈 것 같다",
+            "아는 사람만 가는 곳 같다",
+            "혼자 가면 어색할 것 같다",
+            "연극을 이해 못 할 것 같다"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "th_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
           "kind": "text",
-          "max_len": 300,
           "required": false,
           "use": [
             "content"
           ],
           "publish": "public",
-          "note": "공간 소개 시리즈 재료. 실을 때 공간에 미리 보여 준다"
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "th_first_work",
+          "q": "처음 보기 좋은 작품은 어떤 성격인가요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60,
+          "example": "코미디, 2인극"
         }
       ]
     },
     {
-      "id": "numbers",
+      "id": "rental_hall_2",
       "part": 2,
-      "label": "공간 숫자 — 지역 통계용",
+      "label": "대관 소공연장·연주홀 — 규모와 관객",
       "applies": [
-        "theater",
-        "gallery",
-        "music",
+        "rental_hall"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "rh_shows",
+          "q": "지난 1년 대관 공연 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performances"
+        },
+        {
+          "id": "rh_days",
+          "q": "지난 1년 공연한 날 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "일",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performance_days"
+        },
+        {
+          "id": "rh_pct_classic",
+          "q": "장르 비율 — 클래식",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "%",
+          "approx": true,
+          "max_num": 100
+        },
+        {
+          "id": "rh_pct_pop",
+          "q": "장르 비율 — 대중음악",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "%",
+          "approx": true,
+          "max_num": 100
+        },
+        {
+          "id": "rh_pct_theater",
+          "q": "장르 비율 — 연극",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "%",
+          "approx": true,
+          "max_num": 100
+        },
+        {
+          "id": "rh_pct_event",
+          "q": "장르 비율 — 행사·기타",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "%",
+          "approx": true,
+          "max_num": 100
+        },
+        {
+          "id": "rh_audience",
+          "q": "한 회 평균 관객",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "rh_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "공연이 있는 날인지 모르겠다",
+            "입구를 못 찾을 것 같다",
+            "표를 어디서 받는지 모르겠다"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "rh_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "rh_renters",
+          "q": "주로 빌리는 쪽을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "개인 연주자",
+            "공연 단체",
+            "학원·학교",
+            "기업·기관",
+            "기타"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "rh_rental_public",
+          "q": "대관 안내를 공개하나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "누리집·인스타에 공개",
+            "문의하면 알려 줌",
+            "공개하지 않음"
+          ],
+          "use": [
+            "content"
+          ],
+          "publish": "public"
+        },
+        {
+          "id": "rh_best_seat",
+          "q": "객석에서 잘 보이는 자리가 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60,
+          "example": "둘째 줄 가운데"
+        }
+      ]
+    },
+    {
+      "id": "live_club_2",
+      "part": 2,
+      "label": "라이브클럽 — 규모와 관객",
+      "applies": [
+        "live_club"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "lc_days",
+          "q": "지난 1년 공연한 날 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "일",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performance_days"
+        },
+        {
+          "id": "lc_teams",
+          "q": "한 밤 평균 팀 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "팀",
+          "approx": true,
+          "max_num": 99
+        },
+        {
+          "id": "lc_debut",
+          "q": "지난 1년 신인·첫 무대 공연 횟수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "회",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "lc_audience",
+          "q": "한 밤 평균 관객",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "lc_first_ratio",
+          "q": "처음 온 관객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "lc_solo_ratio",
+          "q": "혼자 오는 관객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "lc_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "무서울 것 같다",
+            "너무 시끄러울 것 같다",
+            "아는 노래가 없으면 어색할 것 같다",
+            "혼자 가면 어색할 것 같다",
+            "서 있기 힘들 것 같다"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "lc_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "lc_first_day",
+          "q": "처음 오는 분께 권하는 날이 있나요? (정기 공연·오픈마이크 등)",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        },
+        {
+          "id": "lc_meet",
+          "q": "공연 끝나고 팀과 인사할 수 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "자주 있음",
+            "가끔 있음",
+            "거의 없음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "music_bar_2",
+      "part": 2,
+      "label": "재즈바·음악 바 — 규모와 손님",
+      "applies": [
+        "music_bar"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "mb_live_days",
+          "q": "일주일에 라이브 하는 날",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "일",
+          "approx": true,
+          "max_num": 7
+        },
+        {
+          "id": "mb_sets",
+          "q": "하루 셋 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "셋",
+          "approx": true,
+          "max_num": 20
+        },
+        {
+          "id": "mb_guests",
+          "q": "라이브 있는 날 평균 손님",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "mb_solo_ratio",
+          "q": "혼자 오는 손님은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "mb_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "비쌀 것 같다",
+            "술을 못 마시면 안 될 것 같다",
+            "재즈를 몰라서 지루할 것 같다",
+            "혼자 가면 어색할 것 같다",
+            "조용히만 있어야 할 것 같다"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "mb_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "mb_first_time",
+          "q": "처음 오는 분께 권하는 날·시간이 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        },
+        {
+          "id": "mb_regulars",
+          "q": "자주 연주하는 팀이나 장르를 적어 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        },
+        {
+          "id": "mb_request",
+          "q": "신청곡을 받나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "받음",
+            "가끔",
+            "안 받음"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "salon_classical_2",
+      "part": 2,
+      "label": "하우스콘서트·살롱 — 규모와 관객",
+      "applies": [
+        "salon_classical"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "sc_concerts",
+          "q": "지난 1년 연주회 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "회",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "performances"
+        },
+        {
+          "id": "sc_talk_concerts",
+          "q": "그중 해설 있는 연주회 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "회",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "sc_audience",
+          "q": "한 회 평균 관객",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "sc_first_ratio",
+          "q": "처음 온 관객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "sc_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "박수 타이밍을 몰라서",
+            "옷을 차려입어야 할 것 같다",
+            "곡을 몰라서",
+            "아이와 가면 방해될 것 같다",
+            "집(작은 방)이라 어색할 것 같다"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "sc_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "sc_invite",
+          "q": "연주자는 어떻게 모시나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "공간이 초청",
+            "연주자가 대관",
+            "둘 다"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "sc_after_scene",
+          "q": "연주 뒤 다과·대화는 어떤 모습인가요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80
+        },
+        {
+          "id": "sc_first",
+          "q": "처음 오는 분께 권하는 연주회가 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        }
+      ]
+    },
+    {
+      "id": "gallery_2",
+      "part": 2,
+      "label": "갤러리·전시공간 — 규모와 관람객",
+      "applies": [
+        "gallery"
+      ],
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "ga_shows",
+          "q": "지난 1년 전시 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "exhibitions"
+        },
+        {
+          "id": "ga_days",
+          "q": "지난 1년 전시한 날 수",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "일",
+          "approx": true,
+          "max_num": 9999,
+          "pica": "exhibition_days"
+        },
+        {
+          "id": "ga_own",
+          "q": "그중 기획 전시 수(대관 제외)",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "ga_visitors_show",
+          "q": "전시 하나에 오는 관람객(기간 전체)",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 99999
+        },
+        {
+          "id": "ga_visitors_day",
+          "q": "하루 평균 관람객",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "ga_first_ratio",
+          "q": "처음 온 관람객은 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 없음",
+            "4명 중 1명쯤",
+            "절반쯤",
+            "절반 넘음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "ga_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "작품을 사야 할 것 같다",
+            "조용히 해야 해서 불편할 것 같다",
+            "그림을 몰라서",
+            "문이 닫혀 있어서",
+            "사람이 지키고 있어서 말 걸까 봐"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "ga_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "ga_local",
+          "q": "지역 작가 전시는 어느 정도인가요? (느낌으로)",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "거의 전부",
+            "절반 넘음",
+            "절반쯤",
+            "적음"
+          ],
+          "use": [
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "ga_first_time",
+          "q": "처음 오는 분께 권하는 때가 있나요? (오프닝·작가 있는 날 등)",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        },
+        {
+          "id": "ga_quick",
+          "q": "15분이면 둘러볼 수 있나요?",
+          "kind": "single",
+          "required": false,
+          "options": [
+            "네",
+            "전시마다 다름",
+            "더 걸림"
+          ],
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public"
+        }
+      ]
+    },
+    {
+      "id": "special_2",
+      "part": 2,
+      "label": "복합 문화공간 — 규모와 손님",
+      "applies": [
         "special"
       ],
-      "intro": "이 묶음은 공간 이름 없이 «부산·경남 민간 소극장 ○곳 평균»처럼 합계로만 씁니다. 공간별 답은 공개하지 않습니다.",
+      "intro": "숫자는 모두 대략이면 돼요. 숫자는 공간 이름 없이 지역·유형 합계로만 쓰고, 걱정에 답한 한마디는 공간 이름과 함께 콘텐츠에 씁니다.",
+      "items": [
+        {
+          "id": "sp_events",
+          "q": "지난 1년 문화 행사 수(북토크·공연·전시·체험)",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "개",
+          "approx": true,
+          "max_num": 9999,
+          "pica": [
+            "performances",
+            "exhibitions"
+          ]
+        },
+        {
+          "id": "sp_audience",
+          "q": "행사 하나 평균 참여자",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "sp_daily",
+          "q": "행사 없는 날 손님(하루)",
+          "kind": "number",
+          "required": false,
+          "use": [
+            "stat"
+          ],
+          "publish": "stat",
+          "unit": "명",
+          "approx": true,
+          "max_num": 9999
+        },
+        {
+          "id": "sp_worry",
+          "q": "처음 오는 사람이 흔히 하는 걱정 중, 실제로는 걱정할 필요 없는 것을 모두 골라 주세요.",
+          "kind": "multi",
+          "required": false,
+          "options": [
+            "뭘 하는 곳인지 몰라서",
+            "사지 않고 구경만 해도 될지",
+            "모임이 아는 사람끼리일 것 같아서"
+          ],
+          "use": [
+            "content",
+            "stat"
+          ],
+          "publish": "stat"
+        },
+        {
+          "id": "sp_worry_answer",
+          "q": "그 걱정에 한마디로 답해 주세요.",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80,
+          "example": "혼자 오시는 분이 절반이에요. 맨 앞줄만 피하시면 편해요",
+          "note": "공간 이름과 함께 콘텐츠에 그대로 쓴다"
+        },
+        {
+          "id": "sp_first",
+          "q": "처음 오는 분께 권하는 프로그램이 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 60
+        },
+        {
+          "id": "sp_only",
+          "q": "이 공간에서만 할 수 있는 것이 있나요?",
+          "kind": "text",
+          "required": false,
+          "use": [
+            "venue",
+            "content"
+          ],
+          "publish": "public",
+          "max_len": 80
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "part": 2,
+      "label": "운영 — 지역 통계용",
+      "applies": [
+        "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
+        "gallery",
+        "special"
+      ],
+      "intro": "공간 이름 없이 «부산·경남 민간 소극장 ○곳 평균»처럼 합계로만 씁니다.",
       "items": [
         {
           "id": "n_open_year",
@@ -1570,90 +3536,6 @@
           ],
           "use": [
             "stat"
-          ],
-          "publish": "stat"
-        },
-        {
-          "id": "n_events_year",
-          "q": "지난 1년 동안 연 행사(공연·전시 포함)는 몇 건인가요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "10건 미만",
-            "10~29건",
-            "30~59건",
-            "60~99건",
-            "100건 이상"
-          ],
-          "use": [
-            "stat"
-          ],
-          "publish": "stat"
-        },
-        {
-          "id": "n_rental",
-          "q": "직접 기획한 행사와 대관 행사 중 어느 쪽이 많나요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "직접 기획 위주",
-            "반반",
-            "대관 위주",
-            "대관하지 않음"
-          ],
-          "use": [
-            "stat"
-          ],
-          "publish": "stat"
-        },
-        {
-          "id": "n_audience",
-          "q": "행사 한 번에 오는 관객은 보통 몇 명인가요?",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "10명 미만",
-            "10~29명",
-            "30~59명",
-            "60~99명",
-            "100명 이상"
-          ],
-          "use": [
-            "stat"
-          ],
-          "publish": "stat"
-        },
-        {
-          "id": "n_first_ratio",
-          "q": "처음 온 관객은 어느 정도인가요? (느낌으로)",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "거의 없음",
-            "4명 중 1명쯤",
-            "절반쯤",
-            "절반 넘음"
-          ],
-          "use": [
-            "stat",
-            "content"
-          ],
-          "publish": "stat"
-        },
-        {
-          "id": "n_solo_ratio",
-          "q": "혼자 오는 관객은 어느 정도인가요? (느낌으로)",
-          "kind": "single",
-          "required": false,
-          "options": [
-            "거의 없음",
-            "4명 중 1명쯤",
-            "절반쯤",
-            "절반 넘음"
-          ],
-          "use": [
-            "stat",
-            "content"
           ],
           "publish": "stat"
         },
@@ -1724,8 +3606,11 @@
       "label": "피카와 함께",
       "applies": [
         "theater",
+        "rental_hall",
+        "live_club",
+        "music_bar",
+        "salon_classical",
         "gallery",
-        "music",
         "special"
       ],
       "items": [
@@ -1759,7 +3644,7 @@
         },
         {
           "id": "c_photos",
-          "q": "입구·내부 사진을 올려 주세요. (3장까지)",
+          "q": "공간 사진을 올려 주세요. (3장까지)",
           "kind": "photo",
           "max_count": 3,
           "required": false,
@@ -1768,7 +3653,7 @@
             "content"
           ],
           "publish": "public",
-          "note": "사진 사용 동의 문항에 동의한 경우만 공개"
+          "note": "유형마다 사진 칸 이름이 다르다(types[].photo_slots). 비공개 저장소 venue-survey-photos/<토큰>/ 에 둔다"
         },
         {
           "id": "c_photo_consent",
