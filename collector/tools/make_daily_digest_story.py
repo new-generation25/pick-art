@@ -11,6 +11,8 @@
   python tools/make_daily_digest_story.py --record         올린 뒤 docs/insta/digest_stories.json 에 기록
 
 - 대상: docs/insta/posted.json 에서 posted_at 이 그날이고 format 이 story 가 아닌 줄(피드), 올린 순서대로.
+  DB 업로드 대기열(insta_queue)의 그날 게시함 피드 줄도 합친다(Business Suite 예약 게시는 posted.json 에 없다).
+  예약 시각이 아직 안 된 피드는 고르지 않고 "later" 에 제목만 준다.
 - 첫 장: docs/insta/<날짜>/facts/*.json 중 event_id 가 같은 facts 의 slug 로 jpeg_for_api/<slug>_01.jpg 를 찾는다(모든 날짜 폴더).
 - 같은 날 이미 스토리로 올린 행사(digest_stories.json 그날 frames 줄의 event_ids)는 뺀다. 그래서 같은 날 두 번 돌려도
   새로 올린 피드만 나온다(2026-12-02 운영자가 낮에 추가 발행분을 먼저 스토리로 올리게 함 → 16시는 남은 것만).
@@ -30,10 +32,44 @@ INSTA = os.path.join(ROOT, "docs", "insta")
 KST = timezone(timedelta(hours=9))
 
 
-def feed_rows(day: str) -> list:
+def queue_feed_rows(day: str, now: datetime) -> tuple:
+    """DB 업로드 대기열(insta_queue)에서 그날 게시함(posted) 피드 줄. (지금까지 올라간 줄, 아직 예약 시각이 안 된 제목).
+    Business Suite 예약으로 올린 피드는 posted.json 에 적히지 않아 12/14~16 앞장 스토리가 «피드 0건»으로 빠졌다
+    (2026-12-18 운영자 «네, 고쳐»). 예약 줄의 posted_at 은 예약 시각이라, 아직 안 된 것은 스토리로 먼저 올리지 않는다.
+    DB 를 못 읽으면 ([], []) — posted.json 만으로 고른다."""
+    try:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, here)
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(here, ".env.local"))
+        from database import Database
+        start = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=KST)
+        rows = (Database().supabase.table("insta_queue").select("event_id,title,posted_at,posted_url")
+                .eq("kind", "feed").eq("status", "posted")
+                .gte("posted_at", start.isoformat()).lt("posted_at", (start + timedelta(days=1)).isoformat())
+                .execute().data or [])
+    except Exception:
+        return [], []
+    live, later = [], []
+    for r in rows:
+        if not r.get("event_id"):
+            continue
+        at = datetime.fromisoformat(str(r["posted_at"]).replace("Z", "+00:00")).astimezone(KST)
+        row = {"event_id": r["event_id"], "title": r.get("title"), "post_url": r.get("posted_url"),
+               "posted_at": at.isoformat(timespec="seconds")}
+        (live if at <= now else later).append(row)
+    return live, [r["title"] for r in later]
+
+
+def feed_rows(day: str, now: datetime = None) -> tuple:
+    """(그날 피드 줄, 아직 예약 시각이 안 된 피드 제목). posted.json 과 DB 대기열을 event_id 로 합친다."""
+    now = now or datetime.now(KST)
     rows = json.load(open(os.path.join(INSTA, "posted.json"), encoding="utf-8"))
     out = [r for r in rows if r.get("format") != "story" and str(r.get("posted_at", "")).startswith(day)]
-    return sorted(out, key=lambda r: r["posted_at"])
+    seen = {r.get("event_id") for r in out}
+    live, later = queue_feed_rows(day, now)
+    out += [r for r in live if r["event_id"] not in seen]
+    return sorted(out, key=lambda r: r["posted_at"]), later
 
 
 def facts_index() -> tuple:
@@ -84,9 +120,11 @@ def storied(day: str) -> set:
 
 def pick(day: str, only=None) -> dict:
     done = storied(day)
-    rows = [r for r in feed_rows(day) if r["event_id"] not in done and (not only or r["event_id"] in only)]
+    feed, later = feed_rows(day)
+    rows = [r for r in feed if r["event_id"] not in done and (not only or r["event_id"] in only)]
     if not rows:
-        return {"ok": False, "date": day, "error": "그날 스토리로 올릴 피드 없음(피드 없음 또는 모두 이미 스토리로 올림)"}
+        return {"ok": False, "date": day, "error": "그날 스토리로 올릴 피드 없음(피드 없음 또는 모두 이미 스토리로 올림)",
+                "later": later}
     idx, by_raw = facts_index()
     raws = raw_ids_of([r["event_id"] for r in rows if r["event_id"] not in idx])
     items, missing = [], []
@@ -104,9 +142,10 @@ def pick(day: str, only=None) -> dict:
         else:
             missing.append(r.get("title"))
     if not items:
-        return {"ok": False, "date": day, "error": "첫 장 파일을 못 찾음", "missing": missing}
+        return {"ok": False, "date": day, "error": "첫 장 파일을 못 찾음", "missing": missing, "later": later}
     items = items[:10]
-    return {"ok": True, "date": day, "files": [it["file"] for it in items], "items": items, "missing": missing}
+    return {"ok": True, "date": day, "files": [it["file"] for it in items], "items": items, "missing": missing,
+            "later": later}
 
 
 def record(day: str, only=None):
