@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>피카가 잇는다 — 짧은 영상 원본 (720×600, 7초 반복)</title>
+<style>
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-SemiBold.ttf");font-weight:600}
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-Bold.ttf");font-weight:700}
+@font-face{font-family:"GB";src:url("../mockups_2026-11-26_v2/fonts_full/GowunBatang-Bold.ttf");font-weight:700}
+:root{--paper:#F4EFE6;--soft:#EBE4D7;--ink:#1E1A15;--sub:#6B6257;--accent:#2E6B4E;--accent-soft:#E6EFE9;--outline:#CFC5B4}
+*{box-sizing:border-box;margin:0}
+html,body{width:720px;height:600px;overflow:hidden;background:var(--paper)}
+body{font-family:"PT",sans-serif;color:var(--ink);word-break:keep-all}
+#stage{position:relative;width:720px;height:600px;overflow:hidden}
+/* 바탕: 회색 면 → 초록 면 */
+.bg{position:absolute;inset:24px;border-radius:44px;background:var(--soft);animation:bg 7s linear infinite}
+@keyframes bg{0%,52%{background:var(--soft);box-shadow:none}62%,92%{background:var(--accent-soft);box-shadow:inset 0 0 0 3px var(--accent)}100%{background:var(--soft);box-shadow:none}}
+/* 두 사람(쪽) */
+.node{position:absolute;top:170px;width:170px;text-align:center;animation:fadein 7s linear infinite}
+.node.l{left:56px}.node.r{right:56px}
+.dot{width:132px;height:132px;margin:0 auto;border-radius:66px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(30,26,21,.10)}
+.dot svg{width:64px;height:64px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node b{display:block;margin-top:16px;font-size:27px;font-weight:700}
+@keyframes fadein{0%{opacity:0;transform:translateY(12px)}6%,94%{opacity:1;transform:none}100%{opacity:0}}
+/* 끊긴 선 → 이어진 선 */
+.gap{position:absolute;left:230px;right:230px;top:234px;border-top:5px dashed var(--outline);animation:gap 7s linear infinite}
+@keyframes gap{0%,4%{opacity:0}8%,50%{opacity:1}56%,100%{opacity:0}}
+.x{position:absolute;left:342px;top:212px;width:36px;height:44px;font:700 44px/44px "PT";color:#9A8F80;text-align:center;animation:gap 7s linear infinite}
+.ar{position:absolute;top:231px;height:8px;width:40px;border-radius:4px;background:var(--accent)}
+.ar::after{content:"";position:absolute;top:50%;width:0;height:0;border:13px solid transparent;transform:translateY(-50%)}
+.ar.l{left:212px;transform-origin:left center;animation:arl 7s linear infinite}
+.ar.l::after{right:-20px;border-left:16px solid var(--accent);border-right:0}
+.ar.r{left:468px;transform-origin:right center;animation:arr 7s linear infinite}
+.ar.r::after{left:-20px;border-right:16px solid var(--accent);border-left:0}
+@keyframes arl{0%,58%{transform:scaleX(0);opacity:0}59%{opacity:1}64%,94%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes arr{0%,62%{transform:scaleX(0);opacity:0}63%{opacity:1}68%,94%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+/* 관객 머리 위 물음표 → 날짜 쪽지 */
+.q{position:absolute;right:132px;top:100px;width:58px;height:58px;border-radius:29px 29px 29px 6px;background:#fff;font:700 34px/58px "PT";text-align:center;color:var(--sub);box-shadow:0 4px 12px rgba(30,26,21,.12);animation:q 7s linear infinite}
+@keyframes q{0%,14%{opacity:0;transform:scale(.6)}18%,52%{opacity:1;transform:none}56%,100%{opacity:0;transform:scale(.6)}}
+.ticket{position:absolute;right:88px;top:104px;padding:10px 16px;border-radius:16px 16px 16px 6px;background:var(--accent);color:#fff;font-size:22px;font-weight:700;box-shadow:0 6px 16px rgba(46,107,78,.3);animation:ticket 7s linear infinite}
+@keyframes ticket{0%,68%{opacity:0;transform:translateY(10px) scale(.7)}74%,94%{opacity:1;transform:none}100%{opacity:0}}
+/* 흩어진 소식 쪽지: 떠다니다 피카에게 모인다 */
+.bit{position:absolute;padding:8px 16px;border-radius:14px;background:#fff;font-size:22px;font-weight:700;color:var(--sub);white-space:nowrap;box-shadow:0 3px 8px rgba(30,26,21,.12)}
+.b1{left:238px;top:290px;--r:-7deg;--dx:47px;--dy:-70px;animation:bit 7s linear infinite}
+.b2{left:420px;top:286px;--r:6deg;--dx:-107px;--dy:-66px;animation:bit 7s linear .12s infinite both}
+.b3{left:262px;top:348px;--r:4deg;--dx:48px;--dy:-130px;animation:bit 7s linear .24s infinite both}
+.b4{left:418px;top:346px;--r:-5deg;--dx:-108px;--dy:-128px;animation:bit 7s linear .36s infinite both}
+@keyframes bit{0%,10%{opacity:0;transform:rotate(var(--r)) scale(.6)}14%{opacity:1;transform:rotate(var(--r)) scale(1.05)}17%{transform:rotate(var(--r)) scale(1)}
+  28%{transform:translate(4px,-4px) rotate(calc(var(--r)*-1))}38%{transform:translate(-3px,3px) rotate(var(--r))}46%{opacity:1;transform:rotate(var(--r))}
+  54%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(0) scale(.2)}100%{opacity:0}}
+/* 피카 */
+.bird{position:absolute;left:285px;top:161px;width:150px;height:150px;border-radius:75px;background:#F5E8CF;overflow:hidden;box-shadow:0 0 0 6px #fff,0 10px 24px rgba(30,26,21,.18);animation:bird 7s cubic-bezier(.3,.7,.3,1) infinite}
+.bird img{width:118%;margin:-9% 0 0 -9%}
+@keyframes bird{0%,32%{opacity:0;transform:translate(-330px,-170px) scale(.55) rotate(-14deg)}
+  33%{opacity:1}44%{transform:translate(0,0) scale(1) rotate(0)}48%{transform:scale(1.06)}52%{transform:scale(1)}
+  56%{transform:scale(1.08)}60%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+/* 아래 글 */
+.cap{position:absolute;left:0;right:0;top:418px;text-align:center;font-family:"GB";font-weight:700;font-size:36px;line-height:1.3}
+.cap small{display:block;margin-top:10px;font-family:"PT";font-size:22px;font-weight:600;color:var(--sub)}
+.c1{animation:c1 7s linear infinite}.c2{animation:c2 7s linear infinite}
+@keyframes c1{0%,12%{opacity:0;transform:translateY(10px)}18%,44%{opacity:1;transform:none}50%,100%{opacity:0}}
+@keyframes c2{0%,57%{opacity:0;transform:translateY(10px)}63%,94%{opacity:1;transform:none}100%{opacity:0}}
+.c2 b{color:var(--accent)}
+.tag{position:absolute;left:0;right:0;top:52px;text-align:center;font-size:22px;font-weight:700}
+.tag span{display:inline-block;padding:8px 20px;border-radius:22px}
+.t1 span{background:#fff;color:var(--sub)}
+.t2 span{background:var(--accent);color:#fff}
+.t1{animation:c1 7s linear infinite}
+.t2{animation:c2 7s linear infinite}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <p class="tag t1"><span>지금</span></p><p class="tag t2"><span>피카가 있으면</span></p>
+
+  <span class="gap"></span><span class="x">×</span><span class="ar l"></span><span class="ar r"></span>
+
+  <div class="node l"><span class="dot"><svg viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="17" rx="1.5"/><path d="M2.5 3.5c2.2 2.6 4.3 4.8 4.8 8.5-.4 3.1-2 5.6-4.8 8M21.5 3.5c-2.2 2.6-4.3 4.8-4.8 8.5.4 3.1 2 5.6 4.8 8"/><circle cx="12" cy="11.2" r="1.7"/><path d="M9.6 20v-2.6c0-1.3 1.1-2.4 2.4-2.4s2.4 1.1 2.4 2.4V20"/></svg></span><b>단체·예술가</b></div>
+  <div class="node r"><span class="dot"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 5 2.2 5 5"/></svg></span><b>동네 관객</b></div>
+
+  <span class="q">?</span>
+  <span class="ticket">이번 주 볼 공연</span>
+
+  <span class="bit b1">포스터 한 장</span><span class="bit b2">인스타</span><span class="bit b3">누리집</span><span class="bit b4">현수막</span>
+
+  <div class="bird"><img src="pica_02_deliver.png" alt=""></div>
+
+  <p class="cap c1">소식이 흩어져 서로 못 만나요<small>관객은 끝난 뒤에야 «그런 게 있었어?»</small></p>
+  <p class="cap c2"><b>피카</b>가 모아 확인해 전해요<small>작은 무대도 «이번 주, 어디 가지?»에 함께</small></p>
+</div>
+</body>
+</html>

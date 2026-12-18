@@ -29,6 +29,8 @@ def img_b64(name, w=None, fmt='PNG'):
 out = re.sub(r'url\("(\.\./mockups[^"]+\.ttf)"\)', lambda m: f'url("{font_b64(m.group(1))}") format("woff2")', src)
 out = out.replace('src="logo_top.png"', f'src="{img_b64("logo_top.png", 120)}"')
 out = out.replace('src="pica_02_deliver.png"', f'src="{img_b64("pica_02_deliver.png", 640, "JPEG")}"')
+out = out.replace('src="pica_bridge.mp4"', 'src="data:video/mp4;base64,' + base64.b64encode(open(os.path.join(HERE, 'pica_bridge.mp4'), 'rb').read()).decode() + '"')
+out = out.replace('poster="pica_bridge_poster.jpg"', f'poster="{img_b64("pica_bridge_poster.jpg", 720, "JPEG")}"')
 for n in ('real_home_375.png', 'real_event_375.png', 'real_org_375.png'):
     out = out.replace(f'src="{n}"', f'src="{img_b64(n, 480, "JPEG")}"')
 open(os.path.join(HERE, 'partners_landing.html'), 'w', encoding='utf-8').write(out)

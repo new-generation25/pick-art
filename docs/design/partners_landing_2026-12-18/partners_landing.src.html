@@ -89,6 +89,7 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 .feat p{margin:6px 0 0;font-size:15px;line-height:1.65;color:var(--sub)}
 .feat .small{font-size:13px;color:var(--sub);margin-top:10px}
 .feat .go{display:inline-block;margin-top:12px}
+.bridgevid{display:block;width:100%;aspect-ratio:6/5;margin:24px 0 20px;border-radius:24px;background:var(--paper)}
 .bridge{margin:24px 0 8px;display:grid;gap:12px}
 .panel{border-radius:22px;padding:18px 14px 18px;position:relative}
 .panel.off{background:var(--soft)}
@@ -109,6 +110,10 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 .bridge .b2{right:2px;top:46px;transform:rotate(5deg)}
 .bridge .b3{left:10px;top:72px;transform:rotate(4deg)}
 .bridge .b4{right:8px;top:72px;transform:rotate(-4deg)}
+.bridge .arw{position:absolute;top:26px;height:4px;width:calc(50% - 53px);background:var(--accent);border-radius:2px}
+.bridge .arw::after{content:"";position:absolute;top:50%;transform:translateY(-50%);border:7px solid transparent}
+.bridge .arw.l{left:-4px}.bridge .arw.l::after{right:-10px;border-left:9px solid var(--accent);border-right:0}
+.bridge .arw.r{right:-4px}.bridge .arw.r::after{left:-10px;border-right:9px solid var(--accent);border-left:0}
 .bridge .bird{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:74px;height:74px;border-radius:37px;background:#F5E8CF;overflow:hidden;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(30,26,21,.15)}
 .bridge .bird img{width:118%;margin:-9% 0 0 -9%}
 .panel .cap{margin:10px 4px 0;font-size:15px;font-weight:700;line-height:1.5}
@@ -161,6 +166,8 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 .fake .grp.bad{box-shadow:inset 0 0 0 2px #B3261E}
 .fake .err{margin:0;font-size:13px;line-height:1.5;color:#B3261E;font-weight:600}
 .fake .ok{margin:0;font-size:14px;color:var(--accent);font-weight:700;text-align:center}
+.fake .two{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.fake select.in:disabled{opacity:.55}
 .fake .chips{display:flex;flex-wrap:wrap;gap:8px}
 .fake .chips button{height:40px;padding:0 16px;border-radius:20px;border:0;background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--outline);cursor:pointer}
 .fake .chips button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -227,29 +234,7 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 <section class="why">
   <p class="eyebrow">피카를 만든 이유</p>
   <h2>몇 달을 준비한 공연이<br>포스터 한 장으로 끝나지 않게</h2>
-  <div class="bridge" role="img" aria-label="지금은 작은 단체와 동네 관객 사이에 소식이 흩어져 서로 만나지 못한다. 피카가 소식을 모아 확인해 관객에게 전하며 둘을 잇는다.">
-    <div class="panel off">
-      <p class="tag2">지금</p>
-      <div class="row">
-        <div class="node"><span class="dot"><svg viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="17" rx="1.5"/><path d="M2.5 3.5c2.2 2.6 4.3 4.8 4.8 8.5-.4 3.1-2 5.6-4.8 8M21.5 3.5c-2.2 2.6-4.3 4.8-4.8 8.5.4 3.1 2 5.6 4.8 8"/><circle cx="12" cy="11.2" r="1.7"/><path d="M9.6 20v-2.6c0-1.3 1.1-2.4 2.4-2.4s2.4 1.1 2.4 2.4V20"/></svg></span><b>단체·예술가</b></div>
-        <div class="mid">
-          <span class="line"></span><span class="x">×</span>
-          <span class="bit b1">포스터 한 장</span><span class="bit b2">인스타</span><span class="bit b3">누리집</span><span class="bit b4">현수막</span>
-        </div>
-        <div class="node"><span class="dot"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 5 2.2 5 5"/></svg></span><b>동네 관객</b></div>
-      </div>
-      <p class="cap">소식이 흩어져 서로 못 만나요<br><small>관객은 끝난 뒤에야 «그런 게 있었어?»</small></p>
-    </div>
-    <div class="panel on">
-      <p class="tag2">피카가 있으면</p>
-      <div class="row">
-        <div class="node"><span class="dot"><svg viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="17" rx="1.5"/><path d="M2.5 3.5c2.2 2.6 4.3 4.8 4.8 8.5-.4 3.1-2 5.6-4.8 8M21.5 3.5c-2.2 2.6-4.3 4.8-4.8 8.5.4 3.1 2 5.6 4.8 8"/><circle cx="12" cy="11.2" r="1.7"/><path d="M9.6 20v-2.6c0-1.3 1.1-2.4 2.4-2.4s2.4 1.1 2.4 2.4V20"/></svg></span><b>단체·예술가</b></div>
-        <div class="mid"><span class="line"></span><span class="bird"><img src="pica_02_deliver.png" alt=""></span></div>
-        <div class="node"><span class="dot"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c.6-.1 1.3-.2 2-.2 2.8 0 5 2.2 5 5"/></svg></span><b>동네 관객</b></div>
-      </div>
-      <p class="cap">피카가 모아 확인해 날짜순으로 전해요<br><small>«이번 주, 어디 가지?»에 작은 무대도 함께 보여요</small></p>
-    </div>
-  </div>
+  <video class="bridgevid" src="pica_bridge.mp4" poster="pica_bridge_poster.jpg" autoplay muted loop playsinline aria-label="지금은 단체·예술가와 동네 관객 사이에 소식이 흩어져 서로 못 만난다. 피카가 양쪽을 이어 소식을 모아 확인해 전한다."></video>
   <p class="lead">동네 극단, 작은 합창단, 지역 작가 모임이 몇 달을 준비한 공연과 전시가 있어요. 그런데 홍보비도 담당자도 없으니 포스터 한 장 붙이고 끝나는 경우가 많아요.</p>
   <p class="lead">소식은 시청 공지, 문화재단 누리집, 공연장 인스타그램, 현수막에 흩어져 있어요. 관객은 끝난 뒤에야 «그런 게 있었어?» 하고 듣게 되고요.</p>
   <div class="stat">
@@ -363,7 +348,9 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
         <p class="err" id="linkErr" hidden>인스타그램이나 홈페이지 가운데 하나는 적어 주세요. 피카가 이곳에 올라오는 공지를 찾아 실어요.</p>
       </fieldset>
 
-      <label class="f"><span class="lab">주로 활동하는 곳 <em>선택</em></span><select class="in" id="fRegion"><option value="">고르기</option><option>창원</option><option>김해</option><option>진주</option><option>통영</option><option>거제</option><option>양산</option><option>밀양</option><option>사천</option><option>함안</option><option>고성</option><option>합천</option><option>거창</option><option>함양</option><option>창녕</option><option>의령</option><option>남해</option><option>하동</option><option>산청</option><option>부산</option></select></label>
+      <div class="f"><span class="lab">주로 활동하는 곳 <em>선택</em></span>
+        <div class="two"><select class="in" id="fArea"><option value="">부산·경남</option><option>부산</option><option>경남</option></select><select class="in" id="fCity" disabled><option value="">구·군 / 시·군</option></select></div>
+      </div>
 
       <div id="orgOnly" hidden>
         <label class="f"><span class="lab">주로 쓰는 공연장·전시장 <em>선택</em></span><input class="in" placeholder="예) ○○소극장"></label>
@@ -381,7 +368,7 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 
       <details class="more"><summary>더 적기 (선택)</summary>
         <div class="morebody">
-          <span id="orgMore" hidden><label class="f"><span class="sl">대표자</span><input class="in"></label><label class="f"><span class="sl">고유번호·사업자등록번호</span><input class="in" inputmode="numeric"></label></span>
+          <span id="orgMore" hidden><label class="f"><span class="sl">대표자</span><input class="in"></label></span>
           <label class="f"><span class="sl">공개해도 되는 문의 연락처</span><input class="in" placeholder="예매 문의 전화 등"></label>
         </div>
       </details>
@@ -390,7 +377,7 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
       <button type="submit" class="pill fill wide" style="border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer">로그인하고 보내기</button>
       <p class="ok" id="okMsg" hidden>시안이라 보내지는 않아요. 필수 칸은 다 찼어요.</p>
     </form>
-    <p class="formnote">시안 메모: 바뀐 칸 — 공식 계정(인스타그램·홈페이지, 하나 필수), 연락처(전화·이메일, 하나 필수), 활동 분야·활동 지역을 «더 적기» 밖으로, 단체·공간만 «주로 쓰는 공연장·전시장»·«직접 운영하는 공간이에요 → 주소». 대표자·고유번호는 지금처럼 «더 적기»(선택). 동의 칸 내용은 그대로.</p>
+    <p class="formnote">시안 메모: 바뀐 칸 — 공식 계정(인스타그램·홈페이지, 하나 필수), 연락처(전화·이메일, 하나 필수), 활동 분야·활동 지역(부산·경남 → 구·군/시·군 2단계)을 «더 적기» 밖으로, 단체·공간만 «주로 쓰는 공연장·전시장»·«직접 운영하는 공간이에요 → 주소». 대표자는 지금처럼 «더 적기»(선택). 고유번호·사업자등록번호 칸은 뺌(운영자 12/18). 동의 칸 내용은 그대로.</p>
   </div>
   <p class="quiet">메일로 보내셔도 돼요: <b style="color:var(--ink)">pick.art.pica@gmail.com</b></p>
 </section>
@@ -435,6 +422,9 @@ $('grp').addEventListener('click',e=>{
   $('sub').innerHTML=on?SUB[b.dataset.g].map(v=>`<button type="button">${v}</button>`).join(''):'';
 });
 $('sub').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) b.classList.toggle('on');});
+const AREA={"부산":["중구","서구","동구","영도구","부산진구","동래구","남구","북구","해운대구","사하구","금정구","강서구","연제구","수영구","사상구","기장군"],"경남":["창원시","진주시","통영시","사천시","김해시","밀양시","거제시","양산시","의령군","함안군","창녕군","고성군","남해군","하동군","산청군","함양군","거창군","합천군"]};
+$('fArea').addEventListener('change',e=>{const v=e.target.value,c=$('fCity');
+  c.innerHTML='<option value="">'+(v==='부산'?'구·군 고르기':v==='경남'?'시·군 고르기':'구·군 / 시·군')+'</option>'+(AREA[v]||[]).map(x=>`<option>${x}</option>`).join('');c.disabled=!v;});
 $('fOwn').addEventListener('change',e=>{$('addrBox').hidden=!e.target.checked;});
 const need=(box,err,a,b)=>{const ok=!!($(a).value.trim()||$(b).value.trim());$(box).classList.toggle('bad',!ok);$(err).hidden=ok;return ok;};
 ['fInsta','fWeb'].forEach(id=>$(id).addEventListener('input',()=>{if(!$('linkErr').hidden)need('linkBox','linkErr','fInsta','fWeb')}));
