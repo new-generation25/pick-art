@@ -28,8 +28,8 @@ test("화면용 복사본이 docs 원본과 같다", { skip: origin === null && 
     assert.deepEqual(JSON.parse(copy), JSON.parse(origin));
 });
 
-test("판 2026-12-19, 유형 7개, 유형 보기 ↔ 유형 id", () => {
-    assert.equal(def.version, "2026-12-19");
+test("판 2026-12-19b, 유형 7개, 유형 보기 ↔ 유형 id", () => {
+    assert.equal(def.version, "2026-12-19b");
     assert.deepEqual(def.types.map(t => t.id), TYPE_IDS);
     for (const t of TYPE_IDS) assert.equal(typeFromAnswer(def, typeOption(def, t)), t);
     assert.equal(typeFromAnswer(def, "없는 값"), null);
