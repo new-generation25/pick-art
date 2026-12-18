@@ -31,6 +31,8 @@ type Agreement = {
     fields?: string[] | null;   // 활동 분야(선택, 2026-11-28 부터 받음)
     id: string; org_name: string; representative: string | null; reg_no: string | null; official_url: string;
     insta_handle: string | null; region: string | null; contact_name: string | null; contact_private: string; contact_public: string | null;
+    // 2026-12-18 신청 칸 개편부터 받는 칸(그 전 신청은 null/false)
+    homepage?: string | null; contact_email?: string | null; district?: string | null; venue_name?: string | null; runs_space?: boolean; space_address?: string | null;
     image_use: "yes" | "no"; extras: { monthly_report?: boolean; grant_alerts?: boolean; grant_profile?: string };
     terms_version: string; status: "new" | "confirmed" | "rejected" | "withdrawn"; org_id: string | null;
     admin_note: string | null; created_at: string; handled_at: string | null; withdraw_requested_at: string | null; user_id: string | null;
@@ -330,13 +332,18 @@ export default function AdminPartnersPage() {
                             </Group>
                             <Text fw={800} size="lg">
                                 <button type="button" onClick={() => setDetailId(a.id)} style={{ all: "unset", cursor: "pointer" }} aria-label={`${a.org_name} 협약 신청 자세히 보기`}>{a.org_name}</button>
-                                {a.region ? <Text span size="sm" c="dimmed"> · {a.region}</Text> : null}
+                                {a.region ? <Text span size="sm" c="dimmed"> · {a.region}{a.district ? ` ${a.district}` : ""}</Text> : null}
                             </Text>
                             <Text size="sm" mt={4} style={{ overflowWrap: "anywhere" }}>
                                 공식: {safeUrl(a.official_url) ? <Anchor href={safeUrl(a.official_url)!} target="_blank" size="sm">{a.official_url}</Anchor> : a.official_url}
                                 {agreementHandle(a) && <> · <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor></>}
                             </Text>
-                            <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>담당: {a.contact_name || "—"} · {a.contact_private}</Text>
+                            <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>담당: {a.contact_name || "—"} · {a.contact_private}{a.contact_email && a.contact_email !== a.contact_private ? ` · ${a.contact_email}` : ""}</Text>
+                            {(a.venue_name || a.space_address) && (
+                                <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>
+                                    {a.venue_name ? `주로 쓰는 곳: ${a.venue_name}` : ""}{a.venue_name && a.space_address ? " · " : ""}{a.space_address ? `운영 공간: ${a.space_address}` : ""}
+                                </Text>
+                            )}
                             <Group gap="xs" mt="sm">
                                 <Button size="xs" radius="xl" color="teal" variant={a.status === "new" || a.withdraw_requested_at ? "filled" : "light"} onClick={() => setDetailId(a.id)}>
                                     {a.status === "new" ? "자세히 보고 처리하기" : "자세히 보기"}
