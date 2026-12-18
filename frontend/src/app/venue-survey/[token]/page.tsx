@@ -11,8 +11,10 @@ export const metadata: Metadata = {
 };
 export const revalidate = 600;
 
-export default async function VenueSurveyTokenPage({ params }: { params: Promise<{ token: string }> }) {
+// ?part=1 · ?part=2 로 그 부를 바로 연다(2부는 1부를 낸 뒤에만 — 안 냈으면 1부를 열고 안내). 2026-12-18 운영자 «링크주소로 열으라고»
+export default async function VenueSurveyTokenPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ part?: string }> }) {
     const { token } = await params;
+    const { part } = await searchParams;
     const ok = /^[A-Za-z0-9_-]{22,64}$/.test(token);
-    return <SurveyApp token={ok ? token : "invalid"} stats={await surveyStats()} />;
+    return <SurveyApp token={ok ? token : "invalid"} part={part === "2" ? 2 : part === "1" ? 1 : undefined} stats={await surveyStats()} />;
 }

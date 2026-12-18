@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/site";
@@ -14,6 +14,9 @@ import { LandingBody, LandingHero, type LandingStats } from "./Landing";
 // 공간 안내 설문 (specs/033). 로그인 없이 연다. 읽기·쓰기는 DB 함수 get_venue_survey / submit_venue_survey 로만.
 // 토큰 링크(/venue-survey/<토큰>)는 공간 이름·유형이 미리 들어가고, 같은 링크로 이어서 답하거나 고친다.
 // 토큰 없는 «우리 공간도 답하기»는 1부를 보내면 그 공간 링크가 새로 생기고 주소가 그 링크로 바뀐다.
+// 2026-12-18 운영자 «2부화면 어디 있냐고», «링크주소로 열으라고»:
+//  - /venue-survey/<토큰>?part=2 → 1부를 냈으면 바로 2부, 안 냈으면 1부를 먼저 열고 안내. ?part=1 → 바로 1부
+//  - /venue-survey/preview?part=1|2&type=theater|gallery|music|special → 운영자 미리보기. DB 를 읽지도 쓰지도 않는다(보내기는 검사만)
 
 type View = "loading" | "landing" | "form1" | "done1" | "form2" | "done2" | "bad";
 type Loaded = {
@@ -30,11 +33,22 @@ const bad = "!shadow-[inset_0_0_0_2px_#b3261e]";
 const errText = "mt-1.5 text-[13.5px] font-semibold text-[#b3261e]";
 const card = "rounded-[24px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.06)]";
 
-export function SurveyApp({ token: initialToken, stats }: { token?: string; stats: LandingStats }) {
-    const [token, setToken] = useState<string | null>(initialToken || null);
-    const [view, setView] = useState<View>(initialToken ? "loading" : "landing");
-    const [name, setName] = useState<string | null>(null);
-    const [answers, setAnswers] = useState<Answers>({});
+type Props = { token?: string; stats: LandingStats; part?: 1 | 2; preview?: boolean; previewType?: TypeId | null };
+
+export function SurveyApp(props: Props) {
+    return (
+        <PreviewCtx.Provider value={props.preview ? previewLinks(props.part === 2 ? 2 : 1, props.previewType || null) : null}>
+            <SurveyInner {...props} />
+        </PreviewCtx.Provider>
+    );
+}
+
+function SurveyInner({ token: initialToken, stats, part: startPart, preview, previewType }: Props) {
+    const [token, setToken] = useState<string | null>(preview ? null : initialToken || null);
+    const [view, setView] = useState<View>(preview ? (startPart === 2 ? "form2" : "form1") : initialToken ? "loading" : startPart === 1 ? "form1" : "landing");
+    const [name, setName] = useState<string | null>(preview ? "미리보기 공간" : null);
+    const [answers, setAnswers] = useState<Answers>(() => preview && previewType ? { c_type: typeOption(SURVEY, previewType) } : {});
+    const [notice, setNotice] = useState("");
     const [hasContact, setHasContact] = useState(false);
     const [part1At, setPart1At] = useState<string | null>(null);
     const [part2At, setPart2At] = useState<string | null>(null);
@@ -45,7 +59,7 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
     const [copied, setCopied] = useState(false);
 
     useEffect(() => {
-        if (!initialToken) return;
+        if (!initialToken || preview) return;
         supabase.rpc("get_venue_survey", { p_token: initialToken }).then(({ data, error }) => {
             if (error || !data) { setView("bad"); return; }
             const d = data as Loaded;
@@ -55,13 +69,17 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
             if (d.part1_at) a.c_consent = d.consent;
             if (d.part2_at) a.c_photo_consent = d.photo_consent;
             setName(d.name); setAnswers(a); setHasContact(d.has_contact); setPart1At(d.part1_at); setPart2At(d.part2_at);
-            setView("landing");
+            // 주소의 ?part= 로 바로 연다. 2부는 1부를 낸 뒤에만(안 냈으면 1부를 열고 안내)
+            if (startPart === 2 && d.part1_at) setView("form2");
+            else if (startPart === 2) { setNotice("2부는 1부를 보낸 뒤에 이어서 답할 수 있어요. 1부부터 답해 주세요."); setView("form1"); }
+            else if (startPart === 1) setView("form1");
+            else setView("landing");
         });
-    }, [initialToken]);
+    }, [initialToken, preview, startPart]);
 
     const type = typeFromAnswer(SURVEY, answers.c_type);
-    const self = !token;
-    const go = (v: View) => { setErrors([]); setServerErr(""); setView(v); window.scrollTo({ top: 0 }); };
+    const self = !token && !preview;
+    const go = (v: View) => { setErrors([]); setServerErr(""); setNotice(""); setView(v); window.scrollTo({ top: 0 }); };
     const setA = (id: string, v: unknown) => {
         setAnswers(a => ({ ...a, [id]: v }));
         setErrors(es => es.filter(e => e.id !== id));
@@ -79,6 +97,7 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
             document.getElementById(`q-${errs[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
+        if (preview) { go(part === 1 ? "done1" : "done2"); return; }   // 미리보기: 검사만 하고 저장하지 않는다
         setSending(true);
         const { data, error } = await supabase.rpc("submit_venue_survey", {
             p_token: token, p_part: part, p_answers: buildPayload(SURVEY, part, type, answers),
@@ -213,6 +232,7 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
                     {part === 1 ? "* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요." : "모두 선택이에요. 아는 것만 답해 주세요."}
                 </p>
 
+                {notice && <p className="mt-5 rounded-[14px] bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink" role="status">{notice}</p>}
                 <form onSubmit={e => { e.preventDefault(); submit(part); }} noValidate className="mt-7 flex flex-col gap-4">
                     {part === 1 && self && (
                         <fieldset className={`${card} m-0 flex flex-col gap-4 border-0 px-5 py-6`}>
@@ -252,7 +272,40 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-    return <main className="min-h-screen pb-24"><div className="mx-auto max-w-[480px] px-6 pt-[76px]">{children}</div></main>;
+    const preview = useContext(PreviewCtx);
+    return (
+        <main className="min-h-screen pb-24">
+            <div className="mx-auto max-w-[480px] px-6 pt-[76px]">
+                {preview && (
+                    <div className="mt-4 rounded-[16px] bg-[#fff4d6] px-4 py-3 text-[14px] leading-relaxed text-ink shadow-[inset_0_0_0_1.5px_#e8c66a]" role="note">
+                        <b>미리보기 — 보내도 저장되지 않아요.</b> 운영자 확인용 화면이에요.
+                        <span className="mt-2 flex flex-wrap gap-1.5">
+                            {preview.links.map(l => (
+                                <a key={l.href} href={l.href} className={`rounded-full px-3 py-1 text-[13px] font-bold no-underline ${l.on ? "bg-ink text-paper" : "bg-card text-ink shadow-[inset_0_0_0_1px_#cfc5b4]"}`}>{l.label}</a>
+                            ))}
+                        </span>
+                    </div>
+                )}
+                {children}
+            </div>
+        </main>
+    );
+}
+
+/** 미리보기 표시줄: 1부·2부와 유형을 바꿔 보는 주소들 */
+type PreviewInfo = { links: { href: string; label: string; on: boolean }[] } | null;
+const PreviewCtx = createContext<PreviewInfo>(null);
+const PREVIEW_TYPES: { id: TypeId; label: string }[] = [
+    { id: "theater", label: "연극 소극장" }, { id: "gallery", label: "전시 갤러리" }, { id: "music", label: "음악 공연장" }, { id: "special", label: "특수·복합" },
+];
+function previewLinks(part: 1 | 2, type: TypeId | null): PreviewInfo {
+    const t = type || "theater";
+    return {
+        links: [
+            ...([1, 2] as const).map(p => ({ href: `/venue-survey/preview?part=${p}&type=${t}`, label: `${p}부`, on: p === part })),
+            ...PREVIEW_TYPES.map(x => ({ href: `/venue-survey/preview?part=${part}&type=${x.id}`, label: x.label, on: x.id === t })),
+        ],
+    };
 }
 
 function TextField({ id, label, value, max, placeholder, error, onChange }: { id: string; label: string; value: string; max: number; placeholder?: string; error?: string; onChange: (v: string) => void }) {
