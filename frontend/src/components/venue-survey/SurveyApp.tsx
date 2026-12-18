@@ -21,10 +21,14 @@ type Loaded = {
     has_contact: boolean; consent: boolean; photo_consent: boolean; part1_at: string | null; part2_at: string | null;
 };
 
-const btn = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15.5px] font-bold";
-const primary = `${btn} bg-[var(--pk-accent)] text-[var(--pk-on-accent)] disabled:opacity-50`;
-const secondary = `${btn} border-[1.5px] border-[var(--pk-ink)] bg-[var(--pk-card)] text-ink`;
-const field = "w-full border-[1.5px] border-line bg-[var(--pk-card)] px-3 py-3 text-[16px] text-ink";
+// 2026-12-18 운영자 «partners 페이지 처럼 디자인 정리해»: 버튼·입력 칸·선택 카드를 /partners 신청 양식(AgreementForm)과 같은 모양으로
+const btn = "inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-[16px] font-bold no-underline";
+const primary = `${btn} bg-accent text-on-accent disabled:opacity-50`;
+const secondary = `${btn} bg-card text-ink shadow-[inset_0_0_0_1.5px_#cfc5b4]`;
+const field = "w-full rounded-[14px] border-0 bg-paper px-4 py-3.5 text-[16px] text-ink shadow-[inset_0_0_0_1.5px_var(--pk-line)] outline-none placeholder:text-[#a39a8c] focus:bg-card focus:shadow-[inset_0_0_0_2px_var(--pk-accent)]";
+const bad = "!shadow-[inset_0_0_0_2px_#b3261e]";
+const errText = "mt-1.5 text-[13.5px] font-semibold text-[#b3261e]";
+const card = "rounded-[24px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.06)]";
 
 export function SurveyApp({ token: initialToken, stats }: { token?: string; stats: LandingStats }) {
     const [token, setToken] = useState<string | null>(initialToken || null);
@@ -109,10 +113,10 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
         try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); }
     };
     const linkBox = token && (
-        <div className="mt-5 border-[1.5px] border-line bg-[var(--pk-card)] p-4 text-[14.5px] leading-relaxed text-ink">
+        <div className={`${card} mt-6 p-5 text-[14.5px] leading-relaxed text-ink`}>
             <p className="font-bold">이 공간 설문 링크</p>
-            <p className="mt-1 break-all font-mono text-[13px] select-all">{link}</p>
-            <button type="button" onClick={copyLink} className="mt-2 min-h-11 text-[14px] font-bold underline underline-offset-4">{copied ? "복사했어요" : "링크 복사"}</button>
+            <p className="mt-2 break-all rounded-[12px] bg-paper px-3 py-2.5 font-mono text-[13px] select-all">{link}</p>
+            <button type="button" onClick={copyLink} className={`${secondary} mt-3 !min-h-11 w-full`}>{copied ? "복사했어요" : "링크 복사"}</button>
             <p className="mt-1 text-ink-soft">이 링크로 들어오면 이어서 답하거나 고칠 수 있어요.</p>
         </div>
     );
@@ -122,7 +126,7 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
     if (view === "bad") {
         return (
             <Shell>
-                <div className="pt-24">
+                <div className="pt-7">
                     <h1 className="pica-display text-[26px] leading-tight text-ink">링크를 열 수 없어요</h1>
                     <p className="mt-3 text-[15.5px] leading-relaxed text-ink">링크가 맞지 않거나 끊겼어요. 인스타그램 @picka.news로 DM 주시면 새 링크를 보내 드려요.</p>
                     <Link href="/venue-survey" className={`${secondary} mt-5`}>설문 안내 보기</Link>
@@ -133,7 +137,7 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
 
     if (view === "landing") {
         const actions = (
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-7 grid gap-3">
                 {part1At ? (
                     <>
                         <button type="button" className={primary} onClick={() => go("form2")}>{part2At ? "2부 고치기" : "2부 이어서 하기"}</button>
@@ -147,10 +151,10 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
         );
         return (
             <Shell>
-                <div className="space-y-12 pt-20 sm:pt-24">
+                <div>
                     <LandingHero name={name} stats={stats}>
                         {part1At && (
-                            <p className="mt-3 text-[15px] leading-relaxed text-ink">
+                            <p className="mt-5 rounded-[16px] bg-card px-4 py-3.5 text-[15px] leading-relaxed text-ink shadow-[0_1px_4px_rgba(30,26,21,.06)]">
                                 1부를 {kstStamp(part1At)}에 받았어요{part2At ? `, 2부는 ${kstStamp(part2At)}에 받았어요` : ""}. 고칠 것이 있으면 아래에서 고쳐 주세요.
                             </p>
                         )}
@@ -165,11 +169,11 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
     if (view === "done1") {
         return (
             <Shell>
-                <div className="pt-24">
+                <div className="pt-7">
                     <h1 className="pica-display text-[26px] leading-tight text-ink">1부를 받았어요. 고맙습니다.</h1>
                     <p className="mt-3 text-[15.5px] leading-relaxed text-ink">피카가 확인한 뒤 공간 페이지에 실어요. 실리면 알려 드릴게요.</p>
                     <p className="mt-2 text-[15.5px] leading-relaxed text-ink">2부(공간 이야기·숫자)도 답해 주시면 처음 가는 사람을 위한 콘텐츠와 지역 통계에 쓸 수 있어요.</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
+                    <div className="mt-7 grid gap-3">
                         <button type="button" className={primary} onClick={() => go("form2")}>2부 이어서 하기</button>
                         <button type="button" className={secondary} onClick={() => go("landing")}>나중에 할게요</button>
                     </div>
@@ -182,10 +186,10 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
     if (view === "done2") {
         return (
             <Shell>
-                <div className="pt-24">
+                <div className="pt-7">
                     <h1 className="pica-display text-[26px] leading-tight text-ink">2부까지 받았어요. 고맙습니다.</h1>
                     <p className="mt-3 text-[15.5px] leading-relaxed text-ink">공간 이름이 나오는 문장은 싣기 전에 보여 드릴게요. 바뀐 것이 생기면 같은 링크로 언제든 고쳐 주세요.</p>
-                    <div className="mt-6 flex flex-wrap gap-3">
+                    <div className="mt-7 grid gap-3">
                         <button type="button" className={secondary} onClick={() => go("landing")}>설문 안내로</button>
                         <Link href="/" className={secondary}>피카 둘러보기</Link>
                     </div>
@@ -201,27 +205,27 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
     const errOf = (id: string) => errors.find(e => e.id === id)?.msg;
     return (
         <Shell>
-            <div className="pt-20 sm:pt-24">
+            <div className="pt-5">
                 <button type="button" onClick={() => go("landing")} className="min-h-11 text-[14px] font-bold text-ink-soft underline underline-offset-4">← 설문 안내</button>
-                <p className="mt-2 text-[13px] font-bold tracking-wide text-ink-soft">{name ? `${name} · ` : ""}공간 안내 설문</p>
-                <h1 className="pica-display mt-1 text-[28px] leading-tight text-ink">{part === 1 ? "1부 이용 안내" : "2부 공간 이야기·숫자"}</h1>
+                <p className="mt-2 text-[13px] font-bold tracking-[0.02em] text-accent">{name ? `${name} · ` : ""}공간 안내 설문</p>
+                <h1 className="pica-display mt-2 text-[30px] leading-[1.3] text-ink">{part === 1 ? "1부 이용 안내" : "2부 공간 이야기·숫자"}</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
                     {part === 1 ? "* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요." : "모두 선택이에요. 아는 것만 답해 주세요."}
                 </p>
 
-                <form onSubmit={e => { e.preventDefault(); submit(part); }} noValidate className="mt-8 flex flex-col gap-10">
+                <form onSubmit={e => { e.preventDefault(); submit(part); }} noValidate className="mt-7 flex flex-col gap-4">
                     {part === 1 && self && (
-                        <fieldset className="flex flex-col gap-4">
-                            <legend className="mb-3 text-[19px] font-bold text-ink">어느 공간인가요</legend>
+                        <fieldset className={`${card} m-0 flex flex-col gap-4 border-0 px-5 py-6`}>
+                            <legend className="float-left mb-1 w-full text-[19px] font-bold text-ink">어느 공간인가요</legend>
                             <TextField id="v_name" label="공간 이름 *" value={venue.name} max={60} error={errOf("v_name")} onChange={v => setVenue(s => ({ ...s, name: v }))} />
                             <TextField id="v_address" label="주소 *" value={venue.address} max={120} placeholder="예: 부산 수영구 광남로 102" error={errOf("v_address")} onChange={v => setVenue(s => ({ ...s, address: v }))} />
                             <TextField id="v_insta" label="인스타그램" value={venue.insta} max={40} placeholder="@계정" onChange={v => setVenue(s => ({ ...s, insta: v }))} />
                         </fieldset>
                     )}
                     {sections.map(sec => (
-                        <fieldset key={sec.id} className="flex flex-col gap-7">
-                            <legend className="mb-1 text-[19px] font-bold leading-snug text-ink">{sec.label}</legend>
-                            {sec.intro && <p className="-mt-4 text-[14.5px] leading-relaxed text-ink-soft">{sec.intro}</p>}
+                        <fieldset key={sec.id} className={`${card} m-0 flex flex-col gap-7 border-0 px-5 py-6`}>
+                            <legend className="float-left w-full text-[19px] font-bold leading-snug text-ink">{sec.label}</legend>
+                            {sec.intro && <p className="-mt-5 text-[14.5px] leading-relaxed text-ink-soft">{sec.intro}</p>}
                             {sec.items.map(it => (
                                 <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} hasContact={hasContact} onChange={v => setA(it.id, v)} />
                             ))}
@@ -230,12 +234,12 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
                     {part === 1 && !type && <p className="text-[15px] text-ink-soft">공간 유형을 고르면 그 유형 문항이 이어서 나와요.</p>}
 
                     {(errors.length > 0 || serverErr) && (
-                        <div className="border-l-4 border-[var(--pk-accent)] py-1 pl-4 text-[15px] text-ink" role="alert">
+                        <div className="rounded-[14px] bg-soft px-4 py-3 text-[15px] text-ink" role="alert">
                             {serverErr && <p>{serverErr}</p>}
                             {errors.length > 0 && !serverErr && <p>답하지 않은 필수 문항 {errors.length}개가 있어요. 표시된 칸을 확인해 주세요.</p>}
                         </div>
                     )}
-                    <button type="submit" disabled={sending} className={`${primary} h-14 w-full`}>
+                    <button type="submit" disabled={sending} className={`${primary} mt-2 w-full`}>
                         {sending ? "보내는 중…" : part === 1 ? "1부 보내기" : "2부 보내기"}
                     </button>
                 </form>
@@ -245,15 +249,15 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-    return <main className="min-h-screen pb-24"><div className="mx-auto max-w-2xl px-4 sm:px-6">{children}</div></main>;
+    return <main className="min-h-screen pb-24"><div className="mx-auto max-w-[480px] px-6 pt-[76px]">{children}</div></main>;
 }
 
 function TextField({ id, label, value, max, placeholder, error, onChange }: { id: string; label: string; value: string; max: number; placeholder?: string; error?: string; onChange: (v: string) => void }) {
     return (
         <div id={`q-${id}`}>
-            <label htmlFor={id} className="mb-1.5 block text-[16px] font-bold text-ink">{label}</label>
-            <input id={id} value={value} maxLength={max} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} ${error ? "border-[var(--pk-accent)]" : ""}`} />
-            {error && <p className="mt-1 text-[14px] font-bold text-accent">{error}</p>}
+            <label htmlFor={id} className="mb-2 block text-[15px] font-bold text-ink">{label}</label>
+            <input id={id} value={value} maxLength={max} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} ${error ? bad : ""}`} />
+            {error && <p className={errText}>{error}</p>}
         </div>
     );
 }
@@ -262,8 +266,8 @@ function Question({ it, value, error, hasContact, onChange }: { it: Item; value:
     const contactSaved = it.id === "c_contact" && hasContact;
     const star = it.required && !contactSaved ? " *" : "";
     const head = <p className="text-[16.5px] font-bold leading-snug text-ink">{it.q}{star}</p>;
-    const err = error && <p className="mt-1.5 text-[14px] font-bold text-accent">{error}</p>;
-    const box = `rounded-[12px] border-[1.5px] ${error ? "border-[var(--pk-accent)]" : "border-transparent"}`;
+    const err = error && <p className={errText}>{error}</p>;
+    const box = `rounded-[16px] ${error ? "p-1.5 shadow-[inset_0_0_0_2px_#b3261e]" : ""}`;
 
     if (it.kind === "photo") {
         return (
@@ -276,7 +280,7 @@ function Question({ it, value, error, hasContact, onChange }: { it: Item; value:
     if (it.kind === "check") {
         return (
             <div id={`q-${it.id}`} className={box}>
-                <label className="flex cursor-pointer gap-3 border-[1.5px] border-line bg-[var(--pk-card)] p-4">
+                <label className="flex cursor-pointer gap-3 rounded-[14px] bg-paper p-4">
                     <input type="checkbox" className="mt-0.5 h-6 w-6 flex-none accent-[var(--pk-accent)]" checked={value === true} onChange={e => onChange(e.currentTarget.checked)} />
                     <span className="text-[16px] font-bold leading-snug text-ink">{it.q}{star}</span>
                 </label>
@@ -297,7 +301,7 @@ function Question({ it, value, error, hasContact, onChange }: { it: Item; value:
                         const on = multi ? arr.includes(o) : value === o;
                         const disabled = multi && !on && full;
                         return (
-                            <label key={o} className={`flex min-h-12 cursor-pointer items-center gap-3 border-[1.5px] bg-[var(--pk-card)] px-3.5 py-2.5 text-[15.5px] leading-snug text-ink ${on ? "border-[var(--pk-accent)] font-bold" : "border-line"} ${disabled ? "opacity-45" : ""}`}>
+                            <label key={o} className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-[14px] px-4 py-2.5 text-[15.5px] leading-snug ${on ? "bg-accent-soft font-bold text-accent shadow-[inset_0_0_0_1.5px_var(--pk-accent)]" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#cfc5b4]"} ${disabled ? "opacity-45" : ""}`}>
                                 <input
                                     type={multi ? "checkbox" : "radio"} name={it.id} className="h-5 w-5 flex-none accent-[var(--pk-accent)]"
                                     checked={on} disabled={disabled}
@@ -323,13 +327,13 @@ function Question({ it, value, error, hasContact, onChange }: { it: Item; value:
         <div id={`q-${it.id}`}>
             <label htmlFor={`f-${it.id}`} className="block">{head}</label>
             {long ? (
-                <textarea id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? "border-[var(--pk-accent)]" : ""}`} />
+                <textarea id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? bad : ""}`} />
             ) : (
                 <input
                     id={`f-${it.id}`} value={str} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)}
                     maxLength={it.kind === "text" ? it.max_len : it.kind === "url" ? 500 : 9}
                     type={it.kind === "url" ? "url" : "text"} inputMode={it.kind === "number" ? "numeric" : it.kind === "url" ? "url" : undefined}
-                    className={`${field} mt-2.5 ${it.kind === "number" ? "max-w-[12rem]" : ""} ${error ? "border-[var(--pk-accent)]" : ""}`}
+                    className={`${field} mt-2.5 ${it.kind === "number" ? "max-w-[12rem]" : ""} ${error ? bad : ""}`}
                 />
             )}
             {it.kind === "text" && it.max_len && <p className="mt-1 text-right text-[12.5px] text-ink-soft">{str.length}/{it.max_len}</p>}
