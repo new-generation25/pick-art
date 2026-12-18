@@ -1,0 +1,449 @@
+{
+ "made": "2026-12-18",
+ "rule": "값마다 출처. KOPIS «N»은 단정하지 않음. 행사 숫자는 피카에 실린 것 기준.",
+ "venues": [
+  {
+   "token": "LCHcyVaIcY9p_1tvkwpQ4w",
+   "name": "18-1갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@santafair18_1",
+   "venue_ids": [
+    "0a1ff14a-37ac-435e-8629-0695472177ef"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 23,
+    "free_share": 0.5,
+    "found": {
+     "runtime": [
+      {
+       "value": "11시-17시",
+       "event": "2026 산타페어 18_1展",
+       "url": "https://www.instagram.com/p/DgQuoFBSGI4/"
+      }
+     ],
+     "price": [
+      {
+       "value": "무료",
+       "event": "정시네 개인전 〈시선이 머무는 곳〉",
+       "url": "https://www.instagram.com/p/Dfn_pHpj9fI/"
+      }
+     ]
+    },
+    "sample": [
+     "정시네 개인전 〈시선이 머무는 곳〉",
+     "2026 산타페어 18_1展"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 23,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "t_running": {
+     "value": "11시-17시",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "2026 산타페어 18_1展",
+       "url": "https://www.instagram.com/p/DgQuoFBSGI4/"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정시네 개인전 〈시선이 머무는 곳〉",
+       "url": "https://www.instagram.com/p/Dfn_pHpj9fI/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 대청로141번길 18-1 1,2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "C6Sdfm753-bgZI2noF3u3w",
+   "name": "가람아트홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@garamarthall",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC000856",
+    "name": "가람아트홀",
+    "open_year": "1992",
+    "seats": "150",
+    "tel": "051-621-6669",
+    "url": "https://garamarthall.modoo.at/",
+    "address": "부산광역시 남구 유엔평화로76번길 26 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "가람아트홀",
+      "seats": "150",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 150,
+     "source": "KOPIS 공연시설 FC000856"
+    },
+    "n_open_year": {
+     "value": 1992,
+     "source": "KOPIS 공연시설 FC000856"
+    },
+    "c_booking_url": {
+     "value": "https://garamarthall.modoo.at/",
+     "source": "KOPIS 공연시설 FC000856"
+    }
+   }
+  },
+  {
+   "token": "ss1SKHhZvclN0cA_Da-LEA",
+   "name": "공간 쌀·카페정미소",
+   "type": "special",
+   "region": "사천",
+   "handle": "@cafe_jungmiso_ssal",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "x8LvMnYOVryfYXQ6ND2Fsw",
+   "name": "BNK부산은행 조은극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@joeuntheatre_new",
+   "venue_ids": [
+    "d0cd5e29-f0df-4bb0-818d-17101c514e53"
+   ],
+   "kopis": {
+    "id": "FC001246",
+    "name": "BNK부산은행 조은극장",
+    "open_year": "2009",
+    "seats": "572",
+    "tel": "00-1588-2757",
+    "url": "http://www.gp-gp.co.kr/",
+    "address": "부산광역시 중구 구덕로34번길 4 (남포동2가)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "Y",
+    "elevator": "Y",
+    "halls": [
+     {
+      "name": "1관",
+      "seats": "245",
+      "disabled_seats": "3"
+     },
+     {
+      "name": "2관",
+      "seats": "167",
+      "disabled_seats": ""
+     },
+     {
+      "name": "스타홀",
+      "seats": "160",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 4,
+    "performance_days": 349,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 30분",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "value": "3시간",
+       "event": "오! 럭키 데이!",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011271"
+      },
+      {
+       "value": "1시간 20분",
+       "event": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ],
+     "age": [
+      {
+       "value": "12세 이상",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "value": "만 7세 이상",
+       "event": "오! 나의 귀신님",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26012308"
+      },
+      {
+       "value": "10세 이상",
+       "event": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 40,000원",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      }
+     ]
+    },
+    "sample": [
+     "보잉보잉",
+     "오! 나의 귀신님",
+     "오! 럭키 데이!",
+     "수상한 놀이공원"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 572,
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "n_open_year": {
+     "value": 2009,
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_elevator": {
+     "value": "있음",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_wheelchair": {
+     "value": "경사로·장애인 화장실 등록됨(경사로)",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_booking_url": {
+     "value": "http://www.gp-gp.co.kr/",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 349,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 30분 / 3시간 / 1시간 20분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "title": "오! 럭키 데이!",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011271"
+      },
+      {
+       "title": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "12세 이상 / 만 7세 이상 / 10세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "title": "오! 나의 귀신님",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26012308"
+      },
+      {
+       "title": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 40,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 구덕로34번길 4 뉴남포빌딩 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "HryM9UQ_tGGg7Awigq3IOw",
+   "name": "Arise Artspace",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@arise_artspace",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "oiv0xGizOX2nikdV5KD3Ww",
+   "name": "거제아트홀",
+   "type": "music",
+   "region": "거제",
+   "handle": "@geoje_arthall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "_J7rs-DgiburAKfqdWryug",
+   "name": "공간 힘",
+   "type": "special",
+   "region": "부산",
+   "handle": "@spaceheem",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "fz4fYqjYw-T4RDDxAKCtMw",
+   "name": "KNN시어터(극단지우)",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@knntheater.official",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC001075",
+    "name": "KNN시어터",
+    "open_year": "2014",
+    "seats": "280",
+    "tel": "051-664-7880",
+    "url": "https://www.instagram.com/knntheater.official/",
+    "address": "부산광역시 해운대구 센텀서로 30 KNN타워",
+    "parking": "Y",
+    "cafe": "N",
+    "park_barrier": "Y",
+    "rest_barrier": "Y",
+    "ramp": "Y",
+    "elevator": "Y",
+    "halls": [
+     {
+      "name": "KNN시어터",
+      "seats": "280",
+      "disabled_seats": "4"
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 280,
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "n_open_year": {
+     "value": 2014,
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_elevator": {
+     "value": "있음",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_wheelchair": {
+     "value": "경사로·장애인 화장실 등록됨(경사로,장애인 화장실,장애인 주차)",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_booking_url": {
+     "value": "https://www.instagram.com/knntheater.official/",
+     "source": "KOPIS 공연시설 FC001075"
+    }
+   }
+  },
+  {
+   "token": "v-D5OUnEg37Sp_cT5PjFtw",
+   "name": "LOTUS GALLERY 로터스 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@lotusgallery_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "PD_87ri0TXuvhrzWGHOZ8g",
+   "name": "경성대 쿠바",
+   "type": "music",
+   "region": "부산",
+   "handle": "@cubalive26",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "ySHTJp_etQxSllygbdTLgg",
+   "name": "나락서점",
+   "type": "special",
+   "region": "경남",
+   "handle": "@narakbookshop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "qXxL8bFk3tArtOiwHozlWA",
+   "name": "가마골소극장",
+   "type": "theater",
+   "region": "경남",
+   "handle": "@kamagoltheater",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  }
+ ]
+}

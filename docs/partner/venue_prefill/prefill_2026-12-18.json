@@ -1,0 +1,6878 @@
+{
+ "made": "2026-12-18",
+ "rule": "값마다 출처. KOPIS «N»은 단정하지 않음. 행사 숫자는 피카에 실린 것 기준.",
+ "venues": [
+  {
+   "token": "LCHcyVaIcY9p_1tvkwpQ4w",
+   "name": "18-1갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@santafair18_1",
+   "venue_ids": [
+    "0a1ff14a-37ac-435e-8629-0695472177ef"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 23,
+    "free_share": 0.5,
+    "found": {
+     "runtime": [
+      {
+       "value": "11시-17시",
+       "event": "2026 산타페어 18_1展",
+       "url": "https://www.instagram.com/p/DgQuoFBSGI4/"
+      }
+     ],
+     "price": [
+      {
+       "value": "무료",
+       "event": "정시네 개인전 〈시선이 머무는 곳〉",
+       "url": "https://www.instagram.com/p/Dfn_pHpj9fI/"
+      }
+     ]
+    },
+    "sample": [
+     "정시네 개인전 〈시선이 머무는 곳〉",
+     "2026 산타페어 18_1展"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 23,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "t_running": {
+     "value": "11시-17시",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "2026 산타페어 18_1展",
+       "url": "https://www.instagram.com/p/DgQuoFBSGI4/"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정시네 개인전 〈시선이 머무는 곳〉",
+       "url": "https://www.instagram.com/p/Dfn_pHpj9fI/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 대청로141번길 18-1 1,2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "HryM9UQ_tGGg7Awigq3IOw",
+   "name": "Arise Artspace",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@arise_artspace",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "v-D5OUnEg37Sp_cT5PjFtw",
+   "name": "LOTUS GALLERY 로터스 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@lotusgallery_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Wqca46jbNki5EPmcqrjiwQ",
+   "name": "PAC 갤러리",
+   "type": "gallery",
+   "region": "진주",
+   "handle": "@pacgallery_official",
+   "venue_ids": [
+    "e24d5cb4-0e08-4e85-9931-093e4108f4dd",
+    "fc772e4b-efa6-449e-beaa-1f9ff35d5da2",
+    "ef20ddc9-9138-4487-b9a3-ed42403fde55",
+    "9791bf12-8f64-481a-98d5-37ab680c3c80"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 4,
+    "exhibition_days": 112,
+    "free_share": 0.2,
+    "found": {
+     "price": [
+      {
+       "value": "무료 · 작가 @ouoyozu · 기획 @teo.dorokim @ichk",
+       "event": "우용주 개인전 〈엄마의 이름 옆에〉",
+       "url": "https://www.instagram.com/p/Df3_7--SVOX/"
+      },
+      {
+       "value": "무료관람",
+       "event": "<여일 如一: The Yesterday Yet to Come>",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110089"
+      }
+     ]
+    },
+    "sample": [
+     "김선희 개인전 〈엄마의 이름 옆에 #2〉",
+     "우용주 개인전 〈엄마의 이름 옆에〉",
+     "박원호 개인전 《금속기물》",
+     "<여일 如一: The Yesterday Yet to Come>",
+     "메리 크리스마스, 금곡 2026"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 112,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료 · 작가 @ouoyozu · 기획 @teo.dorokim @ichk / 무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "우용주 개인전 〈엄마의 이름 옆에〉",
+       "url": "https://www.instagram.com/p/Df3_7--SVOX/"
+      },
+      {
+       "title": "<여일 如一: The Yesterday Yet to Come>",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110089"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "token": "SqA8dBz1ao2I625qxwJEXw",
+   "name": "PAN GALLERY",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@frame_pan_gallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "MLBG21UcxvZtDzuTJdVDXw",
+   "name": "갤러리 궁",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery_gung",
+   "venue_ids": [
+    "2d78ae1b-c781-4090-8bb6-4f2a8dc3edfa"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 63,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "<냉장고 속 무지개 떡: 흩어진 좌표들>",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120011"
+      }
+     ]
+    },
+    "sample": [
+     "<냉장고 속 무지개 떡: 흩어진 좌표들>",
+     "<시간 너머, 서로에게>"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 63,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "<냉장고 속 무지개 떡: 흩어진 좌표들>",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120011"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 좌동로 21",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "btzo7ve3GlfczTm4_xKk2w",
+   "name": "갤러리 남명",
+   "type": "gallery",
+   "region": "김해",
+   "handle": "@gallery_nammyung",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "4Wdx5-r9-2zIwROXPIEdUA",
+   "name": "갤러리 래(Gallery Rae)",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery_rae",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "rcx20hu_p7NiNUAofbIRRA",
+   "name": "갤러리 미작",
+   "type": "gallery",
+   "region": "통영",
+   "handle": "@gallerymizak11",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Vw-M1Z-d4JlZOe5WaMNLbw",
+   "name": "갤러리 서희",
+   "type": "gallery",
+   "region": "고성",
+   "handle": "@gallery_seohee",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Xd5nslihVEvUUvD0zgMjTQ",
+   "name": "갤러리 세렌스페이스",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery_serenespace",
+   "venue_ids": [
+    "25ebdbeb-0fff-4029-85fd-beef8738573a"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 10,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "《섬》 — 《돋아난 숨, 무르익은 사유》 애프터 전시"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 10,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    }
+   }
+  },
+  {
+   "token": "kFjclXb0ELKjZgfDUcIMQA",
+   "name": "갤러리 세아",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery.se.a",
+   "venue_ids": [
+    "fe2e3392-9317-4458-8eb0-e74b844311cd"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 22,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "이은정·박준우 2인전 (갤러리 세아 첫 전시)"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 22,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 부산진구 중앙대로666번길 50 상가동 B107-6호",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "l4yux7kFW9GBFuZtmb9gxA",
+   "name": "갤러리 아리랑",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@arirangallery_official",
+   "venue_ids": [
+    "15bb615f-00f8-4c06-8743-93b1ba88751c"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 53,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "변웅필·임희조 2인전 〈링가링가링〉"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 53,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 마린시티1로 127 마린시티1로127 대우아라트리움 2층 205호",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "XO0RfHJO4lv756T_sosALw",
+   "name": "갤러리 예술섬",
+   "type": "gallery",
+   "region": "거제",
+   "handle": "@galleryartisland_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "hHGrCcMbfPqXeiN792ZW8Q",
+   "name": "갤러리 오로라(스페이스 나무)",
+   "type": "gallery",
+   "region": "양산",
+   "handle": "@spacenamu_galleryaurora",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Hk2tfssm_GCPKDgyEk1YSw",
+   "name": "갤러리 인터페이스",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery_interface",
+   "venue_ids": [
+    "f6861b3b-3bd3-400f-82a9-a0f4c0d5298e"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 21,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "한불 140년, 감각의 교차 – 청년작가 현대미술 교류전",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110164"
+      }
+     ]
+    },
+    "sample": [
+     "한불 140년, 감각의 교차 – 청년작가 현대미술 교류전"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 21,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "한불 140년, 감각의 교차 – 청년작가 현대미술 교류전",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110164"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 부산진구 신천대로220번길 65 상가동 B103호 (일, 월 휴관)",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "HgoMnfEjVHyxeyM5w_XX0g",
+   "name": "갤러리 조이",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery__joy",
+   "venue_ids": [
+    "b40b561d-0061-4b18-9750-4cbbe6fdf0cf"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 37,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "가 없는 자유 관람 전시입니다.</p>",
+       "event": "이연서 - 선(線)으로 빚은 선(禪)",
+       "url": "http://www.galleryjoy.com"
+      },
+      {
+       "value": "무료",
+       "event": "이연서 - 선(線)으로 빚은 선(禪)",
+       "url": "http://www.galleryjoy.com"
+      },
+      {
+       "value": "없이 자유롭게 관람하실 수 있습니다.</p>",
+       "event": "몸 없는 몸들 : Touch Me More",
+       "url": "http://www.galleryjoy.com"
+      }
+     ]
+    },
+    "sample": [
+     "이연서 - 선(線)으로 빚은 선(禪)",
+     "몸 없는 몸들 : Touch Me More"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 37,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "가 없는 자유 관람 전시입니다.</p> / 무료 / 없이 자유롭게 관람하실 수 있습니다.</p>",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "이연서 - 선(線)으로 빚은 선(禪)",
+       "url": "http://www.galleryjoy.com"
+      },
+      {
+       "title": "이연서 - 선(線)으로 빚은 선(禪)",
+       "url": "http://www.galleryjoy.com"
+      },
+      {
+       "title": "몸 없는 몸들 : Touch Me More",
+       "url": "http://www.galleryjoy.com"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 달맞이길65번길 56 CK빌딩 1층 갤러리조이",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "JeCaaoNLFzGZmnausQR9IA",
+   "name": "갤러리 플레이리스트",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@galleryplaylist",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "D3lEHsJdqyUyrbm7sYIR7A",
+   "name": "갤러리 호작",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@galleryhojak",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "XSQbrocAgBZxvuHqj8aNfw",
+   "name": "갤러리H",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery___h",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "nNstOsHM11ffPgmUaG9qwg",
+   "name": "갤러리마레 (Gallerymare 큐레이터)",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@ingyumlife",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "UAO69UkhdGNXqSRxg13Y0Q",
+   "name": "갤러리미고",
+   "type": "gallery",
+   "region": "김해",
+   "handle": "@gallerymigo",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "dZfGSDeqsUDlujSQq6wsww",
+   "name": "갤러리봉선화",
+   "type": "gallery",
+   "region": "통영",
+   "handle": "@gallery_bongsunwha",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "2OvRPEY5FCZE-UgVS2m81w",
+   "name": "갤러리삽(Gallery SAP)",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallerysap_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "IhLk4CN673WRYdNpJXY4UQ",
+   "name": "갤러리아트숲(Gallery Artsoop)",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallery__artsoop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "HpH2HtYjLELRr08w175lMA",
+   "name": "갤러리카페707",
+   "type": "gallery",
+   "region": "창원",
+   "handle": "@707cafe707",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "FMSY6CffbAZQ0cUr0wB1CQ",
+   "name": "갤러리하스",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@galleryhas",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "zHFO3STSaGRbiyzsYHwd8w",
+   "name": "갤러리한스",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@hepburn_bom_gallery_hans",
+   "venue_ids": [
+    "af27102c-e01a-4872-b5e9-db38a2f01f19"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 30,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "무필무묵 無筆無墨 — 김근중·김선두 초대 2인전"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 30,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 기장군 일광읍 이천6길 7 1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "Xe709WUKFqYqDUY4A__IXg",
+   "name": "갤러리희",
+   "type": "gallery",
+   "region": "양산",
+   "handle": "@galleryhee",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "BywOXoqyMnaBeGeQgHQe_Q",
+   "name": "고은사진미술관",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@goeun_museum_of_photography",
+   "venue_ids": [
+    "c6a551a4-17f1-4c11-94f7-a2b0603c0a89"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 222,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "흐르는 도시 FLUID SCAPE",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026100160"
+      },
+      {
+       "value": "3,000원 (무료관람대상자: 초등학생 이하 및 65세 이상 · 국가·독",
+       "event": "French Allure 프렌치 얼루어",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026060230"
+      }
+     ]
+    },
+    "sample": [
+     "흐르는 도시 FLUID SCAPE",
+     "French Allure 프렌치 얼루어"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 222,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람 / 3,000원 (무료관람대상자: 초등학생 이하 및 65세 이상 · 국가·독",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "흐르는 도시 FLUID SCAPE",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026100160"
+      },
+      {
+       "title": "French Allure 프렌치 얼루어",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026060230"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 해운대로452번길 16",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "M5eClIVVJYEbvCCR8cGNzw",
+   "name": "공간 태오",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@space.teo.busan",
+   "venue_ids": [
+    "9791bf12-8f64-481a-98d5-37ab680c3c80"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 46,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료 · 작가 @ouoyozu · 기획 @teo.dorokim @ichk",
+       "event": "우용주 개인전 〈엄마의 이름 옆에〉",
+       "url": "https://www.instagram.com/p/Df3_7--SVOX/"
+      }
+     ]
+    },
+    "sample": [
+     "김선희 개인전 〈엄마의 이름 옆에 #2〉",
+     "우용주 개인전 〈엄마의 이름 옆에〉"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 46,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료 · 작가 @ouoyozu · 기획 @teo.dorokim @ichk",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "우용주 개인전 〈엄마의 이름 옆에〉",
+       "url": "https://www.instagram.com/p/Df3_7--SVOX/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 연수로357번길 27 2층 공간태오",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "qhmD79YSB50gC6dg0cxdVw",
+   "name": "공간브로큰",
+   "type": "gallery",
+   "region": "사천",
+   "handle": "@spacebroken0",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "HzK8GDeJFcIHGY3NHO4ezA",
+   "name": "김해 장유 갤러리 담",
+   "type": "gallery",
+   "region": "김해",
+   "handle": "@gallery_dame",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "2Lb_3EqFmHtRUq3ARVdJqg",
+   "name": "나무88갤러리",
+   "type": "gallery",
+   "region": "진주",
+   "handle": "@88_gallery_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "MQ9iK9xukfteTtZPNuj3QA",
+   "name": "디오티미술관",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@dot_museum",
+   "venue_ids": [
+    "ccf8b107-a546-426b-883e-04d78e29d7a1"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 12,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "WONDERLAND",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110187"
+      }
+     ]
+    },
+    "sample": [
+     "WONDERLAND"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 12,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "WONDERLAND",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110187"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 금샘로 35",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "6z3TBXMq33mEwXLU_i3fVQ",
+   "name": "레오앤갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@leogallery2024",
+   "venue_ids": [
+    "896515fe-8da7-4edd-9faf-4813abdd358e"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 62,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "《공(空).감(感)》",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110165"
+      }
+     ]
+    },
+    "sample": [
+     "《공(空).감(感)》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 62,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "《공(空).감(感)》",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110165"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "token": "IZei3cu5KQEwR-N17ZgW7A",
+   "name": "루시다갤러리",
+   "type": "gallery",
+   "region": "진주",
+   "handle": "@lucida_jinju",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "24UlZIQp83TqCX6EV6Ae0A",
+   "name": "리나갤러리 부산",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@lina_gallery",
+   "venue_ids": [
+    "b724df6a-0753-4ba4-bff7-0e2e7593765d"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 55,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "Mirror : The Poetics of Connection",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110199"
+      }
+     ]
+    },
+    "sample": [
+     "Mirror : The Poetics of Connection"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 55,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Mirror : The Poetics of Connection",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110199"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "token": "RIdNIuhAOa2qVWXXA378jg",
+   "name": "리빈갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@livein_gallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "U1DyfVV8zGbOSNna9xQfxg",
+   "name": "맥화랑",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@gallerymac",
+   "venue_ids": [
+    "257dd61c-af1d-455d-bf6d-104fbf543d57"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 24,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료",
+       "event": "Jinsung Park Solo Exhibition 《OKAY DAY》",
+       "url": "http://www.gallerymac.org"
+      }
+     ]
+    },
+    "sample": [
+     "Jinsung Park Solo Exhibition 《OKAY DAY》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 24,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Jinsung Park Solo Exhibition 《OKAY DAY》",
+       "url": "http://www.gallerymac.org"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 달맞이길117번나길 162 2층 맥화랑",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "5ehYsIsuMLO881u7fTfnYA",
+   "name": "모제이갤러리 부산",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@mo.jgallery",
+   "venue_ids": [
+    "268dfada-1499-4ac0-b13a-d4aeb0686a18"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 33,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "over there – 조용한 반복",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110200"
+      }
+     ]
+    },
+    "sample": [
+     "over there – 조용한 반복"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 33,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "over there – 조용한 반복",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110200"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "token": "p-4_uc8-A4J_SWEmHWb-ew",
+   "name": "봄이머무는공간",
+   "type": "gallery",
+   "region": "경남",
+   "handle": "@bom_stay",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "LbqMIsifdFGlaQ60Gqd0Jg",
+   "name": "블루브릭 갤러리",
+   "type": "gallery",
+   "region": "창원",
+   "handle": "@bluebrick_gallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "kthaKjEfTy7mK5lX7SvPTQ",
+   "name": "비트리 갤러리(부산점)",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@btreegallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "WSoQ3Y155loo1haY7FYa_g",
+   "name": "산목&휘갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@sanmok_hwi_gallery",
+   "venue_ids": [
+    "6470664b-b279-4d40-9814-0bd5775b877a"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 14,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "Flow of life"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 14,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 좌동순환로 23 산목&휘 갤러리",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "BkYlIpPvOev09gtDBEaD5Q",
+   "name": "샤갤러리 SHAH GALLERY",
+   "type": "gallery",
+   "region": "창원",
+   "handle": "@shahgallery__",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "jBL_pK_eRCulrxBOIZkocA",
+   "name": "성원아트갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@sungwonartgallery",
+   "venue_ids": [
+    "1e320614-fbff-49fa-9903-d724f3457e8c"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 28,
+    "free_share": 0.5,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "2026 성원아트갤러리 초대 개인전  2026 MOONY : THE NEXT CHAPTER",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120009"
+      }
+     ]
+    },
+    "sample": [
+     "성원아트갤러리 기획초대전 문성원 초대전 《기억의 재해석》",
+     "2026 성원아트갤러리 초대 개인전  2026 MOONY : THE NEXT CHAPTER"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 28,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "2026 성원아트갤러리 초대 개인전  2026 MOONY : THE NEXT CHAPTER",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120009"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 동래구 아시아드대로 250 1층 성원아트갤러리",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "lniomDH6zav5TXb9OPgm-Q",
+   "name": "소비지 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@sobusy_gallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "-VEgAeb7mq2HT3nle8XH8g",
+   "name": "소울아트스페이스",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@soulartspace",
+   "venue_ids": [
+    "d690f461-0386-43c6-a146-06b1d9ac820c"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 84,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료",
+       "event": "내게 주는 선물: Blue to White",
+       "url": "http://www.soulartspace.com"
+      }
+     ]
+    },
+    "sample": [
+     "내게 주는 선물: Blue to White"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 84,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "내게 주는 선물: Blue to White",
+       "url": "http://www.soulartspace.com"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 해운대해변로 30 해운대엑소디움 상가 1층, 2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "Qt3qhBithaPimkXRWuq0NA",
+   "name": "솔트갤러리 SALT",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@saltgallery_official",
+   "venue_ids": [
+    "300af5fb-6c3b-4d18-b6bc-5cc729aca81a"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 13,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "정희진 개인전 《영원에 대하여》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 13,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 금샘로 538 지하1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "6b-ZNJvS8QNBDoKmpMbthg",
+   "name": "스페이스 별일",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@byul.il",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "29yS7jzq8z2cKSO4xF027w",
+   "name": "스페이스 원지",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@space__onez",
+   "venue_ids": [
+    "afc6b89e-43f1-49fb-a8e5-c472ea8b737c"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 14,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료",
+       "event": "정만영 〈오션 사운드 심포니: 함께 감각하는 바다〉",
+       "url": "https://www.instagram.com/p/Dfyqb4sufZ5/"
+      }
+     ]
+    },
+    "sample": [
+     "정만영 〈오션 사운드 심포니: 함께 감각하는 바다〉"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 14,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정만영 〈오션 사운드 심포니: 함께 감각하는 바다〉",
+       "url": "https://www.instagram.com/p/Dfyqb4sufZ5/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 영도구 봉래나루로 214 스페이스 원지",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "R6Se7cZgFRfHXxZXUrdsKg",
+   "name": "스페이스 토핑",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@space.toping",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "1EyeSUfPcKzAJ0QOOV0ojA",
+   "name": "스페이스 포포",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@space.fofo",
+   "venue_ids": [
+    "75b66b48-8866-47cb-8553-262a264d506b"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 20,
+    "free_share": 1.0,
+    "found": {
+     "age": [
+      {
+       "value": "관람 연령 제한 없음",
+       "event": "Almost Touching",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120056"
+      }
+     ],
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "지금 여기, 자수를 만나는 시간",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120012"
+      }
+     ]
+    },
+    "sample": [
+     "지금 여기, 자수를 만나는 시간",
+     "Almost Touching"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 20,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_kids": {
+     "value": "관람 연령 제한 없음",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Almost Touching",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120056"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "지금 여기, 자수를 만나는 시간",
+       "url": "https://busandabom.net/play/view.nm?lang=ko&url=play&menuCd=8&res_no=2026120012"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 금정로 79 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "2Ubua8OQKPz3KW__BKkCiw",
+   "name": "스페이스167",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@space167_official",
+   "venue_ids": [
+    "e56ddd9e-7f47-47db-a88b-d969e7384336"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "임윤묵·서지희 2인전 〈느슨하고 다정한 질서〉"
+    ]
+   },
+   "items": {
+    "c_address": {
+     "value": "부산광역시 수영구 광안로22번길 60 2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "plOFx69lAtb7BpdSDtlbXQ",
+   "name": "아리안갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@galleryarian1",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "SBj-Q4QJ8-ZRzh6HT4fNjA",
+   "name": "아이엠 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@im_artgallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "4T96Gt6ecAx4OP61S7wu3w",
+   "name": "아트모아갤러리",
+   "type": "gallery",
+   "region": "경남",
+   "handle": "@artmoag",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "rD7Bt5uLNvQp5i8mN2YoQQ",
+   "name": "오갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@ogallery.official",
+   "venue_ids": [
+    "4cc907f8-30b0-4fce-bc0b-6a9348f5f7b3"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 30,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료관람",
+       "event": "緣起(연기) — 서로의 여백을 채우다",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110192"
+      }
+     ]
+    },
+    "sample": [
+     "緣起(연기) — 서로의 여백을 채우다"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 30,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "m_price": {
+     "value": "무료관람",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "緣起(연기) — 서로의 여백을 채우다",
+       "url": "https://busandabom.net/play/view.nm?menuCd=25&lang=ko&url=play&prg_cd=140&res_no=2026110192"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 중동1로19번길 15 1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "jA46KG2tjZIdHN8rwnhAVQ",
+   "name": "오브제후드 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@object_hood",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "AhuB6s4l2eexznlvql6UsQ",
+   "name": "오션갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@oceangallery1",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "xtZmwsYLpO2BhZDT44NeRQ",
+   "name": "오픈스페이스 배",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@openspacebae",
+   "venue_ids": [
+    "09e51796-c05e-4235-8aca-c417fad7ebcf"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 2,
+    "exhibition_days": 81,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "두루두루콜렉티브 《애물단지》",
+     "손주 그걸로 전시해요. 할머니 이야기를 글로 쓰면 책 한 권 쓸 수 있을 거라고 했잖아요.”"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 81,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 중구 동광길 43",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "EfD881AY9Otp4I3C75Qz_g",
+   "name": "우주미술관",
+   "type": "gallery",
+   "region": "사천",
+   "handle": "@ujumuseum",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Pj0r5pZHUAnsbYMj7LaJGA",
+   "name": "이웰 갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@ewellgallery",
+   "venue_ids": [
+    "062af7dc-1e97-4654-ae6c-824a7cb72922"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 16,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "구나리 개인전 《이름 없는 기원 An Unnamed Origin》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 16,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 망미번영로110번길 7",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "G9D707jPwyeTKGOd9Hi14Q",
+   "name": "인사이드 갤러리",
+   "type": "gallery",
+   "region": "창원",
+   "handle": "@inside___gallery",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "3ynHMzS6r-j2wQRfuFsQzA",
+   "name": "전혁림미술관",
+   "type": "gallery",
+   "region": "통영",
+   "handle": "@cobaltbluety",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "a05EkSBzsGcw0d5Uf63TLw",
+   "name": "제이작업실",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@j2artspace",
+   "venue_ids": [
+    "1ea2a2b4-a8ae-4d14-aed2-a14740a0b760"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 23,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "여성작가살이 부산전 《맨살의 우리》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 23,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    }
+   }
+  },
+  {
+   "token": "5-O7El3P_fdqU9G7KRUXCQ",
+   "name": "진주문고 본점 1층 아트스페이스 진주",
+   "type": "gallery",
+   "region": "진주",
+   "handle": "@jinjumoongo",
+   "venue_ids": [
+    "961d276a-546b-4a6f-b82d-1148f6531891"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 13,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "〈침묵의 헤테로토피아〉 사진전"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 13,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "경상남도 진주시 진양호로240번길 8 진주문고",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "muX2vVbRf-DHp3JUXBFCYA",
+   "name": "창작공간 두구",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@artspace_dugu",
+   "venue_ids": [
+    "13c75c53-5f91-4043-af59-2bd339f0d9c1"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 9,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "창작공간 두구 콜렉티브 프로젝트 《오즈, 기억의 미로》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 9,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 체육공원로399번길 324",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "2yiwpQaVsG0hjeAFh6FR-Q",
+   "name": "카린갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@carin__official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "0wqGn6eALL3yfxvHwFCsww",
+   "name": "킴스아트필드미술관",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@kaf_museum",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "zTBw-z4WTdfSjaa5WUi8Mw",
+   "name": "태은갤러리",
+   "type": "gallery",
+   "region": "거제",
+   "handle": "@gallery_taeeun_official",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "iF9AkVULPIayuaMtqIimWw",
+   "name": "프랙티스 유기력",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@practice.ygr",
+   "venue_ids": [
+    "ef6b0604-8374-4f11-bdc9-46162f17d0d6"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 17,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "오전 11시 – 오후 7시",
+       "event": "우리는 안전해요 — 나나와펠릭스",
+       "url": "https://www.instagram.com/p/DgZfTwItLa7/"
+      }
+     ]
+    },
+    "sample": [
+     "우리는 안전해요 — 나나와펠릭스"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 17,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "t_running": {
+     "value": "오전 11시 – 오후 7시",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "우리는 안전해요 — 나나와펠릭스",
+       "url": "https://www.instagram.com/p/DgZfTwItLa7/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 대청로53번길 8",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "0RxE75oVgycXjglP6SnjKw",
+   "name": "프로젝트 아이",
+   "type": "gallery",
+   "region": "창원",
+   "handle": "@hi.aaay",
+   "venue_ids": [
+    "5103a467-610c-4f36-ad20-c0c1447c04d7"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 24,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "정욱 개인전 《스윙바이 swing-by》"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 24,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 외동반림로262번길 13",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "KnMNXpNv1dlP1SOBqw147w",
+   "name": "해조음미술관",
+   "type": "gallery",
+   "region": "거제",
+   "handle": "@haejoum",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "yjGufOGY98RRPuYOEGC2Aw",
+   "name": "허먼갤러리",
+   "type": "gallery",
+   "region": "부산",
+   "handle": "@galleryhermon",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "C6Sdfm753-bgZI2noF3u3w",
+   "name": "가람아트홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@garamarthall",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC000856",
+    "name": "가람아트홀",
+    "open_year": "1992",
+    "seats": "150",
+    "tel": "051-621-6669",
+    "url": "https://garamarthall.modoo.at/",
+    "address": "부산광역시 남구 유엔평화로76번길 26 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "가람아트홀",
+      "seats": "150",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 150,
+     "source": "KOPIS 공연시설 FC000856"
+    },
+    "n_open_year": {
+     "value": 1992,
+     "source": "KOPIS 공연시설 FC000856"
+    },
+    "c_booking_url": {
+     "value": "https://garamarthall.modoo.at/",
+     "source": "KOPIS 공연시설 FC000856"
+    }
+   }
+  },
+  {
+   "token": "oiv0xGizOX2nikdV5KD3Ww",
+   "name": "거제아트홀",
+   "type": "music",
+   "region": "거제",
+   "handle": "@geoje_arthall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "PD_87ri0TXuvhrzWGHOZ8g",
+   "name": "경성대 쿠바",
+   "type": "music",
+   "region": "부산",
+   "handle": "@cubalive26",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "-jIB7c1bAChKWbhZb3KQpA",
+   "name": "공간결",
+   "type": "music",
+   "region": "부산",
+   "handle": "@space_kyul",
+   "venue_ids": [
+    "1164d3f4-36a1-4c08-a4ba-018eb32b401b"
+   ],
+   "kopis": {
+    "id": "FC004864",
+    "name": "공간결",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "부산광역시 수영구 광안해변로370번길 9-8 (민락동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "공연장",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 4,
+    "performance_days": 4,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "value": "1시간 25분",
+       "event": "공간결 하우스 콘서트 vol.9, 플레이하우스: Christmas Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ],
+     "age": [
+      {
+       "value": "전체 관람가",
+       "event": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "value": "만 5세 이상",
+       "event": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 홍영호 퀸텟: Road to Roy",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "value": "5세 이상",
+       "event": "공간결 하우스 콘서트, 음악그룹 결: 1st 연말결산",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 10,000원",
+       "event": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "value": "C석 10,000원",
+       "event": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 홍영호 퀸텟: Road to Roy",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "value": "전석 20,000원",
+       "event": "공간결 하우스 콘서트 vol.9, 플레이하우스: Christmas Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ]
+    },
+    "sample": [
+     "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+     "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 홍영호 퀸텟: Road to Roy",
+     "공간결 하우스 콘서트, 음악그룹 결: 1st 연말결산",
+     "공간결 하우스 콘서트 vol.9, 플레이하우스: Christmas Concert"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC004864"
+    },
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 4,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 / 1시간 25분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "title": "공간결 하우스 콘서트 vol.9, 플레이하우스: Christmas Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "전체 관람가 / 만 5세 이상 / 5세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "title": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 홍영호 퀸텟: Road to Roy",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "title": "공간결 하우스 콘서트, 음악그룹 결: 1st 연말결산",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 10,000원 / C석 10,000원 / 전석 20,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "공간결 하우스 콘서트, 영아티스트 콘서트: 결의 파동 vol.8 고유",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "title": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 홍영호 퀸텟: Road to Roy",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      },
+      {
+       "title": "공간결 하우스 콘서트 vol.9, 플레이하우스: Christmas Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1644681"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 광안해변로370번길 9-8 블루오션 4층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "Rm3XdyN7PbVt8kasc8I37A",
+   "name": "금사락",
+   "type": "music",
+   "region": "부산",
+   "handle": "@kumsarock",
+   "venue_ids": [
+    "48d32999-62bb-4657-ada7-52d4e7d87fab"
+   ],
+   "kopis": {
+    "id": "FC001761",
+    "name": "금사락",
+    "open_year": "2014",
+    "seats": "200",
+    "tel": "070-4322-3557",
+    "url": "http://www.kumsarock.com/",
+    "address": "부산광역시 금정구 개좌로 162 (회동동) 예술지구 내 금사락",
+    "parking": "Y",
+    "cafe": "Y",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "금사락",
+      "seats": "200",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 3,
+    "performance_days": 3,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 30분",
+       "event": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "value": "1시간 40분",
+       "event": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      }
+     ],
+     "age": [
+      {
+       "value": "전체 관람가",
+       "event": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "value": "만 6세 이상",
+       "event": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      },
+      {
+       "value": "12세 이상",
+       "event": "해서웨이 새해 단독공연: Departure",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214487"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 10,000원",
+       "event": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "value": "전석 77,000원",
+       "event": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      },
+      {
+       "value": "전석 44,000원",
+       "event": "해서웨이 새해 단독공연: Departure",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214487"
+      }
+     ]
+    },
+    "sample": [
+     "정관 부산뮤직 연말 콘서트: ON STAGE",
+     "김뜻돌 클럽 투어: 하나에게",
+     "해서웨이 새해 단독공연: Departure"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 200,
+     "source": "KOPIS 공연시설 FC001761"
+    },
+    "n_open_year": {
+     "value": 2014,
+     "source": "KOPIS 공연시설 FC001761"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC001761"
+    },
+    "c_food": {
+     "value": "카페 있음",
+     "source": "KOPIS 공연시설 FC001761"
+    },
+    "c_booking_url": {
+     "value": "http://www.kumsarock.com/",
+     "source": "KOPIS 공연시설 FC001761"
+    },
+    "n_perf_works": {
+     "value": 3,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 3,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 30분 / 1시간 40분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "title": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "전체 관람가 / 만 6세 이상 / 12세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "title": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      },
+      {
+       "title": "해서웨이 새해 단독공연: Departure",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214487"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 10,000원 / 전석 77,000원 / 전석 44,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "정관 부산뮤직 연말 콘서트: ON STAGE",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016860"
+      },
+      {
+       "title": "김뜻돌 클럽 투어: 하나에게",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214194"
+      },
+      {
+       "title": "해서웨이 새해 단독공연: Departure",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214487"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 개좌로 162",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "jcQufg0CfyaJkpQDk3-NZQ",
+   "name": "기타고라스",
+   "type": "music",
+   "region": "부산",
+   "handle": "@guitargoras2009",
+   "venue_ids": [
+    "bffb1795-2e9a-463f-ac58-e1a8cc7e01a3"
+   ],
+   "kopis": {
+    "id": "FC003380",
+    "name": "기타고라스",
+    "open_year": "",
+    "seats": "0",
+    "tel": "010-9603-2009",
+    "url": "",
+    "address": "부산광역시 수영구 망미로28번길 19(망미동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "기타고라스",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 2,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "골방콘서트 〈INTERMEZZO〉 누보노바(NUVO NOVA)",
+       "url": "https://www.instagram.com/p/DgwFuHDEm4N/"
+      }
+     ]
+    },
+    "sample": [
+     "NDM : Series 1 (feat. Awan 아완)",
+     "골방콘서트 〈INTERMEZZO〉 누보노바(NUVO NOVA)"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003380"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 2,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "골방콘서트 〈INTERMEZZO〉 누보노바(NUVO NOVA)",
+       "url": "https://www.instagram.com/p/DgwFuHDEm4N/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 망미로28번길 19 1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "BT_274vbOeke2IfxwvNTpw",
+   "name": "남명아트홀",
+   "type": "music",
+   "region": "김해",
+   "handle": "@nm_arthall",
+   "venue_ids": [
+    "46937174-35c8-4632-b6b3-3694276cf20d"
+   ],
+   "kopis": {
+    "id": "FC002823",
+    "name": "남명아트홀",
+    "open_year": "2021",
+    "seats": "142",
+    "tel": "055-321-4007",
+    "url": "http://nmarthall.co.kr/main/main.php",
+    "address": "경상남도 김해시 율하4로 46(장유동)",
+    "parking": "Y",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "남명아트홀",
+      "seats": "142",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ],
+     "age": [
+      {
+       "value": "5세 이상",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ],
+     "price": [
+      {
+       "value": "VIP석 40,000원",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "sample": [
+     "The Kandle"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 142,
+     "source": "KOPIS 공연시설 FC002823"
+    },
+    "n_open_year": {
+     "value": 2021,
+     "source": "KOPIS 공연시설 FC002823"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC002823"
+    },
+    "c_booking_url": {
+     "value": "http://nmarthall.co.kr/main/main.php",
+     "source": "KOPIS 공연시설 FC002823"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "5세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "VIP석 40,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 김해시 율하4로 46",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "LgEafZo3o4zZj2O_SYIFIw",
+   "name": "문기타, 문씨어터",
+   "type": "music",
+   "region": "진주",
+   "handle": "@moonguitar69",
+   "venue_ids": [
+    "adb548ed-0b2d-43f5-8d93-e0cacb44f23a"
+   ],
+   "kopis": {
+    "id": "FC003908",
+    "name": "문기타, 문씨어터 [진주]",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "경상남도 진주시 석갑로155번길 17-13 (신안동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "문씨어터",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "4시간",
+       "event": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ],
+     "age": [
+      {
+       "value": "전체 관람가",
+       "event": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ],
+     "price": [
+      {
+       "value": "VIP석 88,000원, 현장판매 77,000원, 사전예약 66,000원",
+       "event": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ]
+    },
+    "sample": [
+     "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003908"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "4시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "전체 관람가",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "VIP석 88,000원, 현장판매 77,000원, 사전예약 66,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "서진주 IC 락페스티벌 (WEST JINJU IC ROCK FESTIVAL) Vol.2",
+       "url": "https://booking.naver.com/booking/12/bizes/1585806"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 진주시 석갑로155번길 17-13",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "GLfMBUj6GK3W4hg91RUG7g",
+   "name": "문화공간CCC",
+   "type": "music",
+   "region": "부산",
+   "handle": "@raumccc",
+   "venue_ids": [
+    "ac038d03-695a-4a40-a002-f5d7f67c9f16"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 4,
+    "performance_days": 5,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "30,000원",
+       "event": "A letter on the breeze",
+       "url": "https://www.instagram.com/p/DgoTWrCFAOk/"
+      }
+     ]
+    },
+    "sample": [
+     "A letter on the breeze",
+     "피아스트라 송년음악회",
+     "PORT CITY BUSAN",
+     "KIHYUN KIM PIANO RECITAL"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 5,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "A letter on the breeze",
+       "url": "https://www.instagram.com/p/DgoTWrCFAOk/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 백운포로 47 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "EENcmrY-8Qc4ogsoncgWbw",
+   "name": "바이널언더그라운드 소극장",
+   "type": "music",
+   "region": "부산",
+   "handle": "@the_vinyl_underground",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "aFRD4Az24cra5lXmX_W8yA",
+   "name": "브랜잭루프탑(창원 재즈바)",
+   "type": "music",
+   "region": "창원",
+   "handle": "@branjack_rooftop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "vE-7m3ITvgVyyKUjk4Nf-A",
+   "name": "브릭홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@brick_hall_",
+   "venue_ids": [
+    "49979d2d-983a-4dc7-a47b-e1c5617b3e03"
+   ],
+   "kopis": {
+    "id": "FC005131",
+    "name": "브릭홀 [부산]",
+    "open_year": "",
+    "seats": "200",
+    "tel": "",
+    "url": "",
+    "address": "부산광역시 남구 용소로19번길 10 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "브릭홀 [부산]",
+      "seats": "200",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 4,
+    "performance_days": 4,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.25,
+    "found": {
+     "runtime": [
+      {
+       "value": "2시간",
+       "event": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "value": "2시간 30분",
+       "event": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 12세 이상",
+       "event": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "value": "13세 이상",
+       "event": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 55,000원",
+       "event": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "value": "현장판매 35,000원, 사전예약 33,000원",
+       "event": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      },
+      {
+       "value": "무료",
+       "event": "Script Band 〈수월경화〉",
+       "url": "https://www.instagram.com/p/DgpTehvEnNX/"
+      }
+     ]
+    },
+    "sample": [
+     "도비비 전국투어: 광광",
+     "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+     "Script Band 〈수월경화〉",
+     "소리모둠 40주년 공연"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 200,
+     "source": "KOPIS 공연시설 FC005131"
+    },
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 4,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "2시간 / 2시간 30분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "title": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 12세 이상 / 13세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "title": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 55,000원 / 현장판매 35,000원, 사전예약 33,000원 / 무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "도비비 전국투어: 광광",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214053"
+      },
+      {
+       "title": "브릭홀 X 굿카펜터즈, ZERO Vol.0",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214376"
+      },
+      {
+       "title": "Script Band 〈수월경화〉",
+       "url": "https://www.instagram.com/p/DgpTehvEnNX/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로19번길 10 지하1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "j3EY98flNPJTdIXENURUWw",
+   "name": "비바아첼 챔버홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@vivaacell_chamber_hall",
+   "venue_ids": [
+    "7ae4149a-bc2e-434d-8327-30c5b8997f25"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 3,
+    "performance_days": 3,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "비바아첼챔버오케스트라 송년음악회 (제10회 정기연주회)",
+     "바이올리니스트 이진클래스연주회",
+     "앙상블 참 〈12월의 동화〉"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 3,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 3,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    }
+   }
+  },
+  {
+   "token": "bEnqIHdaJ9PP7Msxk89WdA",
+   "name": "센텀아트홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@centumarthall",
+   "venue_ids": [
+    "6a8f5cb2-36ff-4bfd-bd50-edf7ec018fbb"
+   ],
+   "kopis": {
+    "id": "FC004307",
+    "name": "센텀아트홀",
+    "open_year": "",
+    "seats": "100",
+    "tel": "",
+    "url": "https://centumarthall.com/",
+    "address": "부산광역시 해운대구 센텀중앙로 97 (재송동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "센텀아트홀",
+      "seats": "100",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 2,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ],
+     "age": [
+      {
+       "value": "전체 관람가",
+       "event": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ]
+    },
+    "sample": [
+     "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+     "센텀아트홀 기획공연, 강혜인 퀸텟과 함께하는 Christmas Concert"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 100,
+     "source": "KOPIS 공연시설 FC004307"
+    },
+    "c_booking_url": {
+     "value": "https://centumarthall.com/",
+     "source": "KOPIS 공연시설 FC004307"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 2,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "전체 관람가",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "센텀아트홀 기획공연, Nocturne of Scenes: 장면의 야상곡",
+       "url": "https://booking.naver.com/booking/5/bizes/1384551"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 해운대구 센텀중앙로 97 센텀스카이비즈 A동 지하1층B116호",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "qbIsUaaXMEx6XHuBuv1-cA",
+   "name": "아람아트홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@aram_arthall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "WNGkLzoyTYHF8OLyCrornQ",
+   "name": "오방가르드",
+   "type": "music",
+   "region": "부산",
+   "handle": "@ovantgarde",
+   "venue_ids": [
+    "af607fa8-7598-4abb-a248-8f7f39866e1f"
+   ],
+   "kopis": {
+    "id": "FC002241",
+    "name": "오방가르드",
+    "open_year": "2018",
+    "seats": "0",
+    "tel": "",
+    "url": "https://www.facebook.com/Ovantgarde/",
+    "address": "부산광역시 남구 용소로7번길 15-1 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "오방가르드",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 6,
+    "performance_days": 8,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "2시간",
+       "event": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "value": "1시간",
+       "event": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "value": "1시간 50분",
+       "event": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 18세 이상",
+       "event": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "value": "만 19세 이상",
+       "event": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "value": "전체 관람가",
+       "event": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 44,000원",
+       "event": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "value": "전석 10,000원",
+       "event": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "value": "전석 50,000원",
+       "event": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      },
+      {
+       "value": "팅 TICKET INFO",
+       "event": "딜레이 릴레이 AI 〈언제나 인디〉 부산 공연(DAY4~6)",
+       "url": "https://www.instagram.com/p/Dg7JcG8CvtR/"
+      }
+     ],
+     "seat": [
+      {
+       "value": "자유석",
+       "event": "야자수 EP 발매 공연 〈Warm Season Will Come In The End〉 부산",
+       "url": "https://www.instagram.com/p/DgUYxMzu7Hd/"
+      }
+     ]
+    },
+    "sample": [
+     "Hathaw9y Universe ep.5 with Verycoybunny",
+     "Live from the Beach Town Vol.2 — Hathaw9y · Say Sue Me",
+     "야자수 EP 발매 공연 〈Warm Season Will Come In The End〉 부산",
+     "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+     "허클베리핀 22nd Yellow Concert"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC002241"
+    },
+    "n_open_year": {
+     "value": 2018,
+     "source": "KOPIS 공연시설 FC002241"
+    },
+    "c_booking_url": {
+     "value": "https://www.facebook.com/Ovantgarde/",
+     "source": "KOPIS 공연시설 FC002241"
+    },
+    "n_perf_works": {
+     "value": 6,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 8,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "2시간 / 1시간 / 1시간 50분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "title": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "title": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 18세 이상 / 만 19세 이상 / 전체 관람가",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "title": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "title": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 44,000원 / 전석 10,000원 / 전석 50,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "Hathaw9y Universe ep.5 with Verycoybunny",
+       "url": "https://ticket.melon.com/performance/index.htm?prodId=214245"
+      },
+      {
+       "title": "부산원먼스페스티벌: 우리동네문화살롱페스타 9th, 모스힐 단독공연: One Last Doomsday!",
+       "url": "https://booking.naver.com/booking/12/bizes/1392615"
+      },
+      {
+       "title": "허클베리핀 22nd Yellow Concert",
+       "url": "https://booking.naver.com/booking/5/bizes/1749435"
+      }
+     ]
+    },
+    "e_entry_order": {
+     "value": "자유석",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "야자수 EP 발매 공연 〈Warm Season Will Come In The End〉 부산",
+       "url": "https://www.instagram.com/p/DgUYxMzu7Hd/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로7번길 15-1 지하 오방가르드",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "xA_C0tzk-sfHQ5tW8ZhZSQ",
+   "name": "유럽길 GIL 아트홀",
+   "type": "music",
+   "region": "창원",
+   "handle": "@gilart_hall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Eh-rNK59sww3DhPYS8s-bw",
+   "name": "음악이주는선물",
+   "type": "music",
+   "region": "김해",
+   "handle": "@gift_from_music",
+   "venue_ids": [
+    "1e472a52-d3f0-49b8-bdc3-02fbb368058f"
+   ],
+   "kopis": {
+    "id": "FC003969",
+    "name": "음악이주는선물",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "https://booking.naver.com/booking/10/bizes/1146902?area=plt&map-search=1",
+    "address": "경상남도 김해시 강동로 81 (강동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "음악이주는선물",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 2,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 20분",
+       "event": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 5세 이상",
+       "event": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 20,000원",
+       "event": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      },
+      {
+       "value": "전석 35,000원",
+       "event": "음악이 주는 선물 기획공연, 세남자 이야기",
+       "url": "https://booking.naver.com/booking/12/bizes/1203453"
+      }
+     ]
+    },
+    "sample": [
+     "LIVE AT GFM: Yuki Futami Trio",
+     "음악이 주는 선물 기획공연, 세남자 이야기"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003969"
+    },
+    "c_booking_url": {
+     "value": "https://booking.naver.com/booking/10/bizes/1146902?area=plt&map-search=1",
+     "source": "KOPIS 공연시설 FC003969"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 2,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 20분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 5세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 20,000원 / 전석 35,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "LIVE AT GFM: Yuki Futami Trio",
+       "url": "https://booking.naver.com/booking/12/bizes/1623762"
+      },
+      {
+       "title": "음악이 주는 선물 기획공연, 세남자 이야기",
+       "url": "https://booking.naver.com/booking/12/bizes/1203453"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 김해시 강동로 81 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "fpmQsvIaJ3VcC9AehTgqbQ",
+   "name": "재즈프레소 레코드 바",
+   "type": "music",
+   "region": "부산",
+   "handle": "@jazzpresso_record",
+   "venue_ids": [
+    "1484a75d-4afe-4049-a253-8e4666b2a250"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "재즈 라이브 〈장세연 퀄텟〉"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    }
+   }
+  },
+  {
+   "token": "Pyvh6Qb5t8TniUDW6u-O5w",
+   "name": "창원 블레이홀",
+   "type": "music",
+   "region": "창원",
+   "handle": "@bley_hall_",
+   "venue_ids": [
+    "a049e73b-25f8-4a0b-af6c-271109c8faeb"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 1.0,
+    "found": {
+     "price": [
+      {
+       "value": "무료",
+       "event": "오플리 〈나만 듣기 아까운 숨겨진 명곡〉",
+       "url": "https://www.instagram.com/p/Df8XhnSE4JB/"
+      }
+     ]
+    },
+    "sample": [
+     "오플리 〈나만 듣기 아까운 숨겨진 명곡〉"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "오플리 〈나만 듣기 아까운 숨겨진 명곡〉",
+       "url": "https://www.instagram.com/p/Df8XhnSE4JB/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 외동반림로130번길 45",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "6Trw5_a9oj2M0Ch1S0R8jg",
+   "name": "카페 다원",
+   "type": "music",
+   "region": "진주",
+   "handle": "@jinju_dawon",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "bduJNIsaHHclRfJJIGBOxA",
+   "name": "카페 벨베데레",
+   "type": "music",
+   "region": "김해",
+   "handle": "@cafe_belvedere_",
+   "venue_ids": [
+    "6cdf826a-0172-4c5f-9d4a-64e906e2dc31"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "1인1음료",
+       "event": "첼로 플레이어즈 정기연주회",
+       "url": "https://www.instagram.com/p/DgT9qT_yTCz/"
+      }
+     ]
+    },
+    "sample": [
+     "첼로 플레이어즈 정기연주회"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "1인1음료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "첼로 플레이어즈 정기연주회",
+       "url": "https://www.instagram.com/p/DgT9qT_yTCz/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 김해시 가야로 219 2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "A3PCbOiaSRs1d94c8rLtGQ",
+   "name": "클라우드아트홀",
+   "type": "music",
+   "region": "창원",
+   "handle": "@cloud43_arthall",
+   "venue_ids": [
+    "d7fa4ca5-06ff-4e42-b4d0-12cc11d04c2b"
+   ],
+   "kopis": {
+    "id": "FC005255",
+    "name": "클라우드아트홀",
+    "open_year": "",
+    "seats": "100",
+    "tel": "",
+    "url": "",
+    "address": "경상남도 창원시 성산구 창원천로94번길 19 (대원동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "클라우드아트홀",
+      "seats": "100",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ],
+     "age": [
+      {
+       "value": "5세 이상",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ],
+     "price": [
+      {
+       "value": "VIP석 40,000원",
+       "event": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "sample": [
+     "The Kandle"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 100,
+     "source": "KOPIS 공연시설 FC005255"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "5세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "VIP석 40,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "The Kandle",
+       "url": "https://booking.naver.com/booking/12/bizes/900455"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 창원천로94번길 19 102동 4302호",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "kpkuIWT5sgB7FUmDx97d8Q",
+   "name": "피아챔버 스튜디오&아트홀",
+   "type": "music",
+   "region": "부산",
+   "handle": "@piachamber_studio_arthall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "cu7CA4tpIKJ-IDINy8ImNw",
+   "name": "피아체레스튜디오",
+   "type": "music",
+   "region": "부산",
+   "handle": "@piacerestudio_",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "2vXHZOlFzux1hRfi5vQGrw",
+   "name": "필슈파스",
+   "type": "music",
+   "region": "부산",
+   "handle": "@vielspass.official",
+   "venue_ids": [
+    "04c70420-a584-4ba6-8a2c-749d35ba1fa6"
+   ],
+   "kopis": {
+    "id": "FC003407",
+    "name": "필슈파스",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "부산광역시 수영구 장대골로 6 (광안동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "필슈파스",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ],
+    "other_halls": [
+     "필슈파스 [부산진구]"
+    ]
+   },
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": null,
+    "found": {},
+    "sample": []
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003407"
+    },
+    "c_address": {
+     "value": "부산광역시 부산진구 서전로58번길 16 4층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "ss1SKHhZvclN0cA_Da-LEA",
+   "name": "공간 쌀·카페정미소",
+   "type": "special",
+   "region": "사천",
+   "handle": "@cafe_jungmiso_ssal",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "_J7rs-DgiburAKfqdWryug",
+   "name": "공간 힘",
+   "type": "special",
+   "region": "부산",
+   "handle": "@spaceheem",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "ySHTJp_etQxSllygbdTLgg",
+   "name": "나락서점",
+   "type": "special",
+   "region": "경남",
+   "handle": "@narakbookshop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "kAGtFeEp5KK06G9ZnchLvQ",
+   "name": "낭만시간연구소",
+   "type": "special",
+   "region": "부산",
+   "handle": "@nangman.lab",
+   "venue_ids": [
+    "a10e4a9e-b780-41f7-bf0e-3c2dc6c888e4"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "복덕명당"
+    ]
+   },
+   "items": {
+    "c_address": {
+     "value": "부산광역시 동구 초량로 79-6 1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "SxUKMSXm36EO1cYxLI7aAg",
+   "name": "다면적실험실, 부산(ART SPACE FESTIVAL)",
+   "type": "special",
+   "region": "부산",
+   "handle": "@dmj.lab",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "KN1gWUbrhl4LoREE8lU6Qw",
+   "name": "드리운 스튜디오",
+   "type": "special",
+   "region": "창원",
+   "handle": "@driunstudio",
+   "venue_ids": [
+    "51102b2c-1ab1-4785-b340-01121229bf0a"
+   ],
+   "kopis": {
+    "id": "FC004780",
+    "name": "드리운 스튜디오",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "경상남도 창원시 성산구 중앙대로 111 (중앙동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "드리운 스튜디오",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 3,
+    "performance_days": 54,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 19세 이상",
+       "event": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      },
+      {
+       "value": "만 11세 이상",
+       "event": "크리스마스 특별기획, 최민재 몰입형 마술공연: SEQUENCE",
+       "url": "https://booking.naver.com/booking/12/bizes/1611678"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      },
+      {
+       "value": "전석 40,000원",
+       "event": "크리스마스 특별기획, 최민재 몰입형 마술공연: SEQUENCE",
+       "url": "https://booking.naver.com/booking/12/bizes/1611678"
+      }
+     ]
+    },
+    "sample": [
+     "최민재의 몰입형 마술공연: MODERNISM",
+     "크리스마스 특별기획, 최민재 몰입형 마술공연: SEQUENCE",
+     "드리운 스튜디오 연말 마술 공연 〈시퀀스〉·〈모더니즘〉"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC004780"
+    },
+    "n_perf_works": {
+     "value": 3,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 54,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 19세 이상 / 만 11세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      },
+      {
+       "title": "크리스마스 특별기획, 최민재 몰입형 마술공연: SEQUENCE",
+       "url": "https://booking.naver.com/booking/12/bizes/1611678"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원 / 전석 40,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "최민재의 몰입형 마술공연: MODERNISM",
+       "url": "https://booking.naver.com/booking/12/bizes/1593739"
+      },
+      {
+       "title": "크리스마스 특별기획, 최민재 몰입형 마술공연: SEQUENCE",
+       "url": "https://booking.naver.com/booking/12/bizes/1611678"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 중앙대로 111 평화상가오피스텔 11층 1101호",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "UbvDiGSoMHPNfRUHiemVlw",
+   "name": "모퉁이극장",
+   "type": "special",
+   "region": "부산",
+   "handle": "@corner_theater",
+   "venue_ids": [
+    "d3d07014-8ecf-4a2d-8c92-2e87d7fba3a3"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 2,
+    "performance_days": 11,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.2,
+    "found": {
+     "runtime": [
+      {
+       "value": "85분",
+       "event": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      }
+     ],
+     "age": [
+      {
+       "value": "12세 이상",
+       "event": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      }
+     ],
+     "price": [
+      {
+       "value": "무료",
+       "event": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      },
+      {
+       "value": "무료상영 (이벤트 당첨자에 한해 관람)",
+       "event": "부일시네마 〈나의 올드 오크〉",
+       "url": "https://www.instagram.com/p/DgcH0XODyd1/"
+      },
+      {
+       "value": "성인 8,000원 / 청소년 7,000원 / 경로, 조조 5,000원",
+       "event": "스윙걸즈 (Swing Girls)",
+       "url": "https://www.instagram.com/p/Dgeb4ApCVz7/"
+      }
+     ]
+    },
+    "sample": [
+     "BIKY랑 순회상영 〈우주의 아틀라스〉",
+     "덕화 미식 아카데미",
+     "부일시네마 〈나의 올드 오크〉",
+     "스윙걸즈 (Swing Girls)",
+     "더 랍스터 (The Lobster)"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 11,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "85분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "12세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "무료 / 무료상영 (이벤트 당첨자에 한해 관람) / 성인 8,000원 / 청소년 7,000원 / 경로, 조조 5,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "BIKY랑 순회상영 〈우주의 아틀라스〉",
+       "url": "https://www.instagram.com/p/DgJ5IKMD0ZL/"
+      },
+      {
+       "title": "부일시네마 〈나의 올드 오크〉",
+       "url": "https://www.instagram.com/p/DgcH0XODyd1/"
+      },
+      {
+       "title": "스윙걸즈 (Swing Girls)",
+       "url": "https://www.instagram.com/p/Dgeb4ApCVz7/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 광복중앙로 13",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "2bnPkEet6e3UheoHbRDjdw",
+   "name": "무사이(독립영화관·독립책방)",
+   "type": "special",
+   "region": "부산",
+   "handle": "@mousai.official",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC004258",
+    "name": "무사이 극장",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "부산광역시 북구 금곡대로324번길 43 (화명동, 우신아파트)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "무사이 극장",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC004258"
+    }
+   }
+  },
+  {
+   "token": "fvHzPD6f0wNVLFMvTz_kqQ",
+   "name": "문화골목 노가다",
+   "type": "special",
+   "region": "부산",
+   "handle": "@nogada_pub",
+   "venue_ids": [
+    "313d4024-6e2f-4d74-bdbe-e2eed3383cc7"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "Merry Indie-Mas 메리 인디마스"
+    ]
+   },
+   "items": {
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로13번길 38-1 문화골목 2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "HuO9fDPQyeawLz6owpxqzw",
+   "name": "문화공간;모음",
+   "type": "special",
+   "region": "거제",
+   "handle": "@artplan_moum",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "SCLlgIijfFFgNVhQtk02rg",
+   "name": "밤산책방",
+   "type": "special",
+   "region": "부산",
+   "handle": "@bam_sanchaek_bang",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "f3hGtV5m_Qef-Kk0yx5Fuw",
+   "name": "백제문화클럽",
+   "type": "special",
+   "region": "부산",
+   "handle": "@room401.kr",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Xri56WICs_I4KaBuJ_ahuA",
+   "name": "복합문화예술공간 MERGE?",
+   "type": "special",
+   "region": "부산",
+   "handle": "@openarts_merge",
+   "venue_ids": [
+    "23686eb5-8546-41c1-92ca-1f698562b9ee"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 6,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "호랑소 — BUSAN LOCAL ZINE PROJECT"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 6,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    }
+   }
+  },
+  {
+   "token": "IISIjcSc7Gv3C0HzcoezCw",
+   "name": "봄날의책방",
+   "type": "special",
+   "region": "통영",
+   "handle": "@bomnalbookshop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "tuhKXBZsgJqKUtLpmeLr5w",
+   "name": "봉황예술극장",
+   "type": "special",
+   "region": "김해",
+   "handle": "@bh_arts_theater",
+   "venue_ids": [
+    "fb24fa7c-4360-4812-9819-b4ee198c068a"
+   ],
+   "kopis": {
+    "id": "FC003716",
+    "name": "봉황예술극장",
+    "open_year": "",
+    "seats": "40",
+    "tel": "",
+    "url": "https://www.instagram.com/bonghwang_arts_theater/",
+    "address": "경상남도 김해시 가야의길 16 (봉황동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "공연장",
+      "seats": "40",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.67,
+    "found": {
+     "price": [
+      {
+       "value": "무료",
+       "event": "2026 김해 원도심 투어 〈다 같이 걷자 동네 반 바퀴〉",
+       "url": "https://www.instagram.com/p/De808i8oKnb/"
+      }
+     ]
+    },
+    "sample": [
+     "2026 김해 원도심 투어 〈다 같이 걷자 동네 반 바퀴〉",
+     "봉황대길 GREEN DAY",
+     "어센트 밴드 라이브 공연"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 40,
+     "source": "KOPIS 공연시설 FC003716"
+    },
+    "c_booking_url": {
+     "value": "https://www.instagram.com/bonghwang_arts_theater/",
+     "source": "KOPIS 공연시설 FC003716"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "2026 김해 원도심 투어 〈다 같이 걷자 동네 반 바퀴〉",
+       "url": "https://www.instagram.com/p/De808i8oKnb/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 김해시 가야의길 16",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "LjZSyh-eT7zCkTYZ_9WLiQ",
+   "name": "부산오픈살롱",
+   "type": "special",
+   "region": "부산",
+   "handle": "@busanopensalon",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "bs-G57mHP8WbJhRRPNnUqQ",
+   "name": "북카페 안온",
+   "type": "special",
+   "region": "창원",
+   "handle": "@bookcafe_anon",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "5cbd28WdC1c7y8fPiQA4Ww",
+   "name": "비온후 책방",
+   "type": "special",
+   "region": "부산",
+   "handle": "@beonwhobookshop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "7XqMNXT0Tnap8NYWKOrSNQ",
+   "name": "서재이자서점",
+   "type": "special",
+   "region": "부산",
+   "handle": "@nook_n_book",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "XCJKPWYUxYVY6tRfYUBS_A",
+   "name": "서점 크레타",
+   "type": "special",
+   "region": "부산",
+   "handle": "@bookspace.crete",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "0XAwia3uEB1CXTi-IndqmA",
+   "name": "스미다 티하우스",
+   "type": "special",
+   "region": "부산",
+   "handle": "@sumida2_teahouse",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "Cum_xRSXWJIs1ZlCNzBQjQ",
+   "name": "언드스페이스(und_space)",
+   "type": "special",
+   "region": "거제",
+   "handle": "@und_space",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "pJ4sgAL_hdRfLtdIPpFaHw",
+   "name": "예술in공간",
+   "type": "special",
+   "region": "창원",
+   "handle": "@yeseulin_",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "gOBZMx7h5SY_wUsBhTr0mg",
+   "name": "예술지구P 전시실 1·2",
+   "type": "special",
+   "region": "부산",
+   "handle": "@artdistrict_p",
+   "venue_ids": [
+    "f54d2e95-607c-4b65-b2b2-41593e5744b4"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 16,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "가드너스: 대지의 정원사들"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 16,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 개좌로 162 욱성화학",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "cMhzIo2uALXCyOanLeQW_w",
+   "name": "우연한 서점",
+   "type": "special",
+   "region": "부산",
+   "handle": "@casualbookshop",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "QzL9lk6OLwYW5-gzg7npKw",
+   "name": "이안아트홀",
+   "type": "special",
+   "region": "창원",
+   "handle": "@_ianarthall",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "V__Xy9Jn9I7iAQw_BtwLPA",
+   "name": "인문책방 생의한가운데",
+   "type": "special",
+   "region": "김해",
+   "handle": "@middle__of__life",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "P7fn90MHuwJgBp0SqYbNOQ",
+   "name": "전포와일드클럽",
+   "type": "special",
+   "region": "부산",
+   "handle": "@jeonpowildclub",
+   "venue_ids": [
+    "eff27450-ca30-4849-bb9d-3e29495ed791"
+   ],
+   "kopis": {
+    "id": "FC002942",
+    "name": "전포와일드클럽",
+    "open_year": "",
+    "seats": "40",
+    "tel": "010-6607-3313",
+    "url": "https://www.spacecloud.kr/space/34797",
+    "address": "부산광역시 부산진구 서전로37번길 14-1(전포동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "전포와일드클럽",
+      "seats": "40",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 3,
+    "performance_days": 24,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 20분",
+       "event": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 14세 이상",
+       "event": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ]
+    },
+    "sample": [
+     "크리스마스 라이즈",
+     "그림자 속 진실",
+     "크리스마스 시네마 클래식 〈A Movie Christmas〉"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 40,
+     "source": "KOPIS 공연시설 FC002942"
+    },
+    "c_booking_url": {
+     "value": "https://www.spacecloud.kr/space/34797",
+     "source": "KOPIS 공연시설 FC002942"
+    },
+    "n_perf_works": {
+     "value": 3,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 24,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 20분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 14세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "그림자 속 진실",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017066"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 부산진구 서전로37번길 14-1 지하1층 101호 전포와일드클럽",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "cZt3gjEYnNUtW8PnpveCIQ",
+   "name": "창원공예오픈스튜디오",
+   "type": "special",
+   "region": "창원",
+   "handle": "@craft_changwon",
+   "venue_ids": [
+    "7eb033ee-cb91-4dd5-87a5-23d64df3c6a3"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "재료비 2만 원~5만 원",
+       "event": "11월 월간공예 공예로 온기가득",
+       "url": "https://www.instagram.com/p/DfRJKUcE5Kn/"
+      }
+     ]
+    },
+    "sample": [
+     "11월 월간공예 공예로 온기가득"
+    ]
+   },
+   "items": {
+    "m_price": {
+     "value": "재료비 2만 원~5만 원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "11월 월간공예 공예로 온기가득",
+       "url": "https://www.instagram.com/p/DfRJKUcE5Kn/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 의창구 창원대로381번길 9 창원종합버스터미널 공영주차장 1F",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "utu5UM8CW1ars5_7NijoMA",
+   "name": "책방 기억의 숲",
+   "type": "special",
+   "region": "부산",
+   "handle": "@lifestory__books",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "UAdMK9vM7Yn0rJKUKVdm6g",
+   "name": "책방묘미",
+   "type": "special",
+   "region": "김해",
+   "handle": "@catbookmyomi",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "h91d_689iOsllOMZXtacRw",
+   "name": "책방익힘",
+   "type": "special",
+   "region": "거제",
+   "handle": "@ikhimbooks",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC003970",
+    "name": "책방익힘 북스앤커피",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "",
+    "address": "경상남도 거제시 장승포로1길 13 (장승포동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "책방익힘 북스앤커피",
+      "seats": "0",
+      "disabled_seats": "00"
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003970"
+    }
+   }
+  },
+  {
+   "token": "w8DAJeEETPGKeho5P4hCdg",
+   "name": "초록마술극장",
+   "type": "special",
+   "region": "부산",
+   "handle": "@green_magic_theater",
+   "venue_ids": [
+    "742f8ae2-d9ed-4f5b-8759-a56988d7492c"
+   ],
+   "kopis": {
+    "id": "FC002242",
+    "name": "초록마술극장",
+    "open_year": "2019",
+    "seats": "100",
+    "tel": "010-7517-5859",
+    "url": "https://blog.naver.com/sillaguy",
+    "address": "부산광역시 금정구 기찰로108번길 49 (부곡동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "초록마술극장",
+      "seats": "100",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 39,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      },
+      {
+       "value": "50분",
+       "event": "초록마술사의 과학마술쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/1732716"
+      }
+     ],
+     "age": [
+      {
+       "value": "24개월 이상",
+       "event": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      }
+     ]
+    },
+    "sample": [
+     "초록마술사의 크리스마스 매직쇼",
+     "초록마술사의 과학마술쇼"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 100,
+     "source": "KOPIS 공연시설 FC002242"
+    },
+    "n_open_year": {
+     "value": 2019,
+     "source": "KOPIS 공연시설 FC002242"
+    },
+    "c_booking_url": {
+     "value": "https://blog.naver.com/sillaguy",
+     "source": "KOPIS 공연시설 FC002242"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 39,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 / 50분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      },
+      {
+       "title": "초록마술사의 과학마술쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/1732716"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "24개월 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "초록마술사의 크리스마스 매직쇼",
+       "url": "https://booking.naver.com/booking/12/bizes/284671"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 금정구 기찰로108번길 49 B1",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "WIAAe4DLoy_m4QVxZbb4hw",
+   "name": "텍스트힙(창원 가로수길 서점)",
+   "type": "special",
+   "region": "창원",
+   "handle": "@text_hipbooks",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "8jZ2BhBAfEFhRQIjtCp0Ow",
+   "name": "티티새와 나무(동네그림책방)",
+   "type": "special",
+   "region": "부산",
+   "handle": "@titisae_tree",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "3-hreoTeYpt6FgBYCvAdyw",
+   "name": "피스카인드홈 (책방)",
+   "type": "special",
+   "region": "부산",
+   "handle": "@peace.kind.home",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "QcWrBN7sWbOk-DWEvQivfw",
+   "name": "히떼 로스터리 광안점",
+   "type": "special",
+   "region": "부산",
+   "handle": "@hytte_roastery",
+   "venue_ids": [
+    "7a8a4611-38a4-48df-8de7-973d4522b6b7"
+   ],
+   "kopis": null,
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 1,
+    "exhibition_days": 49,
+    "free_share": 0.0,
+    "found": {},
+    "sample": [
+     "한그루 개인전"
+    ]
+   },
+   "items": {
+    "n_exh_count": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 전시는 빠져 있음"
+    },
+    "n_exh_days": {
+     "value": 49,
+     "source": "피카에 실린 행사 기간 합(지난 1년)"
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 수영로510번길 57 2층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "x8LvMnYOVryfYXQ6ND2Fsw",
+   "name": "BNK부산은행 조은극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@joeuntheatre_new",
+   "venue_ids": [
+    "d0cd5e29-f0df-4bb0-818d-17101c514e53"
+   ],
+   "kopis": {
+    "id": "FC001246",
+    "name": "BNK부산은행 조은극장",
+    "open_year": "2009",
+    "seats": "572",
+    "tel": "00-1588-2757",
+    "url": "http://www.gp-gp.co.kr/",
+    "address": "부산광역시 중구 구덕로34번길 4 (남포동2가)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "Y",
+    "elevator": "Y",
+    "halls": [
+     {
+      "name": "1관",
+      "seats": "245",
+      "disabled_seats": "3"
+     },
+     {
+      "name": "2관",
+      "seats": "167",
+      "disabled_seats": ""
+     },
+     {
+      "name": "스타홀",
+      "seats": "160",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 4,
+    "performance_days": 349,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 30분",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "value": "3시간",
+       "event": "오! 럭키 데이!",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011271"
+      },
+      {
+       "value": "1시간 20분",
+       "event": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ],
+     "age": [
+      {
+       "value": "12세 이상",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "value": "만 7세 이상",
+       "event": "오! 나의 귀신님",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26012308"
+      },
+      {
+       "value": "10세 이상",
+       "event": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 40,000원",
+       "event": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      }
+     ]
+    },
+    "sample": [
+     "보잉보잉",
+     "오! 나의 귀신님",
+     "오! 럭키 데이!",
+     "수상한 놀이공원"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 572,
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "n_open_year": {
+     "value": 2009,
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_elevator": {
+     "value": "있음",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_wheelchair": {
+     "value": "경사로·장애인 화장실 등록됨(경사로)",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "c_booking_url": {
+     "value": "http://www.gp-gp.co.kr/",
+     "source": "KOPIS 공연시설 FC001246"
+    },
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 349,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 30분 / 3시간 / 1시간 20분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "title": "오! 럭키 데이!",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011271"
+      },
+      {
+       "title": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "12세 이상 / 만 7세 이상 / 10세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      },
+      {
+       "title": "오! 나의 귀신님",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26012308"
+      },
+      {
+       "title": "수상한 놀이공원",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017411"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 40,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "보잉보잉",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26017436"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 중구 구덕로34번길 4 뉴남포빌딩 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "fz4fYqjYw-T4RDDxAKCtMw",
+   "name": "KNN시어터(극단지우)",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@knntheater.official",
+   "venue_ids": [],
+   "kopis": {
+    "id": "FC001075",
+    "name": "KNN시어터",
+    "open_year": "2014",
+    "seats": "280",
+    "tel": "051-664-7880",
+    "url": "https://www.instagram.com/knntheater.official/",
+    "address": "부산광역시 해운대구 센텀서로 30 KNN타워",
+    "parking": "Y",
+    "cafe": "N",
+    "park_barrier": "Y",
+    "rest_barrier": "Y",
+    "ramp": "Y",
+    "elevator": "Y",
+    "halls": [
+     {
+      "name": "KNN시어터",
+      "seats": "280",
+      "disabled_seats": "4"
+     }
+    ]
+   },
+   "events": null,
+   "items": {
+    "t_seats": {
+     "value": 280,
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "n_open_year": {
+     "value": 2014,
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_elevator": {
+     "value": "있음",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_wheelchair": {
+     "value": "경사로·장애인 화장실 등록됨(경사로,장애인 화장실,장애인 주차)",
+     "source": "KOPIS 공연시설 FC001075"
+    },
+    "c_booking_url": {
+     "value": "https://www.instagram.com/knntheater.official/",
+     "source": "KOPIS 공연시설 FC001075"
+    }
+   }
+  },
+  {
+   "token": "qXxL8bFk3tArtOiwHozlWA",
+   "name": "가마골소극장",
+   "type": "theater",
+   "region": "경남",
+   "handle": "@kamagoltheater",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "798KpweTIiQosv-Q_Sni9A",
+   "name": "가온아트홀",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@gaonarthall",
+   "venue_ids": [
+    "66f5e525-ffb6-45b1-8ecc-eaf66302c204"
+   ],
+   "kopis": {
+    "id": "FC000838",
+    "name": "가온아트홀 [부산]",
+    "open_year": "2012",
+    "seats": "370",
+    "tel": "00-1600-1602",
+    "url": "http://gaonart.alltheway.kr/",
+    "address": "부산광역시 동구 자성로 133번길 10",
+    "parking": "Y",
+    "cafe": "Y",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "1관",
+      "seats": "150",
+      "disabled_seats": ""
+     },
+     {
+      "name": "2관",
+      "seats": "100",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 4,
+    "performance_days": 335,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 30분",
+       "event": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "value": "50분",
+       "event": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      },
+      {
+       "value": "1시간 20분",
+       "event": "사랑을 이루어 드립니다",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011428"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 12세 이상",
+       "event": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "value": "만 7세 이상",
+       "event": "지금 우리는",
+       "url": "https://ticket.yes24.com/Perf/60564"
+      },
+      {
+       "value": "전체 관람가",
+       "event": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      },
+      {
+       "value": "만 15세 이상",
+       "event": "사랑을 이루어 드립니다",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011428"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 50,000원",
+       "event": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "value": "전석 30,000원",
+       "event": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      }
+     ]
+    },
+    "sample": [
+     "지금 우리는",
+     "지금 우리는",
+     "리온의 신비한 과자상점",
+     "사랑을 이루어 드립니다"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 370,
+     "source": "KOPIS 공연시설 FC000838"
+    },
+    "n_open_year": {
+     "value": 2012,
+     "source": "KOPIS 공연시설 FC000838"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC000838"
+    },
+    "c_food": {
+     "value": "카페 있음",
+     "source": "KOPIS 공연시설 FC000838"
+    },
+    "c_booking_url": {
+     "value": "http://gaonart.alltheway.kr/",
+     "source": "KOPIS 공연시설 FC000838"
+    },
+    "n_perf_works": {
+     "value": 4,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 335,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 30분 / 50분 / 1시간 20분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "title": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      },
+      {
+       "title": "사랑을 이루어 드립니다",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26011428"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 12세 이상 / 만 7세 이상 / 전체 관람가",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "title": "지금 우리는",
+       "url": "https://ticket.yes24.com/Perf/60564"
+      },
+      {
+       "title": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 50,000원 / 전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "지금 우리는",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26014527"
+      },
+      {
+       "title": "리온의 신비한 과자상점",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26008321"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 동구 자성로133번길 10 천일고속빌딩 지하1층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "00XJplevlVt7RhX8E6Ymag",
+   "name": "공놀이클럽",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@_ballplayclub",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "a9cvxEZ1l721XUBqMbPlYw",
+   "name": "나다소극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@nadatheater2015",
+   "venue_ids": [
+    "c2dd3e2a-be8a-4e3f-8c8b-22610d43cbc1"
+   ],
+   "kopis": {
+    "id": "FC001287",
+    "name": "나다소극장",
+    "open_year": "2015",
+    "seats": "80",
+    "tel": "070-4842-7558",
+    "url": "http://blog.naver.com/nadatheater",
+    "address": "부산광역시 남구 용소로40번길 11 (대연동)",
+    "parking": "N",
+    "cafe": "Y",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "나다소극장",
+      "seats": "80",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 6,
+    "performance_days": 29,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.17,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "value": "1시간 30분",
+       "event": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      },
+      {
+       "value": "1시간 15분",
+       "event": "나는 나를 죽였다",
+       "url": "https://booking.naver.com/booking/12/bizes/1237754"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 12세 이상",
+       "event": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "value": "만 7세 이상",
+       "event": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      },
+      {
+       "value": "만 13세 이상",
+       "event": "나는 나를 죽였다",
+       "url": "https://booking.naver.com/booking/12/bizes/1237754"
+      }
+     ],
+     "price": [
+      {
+       "value": "30,000원 (수험생 본인 10,000원, 수험표 지참)",
+       "event": "연극 〈나는 나를 죽였다〉",
+       "url": "https://www.instagram.com/p/DftQYElIb20/"
+      },
+      {
+       "value": "전석 25,000원",
+       "event": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "value": "전석 30,000원",
+       "event": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      },
+      {
+       "value": "전석 무료 (사전 예약제)",
+       "event": "리하액터스 윈터쇼케이스 〈여백〉",
+       "url": "https://www.instagram.com/p/Df8pT-wpV-P/"
+      }
+     ]
+    },
+    "sample": [
+     "연극 〈나는 나를 죽였다〉",
+     "1 + 1 = 3",
+     "스카팽: 판을 뒤집는 여자",
+     "연극 〈이게, 로맨스?!〉",
+     "리하액터스 윈터쇼케이스 〈여백〉"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 80,
+     "source": "KOPIS 공연시설 FC001287"
+    },
+    "n_open_year": {
+     "value": 2015,
+     "source": "KOPIS 공연시설 FC001287"
+    },
+    "c_food": {
+     "value": "카페 있음",
+     "source": "KOPIS 공연시설 FC001287"
+    },
+    "c_booking_url": {
+     "value": "http://blog.naver.com/nadatheater",
+     "source": "KOPIS 공연시설 FC001287"
+    },
+    "n_perf_works": {
+     "value": 6,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 29,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 / 1시간 30분 / 1시간 15분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "title": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      },
+      {
+       "title": "나는 나를 죽였다",
+       "url": "https://booking.naver.com/booking/12/bizes/1237754"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 12세 이상 / 만 7세 이상 / 만 13세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "title": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      },
+      {
+       "title": "나는 나를 죽였다",
+       "url": "https://booking.naver.com/booking/12/bizes/1237754"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "30,000원 (수험생 본인 10,000원, 수험표 지참) / 전석 25,000원 / 전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "연극 〈나는 나를 죽였다〉",
+       "url": "https://www.instagram.com/p/DftQYElIb20/"
+      },
+      {
+       "title": "1 + 1 = 3",
+       "url": "https://booking.naver.com/booking/12/bizes/1765935"
+      },
+      {
+       "title": "스카팽: 판을 뒤집는 여자",
+       "url": "https://ticket.yes24.com/Perf/60816"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로40번길 11 지하1층 나다소극장",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "nf2yf9-31y1qp_lhsKwTZg",
+   "name": "나비아트홀",
+   "type": "theater",
+   "region": "창원",
+   "handle": "@nabiarthall",
+   "venue_ids": [
+    "e900b1c8-fe43-4744-93d2-8bf212f7051d"
+   ],
+   "kopis": {
+    "id": "FC001420",
+    "name": "나비아트홀",
+    "open_year": "2015",
+    "seats": "120",
+    "tel": "055-275-0618",
+    "url": "http://www.nabiart.org/",
+    "address": "경상남도 창원시 성산구 용지로169번길 11-13(용호동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "나비아트홀",
+      "seats": "120",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 1,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "50분",
+       "event": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ],
+     "age": [
+      {
+       "value": "36개월 이상",
+       "event": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 5,000원",
+       "event": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ]
+    },
+    "sample": [
+     "움라우트 뮤직, 모차르트와 함께하는 키즈클래식"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 120,
+     "source": "KOPIS 공연시설 FC001420"
+    },
+    "n_open_year": {
+     "value": 2015,
+     "source": "KOPIS 공연시설 FC001420"
+    },
+    "c_booking_url": {
+     "value": "http://www.nabiart.org/",
+     "source": "KOPIS 공연시설 FC001420"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 1,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "50분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "36개월 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 5,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "움라우트 뮤직, 모차르트와 함께하는 키즈클래식",
+       "url": "https://booking.naver.com/booking/5/bizes/1507167"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 용지로169번길 11-13 세원상가 3층",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "cZuk8Jf1jtDLaw9DtJTAZg",
+   "name": "더 스튜디오 화담",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@playgroup_hwadam",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "xzSZLunMBB9GhjsBNJDZlQ",
+   "name": "사랑새아트홀",
+   "type": "theater",
+   "region": "창원",
+   "handle": "@lovebirds_arthall",
+   "venue_ids": [
+    "f9b4171f-70b2-4b17-873c-49ae49053ccc"
+   ],
+   "kopis": {
+    "id": "FC003932",
+    "name": "사랑새아트홀",
+    "open_year": "",
+    "seats": "0",
+    "tel": "",
+    "url": "https://www.instagram.com/lovebirds_arthall/",
+    "address": "경상남도 창원시 성산구 용지로169번길 11-26 (용호동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "사랑새아트홀",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 31,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 25분",
+       "event": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ],
+     "age": [
+      {
+       "value": "14세 이상",
+       "event": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 45,000원",
+       "event": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ]
+    },
+    "sample": [
+     "슬기로운 신혼생활"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC003932"
+    },
+    "c_booking_url": {
+     "value": "https://www.instagram.com/lovebirds_arthall/",
+     "source": "KOPIS 공연시설 FC003932"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 31,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 25분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "14세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 45,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "슬기로운 신혼생활",
+       "url": "https://booking.naver.com/booking/12/bizes/1121896"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 성산구 용지로169번길 11-26 3층 사랑새아트홀",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "7js2JRGviu1cSulc_CN8AA",
+   "name": "소극장 빨간객석",
+   "type": "theater",
+   "region": "창원",
+   "handle": "@red_theater_",
+   "venue_ids": [
+    "ba6452f3-c49e-4915-b7eb-da8a70100e79"
+   ],
+   "kopis": {
+    "id": "FC002881",
+    "name": "소극장 빨간객석",
+    "open_year": "2021",
+    "seats": "50",
+    "tel": "010-4507-6271",
+    "url": "https://m.blog.naver.com/gandhi2003",
+    "address": "경상남도 창원시 마산합포구 오동동14길 62(오동동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "소극장 빨간객석",
+      "seats": "50",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 3,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ],
+     "age": [
+      {
+       "value": "19세 이상",
+       "event": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 25,000원",
+       "event": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ]
+    },
+    "sample": [
+     "안녕, 스물아홉"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 50,
+     "source": "KOPIS 공연시설 FC002881"
+    },
+    "n_open_year": {
+     "value": 2021,
+     "source": "KOPIS 공연시설 FC002881"
+    },
+    "c_booking_url": {
+     "value": "https://m.blog.naver.com/gandhi2003",
+     "source": "KOPIS 공연시설 FC002881"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 3,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "19세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 25,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "안녕, 스물아홉",
+       "url": "https://booking.naver.com/booking/12/bizes/1028646"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 창원시 마산합포구 오동동14길 62 지하1층 소극장 빨간객석",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "V4cbAvIHB5dpPHfjPpWEDw",
+   "name": "소극장 주말",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@jumalcomedy.busan",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "td55vv4nW8y6SNvb_PbBEw",
+   "name": "어댑터씨어터(1관·2관)",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@adapter.theater",
+   "venue_ids": [
+    "eee83780-f11e-4725-8b48-a42fecc2ca8a"
+   ],
+   "kopis": {
+    "id": "FC002763",
+    "name": "어댑터씨어터 1관 (구.어댑터플레이스)",
+    "open_year": "2021",
+    "seats": "80",
+    "tel": "051-911-1447",
+    "url": "http://www.adapter.theater",
+    "address": "부산광역시 수영구 광안해변로 193 (광안동)",
+    "parking": "N",
+    "cafe": "Y",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "어댑터씨어터 1관",
+      "seats": "80",
+      "disabled_seats": ""
+     }
+    ],
+    "other_halls": [
+     "어댑터씨어터 2관"
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 27,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 5분",
+       "event": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "value": "1시간 35분",
+       "event": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ],
+     "age": [
+      {
+       "value": "전체 관람가",
+       "event": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "value": "만 7세 이상",
+       "event": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "value": "전석 55,000원",
+       "event": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ]
+    },
+    "sample": [
+     "박흘비",
+     "80일간의 세계일주"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 80,
+     "source": "KOPIS 공연시설 FC002763"
+    },
+    "n_open_year": {
+     "value": 2021,
+     "source": "KOPIS 공연시설 FC002763"
+    },
+    "c_food": {
+     "value": "카페 있음",
+     "source": "KOPIS 공연시설 FC002763"
+    },
+    "c_booking_url": {
+     "value": "http://www.adapter.theater",
+     "source": "KOPIS 공연시설 FC002763"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 27,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 5분 / 1시간 35분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "title": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "전체 관람가 / 만 7세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "title": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원 / 전석 55,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "박흘비",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015683"
+      },
+      {
+       "title": "80일간의 세계일주",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26015423"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 수영구 광남로 102",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "O_yF36Px5DWraKXEJ0VVeQ",
+   "name": "에저또소극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@ejotto_theatre",
+   "venue_ids": [
+    "a71a20ae-29db-4c30-907e-093d82ea6e33"
+   ],
+   "kopis": {
+    "id": "FC001140",
+    "name": "에저또소극장 [부산]",
+    "open_year": "2008",
+    "seats": "0",
+    "tel": "051-852-9161",
+    "url": "https://cafe.daum.net/ejotto",
+    "address": "부산광역시 남구 수영로293번길 42 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "에저또소극장 [부산]",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 5,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 40분",
+       "event": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 7세 이상",
+       "event": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 35,000원",
+       "event": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ]
+    },
+    "sample": [
+     "한여름밤의 꿈"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 0,
+     "source": "KOPIS 공연시설 FC001140"
+    },
+    "n_open_year": {
+     "value": 2008,
+     "source": "KOPIS 공연시설 FC001140"
+    },
+    "c_booking_url": {
+     "value": "https://cafe.daum.net/ejotto",
+     "source": "KOPIS 공연시설 FC001140"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 5,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 40분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 7세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 35,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "한여름밤의 꿈",
+       "url": "http://ticket.interpark.com/Ticket/Goods/GoodsInfo.asp?GoodsCode=26016983"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 수영로293번길 42",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "kq6iHqVAWCbDZl4Vblq3pA",
+   "name": "용천지랄소극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@nurie_1997",
+   "venue_ids": [
+    "cb7f52e9-9f2d-471f-affb-a2feff76f32a"
+   ],
+   "kopis": {
+    "id": "FC000872",
+    "name": "용천지랄소극장",
+    "open_year": "2008",
+    "seats": "80",
+    "tel": "051-625-0767",
+    "url": "http://blog.naver.com/golmok58/70146236412",
+    "address": "부산광역시 남구 용소로13번길 36-1 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "용천지랄소극장",
+      "seats": "80",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 5,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 40분",
+       "event": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 13세 이상",
+       "event": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ]
+    },
+    "sample": [
+     "춘천거기"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 80,
+     "source": "KOPIS 공연시설 FC000872"
+    },
+    "n_open_year": {
+     "value": 2008,
+     "source": "KOPIS 공연시설 FC000872"
+    },
+    "c_booking_url": {
+     "value": "http://blog.naver.com/golmok58/70146236412",
+     "source": "KOPIS 공연시설 FC000872"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 5,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 40분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 13세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "춘천거기",
+       "url": "https://booking.naver.com/booking/5/bizes/1097589"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로13번길 36-1",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "6qTNdxL3nSTpQkqOFgCW2g",
+   "name": "일터 소극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@ej_theater",
+   "venue_ids": [
+    "bffa2d82-c219-45d0-acf0-45f8411bc897"
+   ],
+   "kopis": {
+    "id": "FC001676",
+    "name": "일터 소극장",
+    "open_year": "2004",
+    "seats": "100",
+    "tel": "051-635-5370",
+    "url": "",
+    "address": "부산광역시 동구 자성로141번길 13 (범일동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "일터 소극장",
+      "seats": "100",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 2,
+    "performance_days": 13,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간 40분",
+       "event": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "value": "1시간 30분",
+       "event": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 15세 이상",
+       "event": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "value": "만 12세 이상",
+       "event": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ],
+     "price": [
+      {
+       "value": "전석 30,000원",
+       "event": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "value": "전석 15,000원",
+       "event": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ]
+    },
+    "sample": [
+     "차트",
+     "더 배드맘즈"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 100,
+     "source": "KOPIS 공연시설 FC001676"
+    },
+    "n_open_year": {
+     "value": 2004,
+     "source": "KOPIS 공연시설 FC001676"
+    },
+    "n_perf_works": {
+     "value": 2,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 13,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간 40분 / 1시간 30분",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "title": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 15세 이상 / 만 12세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "title": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "전석 30,000원 / 전석 15,000원",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "차트",
+       "url": "https://nol.yanolja.com/ticket/products/26016763"
+      },
+      {
+       "title": "더 배드맘즈",
+       "url": "https://booking.naver.com/booking/12/bizes/1108700"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "부산광역시 동구 자성로141번길 13",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "ceXyjxiMyX0wfXFqskVM0g",
+   "name": "중원씨어터",
+   "type": "theater",
+   "region": "진주",
+   "handle": "@joongwontheater",
+   "venue_ids": [],
+   "kopis": null,
+   "events": null,
+   "items": {}
+  },
+  {
+   "token": "-0UXNzt_MmGr-KML4GpHNg",
+   "name": "해바라기소극장",
+   "type": "theater",
+   "region": "부산",
+   "handle": "@bara_16007047",
+   "venue_ids": [
+    "d4346ce0-647b-45bc-92c6-bcf6852b1049"
+   ],
+   "kopis": {
+    "id": "FC001920",
+    "name": "해바라기소극장 [부산]",
+    "open_year": "",
+    "seats": "119",
+    "tel": "00-1600-1716",
+    "url": "",
+    "address": "부산광역시 남구 용소로13번길 30 (대연동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "해바라기소극장 [부산]",
+      "seats": "119",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 0,
+    "performance_days": 0,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": null,
+    "found": {},
+    "sample": []
+   },
+   "items": {
+    "t_seats": {
+     "value": 119,
+     "source": "KOPIS 공연시설 FC001920"
+    },
+    "c_address": {
+     "value": "부산광역시 남구 용소로13번길 30 대명빌딩 부산 해바라기소극장",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "Q1XrbUmKHlynktC94dkc9w",
+   "name": "현장아트홀",
+   "type": "theater",
+   "region": "진주",
+   "handle": "@hj_theater",
+   "venue_ids": [
+    "2739329e-f787-462a-873e-4154b8494ec0"
+   ],
+   "kopis": {
+    "id": "FC000714",
+    "name": "현장아트홀",
+    "open_year": "2007",
+    "seats": "109",
+    "tel": "055-746-7411",
+    "url": "https://www.ihyunjang.com/hj/main/index",
+    "address": "경상남도 진주시 진주대로 1038 (동성동)",
+    "parking": "Y",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "현장아트홀",
+      "seats": "109",
+      "disabled_seats": ""
+     },
+     {
+      "name": "현장아지트 (B1)",
+      "seats": "0",
+      "disabled_seats": ""
+     },
+     {
+      "name": "옥상극장",
+      "seats": "0",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 3,
+    "performance_days": 9,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.33,
+    "found": {
+     "runtime": [
+      {
+       "value": "1시간",
+       "event": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      }
+     ],
+     "age": [
+      {
+       "value": "만 7세 이상",
+       "event": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      }
+     ],
+     "price": [
+      {
+       "value": "사전예약 15,000원",
+       "event": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      },
+      {
+       "value": "무료",
+       "event": "블랙코미디 연극 〈개는 물지 않는다〉",
+       "url": "https://www.instagram.com/p/De8PG2AjxDN/"
+      }
+     ]
+    },
+    "sample": [
+     "춤, 바람결에 실어",
+     "세신사 하동구",
+     "블랙코미디 연극 〈개는 물지 않는다〉"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 109,
+     "source": "KOPIS 공연시설 FC000714"
+    },
+    "n_open_year": {
+     "value": 2007,
+     "source": "KOPIS 공연시설 FC000714"
+    },
+    "c_parking": {
+     "value": "주차장 있음(유무료 확인 필요)",
+     "source": "KOPIS 공연시설 FC000714"
+    },
+    "c_booking_url": {
+     "value": "https://www.ihyunjang.com/hj/main/index",
+     "source": "KOPIS 공연시설 FC000714"
+    },
+    "n_perf_works": {
+     "value": 3,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 9,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "t_running": {
+     "value": "1시간",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      }
+     ]
+    },
+    "c_kids": {
+     "value": "만 7세 이상",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      }
+     ]
+    },
+    "m_price": {
+     "value": "사전예약 15,000원 / 무료",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "세신사 하동구",
+       "url": "https://booking.naver.com/booking/12/bizes/1124917"
+      },
+      {
+       "title": "블랙코미디 연극 〈개는 물지 않는다〉",
+       "url": "https://www.instagram.com/p/De8PG2AjxDN/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 진주시 진주대로 1038",
+     "source": "설문 대상 조사"
+    }
+   }
+  },
+  {
+   "token": "4clh1XPDW4AQGFZk4UCRBA",
+   "name": "회현동소극장",
+   "type": "theater",
+   "region": "김해",
+   "handle": "@hoehyeon.theater",
+   "venue_ids": [
+    "e73b89ef-73f4-44cd-884a-b0ebd3ee8f90"
+   ],
+   "kopis": {
+    "id": "FC001453",
+    "name": "회현동 소극장",
+    "open_year": "1992",
+    "seats": "70",
+    "tel": "055-339-9110",
+    "url": "https://blog.naver.com/jhoehyeon707",
+    "address": "경상남도 김해시 분성로 259 (봉황동)",
+    "parking": "N",
+    "cafe": "N",
+    "park_barrier": "N",
+    "rest_barrier": "N",
+    "ramp": "N",
+    "elevator": "N",
+    "halls": [
+     {
+      "name": "회현동 소극장",
+      "seats": "70",
+      "disabled_seats": ""
+     }
+    ]
+   },
+   "events": {
+    "performances": 1,
+    "performance_days": 2,
+    "exhibitions": 0,
+    "exhibition_days": 0,
+    "free_share": 0.0,
+    "found": {
+     "price": [
+      {
+       "value": "10,000원 전액 연말 불우이웃 돕기에 기부. 15세 이상 관람. 김해",
+       "event": "2026 회현_冬_話 『꽃포장 길마차』",
+       "url": "https://www.instagram.com/hoehyeon.theater/"
+      },
+      {
+       "value": "10,000원 (전액 연말 불우이웃 돕기에 기부)",
+       "event": "2026 회현_冬_話 『꽃포장 길마차』",
+       "url": "https://www.instagram.com/hoehyeon.theater/"
+      }
+     ]
+    },
+    "sample": [
+     "2026 회현_冬_話 『꽃포장 길마차』"
+    ]
+   },
+   "items": {
+    "t_seats": {
+     "value": 70,
+     "source": "KOPIS 공연시설 FC001453"
+    },
+    "n_open_year": {
+     "value": 1992,
+     "source": "KOPIS 공연시설 FC001453"
+    },
+    "c_booking_url": {
+     "value": "https://blog.naver.com/jhoehyeon707",
+     "source": "KOPIS 공연시설 FC001453"
+    },
+    "n_perf_works": {
+     "value": 1,
+     "source": "피카에 실린 행사(지난 1년)",
+     "note": "피카가 못 실은 공연은 빠져 있음"
+    },
+    "n_perf_days": {
+     "value": 2,
+     "source": "피카에 실린 행사 기간 합(지난 1년)",
+     "note": "기간 합이라 쉬는 날이 들어 있을 수 있음"
+    },
+    "m_price": {
+     "value": "10,000원 전액 연말 불우이웃 돕기에 기부. 15세 이상 관람. 김해 / 10,000원 (전액 연말 불우이웃 돕기에 기부)",
+     "source": "행사 공식 안내문",
+     "events": [
+      {
+       "title": "2026 회현_冬_話 『꽃포장 길마차』",
+       "url": "https://www.instagram.com/hoehyeon.theater/"
+      },
+      {
+       "title": "2026 회현_冬_話 『꽃포장 길마차』",
+       "url": "https://www.instagram.com/hoehyeon.theater/"
+      }
+     ]
+    },
+    "c_address": {
+     "value": "경상남도 김해시 분성로 259 4층",
+     "source": "설문 대상 조사"
+    }
+   }
+  }
+ ]
+}
