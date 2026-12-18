@@ -1,0 +1,198 @@
+{
+  "made": "2026-12-18",
+  "method": "WebSearch + WebFetch only. naver.com·*.busan.go.kr·busandabom·bscc·bscf 접속 안 함. 인스타 공개 프로필은 WebFetch로 열림(로그인 없이 bio 확인). kind 값에 목록 밖 '관광정보'(ktriptips 등 관광 안내 집계 사이트)·'공공안내'(문체부 문화소식)를 추가로 썼다. source_url이 null인 값은 검색 엔진 요약에만 보이고 원문 페이지를 특정하지 못한 것.",
+  "venues": [
+    {
+      "token": "LCHcyVaIcY9p_1tvkwpQ4w",
+      "name": "18-1갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 중구 대청로141번길 18-1", "source_url": "https://www.instagram.com/18_1gallery/", "quote": "#부산시중구대청로141번길18_1", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "산타페어 기간(2026.12.10~12.25) 11:00~17:00 — 상시 운영시간은 못 찾음", "source_url": "https://www.instagram.com/santafair18_1/", "quote": "12.10-12.25 \\11:00-17:00 (관람예약가능 )", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "산타페어 기간 중 12.14(월) 휴관 — 상시 휴무일은 못 찾음", "source_url": "https://www.instagram.com/santafair18_1/", "quote": "휴관 : 12.14(월)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "관람 예약 가능(방법 미기재), 문의는 인스타 DM", "source_url": "https://www.instagram.com/santafair18_1/", "quote": "(관람예약가능 ) / #문의DM", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "연말 아트페어 '산타페어18_1'(2026: 12.10~12.25)", "source_url": "https://www.instagram.com/santafair18_1/", "quote": "2026 산타페어18_1 \\12.10-12.25", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "notes": "인스타 두 계정(@18_1gallery 본계정, @santafair18_1 행사계정). 본계정 bio 해시태그에 '#대관갤러리 #전시공간 #공연공간 #반려동물관람환영' — 대관 갤러리이며 반려동물 관람 환영(설문 항목에 없는 칸). '#imcrazydrawingclass' 드로잉 클래스 언급 있으나 내용 미확인. 층(1,2층)은 DB에 있던 값이고 이번 조사로는 확인 못 함. 웹 검색으로는 이 갤러리 자체가 거의 안 잡힘 — 인스타가 유일한 출처."
+    },
+    {
+      "token": "C6Sdfm753-bgZI2noF3u3w",
+      "name": "가람아트홀",
+      "type": "music",
+      "fields": {
+        "address": {"value": "부산 남구 대연동, 부산문화회관 옆 (도로명 주소는 못 찾음)", "source_url": "https://www.instagram.com/garamarthall/", "quote": "대연동 부산문화회관 옆 150석 규모의 공연장", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "seats_or_capacity": {"value": "150석", "source_url": "https://www.instagram.com/garamarthall/", "quote": "150석 규모의 공연장 가람아트홀입니다", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "1992", "source_url": "https://garamarthall.wixsite.com/garamarthall", "quote": "Since 1992", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "누리집 '공연 예매' 버튼이 네이버 지도 장소 페이지로 연결(네이버 예약으로 보임 — 열어 보지 않음). 공연·대관 문의 전화 010-3855-8604", "source_url": "https://www.instagram.com/garamarthall/", "quote": "공연/대관문의: 010-3855-8604", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "기획공연 '가람아트홀 초청음악회', '가람 영아티스트음악회'", "source_url": "https://garamarthall.wixsite.com/garamarthall", "quote": "가람아트홀 초청음악회 / 가람 영아티스트음악회", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "food_drink", "operator", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "notes": "공식 누리집(wix)에 '오시는길'·'좌석배치도'·'대관요금 안내'·'보유장비 LIST' 메뉴는 있으나 WebFetch로는 내용이 비어 보임(이미지이거나 JS). 웹 검색에 '가람아트홀'로는 부산콘서트홀 등 다른 곳만 나옴. 유형이 music이지만 재즈바가 아니라 클래식 대관 공연장(150석)이라 재즈·음악 칸(커버차지·1인1음료 등)은 해당 없음 — 설문 유형을 '소공연장'으로 봐야 함."
+    },
+    {
+      "token": "ss1SKHhZvclN0cA_Da-LEA",
+      "name": "공간 쌀·카페정미소",
+      "type": "special",
+      "fields": {
+        "address": {"value": "경남 사천시 진삼로 150", "source_url": "https://www.ktriptips.com/kor/food/2784147", "quote": "[52547] 경상남도 사천시 진삼로 150", "source_date": "2026-12-10 수정", "kind": "관광정보"},
+        "hours": {"value": "카페 10:30~21:00(주문 마감 20:30), 공간 쌀 10:30~20:00", "source_url": "https://www.instagram.com/cafe_jungmiso_ssal/", "quote": "카페_Open 10:30-Close 21:00 … 공간쌀_Open 10:30-Close 20:00", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "연중무휴", "source_url": "https://www.ktriptips.com/kor/food/2784147", "quote": "연중무휴", "source_date": "2026-12-10 수정", "kind": "관광정보"},
+        "parking": {"value": "주차 가능(대수·요금 미기재)", "source_url": "https://www.ktriptips.com/kor/food/2784147", "quote": "주차: 가능", "source_date": "2026-12-10 수정", "kind": "관광정보"},
+        "kids": {"value": "입구에 놀이터, 실내에 아이 자리 — 아이 동반 나들이에 좋다고 소개", "source_url": "https://www.ktriptips.com/kor/food/2784147", "quote": "카페 입구에 놀이터가 있고", "source_date": "2026-12-10 수정", "kind": "관광정보"},
+        "food_drink": {"value": "카페 운영(음료 판매, 주문 마감 20:30). 외부 음식 반입 규칙은 못 찾음", "source_url": "https://www.instagram.com/cafe_jungmiso_ssal/", "quote": "Last order 20:30", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2017(1월)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1249823", "quote": "지난해 1월 (2018.5 기사 기준)", "source_date": "2018-05-17", "kind": "기사", "old": true},
+        "operator": {"value": "개인 — 화가 출신 카페지기", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1249823", "quote": "화가 출신 카페지기 이가형(39)씨", "source_date": "2018-05-17", "kind": "기사", "old": true},
+        "what": {"value": "옛 정미소를 고친 복합문화공간: 카페 정미소 + 공간 쌀(전시·공연 갤러리 겸 공연장) + 작은도서관 쌀(약 2,000권)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1249823", "quote": "공간 쌀: 전시와 공연이 열리는 갤러리 겸 공연장", "source_date": "2018-05-17", "kind": "기사", "old": true},
+        "regular_program": {"value": "전시·공연 수시 개최(개업 뒤 1년 4개월간 클래식·팝 공연 16회, 미술전 10여 회) — 현재 주기는 미확인", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1249823", "quote": "클래식·팝 공연 16회, 미술전 10여 회", "source_date": "2018-05-17", "kind": "기사", "old": true}
+      },
+      "not_found": ["floor", "entrance", "transit", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "seats_or_capacity", "photo", "visit_without_event", "fee", "first_visit"],
+      "notes": "전화 0507-1409-1474(ktriptips). 인스타 링크가 네이버 플레이스(m.place.naver.com/restaurant/837350496)로 연결 — 접속 안 함. 첫 검색 요약에 '공간 쌀 안 피아노 놓인 소규모 공연장, 매달 새 전시·공연'이 보였으나 원문 출처를 특정 못 해 칸에 넣지 않음. 운영자·개업연도는 2018년 기사뿐(old)."
+    },
+    {
+      "token": "x8LvMnYOVryfYXQ6ND2Fsw",
+      "name": "BNK부산은행 조은극장",
+      "type": "theater",
+      "fields": {
+        "address": {"value": "부산 중구 구덕로34번길 4 (남포동2가)", "source_url": "https://www.ktriptips.com/kor/culture/3074669", "quote": "부산광역시 중구 구덕로34번길 4 (남포동2가)", "source_date": "2026-04-06 수정", "kind": "관광정보"},
+        "floor": {"value": "3층(2관 기준 안내)", "source_url": null, "quote": "조은극장 2관(남포폴딩 3층)", "source_date": "", "kind": "검색요약", "note": "건물명이 '남포폴딩'으로 적혀 DB의 '뉴남포빌딩'과 다름 — 확인 필요"},
+        "transit": {"value": "지하철 1호선 남포역 1번 출구 도보 5분(다른 자료는 도보 3분)", "source_url": null, "quote": "남포역 1번 출구에서 도보 5분 거리다", "source_date": "", "kind": "검색요약"},
+        "parking": {"value": "전용 주차 없음 — 공연 안내마다 '주차 불가, 인근 유료주차장 권장'. 일부 공연 안내엔 건물 제휴주차 30% 할인 언급", "source_url": "https://timeticket.co.kr/product/7183", "quote": "주차 불가(인근 유료주차장 이용 권장)", "source_date": "", "kind": "예매처", "note": "타임티켓 페이지는 JS라 직접 열람 실패, 검색 결과 발췌. 제휴주차 할인은 공연마다 다름"},
+        "hours": {"value": "평일 1관 10:00~19:30, 2관 10:00~19:00 / 주말 1관 10:00~17:30, 2관 10:00~17:00 (변동 가능)", "source_url": "https://www.ktriptips.com/kor/culture/3074669", "quote": "평일 1관 10:00~19:30 … 방문 시 전화문의 요망", "source_date": "2026-04-06 수정", "kind": "관광정보"},
+        "closed_days": {"value": "매주 월요일", "source_url": "https://www.ktriptips.com/kor/culture/3074669", "quote": "매주 월요일", "source_date": "2026-04-06 수정", "kind": "관광정보"},
+        "seats_or_capacity": {"value": "1관 245석, 2관 163석", "source_url": "https://www.ktriptips.com/kor/culture/3074669", "quote": "1관(245석), 2관(163석)", "source_date": "2026-04-06 수정", "kind": "관광정보"},
+        "booking": {"value": "작품별 네이버 예약 + 카카오톡 채널(최대할인·VIP석 안내)", "source_url": "https://link.inpock.co.kr/joeuntheatre", "quote": "최대할인·VIP석 예매 안내 (카카오톡 채널)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking_url": {"value": "https://link.inpock.co.kr/joeuntheatre (작품별 booking.naver.com 링크 모음)", "source_url": "https://www.instagram.com/joeuntheatre_new/", "quote": "link.inpock.co.kr/joeuntheatre", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "discounts": {"value": "관람료 최대 1만원 할인 안내, 매주 수요일 '문화가 있는 날' 예매 안내(세부는 네이버 블로그 — 열어 보지 않음)", "source_url": "https://link.inpock.co.kr/joeuntheatre", "quote": "관람료 최대 1만원 할인 안내", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "ticket_pickup": {"value": "공연 시작 30분 전부터 매표소에서 배부, 문자·예매내역 보여 주고 본인 확인", "source_url": "https://timeticket.co.kr/product/7183", "quote": "공연 시작 30분 전부터 공연장 매표소에서 티켓 배부", "source_date": "", "kind": "예매처", "note": "타임티켓 여러 공연 공통 문구를 검색 결과로 확인. 극장 전체 규칙인지 미확인"},
+        "regular_program": {"value": "1관·2관 상시 연극(오픈런). 2026.12 기준 1관 <오!나의귀신님> 평일 19:30·토 15:00/17:30·일 15:00, 2관 <오!럭키데이> 평일 19:00·주말 14:30/17:00. 1월부터 <보잉보잉>·<수상한 놀이공원>", "source_url": "https://www.instagram.com/joeuntheatre_new/", "quote": "1관 오!나의귀신님 평일 | 7:30pm", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "elevator", "wheelchair", "restroom", "payment", "kids", "food_drink", "open_year", "operator", "photo", "entry_start", "seat_assign", "late_entry", "running_time", "participation"],
+      "notes": "대표전화 1588-2757(ktriptips). 운영 주체·개관 연도는 못 찾음(인포크의 페이스북 주소 '2012joeunpeople'은 근거로 쓰지 않음). 극장 '기본 규칙'과 '작품별 규칙'(러닝타임·관람연령·지정석 여부)이 섞여 있어 설문에서 둘을 나눠 물어야 함."
+    },
+    {
+      "token": "HryM9UQ_tGGg7Awigq3IOw",
+      "name": "Arise Artspace",
+      "type": "gallery",
+      "fields": {
+        "hours": {"value": "수~일 13:00~19:00", "source_url": "https://ariseartspace.com/", "quote": "Wed – Sun, 1PM – 7PM", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "월·화", "source_url": "https://ariseartspace.com/", "quote": "Closed on Mon / Tue", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "fee": {"value": "무료(2026.10 《Between Faces》 전시 기준)", "source_url": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=76640", "quote": "관람료 무료", "source_date": "2026-10", "kind": "공공안내", "note": "전시별 안내. 상시 무료인지는 미확인"},
+        "operator": {"value": "작가 2인 운영(Niall Ruddy 외 1인)", "source_url": "https://www.instagram.com/arise_artspace/", "quote": "Run by @niallruddyphoto @mintheelephant", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "전시는 예약 언급 없음. 행사(Drink & Draw)는 구글폼 신청. 문의 이메일 arise.artspace@gmail.com", "source_url": "https://linktr.ee/arise_artspace", "quote": "[Drink & Draw: Stitch Edition] Dec 12 · 7–9 PM", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "드로잉 모임 'Drink & Draw'(회차별 주제, 2026.12.12 19~21시 회차 확인 — 반복 주기 미확인), 2~3주 단위 개인전", "source_url": "https://linktr.ee/arise_artspace", "quote": "Drink & Draw: Stitch Edition", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "photo", "walk_in", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "notes": "공식 누리집·링크트리·인스타 어디에도 주소가 없음. 검색 요약에 '수영구'가 보이나 원문을 특정 못 해 비워 둠. 전화 0507-1457-4961, 2026.10.18 15:00 작가와의 대화(문체부 문화소식). 영어 위주 운영(외국인 작가 공동 운영) — 설문 안내문 영어 병기 고려."
+    },
+    {
+      "token": "oiv0xGizOX2nikdV5KD3Ww",
+      "name": "거제아트홀",
+      "type": "music",
+      "fields": {
+        "seats_or_capacity": {"value": "소규모 연주홀 100석", "source_url": "https://www.instagram.com/geoje_arthall/", "quote": "소규모 연주홀 100석", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "카카오톡 오픈채팅으로 문의·예약", "source_url": "https://litt.ly/geojearthall", "quote": "거제아트홀 예약 / 문의 / 오픈 채팅", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking_url": {"value": "https://open.kakao.com/me/geojearthall", "source_url": "https://litt.ly/geojearthall", "quote": "문의 / 오픈 채팅", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "아트홀 아카데미(피아노·바이올린·첼로·우쿨렐레·드럼 강습)", "source_url": "https://www.instagram.com/geoje_arthall/", "quote": "아트홀 아카데미 피아노,바이올린,첼로,우쿨렐레,드럼", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "payment", "kids", "food_drink", "open_year", "operator", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "notes": "웹 검색은 '거제아트홀'을 거제문화예술회관(장승로 145)으로 바꿔 답함 — 다른 시설이므로 쓰면 안 됨. 인스타 bio 용도: '연주회,세미나,무대연습,영상촬영'(대관형 연주홀+음악학원). 상세 정보는 네이버 블로그(blog.naver.com/geojearthall)에 있을 것으로 보이나 접속 금지라 못 봄. music 유형이지만 재즈바가 아님 — 재즈·음악 칸 해당 없음."
+    },
+    {
+      "token": "_J7rs-DgiburAKfqdWryug",
+      "name": "공간 힘",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 수영구 수미로50번가길 3", "source_url": "https://spaceheem.com/", "quote": "부산 수영구 수미로50번가길 3,", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "지하와 4층", "source_url": "https://spaceheem.com/", "quote": "지하 & 4층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "11:00~19:00", "source_url": "https://spaceheem.com/", "quote": "11:00-19:00", "source_date": "2026-12-18 조회", "kind": "공식", "note": "ArtRabbit(2022 등록)은 11:30–19:30 — 공식 누리집 값을 씀"},
+        "closed_days": {"value": "월·화·공휴일", "source_url": "https://spaceheem.com/", "quote": "월요일, 화요일 및 공휴일 휴관", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2014", "source_url": "https://spaceheem.com/", "quote": "2014년 <옥상의 정치>를 첫 기획전으로 개관한", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "비영리 예술공간(큐레이터·작가 협동 팀)", "source_url": "https://spaceheem.com/", "quote": "비영리 예술공간", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "사회 문제를 예술로 다루는 전시·세미나·강연을 기획하는 비영리 예술공간", "source_url": "https://spaceheem.com/", "quote": "사회문제에 대해 예술로 사유하고 발화할 수 있다고", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "regular_program", "visit_without_event", "fee", "first_visit"],
+      "notes": "인스타 bio(12/18): '현재 진행 중인 전시는 없습니다' + 12.19(토) 16:00 심온(심점환) 작가연구사업 성과 공유회. 전시 공백기가 있으므로 '행사 없을 때 방문 가능?' 질문이 의미 있음. 공간 성격상 special보다 gallery에 가까움."
+    },
+    {
+      "token": "fz4fYqjYw-T4RDDxAKCtMw",
+      "name": "KNN시어터(극단지우)",
+      "type": "theater",
+      "fields": {
+        "floor": {"value": "KNN타워 지하 1층", "source_url": "https://nol.yanolja.com/ticket/products/26010588", "quote": "KNN시어터 (KNN타워 지하1층)", "source_date": "2026-12-18 조회", "kind": "예매처"},
+        "parking": {"value": "KNN타워 주차장, 티켓 소지자 2시간 무료(매표소에서 등록), 이후 30분당 1,000원", "source_url": "https://timeticket.co.kr/product/6101", "quote": "티켓 소지자 2시간 무료 / 이후 30분당 1,000원", "source_date": "", "kind": "예매처", "note": "검색 결과 발췌. 매표소 등록은 popga.co.kr/en/popup/9661"},
+        "ticket_pickup": {"value": "현장 수령만. 공연 시작 1시간 전부터 매표소 배부, 문자·예매내역 + 본인 확인", "source_url": "https://timeticket.co.kr/product/6101", "quote": "공연 시작 1시간 전부터 티켓 배부", "source_date": "", "kind": "예매처", "note": "NOL티켓 상품 안내도 '현장수령으로만 수령 가능'"},
+        "entry_start": {"value": "공연 시작 30분 전", "source_url": "https://timeticket.co.kr/product/6101", "quote": "입장은 공연 시작 30분 전부터", "source_date": "", "kind": "예매처"},
+        "late_entry": {"value": "공연 시작 뒤 발권·입장 불가", "source_url": "https://timeticket.co.kr/product/6101", "quote": "공연 시작 이후 발권 및 입장 불가", "source_date": "", "kind": "예매처"},
+        "seat_assign": {"value": "비지정석(<불편한 편의점> 시리즈 기준)", "source_url": "https://timeticket.co.kr/product/6101", "quote": "비지정석", "source_date": "", "kind": "예매처", "note": "작품별로 다를 수 있음"},
+        "running_time": {"value": "90분(<불편한 편의점2>)", "source_url": "https://nol.yanolja.com/ticket/products/26010588", "quote": "관람시간 90분", "source_date": "2026-12-18 조회", "kind": "예매처"},
+        "kids": {"value": "초등학생 이상(<불편한 편의점2>)", "source_url": "https://nol.yanolja.com/ticket/products/26010588", "quote": "초등학생이상 관람가", "source_date": "2026-12-18 조회", "kind": "예매처"},
+        "booking": {"value": "NOL티켓, 타임티켓", "source_url": "https://www.instagram.com/knntheater.official/", "quote": "<불편한 편의점2> 예매 바로가기", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking_url": {"value": "https://nol.yanolja.com/ticket/products/26010588", "source_url": "https://www.instagram.com/knntheater.official/", "quote": "예매 바로가기👇", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "극단 지우(주최·주관, 문의 051-664-8400)", "source_url": "https://timeticket.co.kr/product/6101", "quote": "주최·주관 극단 지우", "source_date": "", "kind": "예매처"},
+        "regular_program": {"value": "장기 공연 뮤직드라마 <불편한 편의점2> (2026.09.03~12.31)", "source_url": "https://nol.yanolja.com/ticket/products/26010588", "quote": "공연기간 2026.09.03 ~ 2026.12.31", "source_date": "2026-12-18 조회", "kind": "예매처"}
+      },
+      "not_found": ["address(이번 조사로 새로 확인 못 함 — NOL 표기 '해운대구 1468'은 불완전)", "entrance", "transit", "elevator", "wheelchair", "restroom", "hours", "closed_days", "payment", "food_drink", "seats_or_capacity", "open_year", "photo", "participation", "discounts"],
+      "notes": "예매처 안내문이 가장 잘 통한 곳. 단 대부분이 '작품' 안내라 1월 이후 작품이 바뀌면 러닝타임·연령·좌석 방식이 달라질 수 있음. 할인은 NOL 페이지에 이미지로만 있어 텍스트 추출 불가. 객석 수·센텀시티역 도보 거리는 검색으로 안 나옴."
+    },
+    {
+      "token": "v-D5OUnEg37Sp_cT5PjFtw",
+      "name": "LOTUS GALLERY 로터스 갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 해운대구 해운대로483번가길 39", "source_url": "https://www.lotusgallery.me", "quote": "(48065) 1F, 39, Haeundaero 483beongagil, Haeundae-gu, Busan", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "1층", "source_url": "https://www.lotusgallery.me", "quote": "1F, 39, Haeundaero 483beongagil", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "화~토 11:00~18:00", "source_url": "https://www.lotusgallery.me", "quote": "Tue - Sat: 11:00 AM - 6:00 PM", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "일·월·공휴일", "source_url": "https://www.lotusgallery.me", "quote": "Closed on Sun, Mon & Public Holidays", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "상업 갤러리, 대표 1인(Hyosun Kwon)", "source_url": "https://www.lotusgallery.me", "quote": "CEO : Hyosun Kwon", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "price_inquiry": {"value": "인스타 DM 또는 전화 010-3851-1578, 판매 전용 계정 @lotusgallery_seller", "source_url": "https://www.instagram.com/lotusgallery_official/", "quote": "📍문의: DM / 010 3851 1578 @lotusgallery_seller", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "photo", "regular_program", "walk_in", "fee", "door", "staff", "opening", "stay_time"],
+      "notes": "해외 아트페어 참가(LA Art Show 1.6~10, Art Palm Beach 1.27~30 — 인스타 bio) — 이 기간 갤러리 운영 여부를 물을 만함. 웹 검색(한국어)으로는 전혀 안 잡히고 공식 누리집(영문)에서 다 나옴."
+    },
+    {
+      "token": "PD_87ri0TXuvhrzWGHOZ8g",
+      "name": "경성대 쿠바",
+      "type": "music(재즈클럽)",
+      "fields": {
+        "jam_session": {"value": "'누구나 연주할 수 있는 공간'이라고 소개 — 잼·오픈스테이지 성격(요일·방식 미확인)", "source_url": "https://www.instagram.com/cubalive26/", "quote": "누구나연주할수있는 공간", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "장르 불문 밴드 공연", "source_url": "https://www.instagram.com/cubalive26/", "quote": "장르불문 다양한밴드공연과", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors"],
+      "notes": "인스타 표시명 '경성대 라이브쿠바(CUBA)', '쿠바 스타일 감성 장르불문' — 재즈 전용 클럽이 아니라 라이브 펍에 가까움(유형 표기 확인 필요). bio 링크는 m.site.naver.com(네이버) — 접속 안 함. 검색 6번(extended 1번 포함)에도 웹에는 기록이 전혀 없음. 재즈·라이브 칸(커버차지·1인1음료·셋 시간)은 웹 공개 자료로 채울 수 없는 유형 — 설문 질문이 꼭 필요."
+    },
+    {
+      "token": "ySHTJp_etQxSllygbdTLgg",
+      "name": "나락서점",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 남구 문현동 (도로명 주소는 못 찾음)", "source_url": "https://litt.ly/narakbookshop", "quote": "부산 남구 문현동", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "hours": {"value": "월·화·목·금 14:00~19:00, 수 14:00~20:00, 주말·공휴일 13:00~20:00", "source_url": "https://www.instagram.com/narakbookshop/", "quote": "월화목금 14시-19시 수 14시-20시 주말공휴일 13시-20시", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2019(8월 15일)", "source_url": "https://www.instagram.com/narakbookshop/", "quote": "(2019.8.15~)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "개인 운영 독립서점(운영자 이마음)", "source_url": "https://litt.ly/narakbookshop", "quote": "운영자 이마음 님의 유튜브 채널", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "부산 독립서점 — 에세이·소설·독립출판물, 책마다 추천 쪽지, 고양이가 있음", "source_url": "https://newneek.co/@gosum_beat/article/43898", "quote": "책마다 책을 추천하는 쪽지가 붙어 있고", "source_date": "2026-08-03", "kind": "후기"},
+        "regular_program": {"value": "북토크 수시 개최, 블라인드북 주문(구글폼), 호텔 협업 '북캉스'", "source_url": "https://litt.ly/narakbookshop", "quote": "신의 카페테라스 북토크 신청", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "북토크는 링크(litt.ly)의 신청 폼으로 신청", "source_url": "https://litt.ly/narakbookshop", "quote": "북토크 신청 링크", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking_url": {"value": "https://litt.ly/narakbookshop", "source_url": "https://www.instagram.com/narakbookshop/", "quote": "litt.ly/narakbookshop", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "visit_without_event", "fee", "first_visit"],
+      "notes": "지역 불일치: DB는 '경남'이지만 bio에 '[부산독립서점]', 링크 페이지에 '부산 남구 문현동' — DB 지역 수정 필요. 쉬는 날은 bio상 없어 보이나(매일 시간 기재) 명시가 아니라 비워 둠."
+    },
+    {
+      "token": "qXxL8bFk3tArtOiwHozlWA",
+      "name": "가마골소극장",
+      "type": "theater",
+      "fields": {
+        "address": {"value": "부산 기장군 일광읍 이천6길 2", "source_url": "https://popga.co.kr/popup/12263", "quote": "부산 기장군 일광읍 이천6길 2", "source_date": "2026-10 공연 안내", "kind": "예매처"},
+        "floor": {"value": "3~4층(6층 건물)", "source_url": "https://bravo.etoday.co.kr/view/atc_view/7626", "quote": "3~4층: 가마골소극장 공연장", "source_date": "2017-09-05", "kind": "기사", "old": true},
+        "seats_or_capacity": {"value": "120석(2017 기사). 2016 계획 기사는 150석", "source_url": "https://bravo.etoday.co.kr/view/atc_view/7626", "quote": "120석 규모", "source_date": "2017-09-05", "kind": "기사", "old": true, "note": "busan.com 2016-01-22 기사는 '150석 규모' — 서로 다름"},
+        "open_year": {"value": "2017(7월 7일 개관 행사, 기장 일광 이전 개관)", "source_url": "https://bravo.etoday.co.kr/view/atc_view/7626", "quote": "지난 7월 7일 … 가마골소극장이 들어섰다", "source_date": "2017-09-05", "kind": "기사", "old": true},
+        "operator": {"value": "연희단거리패(극단) — 2017년 기준", "source_url": "https://bravo.etoday.co.kr/view/atc_view/7626", "quote": "극단의 모든 구성원이 운영 주체다", "source_date": "2017-09-05", "kind": "기사", "old": true, "note": "현재 운영 주체는 확인 못 함"},
+        "booking": {"value": "공연별 네이버 N예약, 문의 051-723-0568", "source_url": "https://popga.co.kr/popup/12263", "quote": "네이버N예약 / 051-723-0568", "source_date": "2026-10 공연 안내", "kind": "예매처"},
+        "food_drink": {"value": "같은 건물 1층 목로주점 '양산박', 2층 클래식 카페·북카페(2017 기준)", "source_url": "https://bravo.etoday.co.kr/view/atc_view/7626", "quote": "1층: 목로주점 '양산박'", "source_date": "2017-09-05", "kind": "기사", "old": true}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "photo", "regular_program", "ticket_pickup", "entry_start", "seat_assign", "late_entry", "running_time", "participation", "discounts"],
+      "notes": "지역 불일치: DB는 '경남'이지만 주소·인스타 해시태그(#기장 #일광) 모두 부산 기장군 — DB 지역 수정 필요. 인스타 bio 해시태그 '#부산극장대여 #소극장대관' → 현재는 대관 중심 운영일 수 있음. 2026.10 공연 <아기입속 삼형제>(전석 1만원, 전체관람가, 40분)는 대관 공연이라 극장 규칙으로 쓰지 않음. 인스타 링크 kamagol.modoo.at은 네이버 modoo라 접속 안 함. 대부분 2017년 기사(old)."
+    }
+  ]
+}
