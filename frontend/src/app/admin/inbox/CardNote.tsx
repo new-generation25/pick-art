@@ -9,6 +9,7 @@ import { Button } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { notesOf, type AdminNote } from "./notes";
+import { MemoNowButton } from "@/components/admin/MemoNowButton";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
@@ -21,7 +22,7 @@ const fmt = (iso?: string) => {
 /** 메모를 쓴 뒤 화면 목록의 content 를 바꾸는 함수(공개 판단 page.tsx 가 넣는다). 없으면 카드 안에서만 바뀐다 */
 export const NoteSavedContext = createContext<((id: string, content: Record<string, unknown>) => void) | null>(null);
 
-export function CardNote({ postId, content, actor }: { postId: string; content: Record<string, unknown> | null | undefined; actor?: string }) {
+export function CardNote({ postId, content, actor, title }: { postId: string; content: Record<string, unknown> | null | undefined; actor?: string; title?: string | null }) {
     const onSaved = useContext(NoteSavedContext);
     const { email } = useAdmin();
     actor = actor || email || undefined;
@@ -61,6 +62,7 @@ export function CardNote({ postId, content, actor }: { postId: string; content: 
                     onKeyDown={e => { if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return; e.preventDefault(); if (!busy) save(); }}
                     className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[13px] text-ink" />
                 {draft.trim() && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={save}>저장</Button>}
+                {last && !draft.trim() && <MemoNowButton rawPostId={postId} title={title} disabled={busy} />}
             </div>
             {msg && <p className="text-[12px] text-ink-soft" role="status">{msg}</p>}
         </div>
