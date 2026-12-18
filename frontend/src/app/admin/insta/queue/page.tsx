@@ -671,6 +671,21 @@ export default function InstaQueuePage() {
     const nowBusy = nowReqs.some(q => q.status === "pending" || q.status === "running");
     useEffect(() => { if (!nowBusy) return; const t = window.setInterval(() => { void load(); }, 60_000); return () => window.clearInterval(t); }, [nowBusy, load]);
     const nowCtx = useMemo(() => ({ reqs: nowReqs, ask: askNow }), [nowReqs, askNow]);
+    // 운영자 2026-12-18 «각각이 아닌 한번에 할수 있는 버튼도 만들어(상단에)»: 예약할 수 있는 승인 카드(시각이 20분 넘게 남음)
+    // 가운데 예약 요청이 아직 없거나(기다림·처리 중이 아닌) 줄을 한 번에 요청한다. PC 는 기다리는 요청을 한 번에 모아 처리한다.
+    const schedTargets = useMemo(() => (groups.ok || []).filter(r => !timeLate(r.planned_date || today, r.planned_time, today)
+        && !nowReqs.some(q => q.kind === "schedule" && q.queue_id === r.id && (q.status === "pending" || q.status === "running"))), [groups.ok, nowReqs, today]);
+    const schedWaiting = nowReqs.filter(q => q.kind === "schedule" && (q.status === "pending" || q.status === "running")).length;
+    const [bulkBusy, setBulkBusy] = useState(false);
+    const askScheduleAll = useCallback(async () => {
+        if (!schedTargets.length) return;
+        setBulkBusy(true);
+        const { error } = await supabase.from("insta_now_requests").insert(schedTargets.map(r => ({
+            kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title, requested_by: email || "운영자" })));
+        setMsg(error ? `요청하지 못했습니다: ${error.message}` : `예약 등록 ${schedTargets.length}건을 한 번에 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
+        await load();
+        setBulkBusy(false);
+    }, [schedTargets, email, load]);
 
     return (
         <NowCtx.Provider value={nowCtx}>
@@ -680,6 +695,15 @@ export default function InstaQueuePage() {
                 카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
+            {rows && !err && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <Button color="violet" radius="xl" size="sm" disabled={bulkBusy || !schedTargets.length} onClick={() => { void askScheduleAll(); }}
+                        title={schedTargets.length ? `승인한 카드 ${schedTargets.length}건을 각자 정한 날·시각으로 Business Suite에 예약합니다` : "예약할 수 있는 승인 카드가 없습니다(시각이 20분 안이거나 지난 카드는 다음 게시 회차가 바로 올립니다)"}>
+                        {schedTargets.length ? `예약 한꺼번에 등록 · ${schedTargets.length}건` : "예약 한꺼번에 등록 · 할 카드 없음"}
+                    </Button>
+                    {schedWaiting > 0 && <span className="text-[13px] font-semibold text-ink-soft">예약 요청 {schedWaiting}건 기다림·처리 중</span>}
+                </div>
+            )}
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
             {msg && <p className="mt-2 text-[13px] font-semibold text-accent" role="status">{msg}</p>}
             {!rows && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>}
