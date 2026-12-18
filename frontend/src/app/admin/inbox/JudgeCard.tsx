@@ -93,7 +93,7 @@ export function JudgeCard({ post, onOpen, leading, reason, status, extra, action
             </>}
             reason={reason?.text ? { text: reason.text, tone: reason.tone, label: reason.label } : undefined}
             status={status} extra={extra} body={body ? withIgLinks(body) : undefined}
-            originalUrl={post.source_url} leading={leading} actions={<><InstaPickButton key={`${post.id}-${post.status}`} postId={post.id} status={post.status} content={c} />{actions}</>} note={<>{note}{ajLine}<CardNote key={`${post.id}-${notesOf(c).length}`} postId={post.id} content={c} /></>} />
+            originalUrl={post.source_url} leading={leading} actions={<><InstaPickButton key={`${post.id}-${post.status}`} postId={post.id} status={post.status} content={c} />{actions}</>} note={<>{note}{ajLine}<CardNote key={`${post.id}-${notesOf(c).length}`} postId={post.id} content={c} title={typeof c?.title === "string" ? c.title : null} /></>} />
     );
 }
 

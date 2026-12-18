@@ -7,6 +7,8 @@
 
   kind=make      카드 만들기 — 그 행사 카드·캡션을 만들어 업로드 대기열 «올라갈 것»(승인함)에 넣는다(1회차 SKILL «웹 「카드」»와 같은 방법)
   kind=schedule  Business Suite 예약 — 그 대기열 줄을 예약 게시로 건다(docs/INSTA_DAILY.md 4-0)
+  kind=memo      메모 바로 처리 — 그 카드(대기함 글 raw_post_id 또는 대기열 줄 queue_id)의 운영자 메모를 회차를 기다리지 않고 처리한다
+                 (운영자 2026-12-18 «메모 옆에 '바로처리' 버튼 만들어». 1회차 SKILL «웹 「코멘트」» 기준과 같다)
 
 사용(collector 폴더, PYTHONIOENCODING=utf-8)
   python tools/now_requests.py check            기다리는 줄이 있으면 running 으로 바꾸고 Claude 를 띄운다(--dry 면 띄우지 않고 지시문만 출력)
@@ -51,6 +53,7 @@ def build_prompt(rows):
     """기다리는 줄 → Claude 에게 줄 지시문(한 번에 모아서). 순수 함수 — 테스트한다."""
     make = [r for r in rows if r["kind"] == "make"]
     sched = [r for r in rows if r["kind"] == "schedule"]
+    memo = [r for r in rows if r["kind"] == "memo"]
     lines = [
         "피카(pick-art) 관리자 화면에서 운영자가 «지금» 해 달라고 누른 일이다. 한국어로 일하고, 끝나면 짧게 보고한다.",
         "작업 폴더 F:\\projects\\pick-art\\collector (명령은 여기서 PYTHONIOENCODING=utf-8 python tools/...).",
@@ -82,6 +85,21 @@ def build_prompt(rows):
         ]
         for r in sched:
             lines.append(f"- 요청 {r['id']} · 대기열 {r.get('queue_id') or '?'} · {r.get('title') or ''}")
+        lines.append("")
+    if memo:
+        lines += [
+            "## 메모 바로 처리 (kind=memo)",
+            "운영자가 카드 메모 옆 «바로 처리»를 눌렀다 — 다음 회차를 기다리지 않고 그 카드의 메모만 지금 처리한다."
+            " C:\\Users\\user4\\.claude\\scheduled-tasks\\pick-art-insta-daily\\SKILL.md 의 «웹 「코멘트」 — 맡길 글» 절과 «웹 공통 규칙»을 읽고 그 기준대로 한다"
+            " (메모 뜻대로 값 고침·공개·내림·카드 다시 만들기 등. 뜻이 둘로 읽히면 고치지 말고 그 자리에 «[검토] 확인 필요 — …»를 남기고 fail 에 이유).",
+            " - 대기함 글(raw_post_id)이면 raw_posts.content.admin_notes 의 아직 처리 안 된 메모를 처리하고, 끝나면 admin_notes 에 «[처리] 처리됨 <날짜> — <한 일>» 메모를 남긴 뒤(review_notes.py 머리말 방식) `python tools/review_notes.py --mark-read <글 id>`.",
+            " - 대기열 줄(queue_id)이면 insta_queue.note 를 처리하고, 끝나면 `python tools/insta_queue.py note-done <줄 id> \"<한 일>\"`.",
+            " 인스타 글·포스터를 봐야 하면 `ig_slides.py` 를 먼저 쓰고, 브라우저가 꼭 필요하면 Claude in Chrome 의 pica 브라우저(deviceId 03e1d81e-a112-4388-8679-3b38082b7a95)에서 읽기만 한다."
+            " 게시·예약은 이 요청에서 하지 않는다(카드를 다시 만들었으면 대기열에 넣는 데까지).",
+        ]
+        for r in memo:
+            target = f"대기함 글 {r['raw_post_id']}" if r.get("raw_post_id") else f"대기열 {r.get('queue_id') or '?'}"
+            lines.append(f"- 요청 {r['id']} · {target} · 행사 {r.get('event_id') or '?'} · {r.get('title') or ''}")
         lines.append("")
     return "\n".join(lines)
 

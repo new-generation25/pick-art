@@ -20,3 +20,15 @@ def test_make_and_schedule_sections():
 def test_only_make_has_no_browser_section():
     p = nr.build_prompt([{"id": "r1", "kind": "make", "event_id": "e1", "title": "A"}])
     assert "Business Suite 예약 등록" not in p
+
+
+def test_memo_section_targets():
+    rows = [
+        {"id": "m1", "kind": "memo", "raw_post_id": "p9", "event_id": "e9", "title": "C 공연"},
+        {"id": "m2", "kind": "memo", "queue_id": "q8", "title": "D 전시"},
+    ]
+    p = nr.build_prompt(rows)
+    assert "메모 바로 처리" in p and "요청 m1" in p and "대기함 글 p9" in p
+    assert "요청 m2" in p and "대기열 q8" in p
+    assert "review_notes.py --mark-read" in p and "note-done" in p
+    assert "Business Suite 예약 등록" not in p and "카드 만들기 (kind=make)" not in p
