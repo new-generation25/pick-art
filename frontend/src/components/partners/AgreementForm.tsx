@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { GN_REGIONS } from "@/lib/regions";
+import { BUSAN_DISTRICTS } from "@/lib/regions";
 import {
-    ACTIVITY_FIELDS, AFTER_SUBMIT, APPLICANT_TYPES, CONSENT_ITEMS, CONSENT_KEYS, CONSENT_ORG_AUTH, CONSENT_PRIVACY, CONSENT_SUMMARY, CONTACT_EMAIL, EMPTY_AGREEMENT, EXTRAS, IS_DRAFT, PRIVACY_NOTICE, STATUS_LABEL,
+    ACTIVITY_FIELDS, ACTIVITY_FIELD_VALUES, AFTER_SUBMIT, CONTACT_REQUIRED, GN_CITIES, LINK_REQUIRED, APPLICANT_TYPES, CONSENT_ITEMS, CONSENT_KEYS, CONSENT_ORG_AUTH, CONSENT_PRIVACY, CONSENT_SUMMARY, CONTACT_EMAIL, EMPTY_AGREEMENT, EXTRAS, IS_DRAFT, PRIVACY_NOTICE, STATUS_LABEL,
     TERMS_SECTIONS, TERMS_VERSION, checkAgreement, toRow, type AgreementInput,
 } from "@/lib/partnerAgreement";
 import { loginHref } from "@/lib/reports";
@@ -17,7 +17,9 @@ import { loginHref } from "@/lib/reports";
 // 앱 안 브라우저 안내는 로그인 화면(/login)에서만 보인다.
 // 보내기는 DB 함수 submit_partner_agreement() 로만(회원 하루 3건·같은 연락처 하루 1번). 운영자가 확인해야 협약으로 표시된다.
 // 필수 동의 체크는 «전체 동의» 하나다(네 항목은 그 아래 목록, 개인정보는 따로 구분).
-// 순서(운영자 2026-11-28 «동의 체크는 맨 아래로»): ① 누구인가요 → ② 활동 분야(선택, 분야 → 세부 2단계) → ③ 동의 → 보내기.
+// 순서(2026-12-18 개편, 시안 docs/design/partners_landing_2026-12-18): 누구인가요 → 이름 → 활동 분야(선택, 칩 2단계) → 공식 계정(인스타·홈페이지 하나 필수)
+// → 주로 활동하는 곳(선택, 부산·경남 → 구·군/시·군) → 단체만: 공연장·직접 운영 공간 주소 → 담당자 이름 → 연락처(전화·이메일 하나 필수) → 더 적기 → 동의 → 보내기.
+// 고유번호 칸은 뺐다(운영자 12/18 «고유번호나 사업자등록번호는 삭제해» — DB 칼럼과 옛 값은 남김).
 const DRAFT_KEY = "pica-agreement-draft";
 type Mine = { id: string; org_name: string; status: string; created_at: string; withdraw_requested_at: string | null };
 
@@ -26,8 +28,12 @@ function day(iso: string) {
     return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-const field = "w-full border-[1.5px] border-line bg-[var(--pk-card)] px-3 py-3 text-[16px] text-ink";
-const label = "mb-1.5 block text-[15px] font-bold text-ink";
+const field = "h-[52px] w-full rounded-[14px] border-0 bg-paper px-4 text-[16px] text-ink shadow-[inset_0_0_0_1.5px_var(--pk-line)] outline-none placeholder:text-[#a39a8c] focus:bg-card focus:shadow-[inset_0_0_0_2px_var(--pk-accent)] disabled:opacity-55";
+const label = "mb-2 block text-[15px] font-bold text-ink";
+const hint = "font-medium text-[13px] text-ink-soft";
+const sub = "mb-1.5 block text-[14px] font-semibold text-ink";
+const chip = (on: boolean) => `h-10 rounded-full px-4 text-[15px] font-semibold ${on ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--pk-accent)]" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#cfc5b4]"}`;
+const group = (bad: boolean) => `m-0 grid gap-3 rounded-[16px] border-0 bg-paper p-4 ${bad ? "shadow-[inset_0_0_0_2px_#b3261e]" : ""}`;
 const check = "mt-0.5 h-6 w-6 shrink-0 accent-[var(--pk-accent)]";
 
 export function AgreementForm() {
@@ -38,7 +44,9 @@ export function AgreementForm() {
     const [mine, setMine] = useState<Mine[]>([]);
     const [uid, setUid] = useState<string | null>(null);
     const [trap, setTrap] = useState("");
-    const [otherPicked, setOtherPicked] = useState("");   // 활동 분야 «그 밖»을 고르고 세부는 아직인 상태  // 사람 눈에는 안 보이는 칸. 채워져 있으면 자동 프로그램으로 보고 보내지 않는다
+    const [groupPicked, setGroupPicked] = useState("");   // 활동 분야 칩 1단계(공연·전시·그 밖)
+    const [areaPicked, setAreaPicked] = useState("");     // 주로 활동하는 곳 1단계(부산·경남) — 시군을 아직 안 고른 경남
+    const [bad, setBad] = useState({ link: false, contact: false });   // 둘 중 하나 필수 묶음의 빨간 테두리
 
     // 내가 보낸 것만 고른다. 일반 회원은 DB 정책으로도 자기 것만 읽히지만, 관리자는 모든 신청이 읽혀서
     // 걸러 주지 않으면 남이 보낸 신청까지 «내가 보낸 신청»에 보인다 (운영자 2026-11-28 «내가 보낸것도 아니고 나는 관리자인데»)
@@ -58,7 +66,13 @@ export function AgreementForm() {
         // 로그인하러 가기 전에 적던 내용을 되살린다(이 탭에서만, 보낸 뒤에는 지운다)
         try {
             const saved = sessionStorage.getItem(DRAFT_KEY);
-            if (saved) { const d = JSON.parse(saved) as Partial<AgreementInput>; setForm({ ...EMPTY_AGREEMENT, ...d, fields: Array.isArray(d.fields) ? d.fields : [] }); }
+            if (saved) {
+                const d = JSON.parse(saved) as Partial<AgreementInput>;
+                // 옛 한 칸 주소(official_url)로 적어 둔 임시 저장은 인스타그램·홈페이지 칸으로 옮긴다
+                const old = (d.official_url || "").trim();
+                const moved = old && !d.insta_handle && !d.homepage ? (/instagram\.com\//i.test(old) ? { insta_handle: old } : { homepage: old }) : {};
+                setForm({ ...EMPTY_AGREEMENT, ...d, ...moved, official_url: "", reg_no: "", fields: Array.isArray(d.fields) ? d.fields : [] });
+            }
         } catch { /* 저장소를 못 쓰면 빈 양식으로 */ }
     }, [loadMine]);
 
@@ -83,6 +97,10 @@ export function AgreementForm() {
         if (!loggedIn) { goLogin(); return; }
         const errs = checkAgreement(form);
         setErrors(errs);
+        const nb = { link: errs.includes(LINK_REQUIRED), contact: errs.includes(CONTACT_REQUIRED) };
+        setBad(nb);
+        if (nb.link) document.getElementById("pa-link-box")?.scrollIntoView({ block: "center", behavior: "smooth" });
+        else if (nb.contact) document.getElementById("pa-contact-box")?.scrollIntoView({ block: "center", behavior: "smooth" });
         if (errs.length) return;
         setState("sending");
         const { error } = await supabase.rpc("submit_partner_agreement", { p: toRow(form) });
@@ -91,6 +109,11 @@ export function AgreementForm() {
             setErrors([
                 error.message.includes("login_required") ? "로그인이 풀렸어요. 화면을 새로 고쳐 다시 로그인한 뒤 보내 주세요."
                     : error.message.includes("name_required") ? "담당자 이름을 적어 주세요."
+                    : error.message.includes("official_required") ? LINK_REQUIRED
+                    : error.message.includes("contact_required") ? CONTACT_REQUIRED
+                    : error.message.includes("bad_email") ? "이메일 주소 모양을 확인해 주세요."
+                    : error.message.includes("bad_homepage") ? "홈페이지 주소는 https:// 로 시작하게 적어 주세요."
+                    : error.message.includes("bad_insta") ? "인스타그램 계정은 @계정 모양으로 적어 주세요."
                     : error.message.includes("daily_limit") ? "오늘 신청이 많아 더 받을 수 없어요. 내일 다시 보내 주시거나 메일로 알려 주세요."
                     : error.message.includes("duplicate") ? "같은 이름·연락처로 오늘 이미 받았어요. 확인한 뒤 연락드릴게요."
                         : `보내지 못했어요. 잠시 뒤 다시 해 주시거나 메일(${CONTACT_EMAIL})로 알려 주세요.`,
@@ -143,17 +166,32 @@ export function AgreementForm() {
         );
     }
 
-    // 활동 분야 2단계: 저장된 값(form.fields[0])에서 분야·세부를 읽는다. «그 밖»만 고르고 세부를 아직 안 고른 상태는 따로 기억한다
-    const saved = form.fields[0] || "";
-    const savedGroup = ACTIVITY_FIELDS.find(g => g.group === saved || g.items.includes(saved))?.group || "";
-    const fieldGroup = savedGroup || otherPicked;
-    const fieldSub = saved && saved !== savedGroup ? saved : "";
+    // 활동 분야 2단계(칩): 1단계 분야를 누르면 세부 칩이 열리고, 세부는 여러 개 고를 수 있다.
+    // 저장: 세부를 골랐으면 세부들, 공연·전시만 골랐으면 [분야], «그 밖»만이면 [](DB 허용 목록에 «그 밖»은 없다)
+    const savedGroup = ACTIVITY_FIELDS.find(g => form.fields.some(v => v === g.group || g.items.includes(v)))?.group || "";
+    const fieldGroup = groupPicked || savedGroup;
+    const subs = ACTIVITY_FIELDS.find(g => g.group === fieldGroup)?.items || [];
+    const pickedSubs = form.fields.filter(v => subs.includes(v));
+    const fieldsFor = (g: string, picked: string[]) => picked.length ? ACTIVITY_FIELD_VALUES.filter(v => picked.includes(v)) : g && g !== "그 밖" ? [g] : [];
     const pickGroup = (g: string) => {
-        setOtherPicked(g === "그 밖" ? g : "");
-        setForm(f => ({ ...f, fields: g && g !== "그 밖" ? [g] : [] }));
+        const next = fieldGroup === g ? "" : g;   // 같은 분야를 다시 누르면 끈다
+        setGroupPicked(next);
+        setForm(f => ({ ...f, fields: fieldsFor(next, []) }));
     };
-    const pickSub = (v: string) => setForm(f => ({ ...f, fields: v ? [v] : fieldGroup && fieldGroup !== "그 밖" ? [fieldGroup] : [] }));
-    const pick = "h-11 w-full min-w-0 rounded-[10px] border border-line bg-[var(--pk-card)] px-3 text-[16px] text-ink";
+    const toggleSub = (v: string) => {
+        const next = pickedSubs.includes(v) ? pickedSubs.filter(x => x !== v) : [...pickedSubs, v];
+        setForm(f => ({ ...f, fields: fieldsFor(fieldGroup, next) }));
+    };
+
+    // 주로 활동하는 곳 2단계: 부산 → 구·군(district), 경남 → 시군(region 짧은 이름)
+    const area = form.region === "부산" ? "부산" : form.region ? "경남" : areaPicked;
+    const pickArea = (v: string) => {
+        setAreaPicked(v);
+        setForm(f => ({ ...f, region: v === "부산" ? "부산" : "", district: "" }));
+    };
+    const city = area === "부산" ? form.district : form.region;
+    const pickCity = (v: string) => setForm(f => area === "부산" ? { ...f, region: "부산", district: v } : { ...f, region: v, district: "" });
+    const org = form.applicant_type !== "person";
 
     const allAgreed = CONSENT_KEYS.every(k => form[k]);
     const setAll = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -163,107 +201,133 @@ export function AgreementForm() {
 
     return (
         <div>
-            <form onSubmit={send} className="flex flex-col gap-6" noValidate>
-                <fieldset className="flex flex-col gap-4">
-                    <legend className="mb-3 text-[18px] font-bold text-ink">① 누구인가요</legend>
-                    {/* 개인/단체 구분 (운영자 2026-11-28): 개인은 대표자·고유번호를 묻지 않고, 단체는 동의 목록에 «권한» 한 줄이 더 보인다 */}
-                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="개인인지 단체·공간인지">
-                        {APPLICANT_TYPES.map(t => (
-                            <label key={t.value} className={`flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[14px] border-[1.5px] bg-[var(--pk-card)] px-3 py-2 text-ink ${form.applicant_type === t.value ? "border-[var(--pk-accent)]" : "border-line"}`}>
-                                <input type="radio" name="pa-type" className="h-5 w-5 flex-none accent-[var(--pk-accent)]" checked={form.applicant_type === t.value} onChange={() => setForm(f => ({ ...f, applicant_type: t.value }))} />
-                                <span className="min-w-0 leading-tight"><b className="block text-[15px]">{t.label} *</b><small className="block text-[12.5px] text-ink-soft">{t.hint}</small></span>
-                            </label>
-                        ))}
+            <form onSubmit={send} className="relative flex flex-col gap-[18px]" noValidate>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="개인인지 단체·공간인지">
+                    {APPLICANT_TYPES.map(t => (
+                        <label key={t.value} className={`flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-[15px] font-bold leading-tight ${form.applicant_type === t.value ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--pk-accent)]" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#cfc5b4]"}`}>
+                            <input type="radio" name="pa-type" className="sr-only" checked={form.applicant_type === t.value} onChange={() => setForm(f => ({ ...f, applicant_type: t.value }))} />
+                            <span>{t.label}{t.value === "person" && <> · {t.hint}</>}</span>
+                        </label>
+                    ))}
+                </div>
+
+                <div>
+                    <label htmlFor="pa-org" className={label}>{form.applicant_type === "person" ? "활동 이름" : "단체·활동 이름"} <i className="not-italic text-accent">*</i></label>
+                    <input id="pa-org" value={form.org_name} onChange={setText("org_name")} maxLength={120} className={field}
+                        placeholder={form.applicant_type === "person" ? "작가 이름, 활동명" : "극단 이름, 갤러리 이름, 활동명"} autoComplete={form.applicant_type === "person" ? "name" : "organization"} />
+                </div>
+
+                {/* 활동 분야(선택) — 운영자 12/18 «활동분야 장르를 밖으로 빼». 칩 2단계 */}
+                <div>
+                    <span className={label}>활동 분야 <span className={hint}>고르면 알맞은 분야에 실어요</span></span>
+                    <div className="flex flex-wrap gap-2">
+                        {ACTIVITY_FIELDS.map(g => <button key={g.group} type="button" aria-pressed={fieldGroup === g.group} onClick={() => pickGroup(g.group)} className={chip(fieldGroup === g.group)}>{g.group}</button>)}
+                    </div>
+                    {fieldGroup && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {subs.map(v => <button key={v} type="button" aria-pressed={pickedSubs.includes(v)} onClick={() => toggleSub(v)} className={`${chip(pickedSubs.includes(v))} !h-9 !px-3 !text-[14px]`}>{v}</button>)}
+                        </div>
+                    )}
+                </div>
+
+                <fieldset id="pa-link-box" className={group(bad.link)}>
+                    <legend className={`${label} float-left mb-0 w-full`}>공식 계정 <i className="not-italic text-accent">*</i> <span className={hint}>둘 중 하나는 꼭 적어 주세요</span></legend>
+                    <div>
+                        <label htmlFor="pa-insta" className={sub}>인스타그램</label>
+                        <input id="pa-insta" value={form.insta_handle} onChange={e => { setText("insta_handle")(e); if (bad.link) setBad(b => ({ ...b, link: false })); }} maxLength={80} className={`${field} bg-card`} placeholder="@계정" autoCapitalize="none" />
                     </div>
                     <div>
-                        <label htmlFor="pa-org" className={label}>{form.applicant_type === "person" ? "활동 이름 *" : "단체·활동 이름 *"}</label>
-                        <input id="pa-org" value={form.org_name} onChange={setText("org_name")} maxLength={120} className={field}
-                            placeholder={form.applicant_type === "person" ? "작가 이름, 활동명" : "극단 이름, 갤러리 이름, 활동명"} autoComplete={form.applicant_type === "person" ? "name" : "organization"} />
+                        <label htmlFor="pa-home" className={sub}>홈페이지</label>
+                        <input id="pa-home" type="url" inputMode="url" value={form.homepage} onChange={e => { setText("homepage")(e); if (bad.link) setBad(b => ({ ...b, link: false })); }} maxLength={500} className={`${field} bg-card`} placeholder="https://" />
                     </div>
-                    <div>
-                        <label htmlFor="pa-url" className={label}>공식 SNS·누리집 주소 *</label>
-                        <input id="pa-url" type="url" inputMode="url" value={form.official_url} onChange={setText("official_url")} maxLength={500} className={field} placeholder="https://instagram.com/계정" />
+                    {bad.link && <p className="m-0 text-[13px] font-semibold leading-snug text-[#b3261e]">{LINK_REQUIRED}</p>}
+                </fieldset>
+
+                <div>
+                    <span className={label}>주로 활동하는 곳 <span className={hint}>선택</span></span>
+                    <div className="grid grid-cols-[1fr_1.3fr] gap-2">
+                        <select id="pa-area" aria-label="부산·경남" value={area} onChange={e => pickArea(e.currentTarget.value)} className={field}>
+                            <option value="">부산·경남</option>
+                            <option value="부산">부산</option>
+                            <option value="경남">경남</option>
+                        </select>
+                        <select id="pa-city" aria-label={area === "부산" ? "구·군" : "시·군"} value={city} disabled={!area} onChange={e => pickCity(e.currentTarget.value)} className={field}>
+                            <option value="">{area === "부산" ? "구·군 고르기" : area === "경남" ? "시·군 고르기" : "구·군 / 시·군"}</option>
+                            {area === "부산" && BUSAN_DISTRICTS.map(d => <option key={d.name} value={d.name}>{d.name}</option>)}
+                            {area === "경남" && GN_CITIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                        </select>
                     </div>
-                    <div>
-                        {/* 운영자 2026-12-01 «협약하는 사람 이름도 입력칸을 만들어. 전화번호만 있고 이름이 없네» — 개인·단체 모두 필수 */}
-                        <label htmlFor="pa-contact-name" className={label}>담당자 이름 * <span className="font-normal text-ink-soft">공개하지 않아요</span></label>
-                        <input id="pa-contact-name" value={form.contact_name} onChange={setText("contact_name")} maxLength={60} className={field} placeholder="연락받을 분 이름" autoComplete="name" />
-                    </div>
-                    <div>
-                        <label htmlFor="pa-contact" className={label}>담당 연락처 * <span className="font-normal text-ink-soft">공개하지 않아요</span></label>
-                        <input id="pa-contact" value={form.contact_private} onChange={setText("contact_private")} maxLength={200} className={field} placeholder="전화 또는 메일" autoComplete="email" />
-                    </div>
-                    <details className="border-[1.5px] border-line bg-[var(--pk-card)] px-4 py-3">
-                        <summary className="min-h-8 cursor-pointer text-[15px] font-bold text-ink">더 적기 (선택)</summary>
-                        <div className="mt-3 flex flex-col gap-4">
+                </div>
+
+                {org && form.applicant_type && (
+                    <div className="grid gap-3">
+                        <div>
+                            <label htmlFor="pa-venue" className={label}>주로 쓰는 공연장·전시장 <span className={hint}>선택</span></label>
+                            <input id="pa-venue" value={form.venue_name} onChange={setText("venue_name")} maxLength={120} className={field} placeholder="예) ○○소극장" />
+                        </div>
+                        <label className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+                            <input type="checkbox" className="h-[22px] w-[22px] accent-[var(--pk-accent)]" checked={form.runs_space} onChange={setCheck("runs_space")} /> 직접 운영하는 공간이에요
+                        </label>
+                        {form.runs_space && (
                             <div>
-                                <label htmlFor="pa-insta" className={label}>인스타그램 계정</label>
-                                <input id="pa-insta" value={form.insta_handle} onChange={setText("insta_handle")} maxLength={80} className={field} placeholder="@계정 (위 주소가 인스타면 안 적어도 돼요)" />
+                                <label htmlFor="pa-addr" className={label}>공간 주소 <span className={hint}>지도·길찾기에 써요</span></label>
+                                <input id="pa-addr" value={form.space_address} onChange={setText("space_address")} maxLength={200} className={field} placeholder="도로명 주소" autoComplete="street-address" />
                             </div>
+                        )}
+                    </div>
+                )}
+
+                <div>
+                    {/* 운영자 2026-12-01 «협약하는 사람 이름도 입력칸을 만들어» — 개인·단체 모두 필수 */}
+                    <label htmlFor="pa-contact-name" className={label}>담당자 이름 <i className="not-italic text-accent">*</i> <span className={hint}>공개하지 않아요</span></label>
+                    <input id="pa-contact-name" value={form.contact_name} onChange={setText("contact_name")} maxLength={60} className={field} placeholder="연락받을 분 이름" autoComplete="name" />
+                </div>
+
+                <fieldset id="pa-contact-box" className={group(bad.contact)}>
+                    <legend className={`${label} float-left mb-0 w-full`}>연락처 <i className="not-italic text-accent">*</i> <span className={hint}>둘 중 하나는 꼭 · 공개하지 않아요</span></legend>
+                    <div>
+                        <label htmlFor="pa-tel" className={sub}>전화</label>
+                        <input id="pa-tel" type="tel" inputMode="tel" value={form.contact_private} onChange={e => { setText("contact_private")(e); if (bad.contact) setBad(b => ({ ...b, contact: false })); }} maxLength={40} className={`${field} bg-card`} placeholder="010-0000-0000" autoComplete="tel" />
+                    </div>
+                    <div>
+                        <label htmlFor="pa-mail" className={sub}>이메일</label>
+                        <input id="pa-mail" type="email" inputMode="email" value={form.contact_email} onChange={e => { setText("contact_email")(e); if (bad.contact) setBad(b => ({ ...b, contact: false })); }} maxLength={120} className={`${field} bg-card`} placeholder="노출·클릭 정리와 안내를 보낼 곳" autoComplete="email" />
+                    </div>
+                    {bad.contact && <p className="m-0 text-[13px] font-semibold leading-snug text-[#b3261e]">{CONTACT_REQUIRED}</p>}
+                </fieldset>
+
+                <details className="rounded-[14px] px-4 shadow-[inset_0_0_0_1.5px_var(--pk-line)]">
+                    <summary className="flex min-h-[52px] cursor-pointer items-center text-[15px] font-bold text-ink">더 적기 (선택)</summary>
+                    <div className="grid gap-3 pb-4">
+                        {org && form.applicant_type && (
                             <div>
-                                <label htmlFor="pa-region" className={label}>주로 활동하는 곳</label>
-                                <select id="pa-region" value={form.region} onChange={setText("region")} className={field}>
-                                    <option value="">고르기</option>
-                                    {GN_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-                                </select>
-                            </div>
-                            {form.applicant_type !== "person" && <>
-                            <div>
-                                <label htmlFor="pa-rep" className={label}>대표자</label>
+                                <label htmlFor="pa-rep" className={sub}>대표자</label>
                                 <input id="pa-rep" value={form.representative} onChange={setText("representative")} maxLength={60} className={field} />
                             </div>
-                            <div>
-                                <label htmlFor="pa-reg" className={label}>고유번호·사업자등록번호</label>
-                                <input id="pa-reg" value={form.reg_no} onChange={setText("reg_no")} maxLength={30} className={field} inputMode="numeric" />
-                            </div>
-                            </>}
-                            <div>
-                                <label htmlFor="pa-public" className={label}>공개해도 되는 문의 연락처</label>
-                                <input id="pa-public" value={form.contact_public} onChange={setText("contact_public")} maxLength={200} className={field} placeholder="예매 문의 전화 등" />
-                            </div>
-                            {EXTRAS.map(x => (
-                                <label key={x.key} className="flex gap-3 text-[15px] text-ink"><input type="checkbox" className={check} checked={form[x.key]} onChange={setCheck(x.key)} /><span>{x.label}</span></label>
-                            ))}
-                            {form.grant_alerts && (
-                                <div>
-                                    <label htmlFor="pa-grant" className={label}>지원사업 알림용: 지역·장르·단체 형태·활동 연수</label>
-                                    <textarea id="pa-grant" value={form.grant_profile} onChange={setText("grant_profile")} maxLength={500} rows={2} className={field} placeholder="예) 김해 · 연극 · 비영리 민간단체 · 7년" />
-                                </div>
-                            )}
+                        )}
+                        <div>
+                            <label htmlFor="pa-public" className={sub}>공개해도 되는 문의 연락처</label>
+                            <input id="pa-public" value={form.contact_public} onChange={setText("contact_public")} maxLength={200} className={field} placeholder="예매 문의 전화 등" />
                         </div>
-                    </details>
-                    <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
-                        <label htmlFor="pa-website">비워 두세요</label>
-                        <input id="pa-website" tabIndex={-1} autoComplete="off" value={trap} onChange={e => setTrap(e.currentTarget.value)} />
+                        {EXTRAS.map(x => (
+                            <label key={x.key} className="flex gap-3 text-[15px] text-ink"><input type="checkbox" className={check} checked={form[x.key]} onChange={setCheck(x.key)} /><span>{x.label}</span></label>
+                        ))}
+                        {form.grant_alerts && (
+                            <div>
+                                <label htmlFor="pa-grant" className={sub}>지원사업 알림용: 지역·장르·단체 형태·활동 연수</label>
+                                <textarea id="pa-grant" value={form.grant_profile} onChange={setText("grant_profile")} maxLength={500} rows={2} className={`${field} h-auto py-3`} placeholder="예) 김해 · 연극 · 비영리 민간단체 · 7년" />
+                            </div>
+                        )}
                     </div>
-                </fieldset>
-
-                {/* 활동 분야 (선택) — 운영자 2026-11-28 «장르 물어보는 (선택) 항목도 넣어» → «협약신청은 풀다운으로 선택» → «아니 장르선택» → «2단계 선택으로».
-                    첫 칸 분야(공연·전시·그 밖) → 둘째 칸 세부. 공연·전시는 분야만 골라도 저장([«공연»]), «그 밖»은 세부를 골라야 저장. 저장 칸은 배열([값] 또는 []) */}
-                <fieldset>
-                    <legend className="mb-1 text-[18px] font-bold text-ink">② 활동 분야 <span className="text-[15px] font-normal text-ink-soft">(선택)</span></legend>
-                    <p className="mb-2 text-[14px] leading-relaxed text-ink-soft">고르지 않아도 보낼 수 있어요. 골라 주시면 행사를 알맞은 분야에 싣는 데 참고해요.</p>
-                    <div className="grid grid-cols-2 gap-2">
-                        <label className="min-w-0">
-                            <span className="mb-1 block text-[13px] font-bold text-ink-soft">분야</span>
-                            <select id="pa-field-group" value={fieldGroup} onChange={e => pickGroup(e.currentTarget.value)} className={pick}>
-                                <option value="">고르지 않음</option>
-                                {ACTIVITY_FIELDS.map(g => <option key={g.group} value={g.group}>{g.group}</option>)}
-                            </select>
-                        </label>
-                        <label className="min-w-0">
-                            <span className="mb-1 block text-[13px] font-bold text-ink-soft">세부</span>
-                            <select id="pa-field" value={fieldSub} disabled={!fieldGroup} onChange={e => pickSub(e.currentTarget.value)} className={`${pick} disabled:opacity-50`}>
-                                <option value="">{fieldGroup === "그 밖" ? "고르기" : "세부 없이"}</option>
-                                {(ACTIVITY_FIELDS.find(g => g.group === fieldGroup)?.items || []).map(v => <option key={v} value={v}>{v}</option>)}
-                            </select>
-                        </label>
-                    </div>
-                </fieldset>
+                </details>
+                <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+                    <label htmlFor="pa-website">비워 두세요</label>
+                    <input id="pa-website" tabIndex={-1} autoComplete="off" value={trap} onChange={e => setTrap(e.currentTarget.value)} />
+                </div>
 
                 <fieldset>
-                    <legend className="mb-3 text-[18px] font-bold text-ink">③ 동의</legend>
-                    <div className="border-[1.5px] border-line bg-[var(--pk-card)] p-4">
+                    <legend className="sr-only">동의</legend>
+                    <div className="rounded-[14px] bg-paper p-4">
                         <label className="flex cursor-pointer items-center gap-3">
                             <input type="checkbox" className={check} checked={allAgreed} onChange={setAll} />
                             <span className="text-[16px] font-bold leading-snug text-ink">아래 내용에 모두 동의해요 *</span>
@@ -296,11 +360,11 @@ export function AgreementForm() {
                 </fieldset>
 
                 {errors.length > 0 && (
-                    <ul className="list-disc border-l-4 border-[var(--pk-accent)] py-1 pl-8 text-[15px] text-ink" role="alert">
+                    <ul className="list-disc rounded-[12px] bg-soft py-3 pl-8 pr-3 text-[15px] text-ink" role="alert">
                         {errors.map(e => <li key={e}>{e}</li>)}
                     </ul>
                 )}
-                <button type="submit" disabled={state === "sending" || loggedIn === undefined} className="h-14 w-full rounded-full bg-[var(--pk-accent)] px-5 text-[17px] font-bold text-[var(--pk-on-accent)] disabled:opacity-50">
+                <button type="submit" disabled={state === "sending" || loggedIn === undefined} className="h-[52px] w-full rounded-full bg-accent px-5 text-[16px] font-bold text-on-accent disabled:opacity-50">
                     {state === "sending" ? "보내는 중…" : loggedIn ? "동의하고 보내기" : "로그인하고 보내기"}
                 </button>
                 <p className="text-[14px] leading-relaxed text-ink-soft">

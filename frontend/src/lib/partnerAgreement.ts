@@ -124,13 +124,25 @@ export type AgreementInput = {
     fields: string[];
     org_name: string;
     representative: string;
+    /** 화면에서 뺀 칸(운영자 2026-12-18 «고유번호나 사업자등록번호는 삭제해»). DB 칼럼·옛 값은 남아 있어 형식만 둔다 */
     reg_no: string;
+    /** 옛 «공식 SNS·누리집 주소» 한 칸(2026-12-18 전). 옛 임시 저장 내용을 되살릴 때만 쓰고, 지금은 인스타그램·홈페이지 두 칸 */
     official_url: string;
+    /** 공식 계정 — 인스타그램·홈페이지 둘 중 하나 필수(운영자 2026-12-18 «홈페이지나 인스타 1개는 필수로 쓰도록 조건») */
     insta_handle: string;
+    homepage: string;
+    /** 주로 활동하는 곳 2단계(운영자 2026-12-18 «경남/부산 > 시군구 로 2단계»): 부산이면 region «부산» + district 구·군, 경남이면 region 이 시군 짧은 이름(«창원») */
     region: string;
+    district: string;
+    /** 단체·공간만: 주로 쓰는 공연장·전시장, 직접 운영하는 공간과 그 주소 */
+    venue_name: string;
+    runs_space: boolean;
+    space_address: string;
     /** 담당자 이름(필수, 운영자 2026-12-01 «협약하는 사람 이름도 입력칸을 만들어»). 공개하지 않는다 */
     contact_name: string;
+    /** 연락처 — 전화·이메일 둘 중 하나 필수(운영자 2026-12-18). contact_private 는 전화 */
     contact_private: string;
+    contact_email: string;
     contact_public: string;
     agree_listing: boolean;
     agree_collect: boolean;
@@ -143,8 +155,9 @@ export type AgreementInput = {
 };
 
 export const EMPTY_AGREEMENT: AgreementInput = {
-    applicant_type: "", fields: [], org_name: "", representative: "", reg_no: "", official_url: "", insta_handle: "", region: "",
-    contact_name: "", contact_private: "", contact_public: "", agree_listing: false, agree_collect: false, image_use: "",
+    applicant_type: "", fields: [], org_name: "", representative: "", reg_no: "", official_url: "", insta_handle: "", homepage: "", region: "", district: "",
+    venue_name: "", runs_space: false, space_address: "",
+    contact_name: "", contact_private: "", contact_email: "", contact_public: "", agree_listing: false, agree_collect: false, image_use: "",
     agree_confirm: false, agree_privacy: false, monthly_report: false, grant_alerts: false, grant_profile: "",
 };
 
@@ -158,17 +171,42 @@ export function normInsta(v: string): string | null {
     return /^[a-z0-9._]{1,30}$/.test(s) ? s : null;
 }
 
+export const LINK_REQUIRED = "인스타그램이나 홈페이지 가운데 하나는 적어 주세요. 피카가 이곳에 올라오는 공지를 찾아 실어요.";
+export const CONTACT_REQUIRED = "전화나 이메일 가운데 하나는 적어 주세요.";
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** 공식 계정 두 칸(옛 한 칸 official_url 이 남아 있으면 인스타 주소면 인스타로, 아니면 홈페이지로 읽는다) */
+export function officialOf(a: AgreementInput): { insta: string | null; homepage: string | null } {
+    let insta = normInsta(a.insta_handle || "");
+    let homepage = (a.homepage || "").trim() || null;
+    const legacy = (a.official_url || "").trim();
+    if (legacy && !insta && /instagram\.com\//i.test(legacy)) insta = normInsta(legacy);
+    else if (legacy && !homepage && !/instagram\.com\//i.test(legacy) && /^https?:\/\/\S+\.\S+/.test(legacy)) homepage = legacy;
+    if (homepage && !/^https?:\/\/\S+\.\S+/.test(homepage)) homepage = null;
+    return { insta, homepage };
+}
+
+/** 경남 18개 시군 화면 이름(«창원시») ↔ 저장 이름(«창원», GN_REGIONS 와 같다) */
+export const GN_CITIES: { value: string; label: string }[] = [
+    ["창원", "시"], ["진주", "시"], ["통영", "시"], ["사천", "시"], ["김해", "시"], ["밀양", "시"], ["거제", "시"], ["양산", "시"],
+    ["의령", "군"], ["함안", "군"], ["창녕", "군"], ["고성", "군"], ["남해", "군"], ["하동", "군"], ["산청", "군"], ["함양", "군"], ["거창", "군"], ["합천", "군"],
+].map(([v, k]) => ({ value: v, label: v + k }));
+
 /** 입력 검사. 문제가 없으면 빈 배열 */
 export function checkAgreement(a: AgreementInput): string[] {
     const errs: string[] = [];
-    if (!a.applicant_type) errs.push("① 개인인지 단체·공간인지 골라 주세요.");
+    if (!a.applicant_type) errs.push("개인인지 단체·공간인지 골라 주세요.");
     if (!a.org_name.trim()) errs.push(a.applicant_type === "person" ? "활동 이름을 적어 주세요." : "단체·활동 이름을 적어 주세요.");
-    if (!/^https?:\/\/\S+\.\S+/.test(a.official_url.trim())) errs.push("공식 SNS·누리집 주소(https로 시작)를 넣어 주세요.");
-    if (a.insta_handle.trim() && !normInsta(a.insta_handle)) errs.push("인스타그램 계정은 @계정 또는 instagram.com/계정 모양으로 적어 주세요.");
+    const { insta, homepage } = officialOf(a);
+    if (!insta && !homepage && !(a.insta_handle || "").trim() && !(a.homepage || "").trim()) errs.push(LINK_REQUIRED);
+    if ((a.insta_handle || "").trim() && !normInsta(a.insta_handle)) errs.push("인스타그램 계정은 @계정 또는 instagram.com/계정 모양으로 적어 주세요.");
+    if ((a.homepage || "").trim() && !/^https?:\/\/\S+\.\S+/.test(a.homepage.trim())) errs.push("홈페이지 주소는 https:// 로 시작하게 적어 주세요.");
     if (!(a.contact_name || "").trim()) errs.push("담당자 이름을 적어 주세요.");
-    if (a.contact_private.trim().length < 3) errs.push("담당 연락처(전화 또는 메일)를 적어 주세요.");
-    if (CONSENT_KEYS.some(k => !a[k])) errs.push("③ «전체 동의»에 체크해 주셔야 실을 수 있어요.");
-    if (!a.image_use) errs.push("③ 이미지를 써도 되는지 골라 주세요.");
+    const phone = (a.contact_private || "").trim(), email = (a.contact_email || "").trim();
+    if (phone.length < 3 && !email) errs.push(CONTACT_REQUIRED);
+    if (email && !EMAIL_RE.test(email)) errs.push("이메일 주소 모양을 확인해 주세요.");
+    if (CONSENT_KEYS.some(k => !a[k])) errs.push("«전체 동의»에 체크해 주셔야 실을 수 있어요.");
+    if (!a.image_use) errs.push("포스터·사진을 써도 되는지 골라 주세요.");
     return errs;
 }
 
@@ -176,17 +214,23 @@ export function checkAgreement(a: AgreementInput): string[] {
 export function toRow(a: AgreementInput) {
     const opt = (s: string) => (s.trim() ? s.trim() : null);
     const person = a.applicant_type === "person";
+    const official = officialOf(a);
     return {
         applicant_type: a.applicant_type,
         fields: ACTIVITY_FIELD_VALUES.filter(v => (a.fields || []).includes(v)),   // 목록에 있는 것만, 목록 순서로
         org_name: a.org_name.trim(),
         representative: person ? null : opt(a.representative),   // 개인에게는 묻지 않는 칸
-        reg_no: person ? null : opt(a.reg_no),
-        official_url: a.official_url.trim(),
-        insta_handle: normInsta(a.insta_handle),
+        official_url: official.homepage || (official.insta ? `https://www.instagram.com/${official.insta}/` : ""),
+        insta_handle: official.insta,
+        homepage: official.homepage,
         region: opt(a.region),
+        district: a.region === "부산" ? opt(a.district || "") : null,
+        venue_name: person ? null : opt(a.venue_name || ""),
+        runs_space: !person && !!a.runs_space,
+        space_address: !person && a.runs_space ? opt(a.space_address || "") : null,
         contact_name: (a.contact_name || "").trim().slice(0, 60),
-        contact_private: a.contact_private.trim(),
+        contact_private: (a.contact_private || "").trim(),
+        contact_email: opt((a.contact_email || "").toLowerCase()),
         contact_public: opt(a.contact_public),
         agree_listing: a.agree_listing,
         agree_collect: a.agree_collect,
