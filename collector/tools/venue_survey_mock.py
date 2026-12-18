@@ -83,6 +83,13 @@ form{margin-top:28px;display:flex;flex-direction:column;gap:16px}
 .grid{display:grid;gap:12px;margin-top:28px}
 .linkbox{margin-top:24px;padding:20px;font-size:14.5px;line-height:1.6}
 .linkbox .url{margin-top:8px;border-radius:12px;background:var(--paper);padding:10px 12px;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}
+.grp{border-top:1.5px solid #e0ddd2;padding-top:10px}.gl{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.row{display:grid;grid-template-columns:76px 1fr auto;gap:4px 10px;align-items:start;padding:9px 0;border-bottom:1px dashed #e0ddd2}
+.row .rl{font-size:13.5px;color:var(--soft);padding-top:2px}.row .rv{font-size:15.5px;font-weight:600;line-height:1.45;word-break:break-all}
+.row .rfix{background:none;border:0;padding:2px 0;font-size:13.5px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.row .fix{grid-column:1/-1;margin-top:6px;border-top:0;padding:12px;border-radius:14px;background:var(--paper)}
+.row .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 6px;margin-left:4px}
+.gs{margin-top:6px;font-size:12px;color:var(--soft)}.okall{margin-top:4px}
 .bullets{margin:16px 0 0;padding-left:20px;font-size:15.5px;line-height:1.7}
 </style></head><body>
 <div class="topbar"><b>피카</b></div>
@@ -100,7 +107,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const typeLabel=id=>TYPES.find(t=>t.id===id).label;
 const curType=()=>{const o=st.ans.c_type;const t=TYPES.find(t=>t.label===o);return t?t.id:null};
 const sample=()=>st.withPrefill?D.samples[st.type]:null;
-function reset(){st.ans={c_type:typeLabel(st.type)};st.cards={};st.errs={};st.photos=[];st.notice='';}
+function reset(){st.ans={c_type:typeLabel(st.type)};st.cards={};st.allOk=false;st.errs={};st.photos=[];st.notice='';}
 function shown(it){if(!it.show_if)return true;return Object.entries(it.show_if).every(([k,v])=>{const a=st.ans[k];const vs=Array.isArray(v)?v:[v];return Array.isArray(a)?a.some(x=>vs.includes(x)):vs.includes(a)})}
 function sections(part){const t=curType();return S.sections.filter(s=>s.part===part&&(!t?s.id==='common'||s.id==='intro'||s.id==='submit':s.applies.includes(t)))}
 // 이 유형에서 보이는 문항 중 미리 찾은 값이 있는 칸 → 카드
@@ -119,14 +126,19 @@ function vLanding(){const sm=sample();const nm=sm?sm.name:'';return `<div style=
  <p class="lead" style="color:var(--ink);font-size:15.5px">피카는 부산·경남의 작은 공연과 전시를 지역과 날짜별로 모아 보여 주는 곳이에요. 처음 가는 사람이 «거기 어떻게 들어가지?» 하고 망설이지 않도록 공간마다 이용 안내를 싣고 있어요.</p>
  <ul class="bullets"><li>1부 이용 안내 — 5~8분${sm?'. 피카가 미리 찾은 답은 «맞아요»만 눌러 주세요':''}</li><li>2부 공간 이야기·숫자·사진 — 모두 선택, 1부 뒤 바로 이어져요</li><li>공간 이름이 나오는 글은 싣기 전에 보여 드려요</li></ul>
  <div class="grid"><button class="btn primary" data-go="form1">시작하기</button></div></div>`}
-function vConfirm(p,part){const c=st.cards[p.key]||{};const fromTicket=p.f.kind==='예매처'&&PER_SHOW.has(p.key);
- const btns=fromTicket?[['confirmed','늘 같아요'],['varies','공연마다 달라요'],['corrected','고칠게요']]:[['confirmed','맞아요'],['corrected','고칠게요'],['unknown','모르겠어요']];
- const fixQs=c.status==='corrected'?(p.items.length?p.items.map(id=>ITEMS[id]).filter(shown).map(it=>vQ(it)).join(''):`<div id="q-fix-${p.key}"><input class="field" data-fix="${p.key}" value="${esc(c.value||'')}" placeholder="바른 값을 적어 주세요"></div>`):'';
- const bad=st.errs['card-'+p.key];
- return `<div id="q-card-${p.key}" class="${bad?'bad':''}"><div class="confirm"><div class="lab">${esc(p.label)}</div><div class="val">${esc(p.f.value)}</div>
- <div class="src">출처: ${esc(kindWord(p.f.kind))}${p.f.date?' · '+esc(p.f.date.replace(' 조회',' 확인')):''}</div>
- <div class="cbtns">${btns.map(([k,l])=>`<button type="button" class="cb ${c.status===k?'on':''}" data-card="${p.key}" data-st="${k}">${l}</button>`).join('')}</div>
- ${fixQs?`<div class="fix">${fixQs}</div>`:''}</div>${bad?`<p class="errtext">${bad}</p>`:''}</div>`}
+function vRow(p){const c=st.cards[p.key];const ui=S.confirm_ui;const per=p.f.kind==='예매처'&&ui.per_show_keys.includes(p.key);
+ const stTxt=c?({corrected:'고칠게요',unknown:'모르겠어요',varies:'공연마다 달라요'})[c.status]:'';
+ let fix='';if(c){const qs=c.status==='corrected'?(p.items.length?p.items.map(id=>ITEMS[id]).filter(shown).map(it=>vQ(it)).join(''):`<div id="q-fix-${p.key}"><input class="field" data-fix="${p.key}" value="${esc(c.value||'')}" placeholder="바른 값을 적어 주세요"></div>`):'';
+  fix=`<div class="fix"><div class="cbtns" style="margin-top:0"><button type="button" class="cb ${c.status==='corrected'?'on':''}" data-card="${p.key}" data-st="corrected">바르게 적기</button><button type="button" class="cb ${c.status==='unknown'?'on':''}" data-card="${p.key}" data-st="unknown">이 줄은 모르겠어요</button>${per?`<button type="button" class="cb ${c.status==='varies'?'on':''}" data-card="${p.key}" data-st="varies">공연마다 달라요</button>`:''}<button type="button" class="cb" data-card="${p.key}" data-st="">취소</button></div>${qs?`<div style="margin-top:14px;display:flex;flex-direction:column;gap:20px">${qs}</div>`:''}</div>`}
+ return `<div class="row ${c?'open':''}" id="q-card-${p.key}"><div class="rl">${esc(p.label)}</div><div class="rv">${esc(p.f.value)}${per?' *':''}${stTxt?` <span class="tag">${stTxt}</span>`:''}</div><button type="button" class="rfix" data-row="${p.key}">${c?'접기':'고치기'}</button>${fix}</div>`}
+function vSummary(cards,part){const ui=S.confirm_ui;const by={};cards.forEach(p=>by[p.key]=p);let html='',anyPer=false;
+ const groups=part===1?ui.groups:[{label:'',keys:ui.part2_keys}];
+ groups.forEach(g=>{const rows=g.keys.filter(k=>by[k]).map(k=>by[k]);if(!rows.length)return;rows.forEach(p=>{if(p.f.kind==='예매처'&&ui.per_show_keys.includes(p.key))anyPer=true});
+  const srcs=[...new Set(rows.map(p=>kindWord(p.f.kind)))].join(', ');
+  html+=`<div class="grp">${g.label?`<div class="gl">${esc(g.label)}</div>`:''}${rows.map(vRow).join('')}<div class="gs">출처: ${esc(srcs)}</div></div>`});
+ if(anyPer)html+=`<p class="gs" style="margin-top:4px">${esc(ui.per_show_note)}</p>`;
+ if(part===1){const bad=st.errs['card-summary'];html+=`<div id="q-card-summary" class="${bad?'bad':''}"><button type="button" class="btn ${st.allOk?'primary':'secondary'} okall" data-allok>${st.allOk?'✓ ':''}${esc(ui.confirm_all)}</button>${bad?`<p class="errtext">${bad}</p>`:''}</div>`}
+ return html}
 function vQ(it){const v=st.ans[it.id],err=st.errs[it.id];const star=it.required?' *':'';const cls=err?'bad':'';const e=err?`<p class="errtext">${err}</p>`:'';
  if(it.kind==='photo'){const slots=(TYPES.find(t=>t.id===curType())||{}).photo_slots||[];const n=it.max_count||10;let cells='';
   for(let i=0;i<n;i++){const ph=st.photos[i];const name=slots[i]||'';if(ph)cells+=`<div class="slot"><img src="${ph}"><button type="button" class="x" data-rm="${i}">×</button>${name?`<span class="nm">${esc(name)}</span>`:''}</div>`;
@@ -143,12 +155,12 @@ function vQ(it){const v=st.ans[it.id],err=st.errs[it.id];const star=it.required?
  const inp=long?`<textarea class="field" rows="4" data-id="${it.id}" maxlength="${it.max_len}" placeholder="${esc(ph)}">${esc(s)}</textarea>`:`<input class="field ${it.kind==='number'?'num':''}" data-id="${it.id}" value="${esc(s)}" placeholder="${esc(ph)}" ${it.kind==='number'?'inputmode="numeric"':''} ${it.max_len?`maxlength="${it.max_len}"`:''}>`;
  return `<div id="q-${it.id}" class="${cls}"><label class="q">${esc(it.q)}${star}</label><div style="display:flex;align-items:center;gap:8px">${inp}${unit}</div>${it.kind==='text'&&it.max_len?`<p class="count">${s.length}/${it.max_len}</p>`:''}${e}</div>`}
 function vForm(part){const sm=sample(),cards=prefillCards(part),cov=coveredIds(part);let html='';
- if(part===1&&cards.length)html+=`<fieldset class="card"><legend>피카가 찾은 우리 공간 정보<span>누리집·인스타·예매처에서 미리 찾아 두었어요. 맞으면 «맞아요», 다르면 «고칠게요»를 눌러 바르게 적어 주세요.</span></legend>${cards.map(p=>vConfirm(p,1)).join('')}</fieldset>`;
+ if(part===1&&cards.length)html+=`<fieldset class="card" style="gap:18px"><legend>${esc(S.confirm_ui.title)}<span>${esc(S.confirm_ui.intro)}</span></legend>${vSummary(cards,1)}</fieldset>`;
  if(part===1&&!sm)html+=`<fieldset class="card"><legend>어느 공간인가요</legend>${['공간 이름 *','주소 *','인스타그램'].map((l,i)=>`<div><label class="q">${l}</label><input class="field" placeholder="${['','예: 부산 수영구 광남로 102','@계정'][i]}"></div>`).join('')}</fieldset>`;
  sections(part).forEach(sec=>{const its=sec.items.filter(it=>shown(it)&&!cov.has(it.id));const inl=part===2?cards.filter(p=>p.items.some(id=>sec.items.some(i=>i.id===id))):[];
   if(!its.length&&!inl.length)return;let title=sec.label,intro=sec.intro||'';
   if(part===1&&sec.id==='common'&&sm){title='피카가 못 찾은 것';intro='* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요.'}
-  html+=`<fieldset class="card"><legend>${esc(title)}${intro?`<span>${esc(intro)}</span>`:''}</legend>${inl.map(p=>vConfirm(p,2)).join('')}${its.map(vQ).join('')}</fieldset>`});
+  html+=`<fieldset class="card"><legend>${esc(title)}${intro?`<span>${esc(intro)}</span>`:''}</legend>${inl.length?vSummary(inl,2):''}${its.map(vQ).join('')}</fieldset>`});
  const ne=Object.keys(st.errs).length;
  return `<div style="padding-top:20px"><button class="back" data-go="landing">← 설문 안내</button><p class="eyebrow">${sm?esc(sm.name)+' · ':''}공간 안내 설문</p>
  <h1 class="display">${part===1?'1부 이용 안내':'2부 공간 이야기·숫자·사진'}</h1><p class="lead">${part===1?'* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요.':'모두 선택이에요. 아는 것만 답해 주세요.'}</p>
@@ -163,7 +175,7 @@ function vDone(){const sm=sample();const link='https://picka.news/venue-survey/'
  <div class="card linkbox"><b>피카 파트너십도 맺어 주세요</b><p style="margin:6px 0 0;color:var(--soft)">공연·전시 소식을 피카가 바로 받아 소개하고, 인스타그램 카드로도 알려 드려요.</p><div class="grid" style="margin-top:12px"><a class="btn primary" href="https://picka.news/partners" target="_blank">파트너십 맺기</a></div></div>
  <div class="grid"><a class="btn secondary" href="https://picka.news" target="_blank">피카 둘러보기</a></div></div>`}
 function check(part){const e={};const cards=prefillCards(part),cov=coveredIds(part);
- cards.forEach(p=>{const req=p.items.some(id=>ITEMS[id].required);const c=st.cards[p.key];if(req&&!c)e['card-'+p.key]='맞는지 골라 주세요.'});
+ if(part===1&&cards.length&&!st.allOk)e['card-summary']='고칠 줄을 고친 뒤 «위 내용이 맞아요»를 눌러 주세요.';
  sections(part).forEach(s=>s.items.forEach(it=>{if(!it.required||!shown(it))return;
   if(cov.has(it.id)){const p=cards.find(p=>p.items.includes(it.id));if(!st.cards[p.key]||st.cards[p.key].status!=='corrected')return}
   const v=st.ans[it.id];if(v==null||v===''||v===false||(Array.isArray(v)&&!v.length))e[it.id]=it.kind==='check'?'동의해 주셔야 보낼 수 있어요.':'답해 주세요.'}));
@@ -174,7 +186,9 @@ function bind(){const A=document.body;
  A.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{st.withPrefill=b.dataset.pf==='1';reset();go(st.view==='form2'?'form2':'form1')});
  A.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{st.notice='';go(b.dataset.view)});
  A.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.notice='';go(b.dataset.go)});
- A.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{const k=b.dataset.card;st.cards[k]={...(st.cards[k]||{}),status:b.dataset.st};delete st.errs['card-'+k];render()});
+ A.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{const k=b.dataset.card;if(!b.dataset.st)delete st.cards[k];else st.cards[k]={...(st.cards[k]||{}),status:b.dataset.st};render()});
+ A.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{const k=b.dataset.row;if(st.cards[k])delete st.cards[k];else st.cards[k]={status:'corrected'};render()});
+ A.querySelectorAll('[data-allok]').forEach(b=>b.onclick=()=>{st.allOk=!st.allOk;delete st.errs['card-summary'];render()});
  A.querySelectorAll('[data-fix]').forEach(i=>i.oninput=()=>{st.cards[i.dataset.fix].value=i.value});
  A.querySelectorAll('input[data-opt]').forEach(i=>i.onchange=()=>{const it=ITEMS[i.dataset.id],o=i.dataset.opt;
   if(it.kind==='multi'){const a=Array.isArray(st.ans[it.id])?st.ans[it.id]:[];st.ans[it.id]=a.includes(o)?a.filter(x=>x!==o):[...a,o]}else st.ans[it.id]=o;

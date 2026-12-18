@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-18c",
+  "version": "2026-12-19",
   "title": "피카 공간 안내 설문",
   "purpose": "공간이 직접 답한 내용으로 ① 처음 가는 사람의 낯섦·걱정을 덜어 주는 콘텐츠를 만들고 ② 부산·경남 민간 문화공간의 모습을 숫자로 보여 주며 ③ 공간 페이지·행사 상세에 이용 안내를 싣는다.",
   "structure": "1부-가 피카가 찾은 우리 공간 정보(맞아요·고칠게요·모르겠어요) → 1부-나 못 찾은 것만(유형별, 필수는 별표) → 공간 소개 글 → 2부 유형별 숫자·이야기·사진(모두 선택, 1부 뒤 바로 이어짐) → 끝(설문 링크 공유·파트너십). 토큰 없는 공용 랜딩은 1부-가 없이 «어느 공간인가요» + 전체 질문.",
@@ -3644,5 +3644,88 @@
         }
       ]
     }
-  ]
+  ],
+  "confirm_ui": {
+    "mode": "summary",
+    "decided": "2026-12-19 운영자 «개요식으로 간단하게 보여주고 수정부분이 있으면 부분적으로 수정»",
+    "title": "피카가 찾은 우리 공간 정보",
+    "intro": "누리집·KOPIS·예매처에서 찾아 두었어요. 틀린 줄만 «고치기»를 눌러 주세요.",
+    "groups": [
+      {
+        "label": "찾아오기",
+        "keys": [
+          "address",
+          "floor",
+          "entrance",
+          "transit",
+          "parking",
+          "elevator",
+          "wheelchair",
+          "restroom"
+        ]
+      },
+      {
+        "label": "예약·입장",
+        "keys": [
+          "booking",
+          "booking_url",
+          "payment",
+          "ticket_pickup",
+          "entry_start",
+          "seat_assign",
+          "entry_order",
+          "late_entry",
+          "discounts",
+          "fee",
+          "walk_in",
+          "cover_charge",
+          "minors"
+        ]
+      },
+      {
+        "label": "공간",
+        "keys": [
+          "seats_or_capacity",
+          "hours",
+          "closed_days",
+          "running_time",
+          "participation",
+          "photo",
+          "sets",
+          "jam_session",
+          "standing_or_seated",
+          "staff",
+          "price_inquiry",
+          "opening",
+          "what",
+          "visit_without_event",
+          "regular_program",
+          "kids",
+          "food_drink"
+        ]
+      }
+    ],
+    "per_show_keys": [
+      "ticket_pickup",
+      "entry_start",
+      "seat_assign",
+      "late_entry",
+      "discounts",
+      "running_time",
+      "participation",
+      "photo"
+    ],
+    "per_show_note": "* 예매처 공연 안내에서 찾은 값이에요. 공연마다 다르면 고치기에서 알려 주세요.",
+    "row_action": "고치기",
+    "fix_extra": {
+      "unknown": "이 줄은 모르겠어요",
+      "varies": "공연마다 달라요(per_show_keys 만)"
+    },
+    "confirm_all": "위 내용이 맞아요 (고친 줄 빼고)",
+    "confirm_all_required": true,
+    "part2_keys": [
+      "operator",
+      "open_year"
+    ]
+  }
 }
