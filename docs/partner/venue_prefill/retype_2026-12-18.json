@@ -1,0 +1,1125 @@
+{
+ "made": "2026-12-18",
+ "types": {
+  "theater": "연극·소극장(마술·코미디 포함 객석형)",
+  "rental_hall": "대관 소공연장·연주홀(다장르)",
+  "live_club": "라이브클럽·인디 공연장",
+  "music_bar": "재즈바·음악 바·음악 카페",
+  "salon_classical": "하우스콘서트·살롱·클래식 실내악홀",
+  "gallery": "갤러리·전시공간",
+  "special": "책방·카페·레지던시 등 복합",
+  "exclude": "설문 대상 아님",
+  "hold": "보내기 전 확인",
+  "internal": "내부 확인"
+ },
+ "venues": [
+  {
+   "token": "LCHcyVaIcY9p_1tvkwpQ4w",
+   "name": "18-1갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "HryM9UQ_tGGg7Awigq3IOw",
+   "name": "Arise Artspace",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "v-D5OUnEg37Sp_cT5PjFtw",
+   "name": "LOTUS GALLERY 로터스 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "Wqca46jbNki5EPmcqrjiwQ",
+   "name": "PAC 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "SqA8dBz1ao2I625qxwJEXw",
+   "name": "PAN GALLERY",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "MLBG21UcxvZtDzuTJdVDXw",
+   "name": "갤러리 궁",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "btzo7ve3GlfczTm4_xKk2w",
+   "name": "갤러리 남명",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "4Wdx5-r9-2zIwROXPIEdUA",
+   "name": "갤러리 래(Gallery Rae)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "rcx20hu_p7NiNUAofbIRRA",
+   "name": "갤러리 미작",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "1년 반 게시 없음"
+  },
+  {
+   "token": "Vw-M1Z-d4JlZOe5WaMNLbw",
+   "name": "갤러리 서희",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "상설 공간인지 불분명"
+  },
+  {
+   "token": "Xd5nslihVEvUUvD0zgMjTQ",
+   "name": "갤러리 세렌스페이스",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "kFjclXb0ELKjZgfDUcIMQA",
+   "name": "갤러리 세아",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "l4yux7kFW9GBFuZtmb9gxA",
+   "name": "갤러리 아리랑",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "XO0RfHJO4lv756T_sosALw",
+   "name": "갤러리 예술섬",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "hHGrCcMbfPqXeiN792ZW8Q",
+   "name": "갤러리 오로라(스페이스 나무)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "Hk2tfssm_GCPKDgyEk1YSw",
+   "name": "갤러리 인터페이스",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "HgoMnfEjVHyxeyM5w_XX0g",
+   "name": "갤러리 조이",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "JeCaaoNLFzGZmnausQR9IA",
+   "name": "갤러리 플레이리스트",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "D3lEHsJdqyUyrbm7sYIR7A",
+   "name": "갤러리 호작",
+   "old_type": "gallery",
+   "new_type": "exclude",
+   "why": "작가 개인 계정"
+  },
+  {
+   "token": "XSQbrocAgBZxvuHqj8aNfw",
+   "name": "갤러리H",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "nNstOsHM11ffPgmUaG9qwg",
+   "name": "갤러리마레 (Gallerymare 큐레이터)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "UAO69UkhdGNXqSRxg13Y0Q",
+   "name": "갤러리미고",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "지역·공간 특정 안 됨"
+  },
+  {
+   "token": "dZfGSDeqsUDlujSQq6wsww",
+   "name": "갤러리봉선화",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "2OvRPEY5FCZE-UgVS2m81w",
+   "name": "갤러리삽(Gallery SAP)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "IhLk4CN673WRYdNpJXY4UQ",
+   "name": "갤러리아트숲(Gallery Artsoop)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "HpH2HtYjLELRr08w175lMA",
+   "name": "갤러리카페707",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "FMSY6CffbAZQ0cUr0wB1CQ",
+   "name": "갤러리하스",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "zHFO3STSaGRbiyzsYHwd8w",
+   "name": "갤러리한스",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "Xe709WUKFqYqDUY4A__IXg",
+   "name": "갤러리희",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "BywOXoqyMnaBeGeQgHQe_Q",
+   "name": "고은사진미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "M5eClIVVJYEbvCCR8cGNzw",
+   "name": "공간 태오",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "qhmD79YSB50gC6dg0cxdVw",
+   "name": "공간브로큰",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "HzK8GDeJFcIHGY3NHO4ezA",
+   "name": "김해 장유 갤러리 담",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "2Lb_3EqFmHtRUq3ARVdJqg",
+   "name": "나무88갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "MQ9iK9xukfteTtZPNuj3QA",
+   "name": "디오티미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "6z3TBXMq33mEwXLU_i3fVQ",
+   "name": "레오앤갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "IZei3cu5KQEwR-N17ZgW7A",
+   "name": "루시다갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "24UlZIQp83TqCX6EV6Ae0A",
+   "name": "리나갤러리 부산",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "RIdNIuhAOa2qVWXXA378jg",
+   "name": "리빈갤러리",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "공간 특정 안 됨"
+  },
+  {
+   "token": "U1DyfVV8zGbOSNna9xQfxg",
+   "name": "맥화랑",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "5ehYsIsuMLO881u7fTfnYA",
+   "name": "모제이갤러리 부산",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "p-4_uc8-A4J_SWEmHWb-ew",
+   "name": "봄이머무는공간",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "LbqMIsifdFGlaQ60Gqd0Jg",
+   "name": "블루브릭 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "kthaKjEfTy7mK5lX7SvPTQ",
+   "name": "비트리 갤러리(부산점)",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "WSoQ3Y155loo1haY7FYa_g",
+   "name": "산목&휘갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "BkYlIpPvOev09gtDBEaD5Q",
+   "name": "샤갤러리 SHAH GALLERY",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "jBL_pK_eRCulrxBOIZkocA",
+   "name": "성원아트갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "lniomDH6zav5TXb9OPgm-Q",
+   "name": "소비지 갤러리",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "공간 특정 안 됨"
+  },
+  {
+   "token": "-VEgAeb7mq2HT3nle8XH8g",
+   "name": "소울아트스페이스",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "Qt3qhBithaPimkXRWuq0NA",
+   "name": "솔트갤러리 SALT",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "6b-ZNJvS8QNBDoKmpMbthg",
+   "name": "스페이스 별일",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "29yS7jzq8z2cKSO4xF027w",
+   "name": "스페이스 원지",
+   "old_type": "gallery",
+   "new_type": "special",
+   "why": "레스토랑·카페 겸 대관 공간"
+  },
+  {
+   "token": "R6Se7cZgFRfHXxZXUrdsKg",
+   "name": "스페이스 토핑",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "주소·운영 정보 없음"
+  },
+  {
+   "token": "1EyeSUfPcKzAJ0QOOV0ojA",
+   "name": "스페이스 포포",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "2Ubua8OQKPz3KW__BKkCiw",
+   "name": "스페이스167",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "plOFx69lAtb7BpdSDtlbXQ",
+   "name": "아리안갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "SBj-Q4QJ8-ZRzh6HT4fNjA",
+   "name": "아이엠 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "4T96Gt6ecAx4OP61S7wu3w",
+   "name": "아트모아갤러리",
+   "old_type": "gallery",
+   "new_type": "exclude",
+   "why": "작가 계정"
+  },
+  {
+   "token": "rD7Bt5uLNvQp5i8mN2YoQQ",
+   "name": "오갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "jA46KG2tjZIdHN8rwnhAVQ",
+   "name": "오브제후드 갤러리",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "일시 휴관"
+  },
+  {
+   "token": "AhuB6s4l2eexznlvql6UsQ",
+   "name": "오션갤러리",
+   "old_type": "gallery",
+   "new_type": "hold",
+   "why": "등록 인스타가 다른 계정으로 넘어감 — 새 계정 찾기"
+  },
+  {
+   "token": "xtZmwsYLpO2BhZDT44NeRQ",
+   "name": "오픈스페이스 배",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "EfD881AY9Otp4I3C75Qz_g",
+   "name": "우주미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "Pj0r5pZHUAnsbYMj7LaJGA",
+   "name": "이웰 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "G9D707jPwyeTKGOd9Hi14Q",
+   "name": "인사이드 갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "3ynHMzS6r-j2wQRfuFsQzA",
+   "name": "전혁림미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "a05EkSBzsGcw0d5Uf63TLw",
+   "name": "제이작업실",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "5-O7El3P_fdqU9G7KRUXCQ",
+   "name": "진주문고 본점 1층 아트스페이스 진주",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "muX2vVbRf-DHp3JUXBFCYA",
+   "name": "창작공간 두구",
+   "old_type": "gallery",
+   "new_type": "special",
+   "why": "공공 레지던시"
+  },
+  {
+   "token": "2yiwpQaVsG0hjeAFh6FR-Q",
+   "name": "카린갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "0wqGn6eALL3yfxvHwFCsww",
+   "name": "킴스아트필드미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "zTBw-z4WTdfSjaa5WUi8Mw",
+   "name": "태은갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "iF9AkVULPIayuaMtqIimWw",
+   "name": "프랙티스 유기력",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "0RxE75oVgycXjglP6SnjKw",
+   "name": "프로젝트 아이",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "KnMNXpNv1dlP1SOBqw147w",
+   "name": "해조음미술관",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "yjGufOGY98RRPuYOEGC2Aw",
+   "name": "허먼갤러리",
+   "old_type": "gallery",
+   "new_type": "gallery",
+   "why": ""
+  },
+  {
+   "token": "C6Sdfm753-bgZI2noF3u3w",
+   "name": "가람아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 연주홀 150석"
+  },
+  {
+   "token": "oiv0xGizOX2nikdV5KD3Ww",
+   "name": "거제아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 연주홀 100석"
+  },
+  {
+   "token": "PD_87ri0TXuvhrzWGHOZ8g",
+   "name": "경성대 쿠바",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "장르불문 밴드 라이브 펍"
+  },
+  {
+   "token": "-jIB7c1bAChKWbhZb3KQpA",
+   "name": "공간결",
+   "old_type": "music",
+   "new_type": "salon_classical",
+   "why": "하우스콘서트·대관 소공연장"
+  },
+  {
+   "token": "Rm3XdyN7PbVt8kasc8I37A",
+   "name": "금사락",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "라이브클럽·합주실"
+  },
+  {
+   "token": "jcQufg0CfyaJkpQDk3-NZQ",
+   "name": "기타고라스",
+   "old_type": "music",
+   "new_type": "salon_classical",
+   "why": "하우스콘서트(골방콘서트), 등록 인스타는 대표 개인 계정"
+  },
+  {
+   "token": "BT_274vbOeke2IfxwvNTpw",
+   "name": "남명아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "다목적 소공연장 145석"
+  },
+  {
+   "token": "LgEafZo3o4zZj2O_SYIFIw",
+   "name": "문기타, 문씨어터",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "록·블루스 라이브홀"
+  },
+  {
+   "token": "GLfMBUj6GK3W4hg91RUG7g",
+   "name": "문화공간CCC",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 복합문화공간(살롱음악회)"
+  },
+  {
+   "token": "EENcmrY-8Qc4ogsoncgWbw",
+   "name": "바이널언더그라운드 소극장",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "등록공연장, 공연일만 운영"
+  },
+  {
+   "token": "aFRD4Az24cra5lXmX_W8yA",
+   "name": "브랜잭루프탑(창원 재즈바)",
+   "old_type": "music",
+   "new_type": "music_bar",
+   "why": "재즈바"
+  },
+  {
+   "token": "vE-7m3ITvgVyyKUjk4Nf-A",
+   "name": "브릭홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 공연장(쇼케이스·밴드)"
+  },
+  {
+   "token": "j3EY98flNPJTdIXENURUWw",
+   "name": "비바아첼 챔버홀",
+   "old_type": "music",
+   "new_type": "salon_classical",
+   "why": "클래식 실내악 소공연장"
+  },
+  {
+   "token": "bEnqIHdaJ9PP7Msxk89WdA",
+   "name": "센텀아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 연주홀"
+  },
+  {
+   "token": "qbIsUaaXMEx6XHuBuv1-cA",
+   "name": "아람아트홀",
+   "old_type": "music",
+   "new_type": "exclude",
+   "why": "서울 서초동"
+  },
+  {
+   "token": "WNGkLzoyTYHF8OLyCrornQ",
+   "name": "오방가르드",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "라이브클럽 겸 뮤직펍"
+  },
+  {
+   "token": "xA_C0tzk-sfHQ5tW8ZhZSQ",
+   "name": "유럽길 GIL 아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 소공연장(다장르)"
+  },
+  {
+   "token": "Eh-rNK59sww3DhPYS8s-bw",
+   "name": "음악이주는선물",
+   "old_type": "music",
+   "new_type": "salon_classical",
+   "why": "하우스콘서트·공간대여"
+  },
+  {
+   "token": "fpmQsvIaJ3VcC9AehTgqbQ",
+   "name": "재즈프레소 레코드 바",
+   "old_type": "music",
+   "new_type": "music_bar",
+   "why": "재즈 레코드바"
+  },
+  {
+   "token": "Pyvh6Qb5t8TniUDW6u-O5w",
+   "name": "창원 블레이홀",
+   "old_type": "music",
+   "new_type": "live_club",
+   "why": "인디 공연장"
+  },
+  {
+   "token": "6Trw5_a9oj2M0Ch1S0R8jg",
+   "name": "카페 다원",
+   "old_type": "music",
+   "new_type": "special",
+   "why": "오래된 카페, 정기 공연 미확인"
+  },
+  {
+   "token": "bduJNIsaHHclRfJJIGBOxA",
+   "name": "카페 벨베데레",
+   "old_type": "music",
+   "new_type": "music_bar",
+   "why": "음악 카페(정기연주회·LP)"
+  },
+  {
+   "token": "A3PCbOiaSRs1d94c8rLtGQ",
+   "name": "클라우드아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 복합문화공간"
+  },
+  {
+   "token": "kpkuIWT5sgB7FUmDx97d8Q",
+   "name": "피아챔버 스튜디오&아트홀",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "대관 연주홀 겸 학원"
+  },
+  {
+   "token": "cu7CA4tpIKJ-IDINy8ImNw",
+   "name": "피아체레스튜디오",
+   "old_type": "music",
+   "new_type": "rental_hall",
+   "why": "투피아노 대관 스튜디오"
+  },
+  {
+   "token": "2vXHZOlFzux1hRfi5vQGrw",
+   "name": "필슈파스",
+   "old_type": "music",
+   "new_type": "salon_classical",
+   "why": "클래식 하우스콘서트형 공간"
+  },
+  {
+   "token": "ss1SKHhZvclN0cA_Da-LEA",
+   "name": "공간 쌀·카페정미소",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "_J7rs-DgiburAKfqdWryug",
+   "name": "공간 힘",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "ySHTJp_etQxSllygbdTLgg",
+   "name": "나락서점",
+   "old_type": "special",
+   "new_type": "special",
+   "why": "",
+   "region_fix": "부산"
+  },
+  {
+   "token": "kAGtFeEp5KK06G9ZnchLvQ",
+   "name": "낭만시간연구소",
+   "old_type": "special",
+   "new_type": "gallery",
+   "why": "예약제 독립 전시공간"
+  },
+  {
+   "token": "SxUKMSXm36EO1cYxLI7aAg",
+   "name": "다면적실험실, 부산(ART SPACE FESTIVAL)",
+   "old_type": "special",
+   "new_type": "exclude",
+   "why": "기간 한정 페스티벌(끝남)"
+  },
+  {
+   "token": "KN1gWUbrhl4LoREE8lU6Qw",
+   "name": "드리운 스튜디오",
+   "old_type": "special",
+   "new_type": "theater",
+   "why": "마술 공연장"
+  },
+  {
+   "token": "UbvDiGSoMHPNfRUHiemVlw",
+   "name": "모퉁이극장",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "2bnPkEet6e3UheoHbRDjdw",
+   "name": "무사이(독립영화관·독립책방)",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "fvHzPD6f0wNVLFMvTz_kqQ",
+   "name": "문화골목 노가다",
+   "old_type": "special",
+   "new_type": "music_bar",
+   "why": "LP 음악 펍"
+  },
+  {
+   "token": "HuO9fDPQyeawLz6owpxqzw",
+   "name": "문화공간;모음",
+   "old_type": "special",
+   "new_type": "gallery",
+   "why": "전시+기획사"
+  },
+  {
+   "token": "SCLlgIijfFFgNVhQtk02rg",
+   "name": "밤산책방",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "f3hGtV5m_Qef-Kk0yx5Fuw",
+   "name": "백제문화클럽",
+   "old_type": "special",
+   "new_type": "hold",
+   "why": "12/25까지 기간제 운영"
+  },
+  {
+   "token": "Xri56WICs_I4KaBuJ_ahuA",
+   "name": "복합문화예술공간 MERGE?",
+   "old_type": "special",
+   "new_type": "gallery",
+   "why": "대관 겸 기획 갤러리"
+  },
+  {
+   "token": "IISIjcSc7Gv3C0HzcoezCw",
+   "name": "봄날의책방",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "tuhKXBZsgJqKUtLpmeLr5w",
+   "name": "봉황예술극장",
+   "old_type": "special",
+   "new_type": "theater",
+   "why": "대관 연극 소극장"
+  },
+  {
+   "token": "LjZSyh-eT7zCkTYZ_9WLiQ",
+   "name": "부산오픈살롱",
+   "old_type": "special",
+   "new_type": "exclude",
+   "why": "고정 공간 없는 팝업 프로그램"
+  },
+  {
+   "token": "bs-G57mHP8WbJhRRPNnUqQ",
+   "name": "북카페 안온",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "5cbd28WdC1c7y8fPiQA4Ww",
+   "name": "비온후 책방",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "7XqMNXT0Tnap8NYWKOrSNQ",
+   "name": "서재이자서점",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "XCJKPWYUxYVY6tRfYUBS_A",
+   "name": "서점 크레타",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "0XAwia3uEB1CXTi-IndqmA",
+   "name": "스미다 티하우스",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "Cum_xRSXWJIs1ZlCNzBQjQ",
+   "name": "언드스페이스(und_space)",
+   "old_type": "special",
+   "new_type": "live_club",
+   "why": "인디 라이브클럽+바"
+  },
+  {
+   "token": "pJ4sgAL_hdRfLtdIPpFaHw",
+   "name": "예술in공간",
+   "old_type": "special",
+   "new_type": "exclude",
+   "why": "공간이 아니라 국악 단체"
+  },
+  {
+   "token": "gOBZMx7h5SY_wUsBhTr0mg",
+   "name": "예술지구P 전시실 1·2",
+   "old_type": "special",
+   "new_type": "gallery",
+   "why": "레지던시 겸 전시장"
+  },
+  {
+   "token": "cMhzIo2uALXCyOanLeQW_w",
+   "name": "우연한 서점",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "QzL9lk6OLwYW5-gzg7npKw",
+   "name": "이안아트홀",
+   "old_type": "special",
+   "new_type": "rental_hall",
+   "why": "120석 대관 공연장"
+  },
+  {
+   "token": "V__Xy9Jn9I7iAQw_BtwLPA",
+   "name": "인문책방 생의한가운데",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "P7fn90MHuwJgBp0SqYbNOQ",
+   "name": "전포와일드클럽",
+   "old_type": "special",
+   "new_type": "theater",
+   "why": "대관 소극장"
+  },
+  {
+   "token": "cZt3gjEYnNUtW8PnpveCIQ",
+   "name": "창원공예오픈스튜디오",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "utu5UM8CW1ars5_7NijoMA",
+   "name": "책방 기억의 숲",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "UAdMK9vM7Yn0rJKUKVdm6g",
+   "name": "책방묘미",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "h91d_689iOsllOMZXtacRw",
+   "name": "책방익힘",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "w8DAJeEETPGKeho5P4hCdg",
+   "name": "초록마술극장",
+   "old_type": "special",
+   "new_type": "theater",
+   "why": "어린이 마술 전용관"
+  },
+  {
+   "token": "WIAAe4DLoy_m4QVxZbb4hw",
+   "name": "텍스트힙(창원 가로수길 서점)",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "8jZ2BhBAfEFhRQIjtCp0Ow",
+   "name": "티티새와 나무(동네그림책방)",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "3-hreoTeYpt6FgBYCvAdyw",
+   "name": "피스카인드홈 (책방)",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "QcWrBN7sWbOk-DWEvQivfw",
+   "name": "히떼 로스터리 광안점",
+   "old_type": "special",
+   "new_type": "special",
+   "why": ""
+  },
+  {
+   "token": "x8LvMnYOVryfYXQ6ND2Fsw",
+   "name": "BNK부산은행 조은극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "fz4fYqjYw-T4RDDxAKCtMw",
+   "name": "KNN시어터(극단지우)",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "qXxL8bFk3tArtOiwHozlWA",
+   "name": "가마골소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": "",
+   "region_fix": "부산"
+  },
+  {
+   "token": "798KpweTIiQosv-Q_Sni9A",
+   "name": "가온아트홀",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "00XJplevlVt7RhX8E6Ymag",
+   "name": "공놀이클럽",
+   "old_type": "theater",
+   "new_type": "exclude",
+   "why": "공간이 아니라 극단, 서울 공연"
+  },
+  {
+   "token": "a9cvxEZ1l721XUBqMbPlYw",
+   "name": "나다소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "nf2yf9-31y1qp_lhsKwTZg",
+   "name": "나비아트홀",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "cZuk8Jf1jtDLaw9DtJTAZg",
+   "name": "더 스튜디오 화담",
+   "old_type": "theater",
+   "new_type": "exclude",
+   "why": "서울 극단 계정"
+  },
+  {
+   "token": "xzSZLunMBB9GhjsBNJDZlQ",
+   "name": "사랑새아트홀",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "7js2JRGviu1cSulc_CN8AA",
+   "name": "소극장 빨간객석",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "V4cbAvIHB5dpPHfjPpWEDw",
+   "name": "소극장 주말",
+   "old_type": "theater",
+   "new_type": "hold",
+   "why": "운영 중단 의심(약함), 스탠드업 코미디"
+  },
+  {
+   "token": "td55vv4nW8y6SNvb_PbBEw",
+   "name": "어댑터씨어터(1관·2관)",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "O_yF36Px5DWraKXEJ0VVeQ",
+   "name": "에저또소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "kq6iHqVAWCbDZl4Vblq3pA",
+   "name": "용천지랄소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "6qTNdxL3nSTpQkqOFgCW2g",
+   "name": "일터 소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "ceXyjxiMyX0wfXFqskVM0g",
+   "name": "중원씨어터",
+   "old_type": "theater",
+   "new_type": "exclude",
+   "why": "수원 극단"
+  },
+  {
+   "token": "-0UXNzt_MmGr-KML4GpHNg",
+   "name": "해바라기소극장",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "Q1XrbUmKHlynktC94dkc9w",
+   "name": "현장아트홀",
+   "old_type": "theater",
+   "new_type": "theater",
+   "why": ""
+  },
+  {
+   "token": "4clh1XPDW4AQGFZk4UCRBA",
+   "name": "회현동소극장",
+   "old_type": "theater",
+   "new_type": "internal",
+   "why": "피카 운영 측 공간 — 내부 확인"
+  }
+ ]
+}

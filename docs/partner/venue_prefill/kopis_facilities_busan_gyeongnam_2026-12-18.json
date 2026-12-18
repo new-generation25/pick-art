@@ -1,0 +1,10550 @@
+[
+{
+"id": "FC002078",
+"name": "(구) 송정초등학교 야외운동장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 송정중앙로 14 (송정동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "송정초등학교 야외운동장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC000175",
+"name": "(재) 영화의전당",
+"open_year": "2011",
+"seats": "4877",
+"tel": "051-780-6000",
+"url": "http://www.dureraum.org/bcc/main/main.do?rbsIdx=1",
+"address": "부산광역시 해운대구 수영강변대로 120 (우동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "하늘연극장",
+"seats": "841",
+"disabled_seats": "8"
+},
+{
+"name": "야외극장",
+"seats": "4,000",
+"disabled_seats": ""
+},
+{
+"name": "인디플러스",
+"seats": "36",
+"disabled_seats": ""
+},
+{
+"name": "로비",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "야외광장 (두레라움광장)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001244",
+"name": "AN아트홀 [서면]",
+"open_year": "2010",
+"seats": "200",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 중앙대로692번길 38 (부전동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "AN아트홀 [서면]",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC001246",
+"name": "BNK부산은행 조은극장",
+"open_year": "2009",
+"seats": "572",
+"tel": "00-1588-2757",
+"url": "http://www.gp-gp.co.kr/",
+"address": "부산광역시 중구 구덕로34번길 4 (남포동2가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "1관",
+"seats": "245",
+"disabled_seats": "3"
+},
+{
+"name": "2관",
+"seats": "167",
+"disabled_seats": ""
+},
+{
+"name": "스타홀",
+"seats": "160",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC004624",
+"name": "CGV [부산]",
+"open_year": "",
+"seats": "1779",
+"tel": "",
+"url": "https://cgv.co.kr/cnm/bzplcCgv/P004004",
+"address": "부산광역시 해운대구 센텀남대로 35 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "1관",
+"seats": "128",
+"disabled_seats": "0"
+},
+{
+"name": "2관",
+"seats": "124",
+"disabled_seats": "0"
+},
+{
+"name": "3관",
+"seats": "142",
+"disabled_seats": "0"
+},
+{
+"name": "4관",
+"seats": "169",
+"disabled_seats": "0"
+},
+{
+"name": "5관",
+"seats": "278",
+"disabled_seats": "0"
+},
+{
+"name": "6관",
+"seats": "333",
+"disabled_seats": "0"
+},
+{
+"name": "7관",
+"seats": "93",
+"disabled_seats": "0"
+},
+{
+"name": "8관",
+"seats": "422",
+"disabled_seats": "0"
+},
+{
+"name": "9관",
+"seats": "30",
+"disabled_seats": "0"
+},
+{
+"name": "10관",
+"seats": "60",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003295",
+"name": "CGV 서면",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 동천로 4(전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "CGV 서면",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003340",
+"name": "Campus D 고촌홀",
+"open_year": "1995",
+"seats": "200",
+"tel": "051-520-9000",
+"url": "https://www.drb-campusd.com/campusd",
+"address": "부산광역시 금정구 공단동로55번길 28(금사동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "Campus D 고촌홀",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC001784",
+"name": "F1963",
+"open_year": "2016",
+"seats": "620",
+"tel": "051-756-1963",
+"url": "http://www.f1963.org/ko/",
+"address": "부산광역시 수영구 구락로123번길 20 (망미동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "석천홀",
+"seats": "500",
+"disabled_seats": ""
+},
+{
+"name": "야외무대",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "GMC금난새뮤직센터",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "수영구"
+},
+{
+"id": "FC003629",
+"name": "HMF아트홀",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 좌동순환로 308 (좌동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "HMF아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC005213",
+"name": "HQ광안",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/hqbar_busan",
+"address": "부산광역시 수영구 광안해변로 237 (민락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "HQ광안(4F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC001074",
+"name": "KBS홀 [부산]",
+"open_year": "1991",
+"seats": "2847",
+"tel": "051-620-7181",
+"url": "http://busan.kbs.co.kr/",
+"address": "부산광역시 수영구 수영로 429 (남천동 63) KBS부산방송총국",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "KBS홀 [부산]",
+"seats": "2,847",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "수영구"
+},
+{
+"id": "FC001449",
+"name": "KB아트홀 [부산] (구. LIG아트홀 부산)",
+"open_year": "2011",
+"seats": "252",
+"tel": "051-600-2196",
+"url": "http://www.kbarthall.com/Global/Index",
+"address": "부산광역시 동구 자성로133번길 15 (범일동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "KB아트홀 [부산] (구. LIG아트홀 부산)",
+"seats": "252",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동구"
+},
+{
+"id": "FC001075",
+"name": "KNN시어터",
+"open_year": "2014",
+"seats": "280",
+"tel": "051-664-7880",
+"url": "https://www.instagram.com/knntheater.official/",
+"address": "부산광역시 해운대구 센텀서로 30 KNN타워",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "KNN시어터",
+"seats": "280",
+"disabled_seats": "4"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002785",
+"name": "KT&G 상상마당 라이브홀 [부산]",
+"open_year": "",
+"seats": "217",
+"tel": "051-809-5555",
+"url": "https://www.sangsangmadang.com/main/BS",
+"address": "부산광역시 부산진구 서면로 39 (부전동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "라이브홀",
+"seats": "217",
+"disabled_seats": ""
+},
+{
+"name": "특설무대 (야외)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "루프탑 (13F)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "댄스 스튜디오 (B1)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "라운지",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC000266",
+"name": "MBC드림홀 [부산] (구. MBC삼주아트홀)",
+"open_year": "2009",
+"seats": "834",
+"tel": "051-760-1058",
+"url": "https://busanmbc.co.kr/event/dream?eid=HeczTXkUw9Ju6",
+"address": "부산광역시 수영구 감포로8번길 69 (민락동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "MBC드림홀 [부산] (구. MBC삼주아트홀)",
+"seats": "834",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC001687",
+"name": "NC소극장 [부산대]",
+"open_year": "2012",
+"seats": "200",
+"tel": "051-509-7084",
+"url": "https://cafe.naver.com/elandtheater",
+"address": "부산광역시 금정구 부산대학로63번길 2 (장전동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "NC소극장 [부산대]",
+"seats": "200",
+"disabled_seats": "3"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC002292",
+"name": "TPO Gallery(부산인도네시아센터)",
+"open_year": "",
+"seats": "0",
+"tel": "051-365-0041",
+"url": "",
+"address": "부산광역시 북구 금곡대로 357 (금곡동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "TPO Gallery(부산인도네시아센터)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "북구"
+},
+{
+"id": "FC002427",
+"name": "VSM보컬아카데미 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "051-503-3006",
+"url": "https://www.vsmbusan.com/",
+"address": "부산광역시 수영구 수영로725번길 14 (수영동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "VSM보컬아카데미 [부산]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC002691",
+"name": "W스퀘어[부산]",
+"open_year": "",
+"seats": "0",
+"tel": "051-621-8118",
+"url": "http://demarigny.co.kr/",
+"address": "부산광역시 남구 분포로 145 (용호동, 더블유)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "드마히니",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "남구"
+},
+{
+"id": "FC000856",
+"name": "가람아트홀",
+"open_year": "1992",
+"seats": "150",
+"tel": "051-621-6669",
+"url": "https://garamarthall.modoo.at/",
+"address": "부산광역시 남구 유엔평화로76번길 26 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가람아트홀",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001683",
+"name": "가마골소극장",
+"open_year": "2017",
+"seats": "83",
+"tel": "051-723-0568",
+"url": "www.kamagol.co.kr",
+"address": "부산광역시 기장군 일광면 이천6길 2",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가마골소극장",
+"seats": "83",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC000838",
+"name": "가온아트홀 [부산]",
+"open_year": "2012",
+"seats": "370",
+"tel": "00-1600-1602",
+"url": "http://gaonart.alltheway.kr/",
+"address": "부산광역시 동구 자성로 133번길 10",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "1관",
+"seats": "150",
+"disabled_seats": ""
+},
+{
+"name": "2관",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동구"
+},
+{
+"id": "FC002879",
+"name": "감천문화마을",
+"open_year": "",
+"seats": "6",
+"tel": "",
+"url": "",
+"address": "부산광역시 사하구 감내1로163번길 34-2(감천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "감천문화마을",
+"seats": "6",
+"disabled_seats": ""
+},
+{
+"name": "반딧불이 5호점",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사하구"
+},
+{
+"id": "FC002604",
+"name": "강서체육공원",
+"open_year": "2002",
+"seats": "2612",
+"tel": "051-970-1200",
+"url": "http://www.busan.go.kr/stadium/sfstadiumgsintro",
+"address": "부산광역시 강서구 체육공원로 43 (대저1동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "하키경기장",
+"seats": "2,612",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "강서구"
+},
+{
+"id": "FC003470",
+"name": "갤러리예동",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 기장군 철마면 미동길 7-20",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "갤러리예동",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "기장군"
+},
+{
+"id": "FC003339",
+"name": "경남정보대학교 센텀캠퍼스",
+"open_year": "",
+"seats": "0",
+"tel": "051-950-6011",
+"url": "https://www.kit.ac.kr/kit/campus/centum",
+"address": "부산광역시 해운대구 센텀중앙로 55(우동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "채플실",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001795",
+"name": "경성대학교 예노소극장",
+"open_year": "1997",
+"seats": "220",
+"tel": "051-620-4561",
+"url": "",
+"address": "부산광역시 남구 수영로 309 (대연동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "경성대학교 예노소극장",
+"seats": "220",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC000253",
+"name": "경성대학교 콘서트홀",
+"open_year": "1983",
+"seats": "669",
+"tel": "051-663-5361",
+"url": "https://cms1.ks.ac.kr/culture/Contents.do?mCode=MN0969",
+"address": "부산광역시 남구 수영로 309 (대연동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "경성대학교 콘서트홀",
+"seats": "449",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC005083",
+"name": "골드비스튜디오 부산대점",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/goldbe_studio",
+"address": "부산광역시 금정구 금정로 61 (장전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "골드비스튜디오 부산대점",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "금정구"
+},
+{
+"id": "FC003755",
+"name": "공간 겟츠",
+"open_year": "",
+"seats": "200",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 서면로 4 (부전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장(2F)",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003904",
+"name": "공간523",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://blog.naver.com/gonggan_523",
+"address": "부산광역시 사상구 강변대로532번길 94 (엄궁동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사상구"
+},
+{
+"id": "FC004864",
+"name": "공간결",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 광안해변로370번길 9-8 (민락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC002674",
+"name": "공간소극장 [대연역]",
+"open_year": "2019",
+"seats": "60",
+"tel": "051-611-8518",
+"url": "http://cafe.naver.com/ggtheater",
+"address": "부산광역시 남구 수영로 지하 242 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공간소극장 [대연역]",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001267",
+"name": "공간소극장 [수영구]",
+"open_year": "2004",
+"seats": "198",
+"tel": "051-611-8518",
+"url": "http://cafe.naver.com/ggtheater",
+"address": "부산광역시 수영구 황령대로497번길 7 - 0",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공간소극장 [수영구]",
+"seats": "198",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003996",
+"name": "광안리 해수욕장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 광안해변로 219 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "광안리 해수욕장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC004387",
+"name": "교보생명빌딩 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 중앙대로 658 (부전동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "교보문고 부산점",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC005114",
+"name": "국립부경대학교 대연캠퍼스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.pknu.ac.kr/main",
+"address": "부산광역시 남구 용소로 45 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대운동장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "남구"
+},
+{
+"id": "FC004707",
+"name": "국립부산과학관",
+"open_year": "",
+"seats": "250",
+"tel": "",
+"url": "https://www.sciport.or.kr/kor/Main.do",
+"address": "부산광역시 기장군 기장읍 동부산관광6로 59",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "김진재홀(기획전시실)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "대회의실",
+"seats": "250",
+"disabled_seats": ""
+},
+{
+"name": "중회의실",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "국립",
+"gugun": "기장군"
+},
+{
+"id": "FC000730",
+"name": "국립부산국악원",
+"open_year": "2008",
+"seats": "1262",
+"tel": "051-811-0114",
+"url": "http://busan.gugak.go.kr/portal/contents.do?mId=0505000000",
+"address": "부산광역시 부산진구 국악로 2 (연지동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "연악당",
+"seats": "686",
+"disabled_seats": "8"
+},
+{
+"name": "예지당",
+"seats": "276",
+"disabled_seats": "3"
+},
+{
+"name": "야외마당",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "국립",
+"gugun": "부산진구"
+},
+{
+"id": "FC004563",
+"name": "국립한국해양대학교",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.kmou.ac.kr/kmou/main.do",
+"address": "부산광역시 영도구 태종로 727 (동삼동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아치잔디공원",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "영도구"
+},
+{
+"id": "FC001334",
+"name": "극장 해프닝(구. 가온아트홀 3관)",
+"open_year": "2014",
+"seats": "149",
+"tel": "",
+"url": "",
+"address": "부산광역시 남구 수영로298번길 41 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "극장 해프닝(구. 가온아트홀 3관)",
+"seats": "149",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC002474",
+"name": "글로빌아트홀",
+"open_year": "2004",
+"seats": "200",
+"tel": "051-505-5995",
+"url": "https://glovilarthall.modoo.at/",
+"address": "부산광역시 동래구 사직북로48번길 162 (온천동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "글로빌아트홀",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동래구"
+},
+{
+"id": "FC001761",
+"name": "금사락",
+"open_year": "2014",
+"seats": "200",
+"tel": "070-4322-3557",
+"url": "http://www.kumsarock.com/",
+"address": "부산광역시 금정구 개좌로 162 (회동동) 예술지구 내 금사락",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "금사락",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC000160",
+"name": "금정문화회관",
+"open_year": "2000",
+"seats": "1574",
+"tel": "051-519-5651",
+"url": "http://art.geumjeong.go.kr/",
+"address": "부산광역시 금정구 체육공원로 7 (구서동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대공연장(금빛누리홀)",
+"seats": "880",
+"disabled_seats": "8"
+},
+{
+"name": "소공연장(은빛샘홀)",
+"seats": "394",
+"disabled_seats": "4"
+},
+{
+"name": "야외공연장",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "금정구"
+},
+{
+"id": "FC003043",
+"name": "기장군청",
+"open_year": "",
+"seats": "383",
+"tel": "",
+"url": "",
+"address": "부산광역시 기장군 기장읍 기장대로 560",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "차성아트홀",
+"seats": "383",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "기장군"
+},
+{
+"id": "FC003380",
+"name": "기타고라스",
+"open_year": "",
+"seats": "0",
+"tel": "010-9603-2009",
+"url": "",
+"address": "부산광역시 수영구 망미로28번길 19(망미동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "기타고라스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC002930",
+"name": "기타스튜디오 (파르티타 부산)",
+"open_year": "",
+"seats": "40",
+"tel": "010-6871-7008",
+"url": "https://blog.naver.com/sojeong_hero",
+"address": "부산광역시 연제구 과정로344번길 26(연산동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "기타스튜디오 (파르티타 부산)",
+"seats": "40",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "연제구"
+},
+{
+"id": "FC002306",
+"name": "까페 노티스",
+"open_year": "2018",
+"seats": "90",
+"tel": "070-4114-8232",
+"url": "https://rift-week-27f.notion.site/NOTICE-22debaaea97e47af946c7735d85e4815",
+"address": "부산광역시 중구 대교로 135 (중앙동5가)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "까페 노티스",
+"seats": "90",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC000411",
+"name": "꿈나래어린이극장",
+"open_year": "2010",
+"seats": "197",
+"tel": "051-550-1421",
+"url": "http://www.spo1.or.kr/park/park_07_04.do",
+"address": "부산광역시 금정구 체육공원로399번길 324 (두구동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "꿈나래어린이극장",
+"seats": "197",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "금정구"
+},
+{
+"id": "FC001287",
+"name": "나다소극장",
+"open_year": "2015",
+"seats": "80",
+"tel": "070-4842-7558",
+"url": "http://blog.naver.com/nadatheater",
+"address": "부산광역시 남구 용소로40번길 11 (대연동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "나다소극장",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004469",
+"name": "낙동아트센터",
+"open_year": "2026",
+"seats": "1279",
+"tel": "",
+"url": "https://bsgangseo.go.kr/nac",
+"address": "부산광역시 강서구 명지국제1로 141 (명지동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "콘서트홀",
+"seats": "987",
+"disabled_seats": "0"
+},
+{
+"name": "앙상블극장",
+"seats": "292",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "강서구"
+},
+{
+"id": "FC002095",
+"name": "노드아트홀(NODE)",
+"open_year": "",
+"seats": "0",
+"tel": "010-8774-5376",
+"url": "https://node051.modoo.at/",
+"address": "부산광역시 남구 용소로19번길 10 (대연동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "노드아트홀(NODE)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC003348",
+"name": "노브랜드 버거 서면점",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 중앙대로 683(부전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "노브랜드 버거 서면점",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC005050",
+"name": "녹천탕 [부산 서구]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 서구 해돋이로335번길 4 (부용동2가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "녹천탕",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "서구"
+},
+{
+"id": "FC004096",
+"name": "누리마루 APEC 하우스",
+"open_year": "2005",
+"seats": "0",
+"tel": "051-743-1974",
+"url": "https://www.busan.go.kr/nurimaru/",
+"address": "부산광역시 해운대구 동백로 116 (우동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "회의실 (2F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001721",
+"name": "다누림센터",
+"open_year": "2012",
+"seats": "210",
+"tel": "051-316-9111",
+"url": "http://www.sasangculture.or.kr/",
+"address": "부산광역시 사상구 가야대로196번길 51 (학장동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "다누림홀",
+"seats": "210",
+"disabled_seats": "8"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사상구"
+},
+{
+"id": "FC003450",
+"name": "다대포 해수욕장",
+"open_year": "1970",
+"seats": "0",
+"tel": "051-220-5895",
+"url": "https://www.saha.go.kr/tour/contents.do?mId=0101030000",
+"address": "부산광역시 사하구 몰운대1길 14 (다대동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다대포 해수욕장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사하구"
+},
+{
+"id": "FC001454",
+"name": "대동골문화센터",
+"open_year": "2015",
+"seats": "140",
+"tel": "051-607-3380",
+"url": "https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000109000000000",
+"address": "부산광역시 남구 황령대로319번가길 147 (대연동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "140",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "남구"
+},
+{
+"id": "FC003046",
+"name": "대동대학교 한울관",
+"open_year": "",
+"seats": "180",
+"tel": "",
+"url": "",
+"address": "부산광역시 금정구 동부곡로27번길 88(부곡동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "DART홀",
+"seats": "180",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC003614",
+"name": "대동대학교 화봉관",
+"open_year": "",
+"seats": "350",
+"tel": "",
+"url": "",
+"address": "부산광역시 금정구 동부곡로27번길 88 (부곡동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대동대학교 화봉관",
+"seats": "350",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "금정구"
+},
+{
+"id": "FC002482",
+"name": "더 무지카 아트홀",
+"open_year": "2016",
+"seats": "50",
+"tel": "010-7191-2878",
+"url": "https://es-la.facebook.com/pg/themusica141031/posts/",
+"address": "부산광역시 남구 수영로 313-1 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "더 무지카 아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC002273",
+"name": "더 바이널 언더그라운드",
+"open_year": "2020",
+"seats": "50",
+"tel": "051-628-0223",
+"url": "",
+"address": "부산광역시 남구 수영로322번길 32 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "더 바이널 언더그라운드",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004736",
+"name": "더원하우스콘서트홀",
+"open_year": "",
+"seats": "30",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 구남로11번길 30 (우동, 해운대역 푸르지오 더원)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "더원하우스콘서트홀",
+"seats": "30",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC000164",
+"name": "동래문화회관",
+"open_year": "1999",
+"seats": "1831",
+"tel": "051-550-6611",
+"url": "http://www.dongnae.go.kr/culture/index.dongnae?menuCd=DOM_000000605001000000",
+"address": "부산광역시 동래구 문화로 80 (명륜동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대극장",
+"seats": "505",
+"disabled_seats": "4"
+},
+{
+"name": "소극장",
+"seats": "196",
+"disabled_seats": "4"
+},
+{
+"name": "야외공연장",
+"seats": "1,130",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "동래구"
+},
+{
+"id": "FC004320",
+"name": "동서대학교 민석 소극장",
+"open_year": "",
+"seats": "150",
+"tel": "",
+"url": "https://uni.dongseo.ac.kr/acting/index.php?pCode=MN7000071",
+"address": "부산광역시 해운대구 센텀중앙로 55 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "동서대학교 민석 소극장",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC005094",
+"name": "동서대학교 소향실험극장",
+"open_year": "",
+"seats": "250",
+"tel": "",
+"url": "https://uni.dongseo.ac.kr/acting/index.php?pCode=MN7000070",
+"address": "부산광역시 해운대구 센텀중앙로 55 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소향실험극장",
+"seats": "250",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001220",
+"name": "동서대학교 소향아트홀",
+"open_year": "2013",
+"seats": "50",
+"tel": "051-313-2001",
+"url": "http://www.dongseo.ac.kr/kr/index.php?pCode=download&mode=view&idx=62452",
+"address": "부산광역시 사상구 주례로 47 (주례동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "동서대학교 소향아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사상구"
+},
+{
+"id": "FC002606",
+"name": "동아대학교 부민캠퍼스",
+"open_year": "",
+"seats": "492",
+"tel": "051-200-7000",
+"url": "http://www.donga.ac.kr/gzSub_001005001.aspx",
+"address": "부산광역시 서구 구덕로 225 (부민동2가)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다우홀",
+"seats": "492",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "서구"
+},
+{
+"id": "FC002162",
+"name": "드림씨어터 [부산]",
+"open_year": "2019",
+"seats": "1727",
+"tel": "00-1833-3755",
+"url": "https://www.dreamtheatre.co.kr/",
+"address": "부산광역시 남구 전포대로 133 (문현동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "드림씨어터 [부산]",
+"seats": "1,727",
+"disabled_seats": "18"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001281",
+"name": "디코소극장",
+"open_year": "2009",
+"seats": "72",
+"tel": "070-7886-8232",
+"url": "http://cafe.naver.com/dicotheater",
+"address": "부산광역시 수영구 황령대로 493 (남천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "디코소극장",
+"seats": "72",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003528",
+"name": "딥슬립커피",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 수영로 663 (광안동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "딥슬립커피",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC004922",
+"name": "라우어 콘서트홀",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 기장군 기장읍 동부산관광1로 60",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "라우어 콘서트홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC002703",
+"name": "라움프라다바코",
+"open_year": "",
+"seats": "100",
+"tel": "010-4115-8845",
+"url": "",
+"address": "부산광역시 수영구 광안해변로370번길 9-8 (민락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "라움프라다바코",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC000206",
+"name": "라이브홀 오즈",
+"open_year": "2012",
+"seats": "250",
+"tel": "051-808-0204",
+"url": "https://livehalloz.modoo.at/",
+"address": "부산 부산진구 부전로 94 영동프라자 B1 오즈홀 1관",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오즈홀",
+"seats": "250",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC002185",
+"name": "레디움아트센터",
+"open_year": "1992",
+"seats": "30",
+"tel": "051-744-1160",
+"url": "http://www.radiumartcenter.com/",
+"address": "부산광역시 해운대구 해운대해변로298번길 24 (중동) 팔래드시즈 2-12",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "레디움아트센터",
+"seats": "30",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001491",
+"name": "레몬트리소극장",
+"open_year": "2013",
+"seats": "100",
+"tel": "051-626-0116",
+"url": "",
+"address": "부산광역시 수영구 수영로 421-1 (남천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "레몬트리소극장",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC000256",
+"name": "레미어린이극장 [부산]",
+"open_year": "2011",
+"seats": "0",
+"tel": "051-805-5961",
+"url": "http://www.reomusical.com/new/main/main.htm?CPC_REFERER=http",
+"address": "부산광역시 부산진구 신천대로 241 (부암동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "레미어린이극장 [부산]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC005091",
+"name": "로드아트센터 [부산]",
+"open_year": "",
+"seats": "45",
+"tel": "",
+"url": "https://blog.naver.com/lordartscenter",
+"address": "부산광역시 동래구 충렬대로237번길 109 (명륜동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "로드아트센터(2F)",
+"seats": "45",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동래구"
+},
+{
+"id": "FC002582",
+"name": "롯데백화점 [광복]",
+"open_year": "2010",
+"seats": "430",
+"tel": "00-1577-0001",
+"url": "https://www.lotteshopping.com/branchShopGuide/floorGuideSub?cstr=0333",
+"address": "부산광역시 중구 중앙대로 2 (중앙동7가)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "문화홀",
+"seats": "430",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC005051",
+"name": "롯데백화점 동래점 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.lotteshopping.com/store/main?cstrCd=0016",
+"address": "부산광역시 동래구 중앙대로 1393 (온천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "어울림마당",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC001734",
+"name": "롯데시네마 [센텀시티]",
+"open_year": "2007",
+"seats": "319",
+"tel": "00-1544-8855",
+"url": "",
+"address": "부산광역시 해운대구 센텀남대로 59 (우동) 롯데백화점 8층",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "4관",
+"seats": "319",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003657",
+"name": "롯데월드 어드벤처 [부산]",
+"open_year": "2022",
+"seats": "400",
+"tel": "",
+"url": "https://adventurebusan.lotteworld.com/",
+"address": "부산광역시 기장군 기장읍 동부산관광로 42",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "포레스트홀",
+"seats": "400",
+"disabled_seats": ""
+},
+{
+"name": "주차장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC000417",
+"name": "롯데호텔 [부산]",
+"open_year": "1997",
+"seats": "3404",
+"tel": "051-810-6500",
+"url": "http://www.lottehotel.com/busan/ko/banquet/meeting.asp?seq=114",
+"address": "부산광역시 부산진구 가야대로 772 (부전동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아트홀 (폐관)",
+"seats": "704",
+"disabled_seats": ""
+},
+{
+"name": "크리스탈볼룸",
+"seats": "700",
+"disabled_seats": ""
+},
+{
+"name": "6층 실내ㆍ야외 수영장",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "7층 풀카페 앤 바ㆍ야외수영장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC002681",
+"name": "리우 쌀드꽁세흐",
+"open_year": "",
+"seats": "0",
+"tel": "010-4817-2567",
+"url": "https://lieubusan.tistory.com/",
+"address": "부산광역시 금정구 온천장로 132 (장전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "리우 쌀드꽁세흐",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC004843",
+"name": "마스커피랩 남포점",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/marscoffee.np",
+"address": "부산광역시 중구 광복중앙로 13 (신창동1가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마스커피랩 남포점(2F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC004590",
+"name": "마스터피스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 중앙대로 883 (양정동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마스터피스",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003438",
+"name": "마이아트홀",
+"open_year": "2012",
+"seats": "30",
+"tel": "051-328-9998",
+"url": "https://www.dasoni-mai.co.kr/",
+"address": "부산광역시 해운대구 마린시티2로 2 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마이아트홀",
+"seats": "30",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC005072",
+"name": "매일이 다르다 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/differentoday",
+"address": "부산광역시 중구 대청로126번길 26-1 (동광동2가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "매일이 다르다(1F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC001989",
+"name": "매직서커스 특설공연장",
+"open_year": "",
+"seats": "200",
+"tel": "051-901-2500",
+"url": "https://www.hibimf.org/",
+"address": "부산광역시 기장군 기장읍 기장해안로 147 롯데몰동부산점 (야외주차장)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "매직서커스 특설공연장",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC003316",
+"name": "메가박스 [사상]",
+"open_year": "",
+"seats": "143",
+"tel": "00-1544-0070",
+"url": "https://www.megabox.co.kr/",
+"address": "부산광역시 사상구 사상로 201(괘법동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "메가박스 [사상]",
+"seats": "143",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사상구"
+},
+{
+"id": "FC002948",
+"name": "메가박스 [해운대(장산)]",
+"open_year": "",
+"seats": "1007",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 해운대로 813(좌동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "메가박스 [해운대(장산)]",
+"seats": "1,007",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003386",
+"name": "멜트(MELT)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 해운대로570번길 8(우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "멜트(MELT)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001849",
+"name": "무대공감 소극장",
+"open_year": "2018",
+"seats": "120",
+"tel": "051-623-0678",
+"url": "http://www.mudae.kr/",
+"address": "부산광역시 영도구 대교로6번길 33 (봉래동3가)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "무대공감 소극장",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "영도구"
+},
+{
+"id": "FC004258",
+"name": "무사이 극장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 북구 금곡대로324번길 43 (화명동, 우신아파트)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "무사이 극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "북구"
+},
+{
+"id": "FC003366",
+"name": "문화공간 봄",
+"open_year": "",
+"seats": "70",
+"tel": "051-714-6909",
+"url": "http://artbomm.co.kr/",
+"address": "부산광역시 금정구 금정로 42(장전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소극장",
+"seats": "70",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC002422",
+"name": "뮤지엄 다",
+"open_year": "2019",
+"seats": "0",
+"tel": "051-731-3302",
+"url": "http://www.museumdah.com/",
+"address": "부산광역시 해운대구 센텀서로 20 (우동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "뮤지엄 다",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002493",
+"name": "민족굿터 신명천지",
+"open_year": "1990",
+"seats": "100",
+"tel": "051-515-7314",
+"url": "http://www.jagalchi.or.kr/",
+"address": "부산광역시 금정구 부곡로 77 (부곡동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "민족굿터 신명천지",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC001861",
+"name": "바보소극장",
+"open_year": "",
+"seats": "60",
+"tel": "070-4007-3905",
+"url": "",
+"address": "부산광역시 남구 용소로40번길 4-1 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "바보소극장",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001935",
+"name": "방송통신위원회 부산시청자미디어센터",
+"open_year": "2005",
+"seats": "120",
+"tel": "051-749-9500",
+"url": "https://kcmf.or.kr/comc/busan/",
+"address": "부산광역시 해운대구 센텀중앙로 42 (우동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공개홀",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC004044",
+"name": "백양문화예술회관",
+"open_year": "2024",
+"seats": "100",
+"tel": "",
+"url": "https://byartscenter.or.kr/",
+"address": "부산광역시 부산진구 당감서로94번길 8 (부암동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "공연장",
+"seats": "100",
+"disabled_seats": "2"
+}
+],
+"char": "공공(기타)",
+"gugun": "부산진구"
+},
+{
+"id": "FC001345",
+"name": "벡스코 (BEXCO)",
+"open_year": "2012",
+"seats": "40002",
+"tel": "051-740-7300",
+"url": "http://www.bexco.co.kr/audi/Contents.do?mCode=MN0001",
+"address": "부산광역시 해운대구 APEC로 55",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오디토리움",
+"seats": "4,002",
+"disabled_seats": ""
+},
+{
+"name": "제1전시장",
+"seats": "18,000",
+"disabled_seats": ""
+},
+{
+"name": "제2전시장",
+"seats": "6,000",
+"disabled_seats": ""
+},
+{
+"name": "제1전시장 1홀",
+"seats": "6,000",
+"disabled_seats": ""
+},
+{
+"name": "제1전시장 3홀",
+"seats": "6,000",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003314",
+"name": "보수동책방골목",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 중구 대청로 67-1(보수동1가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "보수동책방골목",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC002157",
+"name": "부산 디자인센터(디자인진흥원)",
+"open_year": "2007",
+"seats": "345",
+"tel": "051-790-1000",
+"url": "http://www.dcb.or.kr/",
+"address": "부산광역시 해운대구 센텀동로 57 (우동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "부산 디자인센터 (이벤트홀)",
+"seats": "345",
+"disabled_seats": ""
+},
+{
+"name": "전시실",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "해운대구"
+},
+{
+"id": "FC004930",
+"name": "부산 북항 랜드마크 부지",
+"open_year": "",
+"seats": "3200",
+"tel": "",
+"url": "",
+"address": "부산광역시 동구 충장대로 206 (초량동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "야외 특설무대",
+"seats": "3,200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동구"
+},
+{
+"id": "FC001725",
+"name": "부산 종합운동장",
+"open_year": "2001",
+"seats": "71313",
+"tel": "051-500-2123",
+"url": "http://www.busan.go.kr/health/complexmain",
+"address": "부산광역시 연제구 월드컵대로 344 (거제동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "아시아드 주경기장",
+"seats": "53,769",
+"disabled_seats": "252"
+},
+{
+"name": "아시아드 보조경기장",
+"seats": "4,549",
+"disabled_seats": ""
+},
+{
+"name": "실내체육관 주경기장",
+"seats": "12,995",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "연제구"
+},
+{
+"id": "FC001737",
+"name": "부산 춤 공간 Shin(신)",
+"open_year": "2014",
+"seats": "81",
+"tel": "051-626-3037",
+"url": "https://blog.naver.com/shineunju14",
+"address": "부산광역시 부산진구 범일로 148 (범천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "부산 춤 공간 Shin(신)",
+"seats": "81",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004654",
+"name": "부산가톨릭대학교",
+"open_year": "",
+"seats": "400",
+"tel": "",
+"url": "",
+"address": "부산광역시 금정구 기찰로102번길 56-7 (부곡동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "신학대학 대성전",
+"seats": "400",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC000274",
+"name": "부산가톨릭센터",
+"open_year": "1982",
+"seats": "156",
+"tel": "051-462-1870",
+"url": "http://www.bccenter.or.kr/",
+"address": "부산광역시 중구 중구로 71 (대청동4가)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "공간101.1 (구 소극장)",
+"seats": "156",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC002151",
+"name": "부산국제여객터미널",
+"open_year": "",
+"seats": "0",
+"tel": "051-400-1250",
+"url": "",
+"address": "부산광역시 동구 충장대로 206 (초량동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "부산국제여객터미널",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "야외주차장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동구"
+},
+{
+"id": "FC004594",
+"name": "부산극동방송",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://busan.febc.net/",
+"address": "부산광역시 해운대구 센텀중앙로 105 (재송동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아트홀",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001200",
+"name": "부산메트로홀 (구. AN아트홀 광안)",
+"open_year": "2008",
+"seats": "180",
+"tel": "00-1600-0316",
+"url": "https://playthebusan.modoo.at/",
+"address": "부산광역시 수영구 광안로 4 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "부산메트로홀 (구. AN아트홀 광안)",
+"seats": "180",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC000167",
+"name": "부산문화회관",
+"open_year": "1988",
+"seats": "2966",
+"tel": "051-607-6000",
+"url": "http://culture.busan.go.kr/Main.bs",
+"address": "부산광역시 남구 유엔평화로76번길 1 (대연동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대극장",
+"seats": "1,417",
+"disabled_seats": "14"
+},
+{
+"name": "사랑채극장 (소극장)",
+"seats": "312",
+"disabled_seats": "4"
+},
+{
+"name": "중극장",
+"seats": "783",
+"disabled_seats": "8"
+},
+{
+"name": "챔버홀",
+"seats": "414",
+"disabled_seats": "4"
+},
+{
+"name": "다듬채 무용/연극연습실(1F)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "다듬채 음악연습실(2F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "남구"
+},
+{
+"id": "FC004161",
+"name": "부산민속예술관",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.busanminsok.or.kr/",
+"address": "부산광역시 동래구 우장춘로 195-46 (온천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "송유당",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동래구"
+},
+{
+"id": "FC000853",
+"name": "부산민주공원 공연장",
+"open_year": "1999",
+"seats": "535",
+"tel": "051-790-7408",
+"url": "http://www.demopark.or.kr/main/main.asp",
+"address": "부산광역시 중구 민주공원길 19 (영주동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "큰방(중극장)",
+"seats": "419",
+"disabled_seats": "5"
+},
+{
+"name": "작은방(소극장)",
+"seats": "116",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "중구"
+},
+{
+"id": "FC000827",
+"name": "부산북구문화예술회관 (구.북구문화빙상센터)",
+"open_year": "2005",
+"seats": "341",
+"tel": "051-309-4087",
+"url": "http://culture-ice.bsbukgu.go.kr/index.bsbukgu",
+"address": "부산광역시 북구 금곡대로46번길 50 (덕천동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "341",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "북구"
+},
+{
+"id": "FC002616",
+"name": "부산사직실내체육관",
+"open_year": "1985",
+"seats": "14099",
+"tel": "051-500-2121",
+"url": "https://www.busan.go.kr/depart/culture0501010106",
+"address": "부산광역시 동래구 사직로 55-32 (사직동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "부산사직실내체육관",
+"seats": "14,099",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC004077",
+"name": "부산시민공원",
+"open_year": "2014",
+"seats": "80",
+"tel": "051-850-6000",
+"url": "https://citizenpark.or.kr/main.asp",
+"address": "부산광역시 부산진구 시민공원로 73 (범전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "백산홀",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC000497",
+"name": "부산시민회관",
+"open_year": "2009",
+"seats": "1991",
+"tel": "051-630-5200",
+"url": "http://www.bscc.or.kr/citizen/06_intro/?mcode=1006050100",
+"address": "부산광역시 동구 자성로133번길 16 (범일동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대극장",
+"seats": "1,606",
+"disabled_seats": "18"
+},
+{
+"name": "소극장",
+"seats": "385",
+"disabled_seats": "6"
+},
+{
+"name": "전시실 (1F)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "전시실 (2F)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "연습실 (4F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "동구"
+},
+{
+"id": "FC002844",
+"name": "부산아시아드 경기장",
+"open_year": "2001",
+"seats": "58318",
+"tel": "051-500-2123",
+"url": "https://www.busan.go.kr/health/complexsub",
+"address": "부산광역시 연제구 월드컵대로 344(거제동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "부산아시아드 보조경기장",
+"seats": "4,549",
+"disabled_seats": ""
+},
+{
+"name": "부산아시아드 주경기장",
+"seats": "53,769",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "연제구"
+},
+{
+"id": "FC004163",
+"name": "부산영화체험박물관",
+"open_year": "",
+"seats": "210",
+"tel": "051-715-4200",
+"url": "https://busanbom.kr/",
+"address": "부산광역시 중구 대청로126번길 12 (동광동3가)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다목적영상홀",
+"seats": "210",
+"disabled_seats": "3"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC001466",
+"name": "부산예술대학교 원곡예술관",
+"open_year": "1998",
+"seats": "594",
+"tel": "051-628-3990",
+"url": "http://www.busanarts.ac.kr/page/main/index.php",
+"address": "부산광역시 남구 못골번영로71번길 74 - 0 부산예술대학",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "594",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC000257",
+"name": "부산예술회관",
+"open_year": "2011",
+"seats": "240",
+"tel": "051-612-1372",
+"url": "http://www.bsart.or.kr/html/comm/main.asp",
+"address": "부산광역시 남구 용소로 78 (대연동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "부산예술회관",
+"seats": "240",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "남구"
+},
+{
+"id": "FC002405",
+"name": "부산은행 본점",
+"open_year": "",
+"seats": "0",
+"tel": "051-661-4000",
+"url": "https://www.busanbank.co.kr/ib20/mnu/BHP00001",
+"address": "부산광역시 남구 문현금융로 30 (문현동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오션홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004296",
+"name": "부산콘서트홀",
+"open_year": "2025",
+"seats": "2411",
+"tel": "051-640-8888",
+"url": "https://classicbusan.busan.go.kr/",
+"address": "부산광역시 부산진구 동평로 250 (연지동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "콘서트홀",
+"seats": "2,011",
+"disabled_seats": "14"
+},
+{
+"name": "챔버홀",
+"seats": "400",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003486",
+"name": "부산학생교육문화회관",
+"open_year": "2000",
+"seats": "714",
+"tel": "051-605-5135",
+"url": "https://home.pen.go.kr/becs/main.do",
+"address": "부산광역시 부산진구 성지곡로 15 (초읍동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "714",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "부산진구"
+},
+{
+"id": "FC001402",
+"name": "부산학생예술문화회관",
+"open_year": "2013",
+"seats": "1131",
+"tel": "",
+"url": "http://www.bacs.go.kr/main/main.php",
+"address": "부산광역시 북구 낙동북로 737-1 (구포동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대극장",
+"seats": "999",
+"disabled_seats": "10"
+},
+{
+"name": "소극장",
+"seats": "132",
+"disabled_seats": "2"
+}
+],
+"char": "공공(기타)",
+"gugun": "북구"
+},
+{
+"id": "FC005020",
+"name": "부산항 제1부두",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 중구 충장대로 26 (중앙동4가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "부산항 제1부두",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC002597",
+"name": "부산항국제전시컨벤션센터",
+"open_year": "2017",
+"seats": "1840",
+"tel": "051-400-1280",
+"url": "https://www.bpex.co.kr/index.nm",
+"address": "부산광역시 동구 충장대로 206 (초량동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "부산항국제전시컨벤션센터",
+"seats": "1,840",
+"disabled_seats": ""
+},
+{
+"name": "야외주차장 일원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "중구"
+},
+{
+"id": "FC005191",
+"name": "부전교회",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 동래구 중앙대로 1276 (사직동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "이음홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC003983",
+"name": "북항친수공원",
+"open_year": "",
+"seats": "0",
+"tel": "051-519-3500",
+"url": "https://www.bisco.or.kr/northportwaterfrontpark/",
+"address": "부산광역시 동구 이순신대로 164 (초량동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다목적광장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "동구"
+},
+{
+"id": "FC005131",
+"name": "브릭홀 [부산]",
+"open_year": "",
+"seats": "200",
+"tel": "",
+"url": "",
+"address": "부산광역시 남구 용소로19번길 10 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "브릭홀 [부산]",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004684",
+"name": "비바아첼 Chamber Hall & Academy",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 우동3로11번길 3 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "챔버홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002609",
+"name": "비욘드가라지",
+"open_year": "",
+"seats": "0",
+"tel": "010-4583-4396",
+"url": "",
+"address": "부산광역시 중구 대교로 135 (중앙동5가)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "비욘드가라지",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "중구"
+},
+{
+"id": "FC004295",
+"name": "비콘그라운드",
+"open_year": "",
+"seats": "50",
+"tel": "051-519-0200",
+"url": "",
+"address": "부산광역시 수영구 망미번영로 49-1 (망미동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "비콘그라운드",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003642",
+"name": "사우스반데코 호텔",
+"open_year": "",
+"seats": "65",
+"tel": "051-815-5252",
+"url": "https://southvandeco.modoo.at/",
+"address": "부산광역시 부산진구 서면로 6 (부전동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "사우스반데코 호텔",
+"seats": "65",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004188",
+"name": "사우어 영도",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 영도구 대교로46번길 46 (봉래동2가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "사우어 영도",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "영도구"
+},
+{
+"id": "FC002321",
+"name": "사직종합운동장",
+"open_year": "1985",
+"seats": "37495",
+"tel": "051-504-8001",
+"url": "http://www.busan.go.kr/stadium/index",
+"address": "부산광역시 동래구 종합운동장로 35-6 (사직동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "사직야구장",
+"seats": "24,500",
+"disabled_seats": ""
+},
+{
+"name": "실내체육관",
+"seats": "12,995",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "동래구"
+},
+{
+"id": "FC002195",
+"name": "살롱 샤콘느",
+"open_year": "",
+"seats": "50",
+"tel": "051-746-2015",
+"url": "https://blog.naver.com/salon_chaconne",
+"address": "부산광역시 해운대구 우동1로38번가길 15 (우동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "살롱 샤콘느",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001973",
+"name": "삼락생태공원",
+"open_year": "1998",
+"seats": "0",
+"tel": "051-303-0048",
+"url": "https://www.busan.go.kr/nakdong/samrakpark01",
+"address": "부산광역시 사상구 낙동대로 1231 (삼락동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "삼락생태공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "사상구"
+},
+{
+"id": "FC004340",
+"name": "서면미술관",
+"open_year": "",
+"seats": "50",
+"tel": "051-805-0555",
+"url": "https://www.instagram.com/smma.official/",
+"address": "부산광역시 부산진구 동천로 58 (전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "서면미술관",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004307",
+"name": "센텀아트홀",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "https://centumarthall.com/",
+"address": "부산광역시 해운대구 센텀중앙로 97 (재송동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "센텀아트홀",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001376",
+"name": "소극장 6번출구",
+"open_year": "2009",
+"seats": "90",
+"tel": "051-625-2117",
+"url": "http://blog.naver.com/mac1986",
+"address": "부산광역시 수영구 수영로 477 (남천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소극장 6번출구",
+"seats": "90",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC001347",
+"name": "소향씨어터",
+"open_year": "2012",
+"seats": "1134",
+"tel": "051-950-6500",
+"url": "http://sohyangtheater.co.kr",
+"address": "부산광역시 해운대구 센텀중앙로 55 (우동) 경남정보대학교및동서대학교센텀산학캠퍼스",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "우리은행홀 (구. 신한카드홀)",
+"seats": "1,134",
+"disabled_seats": "12"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001749",
+"name": "수아트홀",
+"open_year": "2013",
+"seats": "110",
+"tel": "051-744-1415",
+"url": "http://sooarthall.com/",
+"address": "부산광역시 해운대구 중동1로19번길 14 (중동, 해운오피스텔)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "수아트홀",
+"seats": "110",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003200",
+"name": "수영로교회",
+"open_year": "",
+"seats": "15000",
+"tel": "051-740-4500",
+"url": "https://www.sooyoungro.org/main.jsp",
+"address": "부산광역시 해운대구 해운대해변로 43(우동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "사랑홀",
+"seats": "15,000",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003114",
+"name": "스테레오북스",
+"open_year": "",
+"seats": "0",
+"tel": "010-8482-1020",
+"url": "",
+"address": "부산광역시 동래구 온천천로453번길 14(안락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스테레오북스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC004302",
+"name": "스페이스 고도",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/tcgodot/",
+"address": "부산광역시 중구 40계단길 7 (중앙동4가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스페이스 고도",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC004121",
+"name": "스페이스 별일",
+"open_year": "",
+"seats": "35",
+"tel": "",
+"url": "https://byulil.co.kr/",
+"address": "부산광역시 부산진구 전포대로224번길 17 (전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스페이스 별일",
+"seats": "35",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003480",
+"name": "스페이스 움",
+"open_year": "2011",
+"seats": "235",
+"tel": "051-557-3369",
+"url": "http://www.spaceum.kr/main",
+"address": "부산광역시 동래구 명륜로 106 (명륜동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카페 (LF)",
+"seats": "100",
+"disabled_seats": ""
+},
+{
+"name": "갤러리 (LF)",
+"seats": "100",
+"disabled_seats": ""
+},
+{
+"name": "주차장 (1F)",
+"seats": "35",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC004194",
+"name": "스페이스 원지",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 영도구 봉래나루로 214 (봉래동2가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스페이스 원지",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "영도구"
+},
+{
+"id": "FC003131",
+"name": "신라대학교",
+"open_year": "1954",
+"seats": "5000",
+"tel": "051-999-5000",
+"url": "https://www.silla.ac.kr/ko/",
+"address": "부산광역시 사상구 백양대로700번길 140(괘법동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "대운동장",
+"seats": "5,000",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사상구"
+},
+{
+"id": "FC001488",
+"name": "신라대학교 예음관 소극장",
+"open_year": "1994",
+"seats": "273",
+"tel": "051-999-5000",
+"url": "http://www.silla.ac.kr/ko/",
+"address": "부산광역시 사상구 백양대로700번길 140 - 0 신라대학교",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "신라대학교 예음관 소극장",
+"seats": "273",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사상구"
+},
+{
+"id": "FC000275",
+"name": "신세계 문화홀 [센텀시티]",
+"open_year": "2009",
+"seats": "0",
+"tel": "051-745-1168",
+"url": "http://shinsegae.com/culture/hallintro/hallintro01.jsp",
+"address": "부산광역시 해운대구 센텀남대로 35 (우동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "신세계 문화홀 [센텀시티]",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "빅탑",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002658",
+"name": "십대의벗 교육관",
+"open_year": "",
+"seats": "1000",
+"tel": "",
+"url": "",
+"address": "부산광역시 금정구 체육공원로 122 (구서동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "그레이스홀",
+"seats": "1,000",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "금정구"
+},
+{
+"id": "FC002903",
+"name": "아난티 힐튼 호텔 [부산]",
+"open_year": "",
+"seats": "1500",
+"tel": "051-509-1111",
+"url": "https://hiltonbusan.co.kr/kor/",
+"address": "부산광역시 기장군 기장읍 기장해안로 268-32",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "크루즈 그랜드 볼룸",
+"seats": "1,500",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "기장군"
+},
+{
+"id": "FC002959",
+"name": "아세안문화원",
+"open_year": "",
+"seats": "158",
+"tel": "051-775-2000",
+"url": "https://www.ach.or.kr/ach/main.do",
+"address": "부산광역시 해운대구 좌동로 162(좌동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당 (4층)",
+"seats": "158",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001881",
+"name": "아트레볼루션 전용관",
+"open_year": "2012",
+"seats": "72",
+"tel": "010-3946-1604",
+"url": "https://www.facebook.com/ArtRevolutionTheater",
+"address": "부산광역시 수영구 황령대로 493 (남천1동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아트레볼루션 전용관",
+"seats": "72",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003968",
+"name": "아트소향 갤러리",
+"open_year": "",
+"seats": "100",
+"tel": "051-747-0715",
+"url": "https://www.artsohyang.com/",
+"address": "부산광역시 해운대구 센텀중앙로 55 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아트소향 갤러리",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003247",
+"name": "아티컬",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 해운대로91번길 21-5(재송동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아티컬",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001610",
+"name": "안데르센극장",
+"open_year": "2015",
+"seats": "242",
+"tel": "051-728-3909",
+"url": "http://www.gijangandersen.org/main.php",
+"address": "부산광역시 기장군 장안읍 장안로 211",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "안데르센극장",
+"seats": "242",
+"disabled_seats": "3"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC001221",
+"name": "액터스소극장",
+"open_year": "2005",
+"seats": "70",
+"tel": "051-611-6616",
+"url": "cafe.daum.net/actorsplay",
+"address": "부산광역시 수영구 남천동로 7 장우빌딩",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "액터스소극장",
+"seats": "70",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC002763",
+"name": "어댑터씨어터 1관 (구.어댑터플레이스)",
+"open_year": "2021",
+"seats": "80",
+"tel": "051-911-1447",
+"url": "http://www.adapter.theater",
+"address": "부산광역시 수영구 광안해변로 193 (광안동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "어댑터씨어터 1관",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003956",
+"name": "어댑터씨어터 2관",
+"open_year": "2024",
+"seats": "92",
+"tel": "",
+"url": "https://adapter.theater/index",
+"address": "부산광역시 수영구 광남로 102 (광안동, 에이스 로얄 팰리스)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "어댑터씨어터 2관",
+"seats": "92",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC001140",
+"name": "에저또소극장 [부산]",
+"open_year": "2008",
+"seats": "0",
+"tel": "051-852-9161",
+"url": "https://cafe.daum.net/ejotto",
+"address": "부산광역시 남구 수영로293번길 42 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "에저또소극장 [부산]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC003836",
+"name": "에코펠리스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 강서구 명지국제2로28번길 34 (명지동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "에코펠리스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "강서구"
+},
+{
+"id": "FC002084",
+"name": "엘레브",
+"open_year": "2011",
+"seats": "350",
+"tel": "051-714-6500",
+"url": "https://www.facebook.com/%EC%97%98%EB%A0%88%EB%B8%8C-ELLEV-1712338962355710/",
+"address": "부산광역시 수영구 수영로725번길 27 (수영동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "엘레브",
+"seats": "350",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC005228",
+"name": "엘림아트홀 성악연구소",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 광남로 121 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "엘림아트홀(9F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC001162",
+"name": "엠스테이지 [부산](구.한결아트홀)",
+"open_year": "2013",
+"seats": "137",
+"tel": "00-1588-9155",
+"url": "",
+"address": "부산광역시 연제구 월드컵대로 190 (거제동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "엠스테이지 [부산](구.한결아트홀)",
+"seats": "137",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "연제구"
+},
+{
+"id": "FC002744",
+"name": "여기는 극장입니다",
+"open_year": "2020",
+"seats": "60",
+"tel": "010-5060-2788",
+"url": "https://chili2012.modoo.at/",
+"address": "부산광역시 연제구 중앙대로1075번길 16 (연산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "여기는 극장입니다",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "연제구"
+},
+{
+"id": "FC003485",
+"name": "연세MPT음악학원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/mptmusic1",
+"address": "부산광역시 해운대구 좌동순환로 308 (좌동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "MPT홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC004088",
+"name": "연습실 소감 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/theatre_ugam",
+"address": "부산광역시 남구 용소로28번길 16 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "연습실 소감 (B1)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001526",
+"name": "열린아트홀",
+"open_year": "2012",
+"seats": "50",
+"tel": "051-527-0123",
+"url": "http://cafe983.daum.net/_c21_/home?grpid=oQ1r",
+"address": "부산광역시 동래구 온천장로 7 (온천동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "열린아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동래구"
+},
+{
+"id": "FC000828",
+"name": "영도문화예술회관",
+"open_year": "2009",
+"seats": "1188",
+"tel": "051-419-5571",
+"url": "http://www.yeongdo.go.kr/culture.web",
+"address": "부산광역시 영도구 함지로79번길 6 (동삼동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장(봉래홀)",
+"seats": "428",
+"disabled_seats": "6"
+},
+{
+"name": "소공연장(절영홀)",
+"seats": "160",
+"disabled_seats": "3"
+},
+{
+"name": "학여울마당",
+"seats": "600",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "영도구"
+},
+{
+"id": "FC003735",
+"name": "영산대학교 [해운대]",
+"open_year": "2005",
+"seats": "300",
+"tel": "051-540-7000",
+"url": "https://www.ysu.ac.kr/kor/Main.do",
+"address": "부산광역시 해운대구 반송순환로 142 (반송동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "성심오디토리움(M동)",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002059",
+"name": "예감뮤직하우스",
+"open_year": "2014",
+"seats": "50",
+"tel": "010-4563-3969",
+"url": "https://www.facebook.com/yegammusichouse",
+"address": "부산광역시 부산진구 전포대로 200 (전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "예감뮤직하우스",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004254",
+"name": "예술공유공간 푸른달",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 망미번영로52번길 27 (수영동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "예술공유공간 푸른달",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC002241",
+"name": "오방가르드",
+"open_year": "2018",
+"seats": "0",
+"tel": "",
+"url": "https://www.facebook.com/Ovantgarde/",
+"address": "부산광역시 남구 용소로7번길 15-1 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오방가르드",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "남구"
+},
+{
+"id": "FC004526",
+"name": "오션컬처팩토리",
+"open_year": "",
+"seats": "0",
+"tel": "051-293-5405",
+"url": "https://www.instagram.com/oceanculturefactory/",
+"address": "부산광역시 강서구 낙동남로682번길 262 (녹산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오션컬처팩토리(B1)",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "강서구"
+},
+{
+"id": "FC002159",
+"name": "오시리아 관광단지",
+"open_year": "",
+"seats": "0",
+"tel": "051-810-1252",
+"url": "",
+"address": "부산광역시 부산진구 신천대로 156 (부전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "오시리아 관광단지",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003674",
+"name": "오시리아 문화예술타운(쇼플렉스)",
+"open_year": "2023",
+"seats": "0",
+"tel": "",
+"url": "https://art-harang.co.kr/showplex/bbs/content.php?co_id=ARTHARANG",
+"address": "부산광역시 기장군 기장읍 동부산관광3로 49",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "야외무대",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "기장군"
+},
+{
+"id": "FC001468",
+"name": "오즈홀 [부산]",
+"open_year": "2012",
+"seats": "250",
+"tel": "051-808-0204",
+"url": "http://livehalloz.modoo.at/?link=359rjb9j",
+"address": "부산광역시 부산진구 부전로 94 - 0 영등프라자 B1",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오즈홀 1관",
+"seats": "250",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC003543",
+"name": "오후의 홍차",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 민락수변로 243 (민락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오후의 홍차",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC005182",
+"name": "온천삼정더베스트어린이집",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 동래구 중앙대로1493번길 16 (온천동, 온천 삼정그린코아더베스트)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "온천삼정더베스트어린이집",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "동래구"
+},
+{
+"id": "FC001084",
+"name": "올림픽기념 국민생활관 [부산]",
+"open_year": "1991",
+"seats": "112",
+"tel": "051-744-1181",
+"url": "http://www.saba.or.kr/",
+"address": "부산광역시 해운대구 APEC로 68 (우동) 부산사회체육센타",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "올림픽기념 국민생활관 [부산]",
+"seats": "112",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "해운대구"
+},
+{
+"id": "FC000872",
+"name": "용천지랄소극장",
+"open_year": "2008",
+"seats": "80",
+"tel": "051-625-0767",
+"url": "http://blog.naver.com/golmok58/70146236412",
+"address": "부산광역시 남구 용소로13번길 36-1 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "용천지랄소극장",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004042",
+"name": "유기체",
+"open_year": "2017",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/yugiche/",
+"address": "부산광역시 부산진구 서전로46번길 10-7 (전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "유기체 (4F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004167",
+"name": "유어타입 본점",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 광남로 157 (광안동) 2층",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "유어타입 본점",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC001760",
+"name": "윤형빈소극장 [부산]",
+"open_year": "2014",
+"seats": "140",
+"tel": "051-610-1003",
+"url": "http://cafe.naver.com/busangag",
+"address": "부산광역시 남구 수영로 312 (대연동) 지하1층",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "윤형빈소극장 [부산]",
+"seats": "140",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC000178",
+"name": "을숙도문화회관",
+"open_year": "2002",
+"seats": "927",
+"tel": "051-220-5804",
+"url": "http://www.saha.go.kr/eulsukdo/contents.do?mId=0103000000",
+"address": "부산광역시 사하구 낙동남로1233번길 25 (하단동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "717",
+"disabled_seats": "8"
+},
+{
+"name": "소공연장",
+"seats": "210",
+"disabled_seats": "4"
+},
+{
+"name": "야외특설무대",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "사하구"
+},
+{
+"id": "FC002317",
+"name": "인터플레이 [부산]",
+"open_year": "",
+"seats": "100",
+"tel": "051-517-4773",
+"url": "https://www.facebook.com/pages/%EB%B6%80%EC%82%B0%EB%8C%80-%ED%81%B4%EB%9F%BD-%EC%9D%B8%ED%84%B0%ED%94%8C%EB%A0%88%EC%9D%B4/207200872712021",
+"address": "부산광역시 금정구 금정로 89 (장전동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "인터플레이 [부산]",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC001676",
+"name": "일터 소극장",
+"open_year": "2004",
+"seats": "100",
+"tel": "051-635-5370",
+"url": "",
+"address": "부산광역시 동구 자성로141번길 13 (범일동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "일터 소극장",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동구"
+},
+{
+"id": "FC001154",
+"name": "자유바다소극장 (폐관)",
+"open_year": "1993",
+"seats": "120",
+"tel": "051-441-2733",
+"url": "http://cafe.daum.net/freesea",
+"address": "부산광역시 중구 중앙대로 54 (중앙동5가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "자유바다소극장 (폐관)",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC002287",
+"name": "전람회의그림",
+"open_year": "",
+"seats": "0",
+"tel": "010-3873-2200",
+"url": "http://cafe.daum.net/interplaycafe",
+"address": "부산광역시 금정구 금강로 280 (장전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "전람회의그림",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC005145",
+"name": "전시공간 영영",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/space.youngyoung/",
+"address": "부산광역시 수영구 망미번영로52번길 5 (수영동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "영영(B1)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC002429",
+"name": "전차카페",
+"open_year": "",
+"seats": "0",
+"tel": "051-244-8482",
+"url": "https://blog.naver.com/jeonchacafe",
+"address": "부산광역시 서구 망양로 72 (동대신동3가)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "전차카페",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "서구"
+},
+{
+"id": "FC005007",
+"name": "전포사잇길",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 전포대로200번길 25 (전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "전포사잇길",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC002942",
+"name": "전포와일드클럽",
+"open_year": "",
+"seats": "40",
+"tel": "010-6607-3313",
+"url": "https://www.spacecloud.kr/space/34797",
+"address": "부산광역시 부산진구 서전로37번길 14-1(전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "전포와일드클럽",
+"seats": "40",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC005056",
+"name": "정관에듀파크",
+"open_year": "",
+"seats": "626",
+"tel": "",
+"url": "https://jglib.gijang.go.kr/edupark/main.do",
+"address": "부산광역시 기장군 정관읍 모전로 11",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소학대홀",
+"seats": "626",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "기장군"
+},
+{
+"id": "FC004607",
+"name": "제페토(GEPPETTO)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/geppetto.piokio",
+"address": "부산광역시 동구 망양로 897 (범일동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "제페토(B2)",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "동구"
+},
+{
+"id": "FC003020",
+"name": "젬스톤(GEMSTONE) [영도]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "http://www.gemstone2017.com/",
+"address": "부산광역시 영도구 대교로6번길 33(봉래동3가, 오양대교맨션)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "젬스톤(GEMSTONE) [영도]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "영도구"
+},
+{
+"id": "FC002539",
+"name": "증인아트홀",
+"open_year": "2016",
+"seats": "53",
+"tel": "070-8273-9206",
+"url": "https://wah.modoo.at/",
+"address": "부산광역시 금정구 장전온천천로113번길 17 (장전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "증인아트홀",
+"seats": "53",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC004246",
+"name": "진목카페 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/cafe_jinmok",
+"address": "부산광역시 강서구 명지새동네길2번길 56-3 (명지동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "진목카페",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "강서구"
+},
+{
+"id": "FC001479",
+"name": "창조문화활력센터 소극장 624",
+"open_year": "2013",
+"seats": "123",
+"tel": "051-336-8521",
+"url": "https://cafe.naver.com/bswindow.cafe",
+"address": "부산광역시 북구 백양대로 1167 (구포동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "창조문화활력센터 소극장 624",
+"seats": "108",
+"disabled_seats": ""
+},
+{
+"name": "카페 공간 (F1)",
+"seats": "15",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "북구"
+},
+{
+"id": "FC002772",
+"name": "청년창조발전소 고고씽 JOB",
+"open_year": "",
+"seats": "60",
+"tel": "051-611-1717",
+"url": "https://www.ycpsgo.or.kr/",
+"address": "부산광역시 남구 용소로46번길 7 (대연동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장(3층)",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "남구"
+},
+{
+"id": "FC000591",
+"name": "청춘나비아트홀 (폐관)",
+"open_year": "1999",
+"seats": "80",
+"tel": "070-8241-2560",
+"url": "http://www.playnavi.com/",
+"address": "부산광역시 수영구 수영로 657 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "청춘나비아트홀 (폐관)",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC002442",
+"name": "체스154",
+"open_year": "",
+"seats": "20",
+"tel": "051-742-0154",
+"url": "http://www.chess154.com/",
+"address": "부산광역시 해운대구 해운대해변로 154 (우동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "체스154",
+"seats": "20",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002967",
+"name": "첼리스트의 서재",
+"open_year": "2021",
+"seats": "30",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 송정광어골로 76(송정동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "첼리스트의 서재",
+"seats": "30",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002242",
+"name": "초록마술극장",
+"open_year": "2019",
+"seats": "100",
+"tel": "010-7517-5859",
+"url": "https://blog.naver.com/sillaguy",
+"address": "부산광역시 금정구 기찰로108번길 49 (부곡동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "초록마술극장",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "금정구"
+},
+{
+"id": "FC000255",
+"name": "초콜릿팩토리",
+"open_year": "2008",
+"seats": "164",
+"tel": "010-9071-1028",
+"url": "http://blog.naver.com/chocolate-factory",
+"address": "부산광역시 남구 수영로 298 (대연동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "초콜릿팩토리",
+"seats": "164",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001225",
+"name": "축제소극장 [부산]",
+"open_year": "2014",
+"seats": "124",
+"tel": "010-7331-7674",
+"url": "https://www.facebook.com/smallfestival",
+"address": "부산광역시 남구 용소로13번길 10",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "축제소극장 [부산]",
+"seats": "124",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004731",
+"name": "카페 포토이(Cafe Potoi)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/cafe.potoi/",
+"address": "부산광역시 수영구 연수로 285-1 (망미동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카페 포토이(1F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC002972",
+"name": "카페위드",
+"open_year": "",
+"seats": "0",
+"tel": "051-626-4582",
+"url": "",
+"address": "부산광역시 남구 용소로19번길 15(대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카페위드",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "남구"
+},
+{
+"id": "FC004294",
+"name": "케이콘서트홀",
+"open_year": "",
+"seats": "10",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 마린시티2로 2 (우동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "케이콘서트홀",
+"seats": "10",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC004039",
+"name": "켄트호텔 [부산 광안리]",
+"open_year": "",
+"seats": "0",
+"tel": "051-758-5700",
+"url": "https://kensington.co.kr/hga",
+"address": "부산광역시 수영구 광안해변로 229 (광안동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스카이라운지 (15F)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "시크릿룸 (14F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC003367",
+"name": "콘체르트보눔",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 부산진구 전포대로190번길 3(전포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "콘체르트보눔",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC002981",
+"name": "쿠무다 콘서트홀",
+"open_year": "",
+"seats": "217",
+"tel": "051-702-1300",
+"url": "",
+"address": "부산광역시 해운대구 송정광어골로 41(송정동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "쿠무다 콘서트홀",
+"seats": "217",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003523",
+"name": "클럽 리얼라이즈 [부산]",
+"open_year": "",
+"seats": "150",
+"tel": "010-5581-5646",
+"url": "https://clubrealize.modoo.at/",
+"address": "부산부산광역시 수영구 감포로8번길 15(민락동광역시 수영구 감포로8번길 15 (민락동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "클럽 리얼라이즈 [부산]",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC005187",
+"name": "클럽 벨포스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/belpos_official",
+"address": "부산광역시 부산진구 서전로10번길 61 (부전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "클럽 벨포스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "부산진구"
+},
+{
+"id": "FC002218",
+"name": "클럽 블로썸",
+"open_year": "",
+"seats": "0",
+"tel": "00-1577-2863",
+"url": "http://www.facebook.com/BLOWSOMECLUB",
+"address": "부산광역시 부산진구 부전로20번길 47 (부전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "클럽 블로썸",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC004034",
+"name": "클럽디 오아시스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 달맞이길 30 (중동, 엘시티)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "클럽디 오아시스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001778",
+"name": "키다리소극장",
+"open_year": "2015",
+"seats": "72",
+"tel": "010-4630-8706",
+"url": "https://www.facebook.com/kidali203",
+"address": "부산광역시 중구 구덕로48번길 3 (남포동5가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "키다리소극장",
+"seats": "72",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "중구"
+},
+{
+"id": "FC003477",
+"name": "키자니아 부산",
+"open_year": "2016",
+"seats": "600",
+"tel": "00-1544-5110",
+"url": "https://www.kidzania.co.kr/home.do?location=home&srcLocalDiv=002&srcLocale=ko",
+"address": "부산광역시 해운대구 센텀4로 15 (우동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "4층",
+"seats": "200",
+"disabled_seats": ""
+},
+{
+"name": "5층",
+"seats": "200",
+"disabled_seats": ""
+},
+{
+"name": "6층",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC004909",
+"name": "킨키[부산]",
+"open_year": "",
+"seats": "20",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 남천동로108번길 46 (남천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "킨키 [부산]",
+"seats": "20",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC001741",
+"name": "태종대",
+"open_year": "2004",
+"seats": "300",
+"tel": "051-405-8745",
+"url": "http://taejongdae.bisco.or.kr/",
+"address": "부산광역시 영도구 전망로 24 (동삼동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "태종대",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "영도구"
+},
+{
+"id": "FC002220",
+"name": "파나카B",
+"open_year": "2020",
+"seats": "43",
+"tel": "070-7375-7867",
+"url": "https://www.instagram.com/panaca_b/",
+"address": "부산광역시 금정구 금정로 94 (장전동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "파나카B",
+"seats": "43",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "금정구"
+},
+{
+"id": "FC005179",
+"name": "피아크",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://blog.naver.com/busanpark2021",
+"address": "부산광역시 영도구 해양로195번길 180 (동삼동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "오션가든",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "영도구"
+},
+{
+"id": "FC003407",
+"name": "필슈파스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 장대골로 6 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "필슈파스",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC004332",
+"name": "필슈파스 [부산진구]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/vielspass.official",
+"address": "부산광역시 부산진구 서전로58번길 16 (전포동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "필슈파스 (4F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "부산진구"
+},
+{
+"id": "FC000408",
+"name": "하늘바람소극장",
+"open_year": "2014",
+"seats": "0",
+"tel": "",
+"url": "http://cafe.naver.com/habaso",
+"address": "부산광역시 남구 용소로13번길 17 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "하늘바람소극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004253",
+"name": "하우스오브베르",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/house_of_vert/",
+"address": "부산광역시 수영구 광남로 14 (남천동) 301호",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC004022",
+"name": "하이클래식아트홀",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/hiqlassic_art_hall/",
+"address": "부산광역시 연제구 과정로 340 (연산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "하이클래식아트홀 (2F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "연제구"
+},
+{
+"id": "FC001857",
+"name": "하하아트홀 (구. 성원아트홀)",
+"open_year": "2018",
+"seats": "174",
+"tel": "00-1899-5435",
+"url": "http://www.sungwonarthall.co.kr/",
+"address": "부산광역시 강서구 명지오션시티4로 88 (명지동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "하하아트홀 (구. 성원아트홀)",
+"seats": "174",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "강서구"
+},
+{
+"id": "FC001920",
+"name": "해바라기소극장 [부산]",
+"open_year": "",
+"seats": "119",
+"tel": "00-1600-1716",
+"url": "",
+"address": "부산광역시 남구 용소로13번길 30 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해바라기소극장 [부산]",
+"seats": "119",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC002883",
+"name": "해운대 대천공원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 해운대구 장산로 331-18(좌동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해운대 대천공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "해운대구"
+},
+{
+"id": "FC001332",
+"name": "해운대그랜드호텔 (폐관)",
+"open_year": "2015",
+"seats": "198",
+"tel": "051-747-6425",
+"url": "http://busan.gugak.go.kr/queen/contents.do?mId=0102000000",
+"address": "부산광역시 해운대구 해운대해변로 217 (우동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "왕비의잔치 전용극장 (폐관)",
+"seats": "198",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "해운대구"
+},
+{
+"id": "FC000832",
+"name": "해운대문화회관",
+"open_year": "2007",
+"seats": "588",
+"tel": "051-749-7651",
+"url": "https://www.haeundae.go.kr/culture/index.do",
+"address": "부산광역시 해운대구 양운로 97 (좌동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해운홀",
+"seats": "458",
+"disabled_seats": "5"
+},
+{
+"name": "고운홀",
+"seats": "130",
+"disabled_seats": "3"
+},
+{
+"name": "대천공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "해운대구"
+},
+{
+"id": "FC002133",
+"name": "해운대해수욕장",
+"open_year": "",
+"seats": "120000",
+"tel": "051-749-7601",
+"url": "http://www.haeundae.go.kr/tour/index.do?menuCd=DOM_000000302000000000",
+"address": "부산광역시 해운대구 달맞이길62번길 47 (중동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해운대해수욕장",
+"seats": "120,000",
+"disabled_seats": ""
+},
+{
+"name": "특설무대",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "해운대구"
+},
+{
+"id": "FC003326",
+"name": "행복을주는소극장 (구. SM아트홀 3관)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "부산광역시 남구 용소로 26(대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "행복을주는소극장 (구. SM아트홀 3관)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC001525",
+"name": "허둥극장 (폐관)",
+"open_year": "2014",
+"seats": "0",
+"tel": "",
+"url": "http://cafe.naver.com/busantheater",
+"address": "부산광역시 남구 수영로334번길 13 (대연동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "허둥극장 (폐관)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남구"
+},
+{
+"id": "FC004026",
+"name": "헤이든 [부산]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/haydencoffee_/",
+"address": "부산광역시 기장군 일광읍 문오성길 22",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "헤이든",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "기장군"
+},
+{
+"id": "FC003834",
+"name": "호텔 농심",
+"open_year": "",
+"seats": "110",
+"tel": "",
+"url": "",
+"address": "부산광역시 동래구 금강공원로20번길 23 (온천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "호텔 농심",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "더 라운지(1F)",
+"seats": "110",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "동래구"
+},
+{
+"id": "FC003795",
+"name": "호텔아쿠아펠리스",
+"open_year": "",
+"seats": "490",
+"tel": "",
+"url": "",
+"address": "부산광역시 수영구 광안해변로 225 (광안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "그랜드 볼룸",
+"seats": "200",
+"disabled_seats": ""
+},
+{
+"name": "오리온",
+"seats": "150",
+"disabled_seats": ""
+},
+{
+"name": "쥬피터",
+"seats": "80",
+"disabled_seats": ""
+},
+{
+"name": "비너스",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "수영구"
+},
+{
+"id": "FC002216",
+"name": "화명생태공원",
+"open_year": "",
+"seats": "0",
+"tel": "051-364-4127",
+"url": "http://www.busan.go.kr/nakdong/hwamyungpark01",
+"address": "부산광역시 북구 낙동대로1739번길 7 (구포동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "화명생태공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "북구"
+},
+{
+"id": "FC001669",
+"name": "효로민락소극장 (폐관)",
+"open_year": "2017",
+"seats": "90",
+"tel": "051-623-6232",
+"url": "https://hyorotheater.modoo.at/",
+"address": "부산광역시 수영구 수영로 765-1 (수영동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "효로민락소극장 (폐관)",
+"seats": "90",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "수영구"
+},
+{
+"id": "FC003588",
+"name": "효로인디아트홀",
+"open_year": "2023",
+"seats": "104",
+"tel": "",
+"url": "https://hyorotheater.modoo.at/",
+"address": "부산광역시 연제구 연수로235번길 7 (연산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "효로소극장",
+"seats": "104",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "연제구"
+},
+{
+"id": "FC003555",
+"name": "3.15 해양누리공원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산합포구 문화동로 10 (월남동1가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "3.15 해양누리공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC000877",
+"name": "3.15아트센터",
+"open_year": "2008",
+"seats": "1747",
+"tel": "055-719-7800",
+"url": "http://www.cwcf.or.kr/facility/facility_315art.asp",
+"address": "경상남도 창원시 마산회원구 삼호로 135 (양덕동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대극장",
+"seats": "1,182",
+"disabled_seats": "20"
+},
+{
+"name": "소극장",
+"seats": "485",
+"disabled_seats": "8"
+},
+{
+"name": "자유마당",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "창원시"
+},
+{
+"id": "FC003704",
+"name": "Alter Wave",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "",
+"address": "경상남도 통영시 광도면 죽림해안로 96",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "Alter Wave",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "통영시"
+},
+{
+"id": "FC003253",
+"name": "ISC프라자 [창원]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산회원구 내서읍 광려천서로 81",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "일루션월드",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC001594",
+"name": "KBS홀 [창원]",
+"open_year": "1987",
+"seats": "1807",
+"tel": "055-280-7181",
+"url": "https://changwon.kbs.co.kr/",
+"address": "경상남도 창원시 의창구 중앙대로 178 (신월동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "KBS홀 [창원]",
+"seats": "1,807",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC002458",
+"name": "VK아트홀",
+"open_year": "2016",
+"seats": "50",
+"tel": "055-752-4741",
+"url": "http://www.vkart.co.kr/",
+"address": "경상남도 진주시 내동면 내동로 213",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "VK아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC004081",
+"name": "cafe AAM",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 말티고개로 31 (초전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "cafe AAM",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC001773",
+"name": "가곡전수관 영송헌",
+"open_year": "2006",
+"seats": "160",
+"tel": "055-221-0109",
+"url": "",
+"address": "경상남도 창원시 마산회원구 무학로 637 (회원동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가곡전수관 영송헌",
+"seats": "160",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC004328",
+"name": "가로수극장 [창원]",
+"open_year": "",
+"seats": "50",
+"tel": "055-294-9498",
+"url": "",
+"address": "경상남도 창원시 성산구 창이대로460번길 11 (용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가로수극장 [창원]",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC001157",
+"name": "가온아트홀 [창원]",
+"open_year": "2013",
+"seats": "144",
+"tel": "070-4168-7775",
+"url": "",
+"address": "경상남도 창원시 의창구 용지로153번길 3 (용호동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가온아트홀 [창원]",
+"seats": "144",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC004316",
+"name": "가음아트홀",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 가음정로43번길 1 (가음동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가음아트홀",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC004691",
+"name": "거제 리본플라자",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 거제시 거제중앙로 1898-5 (고현동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거제시"
+},
+{
+"id": "FC000878",
+"name": "거제문화예술회관",
+"open_year": "2003",
+"seats": "2043",
+"tel": "055-680-1000",
+"url": "http://www.geojeart.or.kr/",
+"address": "경상남도 거제시 장승로 145 (장승포동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대극장",
+"seats": "1,209",
+"disabled_seats": "14"
+},
+{
+"name": "소극장",
+"seats": "424",
+"disabled_seats": "6"
+},
+{
+"name": "야외공연장",
+"seats": "300",
+"disabled_seats": ""
+},
+{
+"name": "교육실",
+"seats": "20",
+"disabled_seats": "0"
+},
+{
+"name": "소담홀(문화지음 4층)",
+"seats": "90",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "거제시"
+},
+{
+"id": "FC000854",
+"name": "거제시청소년수련관",
+"open_year": "2002",
+"seats": "404",
+"tel": "055-639-8161",
+"url": "https://www.gmdc.co.kr/_gjyc/",
+"address": "경상남도 거제시 계룡로 175 (고현동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "404",
+"disabled_seats": "5"
+}
+],
+"char": "공공(기타)",
+"gugun": "거제시"
+},
+{
+"id": "FC001436",
+"name": "거창 수승대",
+"open_year": "2003",
+"seats": "2900",
+"tel": "055-940-8530",
+"url": "https://www.geochang.go.kr/ssd/Index.do",
+"address": "경상남도 거창군 은하리길 2  수승대관리사무소 수승대",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "축제극장",
+"seats": "800",
+"disabled_seats": ""
+},
+{
+"name": "달물빛극장 (구 돌담극장)",
+"seats": "500",
+"disabled_seats": ""
+},
+{
+"name": "구연극장 (구 거북극장)",
+"seats": "800",
+"disabled_seats": ""
+},
+{
+"name": "수변무대",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "수승극장",
+"seats": "800",
+"disabled_seats": ""
+},
+{
+"name": "특설무대",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "썰매극장",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "대나무극장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거창군"
+},
+{
+"id": "FC000879",
+"name": "거창문화센터",
+"open_year": "2001",
+"seats": "908",
+"tel": "055-940-8460",
+"url": "https://www.gccf.or.kr/front/M0000000/index.do",
+"address": "경상남도 거창군 수남로 2181 거창군교육문화센터",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "708",
+"disabled_seats": "8"
+},
+{
+"name": "옥상야외공연장",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "거창군"
+},
+{
+"id": "FC001391",
+"name": "거창문화원",
+"open_year": "2011",
+"seats": "255",
+"tel": "055-942-6166",
+"url": "http://geochang.kccf.or.kr/",
+"address": "경상남도 거창군 거창읍 수남로 2193-40",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "상살미홀",
+"seats": "255",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "거창군"
+},
+{
+"id": "FC004004",
+"name": "거창연극고등학교",
+"open_year": "2020",
+"seats": "0",
+"tel": "055-945-5010",
+"url": "https://gths-h.gne.go.kr/",
+"address": "경상남도 거창군 위천면 모동길 11-15",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가온극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "거창군"
+},
+{
+"id": "FC002461",
+"name": "거창연극학교",
+"open_year": "1997",
+"seats": "100",
+"tel": "055-944-0660",
+"url": "",
+"address": "경상남도 거창군 위천면 빼재로 796",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "장미극장",
+"seats": "100",
+"disabled_seats": "10"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거창군"
+},
+{
+"id": "FC001924",
+"name": "경남과학기술대학교",
+"open_year": "1910",
+"seats": "402",
+"tel": "055-751-3114",
+"url": "",
+"address": "경상남도 진주시 동진로 33 (칠암동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "본관2층 대강당",
+"seats": "402",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "진주시"
+},
+{
+"id": "FC004995",
+"name": "경상남도교육청 예술교육원해봄",
+"open_year": "",
+"seats": "310",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 문산읍 동부로588번길 18",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "경상남도교육청 예술교육원해봄",
+"seats": "310",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC001701",
+"name": "경상남도문화예술회관",
+"open_year": "1988",
+"seats": "1528",
+"tel": "00-1544-6711",
+"url": "https://artcenter.gyeongnam.go.kr/main.do",
+"address": "경상남도 진주시 강남로 215 (칠암동) 경남문화예술회관",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "1,528",
+"disabled_seats": ""
+},
+{
+"name": "로비",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "야외특설무대",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "창작관",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "블랙박스극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "진주시"
+},
+{
+"id": "FC002324",
+"name": "경상대학교 GNU 국제문화회관",
+"open_year": "2018",
+"seats": "1046",
+"tel": "051-772-0114",
+"url": "https://www.gnu.ac.kr/main/cm/cntnts/cntntsView.do?cntntsId=1960&mi=2692",
+"address": "경상남도 진주시 진주대로 501 (가좌동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "1,046",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "진주시"
+},
+{
+"id": "FC003302",
+"name": "경상대학교 칠암캠퍼스",
+"open_year": "",
+"seats": "400",
+"tel": "055-751-3114",
+"url": "",
+"address": "경상남도 진주시 동진로 33(칠암동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "400",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "진주시"
+},
+{
+"id": "FC003156",
+"name": "경상오페라센터",
+"open_year": "",
+"seats": "98",
+"tel": "",
+"url": "https://vkart.co.kr/shopinfo/facility.html",
+"address": "경상남도 진주시 금산면 중천로 20",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "경상쳄버홀",
+"seats": "47",
+"disabled_seats": ""
+},
+{
+"name": "경상M씨어터",
+"seats": "51",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC003443",
+"name": "고성공룡시장 공영주차장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 고성군 고성읍 성내로112번길 75-8",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "고성공룡시장 공영주차장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "고성군"
+},
+{
+"id": "FC000881",
+"name": "고성문화체육센터",
+"open_year": "2003",
+"seats": "424",
+"tel": "055-670-5845",
+"url": "",
+"address": "경상남도 고성군 고성읍 송학고분로 193",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "고성문화체육센터",
+"seats": "374",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "고성군"
+},
+{
+"id": "FC001772",
+"name": "공간 EASY (폐관)",
+"open_year": "2014",
+"seats": "150",
+"tel": "",
+"url": "https://www.facebook.com/spaceasy",
+"address": "경상남도 김해시 내외중앙로 35 (외동) 4층",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공간 EASY (폐관)",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC002468",
+"name": "구복예술촌",
+"open_year": "1997",
+"seats": "300",
+"tel": "",
+"url": "http://cafe.daum.net/seokgangart/",
+"address": "경상남도 창원시 마산합포구 구산면 해양관광로 1817",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "실내극장",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003666",
+"name": "구연서원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 거창군 위천면 은하리길 100",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [],
+"char": "기타(비공연장)",
+"gugun": "거창군"
+},
+{
+"id": "FC004417",
+"name": "국립김해박물관",
+"open_year": "",
+"seats": "242",
+"tel": "055-320-6800",
+"url": "https://gimhae.museum.go.kr/kr/",
+"address": "경상남도 김해시 가야의길 190 (구산동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "본관 강당",
+"seats": "242",
+"disabled_seats": "0"
+},
+{
+"name": "용광로 광장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC004580",
+"name": "그레이스 정원 [고성]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "http://www.gracegarden.co.kr/",
+"address": "경상남도 고성군 상리면 삼상로 1312-71",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "그레이스 정원",
+"seats": "0",
+"disabled_seats": "0"
+},
+{
+"name": "야외공연장",
+"seats": "0",
+"disabled_seats": "0"
+},
+{
+"name": "잔디광장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "고성군"
+},
+{
+"id": "FC000711",
+"name": "김해 장유문화센터",
+"open_year": "2002",
+"seats": "333",
+"tel": "055-330-7451",
+"url": "https://lib.gimhae.go.kr/jangyu.web",
+"address": "경상남도 김해시 대청로176번길 7 (대청동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "333",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC002568",
+"name": "김해가야테마파크 철광산공연장",
+"open_year": "2015",
+"seats": "1548",
+"tel": "055-340-7900",
+"url": "https://gtp.ghct.or.kr/home/main",
+"address": "경상남도 김해시 가야테마길 161 (어방동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "김해가야테마파크 철광산공연장",
+"seats": "448",
+"disabled_seats": "8"
+},
+{
+"name": "수로",
+"seats": "100",
+"disabled_seats": ""
+},
+{
+"name": "왕궁",
+"seats": "1,000",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC003106",
+"name": "김해롯데워터파크",
+"open_year": "",
+"seats": "0",
+"tel": "00-1661-2000",
+"url": "http://www.lotteworld.com/waterpark/index.asp",
+"address": "경상남도 김해시 장유로 555(신문동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "야외파도풀장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "김해시"
+},
+{
+"id": "FC000941",
+"name": "김해문화원",
+"open_year": "1997",
+"seats": "2722",
+"tel": "055-326-2646",
+"url": "http://www.khcc.or.kr/",
+"address": "경상남도 김해시 분성로 225 (외동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "218",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC001170",
+"name": "김해문화의전당",
+"open_year": "2005",
+"seats": "2505",
+"tel": "055-320-1234",
+"url": "http://www.gasc.or.kr/",
+"address": "경상남도 김해시 김해대로 2060 (내동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "누리홀",
+"seats": "540",
+"disabled_seats": "6"
+},
+{
+"name": "마루홀",
+"seats": "1,464",
+"disabled_seats": "16"
+},
+{
+"name": "애두름마당",
+"seats": "500",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "김해시"
+},
+{
+"id": "FC001890",
+"name": "김해서부문화센터",
+"open_year": "2018",
+"seats": "691",
+"tel": "055-344-1824",
+"url": "https://wgcc.ghct.or.kr/home/main",
+"address": "경상남도 김해시 율하2로 210 (율하동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "하늬홀",
+"seats": "691",
+"disabled_seats": "7"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "김해시"
+},
+{
+"id": "FC002664",
+"name": "김해운동장",
+"open_year": "2004",
+"seats": "13686",
+"tel": "",
+"url": "http://ghdc.or.kr/sub.html?code=01_02_01&Radd=01_02_01",
+"address": "경상남도 김해시 가야로 245 (구산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "실내체육관",
+"seats": "2,210",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "김해시"
+},
+{
+"id": "FC000406",
+"name": "김해칠암문화센터 (칠암도서관)",
+"open_year": "1999",
+"seats": "306",
+"tel": "055-330-4581",
+"url": "https://www.gimhae.go.kr/00224/00227/00229.web?amode=view&idx=450",
+"address": "경상남도 김해시 활천로285번길 14 (삼방동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "306",
+"disabled_seats": "3"
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC001420",
+"name": "나비아트홀",
+"open_year": "2015",
+"seats": "120",
+"tel": "055-275-0618",
+"url": "http://www.nabiart.org/",
+"address": "경상남도 창원시 성산구 용지로169번길 11-13(용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "나비아트홀",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002823",
+"name": "남명아트홀",
+"open_year": "2021",
+"seats": "142",
+"tel": "055-321-4007",
+"url": "http://nmarthall.co.kr/main/main.php",
+"address": "경상남도 김해시 율하4로 46(장유동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "남명아트홀",
+"seats": "142",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC001192",
+"name": "남해문화센터 (구. 남해군문화체육센터)",
+"open_year": "2000",
+"seats": "910",
+"tel": "055-860-8624",
+"url": "https://www.namhae.go.kr/sports/Index.do?c=EE0201040000",
+"address": "경상남도 남해군 남해읍 선소로 12",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "다목적홀",
+"seats": "910",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "남해군"
+},
+{
+"id": "FC001326",
+"name": "남해유스호스텔 청소년수련원",
+"open_year": "2007",
+"seats": "500",
+"tel": "055-867-4848",
+"url": "http://www.nytown.kr/",
+"address": "경상남도 남해군 삼동면 동부대로 1542-12",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "500",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남해군"
+},
+{
+"id": "FC003457",
+"name": "남해탈공연박물관",
+"open_year": "",
+"seats": "0",
+"tel": "055-860-3790",
+"url": "https://booking.naver.com/booking/12/bizes/780687?area=plt&map-search=1",
+"address": "경상남도 남해군 이동면 남해대로 2412",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다초실험극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남해군"
+},
+{
+"id": "FC002029",
+"name": "뉴코아소극장 [창원]",
+"open_year": "",
+"seats": "155",
+"tel": "055-270-7250",
+"url": "https://changnc.modoo.at/",
+"address": "경상남도 창원시 의창구 창원대로397번길 6 (팔용동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "뉴코아소극장 [창원]",
+"seats": "155",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC001616",
+"name": "늘푸른전당",
+"open_year": "1997",
+"seats": "648",
+"tel": "055-712-0372",
+"url": "https://www.cwsisul.or.kr/sub_sisul_sub.html?code=02_01_01_01&Radd=02_01_01_01",
+"address": "경상남도 창원시 의창구 두대로 97 (삼동동) 늘푸른전당",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "늘푸른전당",
+"seats": "648",
+"disabled_seats": "6"
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC001507",
+"name": "도파니아트홀",
+"open_year": "2005",
+"seats": "90",
+"tel": "055-238-2007",
+"url": "http://dopani.kr/",
+"address": "경상남도 창원시 의창구 창이대로113번길 20 (명서동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "도파니아트홀",
+"seats": "90",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC004780",
+"name": "드리운 스튜디오",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 중앙대로 111 (중앙동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "드리운 스튜디오",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC004677",
+"name": "디얼스인타임",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 에나로175번길 11 (충무공동, 혁신도시중흥에스-클래스센트럴시티4단지)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "디얼스인타임",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC005155",
+"name": "라브리애",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 금산면 월아산로 1539-1",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "라브리애",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC003726",
+"name": "로스팅웨어 [진주]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 가호방아길 51-8 (호탄동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "로스팅웨어 [진주]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC002335",
+"name": "로체스터디카페(구. 복합문화공간 작당)",
+"open_year": "",
+"seats": "0",
+"tel": "010-4046-3389",
+"url": "https://blog.naver.com/vortex1204/222087828327",
+"address": "경상남도 창원시 성산구 마디미동로 3 (상남동) 4층",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "로체스터디카페(구. 복합문화공간 작당)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002282",
+"name": "마르떼",
+"open_year": "",
+"seats": "70",
+"tel": "070-7722-0953",
+"url": "https://www.instagram.com/marte__official",
+"address": "경상남도 김해시 분성로 351 (동상동) 3층",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "더 홀",
+"seats": "70",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC003818",
+"name": "마법의정원 [창원]",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "https://cwmg.modoo.at/",
+"address": "경상남도 창원시 의창구 북면 단내로 598-36",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마법의정원 [창원]",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC005058",
+"name": "마산대학교",
+"open_year": "",
+"seats": "415",
+"tel": "",
+"url": "https://www.masan.ac.kr/info/Main.do",
+"address": "경상남도 창원시 마산회원구 내서읍 함마대로 2640",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "청강홀",
+"seats": "415",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC004219",
+"name": "마산문화예술센터 시민극장",
+"open_year": "2021",
+"seats": "102",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산합포구 창동거리길 22 (창동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마산문화예술센터 시민극장",
+"seats": "102",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002489",
+"name": "마산창동예술소극장 (폐관)",
+"open_year": "2009",
+"seats": "120",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산합포구 창동거리길 50 (창동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "마산창동예술소극장 (폐관)",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002448",
+"name": "만수아트홀",
+"open_year": "2016",
+"seats": "95",
+"tel": "010-4136-0082",
+"url": "https://www.instagram.com/changwon.__/",
+"address": "경상남도 창원시 의창구 용지로153번길 3 (용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "만수아트홀",
+"seats": "95",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003269",
+"name": "메가박스 [양산]",
+"open_year": "",
+"seats": "528",
+"tel": "",
+"url": "",
+"address": "경상남도 양산시 강변로 440(중부동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "메가박스 [양산]",
+"seats": "528",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "양산시"
+},
+{
+"id": "FC004675",
+"name": "몰입공유연습실",
+"open_year": "",
+"seats": "20",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산회원구 합성옛길 142 (합성동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "몰입공유연습실",
+"seats": "20",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003908",
+"name": "문기타, 문씨어터 [진주]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 석갑로155번길 17-13 (신안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "문씨어터",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC002491",
+"name": "문희정아트홀",
+"open_year": "2018",
+"seats": "100",
+"tel": "055-763-3790",
+"url": "https://blog.naver.com/moonheejung_art_hall",
+"address": "경상남도 진주시 에나로77번길 12 (충무공동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "문희정아트홀",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC000414",
+"name": "뮤즈콘서트홀",
+"open_year": "2010",
+"seats": "300",
+"tel": "055-329-6421",
+"url": "http://cafe.daum.net/museconcerthall",
+"address": "경상남도 김해시 상동면 장척로77번길 43-9 뮤즈콘서트홀",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "뮤즈콘서트홀",
+"seats": "300",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC004946",
+"name": "밀양소통협력공간",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://ccampus.kr/space/1",
+"address": "경상남도 밀양시 밀양대로 1908 (내이동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "밀양소통협력공간",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "밀양시"
+},
+{
+"id": "FC002999",
+"name": "밀양시청소년수련관",
+"open_year": "2008",
+"seats": "0",
+"tel": "055-352-5164",
+"url": "http://www.miryouth.net/milyang/index.do",
+"address": "경상남도 밀양시 삼문송림길 26(삼문동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해맑은 상상홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "밀양시"
+},
+{
+"id": "FC001322",
+"name": "밀양아리나 (구, 밀양연극촌)",
+"open_year": "1999",
+"seats": "1350",
+"tel": "055-355-2308",
+"url": "https://arina.tk.ac.kr/",
+"address": "경상남도 밀양시 부북면 창밀로 3097-16",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "가마골소극장",
+"seats": "120",
+"disabled_seats": ""
+},
+{
+"name": "우리동네극장",
+"seats": "210",
+"disabled_seats": ""
+},
+{
+"name": "스튜디오극장",
+"seats": "85",
+"disabled_seats": ""
+},
+{
+"name": "숲의극장",
+"seats": "435",
+"disabled_seats": ""
+},
+{
+"name": "성벽극장 (야외극장)",
+"seats": "350",
+"disabled_seats": ""
+},
+{
+"name": "창고극장",
+"seats": "70",
+"disabled_seats": ""
+},
+{
+"name": "스튜디오2",
+"seats": "80",
+"disabled_seats": ""
+},
+{
+"name": "천막극장",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "꿈꾸는극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "밀양시"
+},
+{
+"id": "FC001675",
+"name": "밀양아리랑아트센터",
+"open_year": "2016",
+"seats": "1001",
+"tel": "055-359-4500",
+"url": "https://www.mycf.or.kr/main/",
+"address": "경상남도 밀양시 밀양대공원로 112 (교동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "765",
+"disabled_seats": "10"
+},
+{
+"name": "소공연장",
+"seats": "236",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "밀양시"
+},
+{
+"id": "FC002495",
+"name": "벅수골소극장",
+"open_year": "1986",
+"seats": "89",
+"tel": "055-645-6379",
+"url": "https://www.facebook.com/pages/%EB%B2%85%EC%88%98%EA%B3%A8%EC%86%8C%EA%B7%B9%EC%9E%A5/363478663722918",
+"address": "경상남도 통영시 중앙로 152 (중앙동, 중앙상가아파트)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "벅수골소극장",
+"seats": "89",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "통영시"
+},
+{
+"id": "FC001953",
+"name": "범블비 아트홀",
+"open_year": "2016",
+"seats": "153",
+"tel": "055-266-3739",
+"url": "https://godgotosky.wixsite.com/bumblebeearthall",
+"address": "경상남도 창원시 의창구 용지로169번길 15 (용호동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "범블비 아트홀",
+"seats": "153",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003716",
+"name": "봉황예술극장",
+"open_year": "",
+"seats": "40",
+"tel": "",
+"url": "https://www.instagram.com/bonghwang_arts_theater/",
+"address": "경상남도 김해시 가야의길 16 (봉황동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "40",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC004031",
+"name": "부에나비스타",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 강변길9번길 11 (호탄동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "부에나비스타",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC003621",
+"name": "브라운핸즈 진주엠비씨",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 가호로 13 (가좌동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "브라운핸즈 진주엠비씨",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC003700",
+"name": "브리틀리 [거제]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d7b8b140-5837-4ace-99d2-963b67f44a30",
+"address": "경상남도 거제시 중곡1로 86 (고현동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장 (2F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거제시"
+},
+{
+"id": "FC004529",
+"name": "블레이홀",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 외동반림로130번길 45 (중앙동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003932",
+"name": "사랑새아트홀",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/lovebirds_arthall/",
+"address": "경상남도 창원시 성산구 용지로169번길 11-26 (용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "사랑새아트홀",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC000578",
+"name": "사천문화예술회관",
+"open_year": "2002",
+"seats": "1010",
+"tel": "055-831-2460",
+"url": "https://www.sccf.or.kr/",
+"address": "경상남도 사천시 삼천포대교로 471 (동림동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "818",
+"disabled_seats": "20"
+},
+{
+"name": "소공연장",
+"seats": "192",
+"disabled_seats": ""
+},
+{
+"name": "전시실",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "사천시"
+},
+{
+"id": "FC003322",
+"name": "사천문화원",
+"open_year": "1960",
+"seats": "160",
+"tel": "055-833-3163",
+"url": "http://www.4000cc.or.kr/",
+"address": "경상남도 사천시 문선4길 21(벌리동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "160",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "사천시"
+},
+{
+"id": "FC003460",
+"name": "사천세계아트서커스 (사천세계문화컨텐츠)",
+"open_year": "",
+"seats": "480",
+"tel": "",
+"url": "http://www.sacheoncircus.co.kr/",
+"address": "경상남도 사천시 노을길 146 (실안동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "사천세계아트서커스 (사천세계문화컨텐츠)",
+"seats": "480",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "사천시"
+},
+{
+"id": "FC000884",
+"name": "산청문화예술회관",
+"open_year": "2006",
+"seats": "653",
+"tel": "055-970-6481",
+"url": "https://www.sancheong.go.kr/www/contents.do?key=232",
+"address": "경상남도 산청군 금서면 친환경로2631번길 12",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대공연장",
+"seats": "497",
+"disabled_seats": "5"
+},
+{
+"name": "소공연장",
+"seats": "156",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "산청군"
+},
+{
+"id": "FC003671",
+"name": "삼문당커피로스터",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://sammoondang.com/",
+"address": "경상남도 통영시 중앙로 168 (태평동 385-1) 2층",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "삼문당커피로스터",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "통영시"
+},
+{
+"id": "FC001768",
+"name": "삼천포 유람선",
+"open_year": "2012",
+"seats": "307",
+"tel": "055-835-0172",
+"url": "http://www.samcheonpocruise.co.kr/",
+"address": "경상남도 사천시 유람선길 70 (대방동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "한려수도호",
+"seats": "174",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사천시"
+},
+{
+"id": "FC002265",
+"name": "서포초등학교",
+"open_year": "",
+"seats": "0",
+"tel": "055-853-1028",
+"url": "http://seopo-p.gne.go.kr/seopo-p/main.do",
+"address": "경상남도 사천시 서포면 나분이길 9",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "강당",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사천시"
+},
+{
+"id": "FC000885",
+"name": "성산아트홀",
+"open_year": "2000",
+"seats": "2560",
+"tel": "055-268-7900",
+"url": "http://www.cwcf.or.kr/facility/facility_sungsan.asp",
+"address": "경상남도 창원시 성산구 중앙대로 181 (용호동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대극장",
+"seats": "1,700",
+"disabled_seats": "10"
+},
+{
+"name": "소극장",
+"seats": "510",
+"disabled_seats": "6"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "창원시"
+},
+{
+"id": "FC002071",
+"name": "소극장 날개",
+"open_year": "2019",
+"seats": "60",
+"tel": "055-743-3194",
+"url": "",
+"address": "경상남도 진주시 진양호로 257 (평거동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소극장 날개",
+"seats": "60",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC002881",
+"name": "소극장 빨간객석",
+"open_year": "2021",
+"seats": "50",
+"tel": "010-4507-6271",
+"url": "https://m.blog.naver.com/gandhi2003",
+"address": "경상남도 창원시 마산합포구 오동동14길 62(오동동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소극장 빨간객석",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003783",
+"name": "스파더스페이스",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "http://spathespace.com/",
+"address": "경상남도 창원시 마산합포구 구산면 유산군령로 250",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장 (4F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002978",
+"name": "스페이스 미조",
+"open_year": "",
+"seats": "0",
+"tel": "055-867-8072",
+"url": "https://spacemijo.com/",
+"address": "경상남도 남해군 미조면 미조로 254",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "스페이스 미조",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남해군"
+},
+{
+"id": "FC004865",
+"name": "신어아트센터 [김해]",
+"open_year": "",
+"seats": "40",
+"tel": "055-322-9040",
+"url": "https://www.instagram.com/shin_eo_artcenter/",
+"address": "경상남도 김해시 활천로255번길 61-25 (삼방동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "40",
+"disabled_seats": "4"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC005150",
+"name": "실크테라카페",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 문산읍 월아산로996번길 40",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "실크테라카페",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC002372",
+"name": "쌍벽루아트홀",
+"open_year": "2019",
+"seats": "250",
+"tel": "055-379-8560",
+"url": "https://www.yssisul.or.kr/stms/art/complexIntro",
+"address": "경상남도 양산시 신기강변로 26 (신기동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "쌍벽루아트홀",
+"seats": "250",
+"disabled_seats": "4"
+}
+],
+"char": "공공(기타)",
+"gugun": "양산시"
+},
+{
+"id": "FC003887",
+"name": "아그네스 파크(agnes park)",
+"open_year": "",
+"seats": "0",
+"tel": "055-636-3777",
+"url": "https://agnespark.com/",
+"address": "경상남도 거제시 둔덕면 거제남서로 5187",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "야외무대",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거제시"
+},
+{
+"id": "FC002973",
+"name": "아르디ys아트홀",
+"open_year": "",
+"seats": "80",
+"tel": "",
+"url": "https://ardi.modoo.at/",
+"address": "경상남도 양산시 물금읍 증산역로 163",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아르디ys아트홀",
+"seats": "80",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "양산시"
+},
+{
+"id": "FC004189",
+"name": "아르세 카페 [통영]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 통영시 광도면 창포길 6-16",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아르세 카페",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "통영시"
+},
+{
+"id": "FC004599",
+"name": "아르스노바 [창원]",
+"open_year": "",
+"seats": "60",
+"tel": "",
+"url": "https://www.instagram.com/ars_nova25",
+"address": "경상남도 창원시 성산구 가양로136번길 14 (대방동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "아르스노바 [창원]",
+"seats": "60",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003667",
+"name": "아시아 레이크사이드 호텔 (Asia Lakeside Hotel)",
+"open_year": "",
+"seats": "280",
+"tel": "055-746-3734",
+"url": "http://www.asiahotel.co.kr/",
+"address": "경상남도 진주시 남강로1번길 133 (판문동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "컨벤션 목련홀",
+"seats": "150",
+"disabled_seats": ""
+},
+{
+"name": "컨벤션 카라홀",
+"seats": "60",
+"disabled_seats": ""
+},
+{
+"name": "본관 골드홀",
+"seats": "50",
+"disabled_seats": ""
+},
+{
+"name": "본관 실버홀",
+"seats": "20",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC000238",
+"name": "양산문화예술회관",
+"open_year": "2002",
+"seats": "963",
+"tel": "055-379-8550",
+"url": "http://www.yangsanart.net/",
+"address": "경상남도 양산시 중앙로 39-1 (남부동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "796",
+"disabled_seats": "8"
+},
+{
+"name": "소공연장",
+"seats": "167",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "양산시"
+},
+{
+"id": "FC003308",
+"name": "양산종합운동장",
+"open_year": "2002",
+"seats": "3409",
+"tel": "055-379-8549",
+"url": "https://www.yssisul.or.kr/stms/sc",
+"address": "경상남도 양산시 양산대로 849(북부동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "실내체육관",
+"seats": "3,409",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "양산시"
+},
+{
+"id": "FC004981",
+"name": "양주문화체육센터",
+"open_year": "",
+"seats": "156",
+"tel": "",
+"url": "https://www.yssisul.or.kr/stms/yj",
+"address": "경상남도 양산시 강변로 322 (남부동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "소공연장",
+"seats": "156",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "양산시"
+},
+{
+"id": "FC004269",
+"name": "언드 (und)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/und_space",
+"address": "경상남도 거제시 거제대로 3734 (옥포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "언드 (B1)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "거제시"
+},
+{
+"id": "FC005005",
+"name": "에스코피에",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 진양호로293번길 16-18 (신안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "에스코피에",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC004613",
+"name": "에피파니 공간대여",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산합포구 자산삼거리로 5 (자산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "에피파니 공간대여",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC002856",
+"name": "엘림마리나 앤 리조트",
+"open_year": "2016",
+"seats": "150",
+"tel": "055-867-6767",
+"url": "http://www.elimmnr.co.kr/",
+"address": "경상남도 남해군 삼동면 동부대로1122번길 74-19",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "콘서트홀",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "남해군"
+},
+{
+"id": "FC004629",
+"name": "연하루 커피",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/yonha.ru",
+"address": "경상남도 진주시 모덕로 22 (상대동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "연하루 커피",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC004728",
+"name": "영성아트홀",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://blog.naver.com/minwo8622",
+"address": "경상남도 진주시 순환로 529 (평거동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "영성아트홀 (9F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC002914",
+"name": "영체마을",
+"open_year": "",
+"seats": "0",
+"tel": "055-883-3913",
+"url": "https://youngchevillage.com/kor/",
+"address": "경상남도 하동군 청암면 고운동길 23-8",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "영체스튜디오",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "하동군"
+},
+{
+"id": "FC001739",
+"name": "올림픽기념 국민생활관 [창원]",
+"open_year": "2003",
+"seats": "307",
+"tel": "055-712-0545",
+"url": "http://www.cwsisul.or.kr/sub_sisul_sub.html?code=01_02_01_03&Radd=01_02_01_03#",
+"address": "경상남도 창원시 마산회원구 삼호로 63 (양덕동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "공연장",
+"seats": "307",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC003607",
+"name": "용지문화공원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 중앙대로186번길 13 (신월동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "용지문화공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC001508",
+"name": "우리누리청소년문화센터",
+"open_year": "2008",
+"seats": "200",
+"tel": "055-712-0320",
+"url": "http://www.cwsisul.or.kr/sub_sisul_sub.html?code=02_02_01_04&Radd=02_02_01_04",
+"address": "경상남도 창원시 마산회원구 팔용로 128 (합성동) 우리누리청소년문화센터",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "소공연장",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC001690",
+"name": "웅상문화체육센터",
+"open_year": "2008",
+"seats": "312",
+"tel": "055-379-8585",
+"url": "https://www.yssisul.or.kr/stms/us",
+"address": "경상남도 양산시 모래들길 57-57 (주진동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "공연장",
+"seats": "312",
+"disabled_seats": "4"
+}
+],
+"char": "공공(기타)",
+"gugun": "양산시"
+},
+{
+"id": "FC002868",
+"name": "유럽길아트(구. 창원 스타인웨이홀 (상상플레이스, G.I.L. 아트홀))",
+"open_year": "",
+"seats": "0",
+"tel": "010-8109-3340",
+"url": "https://blog.naver.com/sang2place",
+"address": "경상남도 창원시 의창구 동읍 동읍로 238",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "유럽길아트(구. 창원 스타인웨이홀 (상상플레이스, G.I.L. 아트홀))",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC004724",
+"name": "유피커피(UP COFFEE)",
+"open_year": "",
+"seats": "20",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 범골로 9 (충무공동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "유피커피(UP COFFEE)",
+"seats": "20",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC004097",
+"name": "윤이상 기념관",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "https://timf.org/kr/sub/space/commemoration_park.asp",
+"address": "경상남도 통영시 중앙로 27 (도천동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "메모리홀 (공연장)",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "통영시"
+},
+{
+"id": "FC003969",
+"name": "음악이주는선물",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://booking.naver.com/booking/10/bizes/1146902?area=plt&map-search=1",
+"address": "경상남도 김해시 강동로 81 (강동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "음악이주는선물",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+},
+{
+"id": "FC000241",
+"name": "의령군민문화회관",
+"open_year": "1993",
+"seats": "354",
+"tel": "055-570-4922",
+"url": "http://culture.uiryeong.go.kr/",
+"address": "경상남도 의령군 의령읍 의병로24길 31-1",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "의령군민문화회관",
+"seats": "354",
+"disabled_seats": "4"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "의령군"
+},
+{
+"id": "FC005002",
+"name": "장승포수변공원",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 거제시 장승로 146-12 (장승포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "장승포수변공원",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "거제시"
+},
+{
+"id": "FC003718",
+"name": "제이에스복합문화공간",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "https://www.instagram.com/js.art_space/",
+"address": "경상남도 창원시 성산구 원이대로589번길 12 (용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "제이에스복합문화공간",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003728",
+"name": "젬스톤 [창원]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 중앙대로 64 (상남동) 101호",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "젬스톤 [창원]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC004631",
+"name": "죽향찻집",
+"open_year": "",
+"seats": "30",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 남강로659번길 10-1 (동성동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "죽향찻집",
+"seats": "30",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC004437",
+"name": "지리산 오도재 힐링 캠핑장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 함양군 휴천면 지리산가는길 811-1",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "지리산 오도재 힐링 캠핑장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "함양군"
+},
+{
+"id": "FC004953",
+"name": "진맥 브루어리 [진주]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 진양호로569번길 10 (장대동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "진맥 브루어리",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC000484",
+"name": "진영문화센터 (진영한빛도서관)",
+"open_year": "2009",
+"seats": "367",
+"tel": "055-330-4831",
+"url": "https://lib.gimhae.go.kr/hanvit.web",
+"address": "경상남도 김해시 진영읍 김해대로 440",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "367",
+"disabled_seats": "4"
+}
+],
+"char": "공공(기타)",
+"gugun": "김해시"
+},
+{
+"id": "FC004636",
+"name": "진주교육대학교",
+"open_year": "1940",
+"seats": "0",
+"tel": "",
+"url": "https://www.cue.ac.kr/kor/Main.do",
+"address": "경상남도 진주시 진양호로369번길 3 (신안동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC003385",
+"name": "진주성 의암 일원(의암바위)",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 진주시 논개길 16(본성동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "진주성 의암 일원(의암바위)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC000713",
+"name": "진주시 전통예술회관",
+"open_year": "2002",
+"seats": "218",
+"tel": "055-749-7919",
+"url": "https://www.jinju.go.kr/yeyak/08872/10139/10140.web",
+"address": "경상남도 진주시 남강로1번길 96-8 (판문동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "진주시 전통예술회관",
+"seats": "218",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "진주시"
+},
+{
+"id": "FC001913",
+"name": "진주실내체육관",
+"open_year": "2008",
+"seats": "5184",
+"tel": "055-749-7443",
+"url": "",
+"address": "경상남도 진주시 남강로 1655 (초전동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "진주실내체육관",
+"seats": "5,184",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC004263",
+"name": "진해공설운동장",
+"open_year": "1965",
+"seats": "15000",
+"tel": "",
+"url": "https://www.cwsisul.or.kr/_jhpuground/_sub01/sub01_01.html",
+"address": "경상남도 창원시 진해구 충무로 43 (도만동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "운동장",
+"seats": "15,000",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC000244",
+"name": "진해문화센터 (진해구민회관)",
+"open_year": "1993",
+"seats": "1359",
+"tel": "055-719-7882",
+"url": "https://www.cwcf.or.kr/rental/rental_jhcc.asp",
+"address": "경상남도 창원시 진해구 진해대로 325 (태백동) 진해구민센터",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "공연장",
+"seats": "395",
+"disabled_seats": "5"
+},
+{
+"name": "야외공연장",
+"seats": "964",
+"disabled_seats": "11"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "창원시"
+},
+{
+"id": "FC005060",
+"name": "진해아트홀",
+"open_year": "2026",
+"seats": "600",
+"tel": "",
+"url": "https://www.cwcf.or.kr/facility/facility_jharthall.asp",
+"address": "경상남도 창원시 진해구 충장로 653 (풍호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "진해아트홀",
+"seats": "600",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC004576",
+"name": "진해야외공연장",
+"open_year": "",
+"seats": "964",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 진해구 천자로 103 (덕산동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "공연장",
+"seats": "964",
+"disabled_seats": "0"
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC000790",
+"name": "창녕문화예술회관",
+"open_year": "2012",
+"seats": "692",
+"tel": "055-530-1911",
+"url": "http://art.cng.go.kr",
+"address": "경상남도 창녕군 창녕읍 군청1길 35",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "496",
+"disabled_seats": "6"
+},
+{
+"name": "소공연장",
+"seats": "196",
+"disabled_seats": "2"
+},
+{
+"name": "야외공연장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "창녕군"
+},
+{
+"id": "FC002294",
+"name": "창원MBC홀",
+"open_year": "",
+"seats": "1200",
+"tel": "055-250-5000",
+"url": "https://mbcgn.kr/",
+"address": "경상남도 창원시 마산회원구 양덕서9길 11-11 (양덕동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "창원MBC홀",
+"seats": "1,200",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC002179",
+"name": "창원과학체험관",
+"open_year": "2010",
+"seats": "180",
+"tel": "055-267-2676",
+"url": "https://www.cwsc.go.kr/main/main.php",
+"address": "경상남도 창원시 성산구 충혼로72번길 16 (중앙동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "다목적강당",
+"seats": "160",
+"disabled_seats": ""
+},
+{
+"name": "제2강의실",
+"seats": "20",
+"disabled_seats": "0"
+},
+{
+"name": "야외북카페",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC004601",
+"name": "창원광장",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 중앙대로 151 (용호동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "특설무대",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC001343",
+"name": "창원대학교",
+"open_year": "2009",
+"seats": "1130",
+"tel": "055-213-2114",
+"url": "https://www.changwon.ac.kr/kor/cm/cntnts/cntntsView.do?mi=16802&cntntsId=6068",
+"address": "경상남도 창원시 의창구 창원대학로 20-2 (용동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "CWNU이룸홀 (대강당)",
+"seats": "490",
+"disabled_seats": ""
+},
+{
+"name": "CWNU가온홀 (98호관)",
+"seats": "640",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC002259",
+"name": "창원스포츠파크",
+"open_year": "1993",
+"seats": "32976",
+"tel": "055-712-0577",
+"url": "https://www.cwsisul.or.kr/sub_sisul_main.html?code=01_01&Radd=01_01",
+"address": "경상남도 창원시 성산구 원이대로 450 (중앙동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "주경기장",
+"seats": "27,085",
+"disabled_seats": ""
+},
+{
+"name": "실내체육관",
+"seats": "5,891",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC004875",
+"name": "창원시립 남산어린이집",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/happy.namsan/",
+"address": "경상남도 창원시 성산구 삼정자로 110 (성주동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "창원시립 남산어린이집",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC001925",
+"name": "창원컨벤션센터",
+"open_year": "2005",
+"seats": "10400",
+"tel": "055-212-1000",
+"url": "http://www.ceco.co.kr/",
+"address": "경상남도 창원시 성산구 원이대로 362 (대원동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "전시장",
+"seats": "10,400",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "창원시"
+},
+{
+"id": "FC003970",
+"name": "책방익힘 북스앤커피",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 거제시 장승포로1길 13 (장승포동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "책방익힘 북스앤커피",
+"seats": "0",
+"disabled_seats": "00"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "거제시"
+},
+{
+"id": "FC004790",
+"name": "천혜정바이올린아카데미",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://blog.naver.com/coco10048",
+"address": "경상남도 진주시 초북로20번길 28 (초전동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "천혜정바이올린아카데미(3F)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC001540",
+"name": "축제소극장 [창원](구. 창원아트팩토리)",
+"open_year": "2016",
+"seats": "195",
+"tel": "00-1899-9498",
+"url": "https://www.facebook.com/cwsmallfestival",
+"address": "경상남도 창원시 의창구 용지로153번길 3 (용호동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "Y",
+"halls": [
+{
+"name": "1관",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC003731",
+"name": "카리아 카페유마",
+"open_year": "",
+"seats": "55",
+"tel": "",
+"url": "",
+"address": "경상남도 양산시 물금읍 오봉로 90",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카리아 카페유마",
+"seats": "55",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "양산시"
+},
+{
+"id": "FC004073",
+"name": "카페 언엔드",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 김해시 대청계곡길 47 (대청동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카페 언엔드",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "김해시"
+},
+{
+"id": "FC003862",
+"name": "카페블루콩 [진해 용원본점]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 진해구 용원동로 248-9 (용원동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "카페블루콩 [진해 용원본점]",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC004630",
+"name": "커피플라워 진양호점",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://coffeeflower.kr/",
+"address": "경상남도 진주시 남강로 36 (판문동)",
+"parking": "N",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "커피플라워",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC004596",
+"name": "크림슨",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 통영시 미수해안로 72 (미수동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "크림슨",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "통영시"
+},
+{
+"id": "FC004765",
+"name": "큰들마당극마을",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 산청군 산청읍 물안실로 478-164",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "까망극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "산청군"
+},
+{
+"id": "FC005255",
+"name": "클라우드아트홀",
+"open_year": "",
+"seats": "100",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 성산구 창원천로94번길 19 (대원동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "클라우드아트홀",
+"seats": "100",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC004525",
+"name": "통영 용호도",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 통영시 한산면 호두1길 41",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "호두물량장",
+"seats": "0",
+"disabled_seats": "0"
+}
+],
+"char": "기타(비공연장)",
+"gugun": "통영시"
+},
+{
+"id": "FC001271",
+"name": "통영국제음악당",
+"open_year": "2014",
+"seats": "1613",
+"tel": "055-650-0400",
+"url": "http://www.timf.org/",
+"address": "경상남도 통영시 큰발개1길 38 (도남동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "콘서트홀",
+"seats": "1,309",
+"disabled_seats": ""
+},
+{
+"name": "블랙박스",
+"seats": "254",
+"disabled_seats": ""
+},
+{
+"name": "레스토랑",
+"seats": "50",
+"disabled_seats": ""
+},
+{
+"name": "라운지",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "통영시"
+},
+{
+"id": "FC002424",
+"name": "통영극장",
+"open_year": "2019",
+"seats": "0",
+"tel": "010-4914-9675",
+"url": "",
+"address": "경상남도 통영시 평인일주로 61 (인평동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "통영극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "통영시"
+},
+{
+"id": "FC002397",
+"name": "통영리스타트플랫폼",
+"open_year": "2019",
+"seats": "120",
+"tel": "055-643-9322",
+"url": "http://www.tyrestart.com/",
+"address": "경상남도 통영시 도남로 195 (도남동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "아트홀 통",
+"seats": "120",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "통영시"
+},
+{
+"id": "FC000247",
+"name": "통영시민문화회관",
+"open_year": "1997",
+"seats": "1170",
+"tel": "055-641-2622",
+"url": "http://www.tongyeong.go.kr/citizen.web",
+"address": "경상남도 통영시 남망공원길 29 (동호동)",
+"parking": "Y",
+"cafe": "Y",
+"park_barrier": "N",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대극장",
+"seats": "880",
+"disabled_seats": "12"
+},
+{
+"name": "소극장",
+"seats": "290",
+"disabled_seats": "3"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "통영시"
+},
+{
+"id": "FC004032",
+"name": "트라토리아",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "",
+"address": "경상남도 창원시 마산합포구 해안대로 224-17 (신포동1가)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "트라토리아",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "창원시"
+},
+{
+"id": "FC003824",
+"name": "팀버포레스트 [사천]",
+"open_year": "",
+"seats": "50",
+"tel": "",
+"url": "",
+"address": "경상남도 사천시 사남면 병둔1길 7",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "팀버포레스트 [사천]",
+"seats": "50",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "사천시"
+},
+{
+"id": "FC004333",
+"name": "피드백 [창원]",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.instagram.com/h.j.feedback_official",
+"address": "경상남도 창원시 성산구 상남로 67 (상남동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "피드백 (B1)",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "창원시"
+},
+{
+"id": "FC000250",
+"name": "하동문화예술회관",
+"open_year": "2001",
+"seats": "878",
+"tel": "055-880-2401",
+"url": "https://www.hadong.go.kr/specialty/00225/00538.web",
+"address": "경상남도 하동군 하동읍 섬진강대로 2222",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "678",
+"disabled_seats": "5"
+},
+{
+"name": "소공연장",
+"seats": "200",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "하동군"
+},
+{
+"id": "FC002875",
+"name": "한국토지주택공사(LH) 본사",
+"open_year": "",
+"seats": "0",
+"tel": "",
+"url": "https://www.lh.or.kr/index.do",
+"address": "경상남도 진주시 충의로 19(충무공동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대강당",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "진주시"
+},
+{
+"id": "FC000584",
+"name": "함안문화예술회관",
+"open_year": "2005",
+"seats": "650",
+"tel": "055-580-3608",
+"url": "https://www.haman.go.kr/art.web",
+"address": "경상남도 함안군 가야읍 함안대로 619-1",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "Y",
+"ramp": "Y",
+"elevator": "Y",
+"halls": [
+{
+"name": "대공연장",
+"seats": "510",
+"disabled_seats": "6"
+},
+{
+"name": "다목적홀",
+"seats": "140",
+"disabled_seats": ""
+},
+{
+"name": "야외공연장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "함안군"
+},
+{
+"id": "FC000719",
+"name": "함안문화원",
+"open_year": "1965",
+"seats": "330",
+"tel": "055-583-1023",
+"url": "http://www.hacc.or.kr/",
+"address": "경상남도 함안군 가야읍 선왕길 1-1",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "180",
+"disabled_seats": "4"
+},
+{
+"name": "소공연장",
+"seats": "150",
+"disabled_seats": ""
+}
+],
+"char": "공공(기타)",
+"gugun": "함안군"
+},
+{
+"id": "FC000585",
+"name": "함양문화예술회관",
+"open_year": "2011",
+"seats": "691",
+"tel": "055-960-5544",
+"url": "https://www.hygn.go.kr/art.web",
+"address": "경상남도 함양군 함양읍 필봉산길 55",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "Y",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "486",
+"disabled_seats": "6"
+},
+{
+"name": "소공연장",
+"seats": "205",
+"disabled_seats": "3"
+}
+],
+"char": "공공(문예회관)",
+"gugun": "함양군"
+},
+{
+"id": "FC000586",
+"name": "합천군문화예술회관",
+"open_year": "1995",
+"seats": "360",
+"tel": "055-930-4933",
+"url": "https://www.hc.go.kr/05756/06120/06125.web",
+"address": "경상남도 합천군 합천읍 황강체육공원로 93",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "대공연장",
+"seats": "360",
+"disabled_seats": ""
+}
+],
+"char": "공공(문예회관)",
+"gugun": "합천군"
+},
+{
+"id": "FC003678",
+"name": "합천실내체육관",
+"open_year": "",
+"seats": "1111",
+"tel": "",
+"url": "https://www.hfmc.or.kr/content/183",
+"address": "경상남도 합천군 합천읍 장수로 1",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "합천실내체육관",
+"seats": "1,111",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "합천군"
+},
+{
+"id": "FC003708",
+"name": "해와강",
+"open_year": "",
+"seats": "40",
+"tel": "",
+"url": "",
+"address": "경상남도 밀양시 남천강변로 39 (내일동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "해와강",
+"seats": "40",
+"disabled_seats": ""
+}
+],
+"char": "기타(비공연장)",
+"gugun": "밀양시"
+},
+{
+"id": "FC000714",
+"name": "현장아트홀",
+"open_year": "2007",
+"seats": "109",
+"tel": "055-746-7411",
+"url": "https://www.ihyunjang.com/hj/main/index",
+"address": "경상남도 진주시 진주대로 1038 (동성동)",
+"parking": "Y",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "현장아트홀",
+"seats": "109",
+"disabled_seats": ""
+},
+{
+"name": "현장아지트 (B1)",
+"seats": "0",
+"disabled_seats": ""
+},
+{
+"name": "옥상극장",
+"seats": "0",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "진주시"
+},
+{
+"id": "FC001453",
+"name": "회현동 소극장",
+"open_year": "1992",
+"seats": "70",
+"tel": "055-339-9110",
+"url": "https://blog.naver.com/jhoehyeon707",
+"address": "경상남도 김해시 분성로 259 (봉황동)",
+"parking": "N",
+"cafe": "N",
+"park_barrier": "N",
+"rest_barrier": "N",
+"ramp": "N",
+"elevator": "N",
+"halls": [
+{
+"name": "회현동 소극장",
+"seats": "70",
+"disabled_seats": ""
+}
+],
+"char": "민간(대학로 외)",
+"gugun": "김해시"
+}
+]

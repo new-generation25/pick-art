@@ -1,0 +1,553 @@
+{
+  "made": "2026-12-18",
+  "batch": 1,
+  "method": "WebFetch(인스타 공개 프로필·링크 페이지·공식 누리집·예매처) + WebSearch(공간 특정용). naver.com·*.busan.go.kr·busandabom·bscc·bscf 접속 안 함. 시범 파일과 같은 키·kind 규칙. source_url null 은 검색 요약에만 보인 값.",
+  "venues": [
+    {
+      "token": "Wqca46jbNki5EPmcqrjiwQ",
+      "name": "PAC 갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "경남 진주시 진양호로409-3 (신안동 8-16)", "source_url": "https://pacgallery.org", "quote": "52671 경남 진주시 진양호로409-3 (신안동 8-16)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "10:00~19:00(《금속기물》 전시 기준)", "source_url": "https://www.instagram.com/pacgallery_official/", "quote": "10:00am - 7:00pm (월 휴무)", "source_date": "2026-12-18 조회", "kind": "공식", "note": "전시 안내 bio 문구 — 상시 운영시간인지 미확인"},
+        "closed_days": {"value": "월요일", "source_url": "https://www.instagram.com/pacgallery_official/", "quote": "(월 휴무)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "기획전 《금속기물》 2026.12.17~12.31. 누리집에 Exhibitions·Publications·Education 메뉴", "source_url": "https://www.instagram.com/pacgallery_official/", "quote": "《금속기물》 2026.12.17.(목)-12.31.(목)", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "전화 055-743-7772, 메일 info@pacgallery.org(공식 누리집 하단). 누리집 'COPYRIGHT © 2025'는 개관 연도로 쓰지 않음. Education 메뉴 내용은 열어 보지 않음."
+    },
+    {
+      "token": "4Wdx5-r9-2zIwROXPIEdUA",
+      "name": "갤러리 래(Gallery Rae)",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 해운대구 해운대해변로221번길 4", "source_url": "https://www.instagram.com/gallery_rae/", "quote": "10F, Haeundaehaebyeon-ro 221beon-gil 4, Haeundae-gu, Busan", "source_date": "2026-12-18 조회", "kind": "공식", "note": "bio 영문 주소를 한글로 옮김"},
+        "floor": {"value": "10층", "source_url": "https://www.instagram.com/gallery_rae/", "quote": "10F, Haeundaehaebyeon-ro 221beon-gil 4", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "대관은 신청서(2025 하반기 양식) 내려받아 신청. 문의는 메일 raegallery@naver.com·카카오톡 채널", "source_url": "https://linktr.ee/galleryrae", "quote": "2025년 하반기 대관 신청서 다운로드", "source_date": "2026-12-18 조회", "kind": "링크페이지", "note": "관람 예약이 아니라 대관 신청"},
+        "booking_url": {"value": "http://pf.kakao.com/_xjJvxfK (카카오톡 채널)", "source_url": "https://linktr.ee/galleryrae", "quote": "갤러리 래 카카오톡채널", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "누리집 galleryrae.artspoon.io 는 전시 목록뿐(운영시간·주소 없음), Shop 메뉴는 네이버 스토어로 연결 — 열지 않음. 2025 BAMA 단체전 참가 기록. 대관 신청서를 공개하는 대관 겸업 갤러리."
+    },
+    {
+      "token": "kFjclXb0ELKjZgfDUcIMQA",
+      "name": "갤러리 세아",
+      "type": "gallery",
+      "fields": {
+        "booking": {"value": "전시·대관 문의는 인스타 DM 또는 메일 galleryse_a@naver.com", "source_url": "https://www.instagram.com/gallery.se.a/", "quote": "💌 전시•대관문의 DM 💬 galleryse_a@naver.com", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "2026.12.18~ 박준우·이은정 2인전 《Flow: 흘러가는 것들로부터》", "source_url": "https://www.instagram.com/gallery.se.a/", "quote": "2026.12.18 박준우•이은정 2인전", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "DB 주소(부산진구 중앙대로666번길 50 상가동 B107-6호)는 공개 자료로 다시 확인 못 함 — 설문에서 '맞나요?'로 물을 것. bio 링크 없음, 웹 검색에 안 잡힘. 지하 상가(B107) 표기라 층·입구·엘리베이터 질문이 필요."
+    },
+    {
+      "token": "Hk2tfssm_GCPKDgyEk1YSw",
+      "name": "갤러리 인터페이스",
+      "type": "gallery",
+      "fields": {
+        "hours": {"value": "11:00~18:00(2026.9~10 이원호 개인전 기준)", "source_url": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=76167", "quote": "11:00 ~ 18:00", "source_date": "2026-09", "kind": "공공안내", "note": "전시별 안내. 상시 시간인지 미확인"},
+        "fee": {"value": "무료(이원호 개인전 《얄궂게 파란》 기준)", "source_url": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=76167", "quote": "무료", "source_date": "2026-09", "kind": "공공안내"},
+        "operator": {"value": "판화가 송협주 운영(인스타 계정 표시 이름) — '문화예술복합공간', 찾아가는 문화예술교육 겸업", "source_url": "https://www.instagram.com/gallery_interface/", "quote": "송협주 갤러리 인터페이스 문화예술복합공간", "source_date": "2026-12-18 조회", "kind": "공식", "note": "'판화가'는 링크 주소(songhjprintstudio)에서 읽은 것 — bio 본문에는 없음"},
+        "regular_program": {"value": "기획 개인전(예: 이원호 《얄궂게 파란》 2026.09.18~10.10), 찾아가는 문화예술교육", "source_url": "https://www.mcst.go.kr/site/s_culture/culture/cultureView.jsp?pSeq=76167", "quote": "[갤러리 인터페이스] 이원호 개인전 《얄궂게 파란》", "source_date": "2026-09", "kind": "공공안내"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "photo", "walk_in", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "bio 링크 songhjprintstudio.modoo.at 은 네이버 modoo — 네이버로 연결, 열지 않음. 문체부 문화소식에 장소가 '부산 | 부산문화재단'으로, 문의 051-808-7105로 적혀 있음(갤러리 번호인지 재단 번호인지 미확인 — 칸에 넣지 않음). DB 주소·'일·월 휴관'은 공개 자료로 다시 확인 못 함."
+    },
+    {
+      "token": "XSQbrocAgBZxvuHqj8aNfw",
+      "name": "갤러리H",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 중구 흑교로56 (보수동)", "source_url": "https://www.instagram.com/gallery___h/", "quote": "📍갤러리(화랑) 부산 중구 흑교로56(부산갤러리H)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2013(해운대에서 개관) → 2019 보수동 이전", "source_url": "https://www.instagram.com/gallery___h/", "quote": "2013년개관(해운대H)에서 2019년(보수동H)로 이전", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "개인 — 대표(디렉터)가 심리상담사 겸업", "source_url": "https://www.instagram.com/gallery___h/", "quote": "GALLERY H 대표 ( Director) & psychology advisor(심리상담사)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "초대전", "source_url": "https://www.instagram.com/gallery___h/", "quote": "📍 초대전 갤러리H", "source_date": "2026-12-18 조회", "kind": "공식", "note": "bio 가 '... more'로 잘려 뒤 내용 미확인"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {"same_name_risk": "'갤러리H'는 흔한 이름 — 웹 검색에 이 곳이 안 잡힘. 인스타 bio 주소로만 특정"},
+      "notes": "bio 링크 없음. 웹 검색으로 흑교로56·갤러리H 모두 확인 안 됨."
+    },
+    {
+      "token": "2OvRPEY5FCZE-UgVS2m81w",
+      "name": "갤러리삽(Gallery SAP)",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 중구 구덕로 (번지 미기재), 14층", "source_url": "https://www.instagram.com/gallerysap_official/", "quote": "14F, Gudeok-ro, Jung-gu, Busan,Korea", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "floor": {"value": "14층", "source_url": "https://www.instagram.com/gallerysap_official/", "quote": "14F, Gudeok-ro, Jung-gu", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "화~토 10:00~18:00", "source_url": "https://www.instagram.com/gallerysap_official/", "quote": "Tue-Sat, 10:00-18:00", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "상설전시", "source_url": "https://www.instagram.com/gallerysap_official/", "quote": "On view 상설전시중", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "쉬는 날은 운영 요일(화~토)로 보아 일·월로 짐작되나 명시가 없어 비움. 14층이라 엘리베이터·건물 출입(평일·주말 출입 가능 여부) 질문이 필요. bio 링크 없음, 웹 검색에 안 잡힘."
+    },
+    {
+      "token": "zHFO3STSaGRbiyzsYHwd8w",
+      "name": "갤러리한스",
+      "type": "gallery",
+      "fields": {
+        "hours": {"value": "11:00~18:00 (일요일은 14시부터로 보이나 문구가 잘림)", "source_url": "https://www.instagram.com/hepburn_bom_gallery_hans/", "quote": "open 11am-6pm \\ off Mon \\ *Sun 2pm o", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "closed_days": {"value": "월요일", "source_url": "https://www.instagram.com/hepburn_bom_gallery_hans/", "quote": "off Mon", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "price_inquiry": {"value": "작품 문의·렌탈·전시기획·대관 모두 인스타 DM만", "source_url": "https://www.instagram.com/hepburn_bom_gallery_hans/", "quote": "작품문의,렌탈 &전시기획,대관 - only DM", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "생활 속에 두는 회화·공예 작품 소개(작품 렌탈 운영)", "source_url": "https://www.instagram.com/hepburn_bom_gallery_hans/", "quote": "곁에 두고 즐기고 싶은 회화와 공예작품을 소개합니다", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "opening", "stay_time"],
+      "flags": {},
+      "notes": "bio 가 '... more'로 잘려 일요일 시간 끝부분을 못 읽음 — 설문에서 일요일 시간 확인 필요. DB 주소(기장군 일광읍 이천6길 7 1층)는 공개 자료로 다시 확인 못 함(같은 길 이천6길 2에 가마골소극장). bio 링크는 Threads 뿐."
+    },
+    {
+      "token": "qhmD79YSB50gC6dg0cxdVw",
+      "name": "공간브로큰",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "경남 사천 대포항 바닷가 (도로명 주소 못 찾음)", "source_url": "https://www.instagram.com/spacebroken0/", "quote": "사천 대포항 바닷가의 복합문화창작공간", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "regular_program": {"value": "작업·전시·배움(교육)·만남 — 갤러리·스튜디오·아트라운지", "source_url": "https://www.instagram.com/spacebroken0/", "quote": "갤러리 · 스튜디오 · 아트라운지", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {"type_mismatch": "복합문화창작공간(갤러리+작업실+아트라운지) — 순수 갤러리 아님"},
+      "notes": "팔로워 222명의 작은 계정, bio 링크 없음, 웹 검색에 안 잡힘(사천 '놀라운지'·'카페 정미소'만 나옴 — 다른 곳). 문 연 지 오래되지 않은 곳일 수 있음(확인 안 됨)."
+    },
+    {
+      "token": "6z3TBXMq33mEwXLU_i3fVQ",
+      "name": "레오앤갤러리",
+      "type": "gallery",
+      "fields": {
+        "staff": {"value": "대표가 관람객에게 그림 이야기를 들려줌(도슨트식 설명)", "source_url": "https://www.instagram.com/leogallery2024/", "quote": "도슨트못지않은 멋진 대표의 잼있는 그림이야기", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "넓고 층고 높은 미술관형 갤러리", "source_url": "https://www.instagram.com/leogallery2024/", "quote": "넓고 높은 공간으로 미술관을 닮은 갤러리", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "walk_in", "fee", "door", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "bio 링크 leowith.com 은 인증서 오류로 열리지 않음(가비아 호스팅). 웹 검색에 안 잡혀 주소·지역(부산) 자체를 공개 자료로 확인 못 함 — 설문에서 주소부터 물어야 함. 'what'은 special 유형 키지만 성격 설명이라 넣음."
+    },
+    {
+      "token": "U1DyfVV8zGbOSNna9xQfxg",
+      "name": "맥화랑",
+      "type": "gallery",
+      "fields": {
+        "hours": {"value": "10:30~18:00", "source_url": "https://www.instagram.com/gallerymac/", "quote": "Open 10:30-18:00 (Sun, Mon Off)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "일·월", "source_url": "https://www.instagram.com/gallerymac/", "quote": "(Sun, Mon Off)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2007", "source_url": "https://www.instagram.com/gallerymac/", "quote": "Contemporary Art Gallery Opened in 2007", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "현대미술 상업 갤러리(아트페어 참가 갤러리)", "source_url": "http://www.gallerymac.org", "quote": "ART BUSAN, Kiaf SEOUL, FRIEZE SEOUL", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "해마다 여는 소품 판매전 '10-200, Affordable Artworks'(2007년부터, 2026년 20회 7~8월) + 개인전(김현수 《빛이 머무르는 곳》 2026.12.17~2027.1.9)", "source_url": "http://www.gallerymac.org", "quote": "2007년부터 매년 이어오며", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "price_inquiry": {"value": "메일 gallerymac@hanmail.net(링크트리 연락처)", "source_url": "https://linktr.ee/gallerymac", "quote": "@gallerymac Email", "source_date": "2026-12-18 조회", "kind": "링크페이지", "note": "작품 가격 문의 전용 안내는 아님 — 일반 연락처"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "walk_in", "fee", "door", "staff", "opening", "stay_time"],
+      "flags": {},
+      "notes": "누리집은 '부산 해운대 맥화랑'까지만 적혀 있고 도로명 주소 없음(구글 지도 링크만). DB 주소(달맞이길117번나길 162 2층)는 다시 확인 못 함. 네이버 블로그(blog.naver.com/gallery_mac) — 네이버로 연결, 열지 않음. Artsy 페이지 있음."
+    },
+    {
+      "token": "kthaKjEfTy7mK5lX7SvPTQ",
+      "name": "비트리 갤러리(부산점)",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 수영구 황령산로22번길 8", "source_url": "https://ko.b-treegallery.com/contact/", "quote": "48265 부산광역시 수영구 황령산로 22번길 8", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "수~토 11:00~18:00(부산점)", "source_url": "https://ko.b-treegallery.com/contact/", "quote": "Wednesday to Saturday, 11:00 to 18:00", "source_date": "2026-12-18 조회", "kind": "공식", "note": "누리집 첫 화면엔 지점 구분 없이 '화ㆍ금 10:00-18:00 / 토 11:00-18:00' — 서로 다름, 확인 필요"},
+        "closed_days": {"value": "일~화(부산점)", "source_url": "https://ko.b-treegallery.com/contact/", "quote": "Closed: Sunday through Tuesday", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "서울·부산 두 지점 상업 갤러리", "source_url": "https://www.instagram.com/btreegallery/", "quote": "B-tree gallery 비트리 갤러리 서울_부산", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "《Present is PRESENT》 2026.12.17~2027.1.16 (어느 지점 전시인지 미표기)", "source_url": "https://www.instagram.com/btreegallery/", "quote": "Present is PRESENT 2026.12.17~2027.1.16", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "전화 051-622-0248, 메일 info@b-treegallery.com(누리집 contact). 누리집 교통 안내는 서울점만 있음. 인스타 하이라이트 '오시는길!'·'갤러리 위치' 내용은 읽지 못함."
+    },
+    {
+      "token": "lniomDH6zav5TXb9OPgm-Q",
+      "name": "소비지 갤러리",
+      "type": "gallery",
+      "fields": {},
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {"same_name_risk": "웹 검색에 이름이 안 잡힘. 검색 엔진이 서구 '숩 갤러리카페'(천마산 게스트하우스)를 대신 내놓았으나 같은 곳이라는 근거 없음 — 쓰지 않음"},
+      "notes": "인스타 @sobusy_gallery 공개 프로필이 두 번 모두 본문 없이(이미지만) 열려 bio를 못 읽음. 공간이 특정되지 않음 — 설문에서 주소·운영시간 전부 물어야 함."
+    },
+    {
+      "token": "29yS7jzq8z2cKSO4xF027w",
+      "name": "스페이스 원지",
+      "type": "gallery",
+      "fields": {
+        "hours": {"value": "화~일 10:30~21:00", "source_url": "https://www.instagram.com/space__onez/", "quote": "Tue – Sun 10:30 – 21:00", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "레스토랑&카페 · 케이터링 · 공간 대관을 하는 영도 산업문화유산 공간", "source_url": "https://www.instagram.com/space__onez/", "quote": "부산 영도의 산업문화유산공간 … 레스토랑&카페 | 케이터링 | 공간 대관", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "food_drink": {"value": "레스토랑·카페 운영(식사 예약 가능)", "source_url": "https://link.inpock.co.kr/spaceonez", "quote": "네이버 예약 :: 식사 예약", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking": {"value": "콘서트·식사·크리스마스 다이닝은 네이버 예약, 북 기프트는 구글폼 신청", "source_url": "https://link.inpock.co.kr/spaceonez", "quote": "네이버 예약 :: 콘서트<Dear, My Overjoyed Winter>", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking_url": {"value": "https://link.inpock.co.kr/spaceonez (예약 링크 모음 — 대부분 네이버 예약)", "source_url": "https://www.instagram.com/space__onez/", "quote": "link.inpock.co.kr/spaceonez", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "콘서트 <Dear, My Overjoyed Winter>, 크리스마스 다이닝 & 북 기프트(2026.12)", "source_url": "https://link.inpock.co.kr/spaceonez", "quote": "콘서트<Dear, My Overjoyed Winter>", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "payment", "kids", "seats_or_capacity", "open_year", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {"type_mismatch": "갤러리가 아니라 레스토랑·카페 겸 대관 복합공간(산업유산 건물) — 공연·전시는 행사 단위"},
+      "notes": "쉬는 날은 운영 요일(화~일)로 보아 월요일로 짐작되나 명시 없음. 예약 링크·블로그 모두 네이버로 연결 — 열지 않음. DB 주소(영도구 봉래나루로 214)는 다시 확인 못 함."
+    },
+    {
+      "token": "plOFx69lAtb7BpdSDtlbXQ",
+      "name": "아리안갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 해운대구 달맞이길117번가길 175 (중동 1487-3) 스페이스 달 3층 304호", "source_url": "https://www.ariangallery.com", "quote": "달맞이길 117번가길 175 (중동1487-3) 스페이스 달 3층 304호", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "3층 304호(스페이스 달 건물)", "source_url": "https://www.ariangallery.com", "quote": "스페이스 달 3층 304호", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "opening": {"value": "전시마다 오프닝·작가와의 대화를 엶(예: 곽태임 개인전 오프닝 11/13 18시, 아티스트 토크 11/18 18시30분)", "source_url": "https://www.instagram.com/galleryarian1/", "quote": "opening 11/13 pm 18시 Artist talk 11/18 pm 18시 30분", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "개인전 + '아리안 아트살롱'(내용은 bio 링크 안내 — 미확인)", "source_url": "https://www.instagram.com/galleryarian1/", "quote": "아리안 아트살롱은 아래 링크를 확인해주세요", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "stay_time"],
+      "flags": {},
+      "notes": "전화 051-757-2130(누리집). 누리집 '현재 전시'가 2026.03 전시로 남아 있어 누리집 갱신이 늦음. 인스타 bio 전시(곽태임 11/10~11/27)는 연도 미표기 — 2026년으로 보이나 확인 안 됨."
+    },
+    {
+      "token": "jA46KG2tjZIdHN8rwnhAVQ",
+      "name": "오브제후드 갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "부산 기장군 기장읍 기장해안로 268-32 아난티코브", "source_url": "https://www.objecthood.co.kr/", "quote": "부산시 기장군 기장읍 기장해안로 268-32번지 아난티코브", "source_date": "2026-12-18 조회", "kind": "공식", "note": "누리집 하단 사업자 정보의 주소 — 전시장 위치와 같은지 미확인"},
+        "operator": {"value": "오브제후드(대표 유경현) — 전시와 온라인 숍을 함께 운영", "source_url": "https://www.objecthood.co.kr/", "quote": "상호: 오브제후드 | 대표: 유경현", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "photo", "regular_program", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {"closed": "인스타 bio 'Temporarily Closed for ‘New’' — 일시 휴관(재개 시점·이전 여부 미기재). 누리집엔 휴관 공지 없음"},
+      "notes": "전화 051-724-3507, 메일 hiobjecthood@gmail.com(누리집). 인스타 하이라이트 '위치 주차안내'는 내용 못 읽음. 휴관 중이면 설문 발송 시점 조정 필요."
+    },
+    {
+      "token": "Pj0r5pZHUAnsbYMj7LaJGA",
+      "name": "이웰 갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "SPACE-1 부산 수영구 망미번영로110번길 7 / SPACE-2 부산 연제구 중앙대로 1099 해암빌딩 4층", "source_url": "http://www.ewellgallery.com/", "quote": "부산시 수영구 망미번영로110번길 7", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "SPACE-2는 4층(SPACE-1 층은 미기재)", "source_url": "http://www.ewellgallery.com/", "quote": "중앙대로 1099, 해암빌딩 4층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "SPACE-1 화~토 13:00~17:00 / SPACE-2 월~금 9:30~18:30, 토 9:30~12:30", "source_url": "http://www.ewellgallery.com/", "quote": "화요일(Tue) ~ 토요일(Sat) / 13:00 ~ 17:00", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "전화 051-755-4180. 전시 공간이 두 곳 — DB 주소는 SPACE-1(망미동)과 일치. 설문에서 어느 공간 기준인지, SPACE-2(사무실 시간대로 보임)도 관람 공간인지 물어야 함. 누리집 '© 2021'은 개관 연도로 쓰지 않음."
+    },
+    {
+      "token": "5-O7El3P_fdqU9G7KRUXCQ",
+      "name": "진주문고 본점 1층 아트스페이스 진주",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "경남 진주시 진양호로240번길 8 (평거동) 진주문고 본점", "source_url": "https://www.jinjumoongo.com/", "quote": "52701 경상남도 진주시 진양호로240번길 8(평거동) 진주문고", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "transit": {"value": "버스 120·122·271번 '들말대경아파트' 하차 도보 약 2분", "source_url": "https://www.jinjumoongo.com/intro/map.php", "quote": "들말대경아파트 하차(도보 약 2분)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "매일 10:00~22:00(서점 영업시간 동안 전시 관람)", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "평일 10:00~22:00 주말 10:00~22:00", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "seats_or_capacity": {"value": "전시 면적 52㎡(약 15평), 진열대 최대 10개", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "52m² (about 15 pyeong)", "source_date": "2026-12-18 조회", "kind": "공식", "note": "WebFetch 요약 문구(영문)"},
+        "food_drink": {"value": "평소에는 카페로 쓰는 공간(카페 테이블·좌석)", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "책방 속 생활갤러리", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "진주문고(동네서점) 여서재팀", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "055-743-4123 (내선 5) 여서재팀", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "대관: 누리집 신청서 + 포트폴리오를 yeoseojae@jinjumoongo.com 으로 메일, 누리집 대관 달력 확인. 비영리·개인 7일 20만 원(하루 추가 2만 원), 공동주최는 무료", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "200,000 KRW for 7 days, plus 20,000 KRW per extra day", "source_date": "2026-12-18 조회", "kind": "공식", "note": "관람 예약이 아니라 대관 안내"},
+        "regular_program": {"value": "서점 기획전 또는 외부 대관전 — 지역 작가 중심(개인전·출판사 원화전·도예전 등)", "source_url": "https://www.jinjumoongo.com/place/art.php", "quote": "mainly featuring local artists", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking_url", "payment", "kids", "open_year", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "공간 이름의 '1층'은 공개 자료로 확인 못 함(누리집에 층 표기 없음; 본점 2층 여서재·4층 진주북라운지는 확인). 쉬는 날 미기재. 대관 일정상 설치 전날 10~19시, 철수 마지막 날 19~22시. 블로그 글은 모두 네이버로 연결 — 열지 않음. 진주문고 스테이션(개양로 120-20)은 다른 지점."
+    },
+    {
+      "token": "zTBw-z4WTdfSjaa5WUi8Mw",
+      "name": "태은갤러리",
+      "type": "gallery",
+      "fields": {
+        "address": {"value": "경남 거제시 고현항로 18, 1층 2동 101호", "source_url": "https://gallery-taeeun.com/", "quote": "경남 거제시 고현항로 18 1층 2동 101호", "source_date": "2026-12-18 조회", "kind": "공식", "note": "같은 누리집에 '고현항2로 52'·'거제항로2 고현동'도 적혀 있어 서로 다름 — 인스타 bio는 고현항로 18"},
+        "floor": {"value": "1층", "source_url": "https://gallery-taeeun.com/", "quote": "1층 2동 101호", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "화~금 12:00~17:00, 토 11:00~13:00", "source_url": "https://www.instagram.com/gallery_taeeun_official/", "quote": "Tue–Fri 12:00–17:00 Sat 11:00–13:00", "source_date": "2026-12-18 조회", "kind": "공식", "note": "누리집은 토 10:00~14:00 — 서로 다름"},
+        "closed_days": {"value": "일·월", "source_url": "https://gallery-taeeun.com/", "quote": "Closed on Sunday and Monday", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "staff": {"value": "큐레이터 도움을 받아 관람 가능", "source_url": "https://gallery-taeeun.com/", "quote": "큐레이터의 도움을 받아", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "관포 레지던시 운영(관포 공간 2022 개관)", "source_url": "https://www.instagram.com/gallery_taeeun_official/", "quote": "🏡 Residency | 관포 레지던시", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "누리집 주소·토요일 시간이 인스타와 어긋남 — 설문에서 확인 필요. 누리집 전화 표기 '+82 052 - 7942 - 2000'은 형식이 이상해 쓰지 않음. 디렉터 계정 @gallery_taeeun. 본 갤러리 개관 연도는 미기재(관포 지점만 '2022년개관')."
+    },
+    {
+      "token": "yjGufOGY98RRPuYOEGC2Aw",
+      "name": "허먼갤러리",
+      "type": "gallery",
+      "fields": {
+        "regular_program": {"value": "갤러리 전시 유태근(12.4~12.31) + 프로젝트 공간 'Haus of Hermon'(12.12~1.7)", "source_url": "https://www.instagram.com/galleryhermon/", "quote": "Gallery | Yoo Tae-keun | Dec 4 - Dec 31", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "walk_in", "fee", "door", "staff", "price_inquiry", "opening", "stay_time"],
+      "flags": {},
+      "notes": "bio 링크·주소 없음, 웹 검색에 안 잡힘 — 지역(부산)도 공개 자료로 확인 못 함. 갤러리 공간과 프로젝트 공간이 따로 있는 것으로 보임."
+    },
+    {
+      "token": "BT_274vbOeke2IfxwvNTpw",
+      "name": "남명아트홀",
+      "type": "music",
+      "fields": {
+        "address": {"value": "경남 김해시 율하4로 46 엔스퀘어 9층", "source_url": "https://www.instagram.com/nm_arthall/", "quote": "김해시 율하4로 46 엔스퀘어 9F", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "9층", "source_url": "https://www.instagram.com/nm_arthall/", "quote": "엔스퀘어 9F", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "seats_or_capacity": {"value": "145석(약 300㎡)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1353321", "quote": "145석 규모", "source_date": "2021-06-14", "kind": "기사", "old": true},
+        "open_year": {"value": "2021(6월 개관기념 음악회)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1353321", "quote": "남명아트홀 개관기념 음악회", "source_date": "2021-06-14", "kind": "기사", "old": true},
+        "operator": {"value": "㈜남명산업개발(김해 지역 건설사, 사옥 안 운영) — 상주 음악감독·기술감독", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1353321", "quote": "남명산업개발", "source_date": "2021-06-14", "kind": "기사", "old": true},
+        "booking": {"value": "예매 문의 055-338-1234, 대관 문의 055-327-8811", "source_url": "https://www.instagram.com/nm_arthall/", "quote": "#예매문의 055-338-1234 #대관문의 055-327-8811", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "food_drink": {"value": "같은 층에 남명이 운영하는 레스토랑", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1353321", "quote": "공연장, 갤러리와 같은 층엔 남명이 운영하는 레스토랑", "source_date": "2021-06-14", "kind": "기사", "old": true},
+        "regular_program": {"value": "다목적 공연장(소극장 오페라·연극·콘서트·무용·강연) + 같은 층 남명갤러리 전시", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1353321", "quote": "다목적 공간", "source_date": "2021-06-14", "kind": "기사", "old": true}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "flags": {"type_mismatch": "재즈바·라이브클럽이 아니라 기업이 운영하는 다목적 소공연장(145석)+갤러리 — 재즈·음악 칸 해당 없음"},
+      "notes": "누리집 nmarthall.co.kr 은 인증서 오류(itlife.co.kr 인증서)로 열리지 않음. 인스타 표시명 '남명아트홀&갤러리'. 객석·운영 주체는 2021 기사뿐(old)."
+    },
+    {
+      "token": "aFRD4Az24cra5lXmX_W8yA",
+      "name": "브랜잭루프탑(창원 재즈바)",
+      "type": "music",
+      "fields": {},
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "flags": {},
+      "notes": "인스타 프로필이 '만 20세 이상만 볼 수 있음, 로그인 필요'로 막혀 bio를 못 읽음(로그인하지 않음). 표시명만 확인: '창원재즈바 | 칵테일 혼술바 | 브랜잭루프탑' — 라이브 공연을 하는지는 공개 자료로 확인 못 함. 웹 검색에 안 잡힘. 주류 판매 업소라 미성년 출입·커버차지·1인1잔 등 재즈 칸 전부 설문으로 물어야 함."
+    },
+    {
+      "token": "qbIsUaaXMEx6XHuBuv1-cA",
+      "name": "아람아트홀",
+      "type": "music",
+      "fields": {
+        "transit": {"value": "지하철 2·3호선 교대역 도보 3분", "source_url": "https://www.instagram.com/aram_arthall/", "quote": "📍2, 3호선 ❛교대역❜ 도보 3분거리", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "parking": {"value": "바로 옆 공영주차장 이용", "source_url": "https://www.instagram.com/aram_arthall/", "quote": "🚙 바로옆 공영주차장 주차가능", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "오케스트라 연습·하우스콘서트·영상촬영 대관, 연습실 운영, 아마추어 오케스트라 단원 모집", "source_url": "https://www.instagram.com/aram_arthall/", "quote": "𖤐 오케스트라 연습, 하우스 콘서트, 영상촬영", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "flags": {"region_mismatch": "서울 서초구 서초동(교대역 2·3호선, 남부터미널 인근) — 링크트리 제목 '서초동 교대역 부근 연습실 아람아트홀'. 부산 교대역은 2·3호선이 아님", "type_mismatch": "연습실 겸 대관 연주홀(하우스콘서트) — 재즈바 아님"},
+      "notes": "링크트리 https://linktr.ee/aramarthall 제목 '서초동 교대역 부근 연습실 ‘아람아트홀 Aram Art Hall'', 링크는 전부 네이버 블로그(열지 않음). 부산·경남 설문 대상에서 빼야 할 곳으로 보임 — DB 지역 확인 필요."
+    },
+    {
+      "token": "fpmQsvIaJ3VcC9AehTgqbQ",
+      "name": "재즈프레소 레코드 바",
+      "type": "music",
+      "fields": {
+        "address": {"value": "부산 수영구 남천항 인근 방파제길 상가 건물 2층 (도로명 주소 못 찾음)", "source_url": "https://newneek.co/@user_py1cjiexad/article/12778", "quote": "남천항 인근 방파제길을 따라 걷다 보면 상가 건물 2층에", "source_date": "2024-10-03", "kind": "후기", "partial": true},
+        "floor": {"value": "2층", "source_url": "https://newneek.co/@user_py1cjiexad/article/12778", "quote": "상가 건물 2층에 재즈프레소가 있다", "source_date": "2024-10-03", "kind": "후기"},
+        "booking": {"value": "재즈공연 예약은 bio 링크(네이버) — 내용 미확인", "source_url": "https://www.instagram.com/jazzpresso_record/", "quote": "❇️ 재즈공연 예약 & 스마트 스토어 ⬇️", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "라이브 재즈 공연 거의 매주(피아노·드럼 세팅), LP 감상", "source_url": "https://newneek.co/@user_py1cjiexad/article/12778", "quote": "라이브 공연도 거의 매주 열린다", "source_date": "2024-10-03", "kind": "후기"},
+        "open_year": {"value": "2023~2024(2024.10 글에 '1년이 채 안 됨')", "source_url": "https://newneek.co/@user_py1cjiexad/article/12778", "quote": "오픈된지 1년이 채 안 되었지만", "source_date": "2024-10-03", "kind": "후기"},
+        "operator": {"value": "개인 — 고교 때부터 LP를 모은 사장", "source_url": "https://newneek.co/@user_py1cjiexad/article/12778", "quote": "고등학생 때부터", "source_date": "2024-10-03", "kind": "후기"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "flags": {},
+      "notes": "bio 링크 naver.me/G3P2npp9 — 네이버로 연결, 열지 않음(공연 예약·스마트스토어). 공개 자료는 2024 후기 한 건뿐. 커버차지·1인1잔·셋 시간·미성년 등 재즈 칸은 웹으로 못 채움 — 설문 질문 필수."
+    },
+    {
+      "token": "A3PCbOiaSRs1d94c8rLtGQ",
+      "name": "클라우드아트홀",
+      "type": "music",
+      "fields": {
+        "address": {"value": "경남 창원시 성산구 창원천로94번길 19 (시티세븐 43층)", "source_url": "https://www.instagram.com/cloud43_arthall/", "quote": "창원시 성산구 창원천로 94번길 19 (시티세븐 43층)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "43층", "source_url": "https://www.instagram.com/cloud43_arthall/", "quote": "(시티세븐 43층)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "entrance": {"value": "1층 '달곰김밥' 옆 전용 엘리베이터로 올라감", "source_url": "https://www.instagram.com/cloud43_arthall/", "quote": "1층 달곰김밥 옆 전용 엘레베이터", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "elevator": {"value": "있음(전용 엘리베이터)", "source_url": "https://www.instagram.com/cloud43_arthall/", "quote": "전용 엘레베이터", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "food_drink": {"value": "같은 층 '더 클라우드' 카페 & 이탈리안 레스토랑", "source_url": "https://linktr.ee/thecloud43", "quote": "창원 시티세븐몰 43층에 위치한 카페와 복합문화공간입니다.", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking": {"value": "대관은 신청서 내려받아 신청(블로그 — 네이버)", "source_url": "https://linktr.ee/thecloud43", "quote": "대관신청서 다운로드", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "open_year": {"value": "2022 무렵(2024.10 기사 '2년 전 리모델링')", "source_url": "https://www.asiae.co.kr/en/article/2024101815392765755", "quote": "2년 전 리모델링을 거쳐", "source_date": "2024-10-18", "kind": "기사"},
+        "regular_program": {"value": "재즈·예술가곡·클래식 공연, 시 낭독회, 민화 수업 등 대관·기획 행사", "source_url": "https://www.asiae.co.kr/en/article/2024101815392765755", "quote": "재즈, 예술가곡, 클래식 공연부터 시 낭독회", "source_date": "2024-10-18", "kind": "기사", "note": "검색 요약 발췌 — 원문은 영문 기사"}
+      },
+      "not_found": ["transit", "parking", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "seats_or_capacity", "operator", "photo", "cover_charge", "order_rule", "drink_price", "sets", "standing_or_seated", "entry_order", "reentry", "minors", "jam_session"],
+      "flags": {"type_mismatch": "재즈바가 아니라 카페·레스토랑이 딸린 대관 복합문화공간(공연·워크숍·전시 대관) — 재즈·음악 칸 대부분 해당 없음"},
+      "notes": "인스타 표시명 '클라우드 아트홀 , 누리마루 홀'. 객석 수 못 찾음. 대관 안내·메뉴·예약 링크는 모두 네이버 — 열지 않음. 쇼핑몰(시티세븐) 주차 여부는 미확인."
+    },
+    {
+      "token": "kAGtFeEp5KK06G9ZnchLvQ",
+      "name": "낭만시간연구소",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 동구 초량로 79-6", "source_url": "https://www.instagram.com/nangman.lab/", "quote": "부산 동구 초량로 79-6", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "10:30~18:30", "source_url": "https://www.instagram.com/nangman.lab/", "quote": "10:30–18:30 | 예약제 관람", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "예약제 관람(예약 링크는 네이버)", "source_url": "https://www.instagram.com/nangman.lab/", "quote": "예약제 관람", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2024", "source_url": "https://www.instagram.com/nangman.lab/", "quote": "EST. 2024 | BUSAN", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "독립예술공간 — 전시 기획·예술 출판", "source_url": "https://www.instagram.com/nangman.lab/", "quote": "독립예술공간 · 전시기획 · 예술출판", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "operator", "photo", "regular_program", "visit_without_event", "fee", "first_visit"],
+      "flags": {"type_mismatch": "예약제 독립 전시공간 — gallery 유형에 가까움"},
+      "notes": "bio 링크 naver.me/5SKlenHq — 네이버로 연결, 열지 않음. DB 주소 '1층'은 다시 확인 못 함. 예약제라 '예약 없이 와도 되나요?' 질문이 핵심."
+    },
+    {
+      "token": "2bnPkEet6e3UheoHbRDjdw",
+      "name": "무사이(독립영화관·독립책방)",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 북구 산성로12번길 21, 우신상가 지하 1층 (화명동)", "source_url": "https://linktr.ee/mousaifriends", "quote": "무사이(부산광역시 북구 산성로12번길 21, 우신상가 지하 1층)", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "floor": {"value": "지하 1층(1층 입구에서 내려감)", "source_url": "https://linktr.ee/mousaifriends", "quote": "우신상가 지하 1층", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "seats_or_capacity": {"value": "극장 최대 30명", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "최대 수용 인원이 30명으로", "source_date": "2025-02-05", "kind": "기사"},
+        "open_year": {"value": "2021(5월)", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "2021년 5월 개점했다.", "source_date": "2025-02-05", "kind": "기사"},
+        "closed_days": {"value": "일·월", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "매주 일요일과 월요일은 휴무다.", "source_date": "2025-02-05", "kind": "기사", "note": "12/27(일) 낭독극 행사처럼 휴무일에도 행사가 열림"},
+        "fee": {"value": "영화 관람료 9,000원(2025.2 기준)", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "관람료 9,000원", "source_date": "2025-02-05", "kind": "기사"},
+        "food_drink": {"value": "지하 입구 카페에서 커피·음료와 맥주·와인 판매", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "맥주와 와인 등 주류도 판매", "source_date": "2025-02-05", "kind": "기사"},
+        "operator": {"value": "사회적기업(협동조합 '작은책방 북적북적'에서 출발) — 대표이사 성지영, 운영총괄 최용석", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "사회적 기업 인증", "source_date": "2025-02-05", "kind": "기사"},
+        "booking": {"value": "영화는 네이버 예약(극장 예매), 행사는 구글폼 신청", "source_url": "https://linktr.ee/mousaifriends", "quote": "[무사이 극장] 예매", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "what": {"value": "독립영화관 + 독립책방 + 커뮤니티 카페(모임방). 극장·모임방·책방 모두 대관 가능", "source_url": "https://www.busan.com/view/busan/view.php?code=2025020516102151955", "quote": "극장, 모임방, 책방은 모두 대관이 가능", "source_date": "2025-02-05", "kind": "기사"},
+        "regular_program": {"value": "영화·독서 모임 매달 각 2회, 북토크·작가와의 만남·전시·라이브·강연. 2026.12.27(일) 15~18시 낭독극(무료, 구글폼 신청)", "source_url": "https://linktr.ee/mousaifriends", "quote": "2026년 12월 27일 일요일 15-18시", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "booking_url", "payment", "kids", "photo", "visit_without_event", "first_visit"],
+      "flags": {},
+      "notes": "예매 링크(m.booking.naver.com)·여러 소개 글이 네이버 — 열지 않음. 운영시간은 못 찾음. 지하라 계단·엘리베이터 질문 필요."
+    },
+    {
+      "token": "f3hGtV5m_Qef-Kk0yx5Fuw",
+      "name": "백제문화클럽",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 동구 중앙대로209번길 16, 구 백제병원 2층", "source_url": "https://baekjecultureclub.com/", "quote": "부산광역시 동구 중앙대로209번길 16, 구 백제병원 2층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "2층(인스타는 2층·4층)", "source_url": "https://www.instagram.com/room401.kr/", "quote": "부산역 앞 99년된 붉은 벽돌 건물 2층, 4층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "2026.12.25까지 간헐적으로 엶(시간 미기재)", "source_url": "https://www.instagram.com/room401.kr/", "quote": "🕰️ ~12/25 간헐적 열림", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2026", "source_url": "https://baekjecultureclub.com/", "quote": "2026년 11월부터 12월 25일까지", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "주최 프렉클컴퍼니, 주관 프렉클컴퍼니·ROOM401, 후원 부산시·부산경제진흥원", "source_url": "https://baekjecultureclub.com/", "quote": "주최 프렉클컴퍼니 / 주관 프렉클컴퍼니, ROOM401", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "1927년 지은 구 백제병원(국가등록문화재) 2층의 문화 클럽 공간 — 책·음악·영화·계절 주제 클럽 9개", "source_url": "https://baekjecultureclub.com/", "quote": "좋아하는 마음이 모이는 곳", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "클럽(회차)별 신청 — 누리집 클럽 페이지·구글폼", "source_url": "https://litt.ly/frecklecompany", "quote": "🐣 클럽 신청 🐣", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "regular_program": {"value": "책읽장(트레바리), Listening Lounge, 백제시네마, 작가와의 대화, 제철 워크숍, ON THE CARPET(재즈), 12/20 북토크, 중고장터", "source_url": "https://litt.ly/frecklecompany", "quote": "Listening Lounge 🛋️", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "closed_days", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {"closed": "기간 한정 운영 — '2026년 11월부터 12월 25일까지'. 그 뒤 운영 여부 미확인(bio '앞으로도 재미난 일들이 많이 일어납니다?')", "type_mismatch": "상시 공간이 아니라 기간제 문화 클럽 프로그램(근대건축물 활용 사업)"},
+      "notes": "부산역 앞. 클럽 참가비는 누리집에 미기재. 12/25 이후 운영이 이어지는지 먼저 확인한 뒤 설문 대상 여부 결정 필요."
+    },
+    {
+      "token": "LjZSyh-eT7zCkTYZ_9WLiQ",
+      "name": "부산오픈살롱",
+      "type": "special",
+      "fields": {
+        "what": {"value": "부산 명소에서 팝업으로 여는 전통예술 프로그램 — 지역 예술가 공연 보기·동작 배우기", "source_url": "https://www.instagram.com/busanopensalon/", "quote": "Traditional arts popping up at Busan's iconic spots", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "WATCH · LEARN · DANCE(관람·배우기·함께 추기)", "source_url": "https://www.instagram.com/busanopensalon/", "quote": "👀 WATCH · LEARN · DANCE ·", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {"type_mismatch": "고정 공간이 없는 이동형(팝업) 전통예술 프로그램 — 공간 안내 설문(주소·층·주차)이 맞지 않음"},
+      "notes": "bio 가 '... more'로 잘림, bio 링크 없음. 웹 검색에 이름이 안 잡힘. 운영 주체 미확인. 설문 대상이면 '회차별 장소를 어디서 알리나' 질문으로 바꿔야 함."
+    },
+    {
+      "token": "XCJKPWYUxYVY6tRfYUBS_A",
+      "name": "서점 크레타",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 부산진구 전포동 (도로명 주소 못 찾음)", "source_url": "https://www.instagram.com/bookspace.crete/", "quote": "📌 전포동에 있는 독립서점 (2023~)", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "open_year": {"value": "2023", "source_url": "https://www.instagram.com/bookspace.crete/", "quote": "전포동에 있는 독립서점 (2023~)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "개인 — 2010년부터 독서모임을 운영해 온 사장(강동훈)", "source_url": "https://maily.so/allculture/posts/cf52b8c4", "quote": "사장은 독서모임 전문가 (2010~)", "source_date": "2023-04-22", "kind": "기사", "note": "인용은 인스타 bio, 이름은 2023 기고문"},
+        "what": {"value": "독립서점 겸 모임공간, 부산 디자인스팟(2023~)", "source_url": "https://www.instagram.com/bookspace.crete/", "quote": "📌 서점은 부산 디자인스팟 (2023~)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "독서모임·북토크·클래스·도서 주문. 북토크 12.18 허태준, 1.15 로이스 김, 1.24 정재승", "source_url": "https://litt.ly/bookspace.crete", "quote": "[1.24] 정재승 교수「서늘한 대화」", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking": {"value": "북토크·주문은 구글폼 신청(litt.ly 링크)", "source_url": "https://litt.ly/bookspace.crete", "quote": "크레타 북토크 참가 신청", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking_url": {"value": "https://litt.ly/bookspace.crete", "source_url": "https://www.instagram.com/bookspace.crete/", "quote": "litt.ly/bookspace.crete", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {},
+      "notes": "'찾아 오시는 길'·'공간 대관' 안내가 네이버 블로그에 있음 — 네이버로 연결, 열지 않음(공간 대관 있음은 확인). litt.ly에 메일·전화 공개. '일일책방지기' 신청 프로그램 있음."
+    },
+    {
+      "token": "gOBZMx7h5SY_wUsBhTr0mg",
+      "name": "예술지구P 전시실 1·2",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 금정구 개좌로 162 (회동동 157-6)", "source_url": "https://www.artrabbit.com/organisations/art-district-p", "quote": "162, Gaejwa-ro, Geumjeong-gu, Busan", "source_date": "2024-04-23", "kind": "관광정보", "note": "인스타 bio 지번 '부산 금정구 회동동 157-6 (예술지구P)'"},
+        "hours": {"value": "월~토 10:00~18:00", "source_url": "https://www.artrabbit.com/organisations/art-district-p", "quote": "Monday to Saturday, 10:00–18:00", "source_date": "2024-04-23", "kind": "관광정보"},
+        "closed_days": {"value": "일요일", "source_url": "https://www.artrabbit.com/organisations/art-district-p", "quote": "Sunday closed", "source_date": "2024-04-23", "kind": "관광정보"},
+        "open_year": {"value": "2013(말)", "source_url": "https://www.jjan.kr/articleAmp/20161104595504", "quote": "지난 2013년 말 파낙스그룹의 사내 유휴공간을 재단장한", "source_date": "2016-11-04", "kind": "기사", "old": true},
+        "operator": {"value": "기업(파낙스그룹, 안료 제조사)이 공간 후원, 장르별 예술인 3명 공동대표가 독립 운영", "source_url": "https://www.jjan.kr/articleAmp/20161104595504", "quote": "장르별 예술인 3명이 공동 대표를 맡아", "source_date": "2016-11-04", "kind": "기사", "old": true},
+        "what": {"value": "공단 안 기업 유휴 창고를 고친 복합문화공간 — 전시장 2곳·작업실·레지던시(+공연장 '금사락', 사진공간 '포톤' — 2016 기준)", "source_url": "https://www.artrabbit.com/organisations/art-district-p", "quote": "two exhibition halls, a workshop", "source_date": "2024-04-23", "kind": "관광정보"},
+        "regular_program": {"value": "작가 레지던시(2024: 5~12월 8개월, 국내 체류 외국인 작가 공모)", "source_url": "https://www.artrabbit.com/organisations/art-district-p", "quote": "2024 Art District_p Residency Program", "source_date": "2024-04-23", "kind": "관광정보"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {"type_mismatch": "레지던시 겸 전시장(공단 창고형 비영리 예술공간) — gallery에 가까움"},
+      "notes": "ArtRabbit은 해외 전시정보 사이트(2024.4 등록, 등록자 Changjin Lee) — 운영시간은 레지던시 공모 글 기준이라 현재와 다를 수 있음. 문의 메일 jinee1979@naver.com, 페이스북 artdp. DB 주소의 '욱성화학'은 공개 자료로 확인 못 함(기사엔 파낙스그룹). 인스타 bio 링크 없음."
+    },
+    {
+      "token": "P7fn90MHuwJgBp0SqYbNOQ",
+      "name": "전포와일드클럽",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 부산진구 서전로37번길 14-1 지하1층 (전포동 663-7)", "source_url": "https://nol.yanolja.com/ticket/products/26017066", "quote": "14-1 Seojeon-ro 37beon-gil, Jeonpo-dong, Busan Jin-gu", "source_date": "2026-12 공연 안내", "kind": "예매처", "note": "지번 '전포동 663-7'은 litt.ly 링크 페이지"},
+        "floor": {"value": "지하 1층", "source_url": "https://nol.yanolja.com/ticket/products/26017066", "quote": "B1 floor", "source_date": "2026-12 공연 안내", "kind": "예매처"},
+        "booking": {"value": "공연별 네이버 예약·NOL티켓. 대관 일정은 공개 구글 시트, 대관 문의는 전화·메일", "source_url": "http://litt.ly/jeonpowildclub", "quote": "전포와일드클럽소극장 대관일정", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "booking_url": {"value": "http://litt.ly/jeonpowildclub", "source_url": "https://www.instagram.com/jeonpowildclub/", "quote": "🔗대관 / 소극장•연습실 예약", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "ticket_pickup": {"value": "현장 수령만(연극 <그림자 속 진실> 기준)", "source_url": "https://nol.yanolja.com/ticket/products/26017066", "quote": "티켓은 현장수령으로만 수령 가능합니다.", "source_date": "2026-12 공연 안내", "kind": "예매처", "note": "대관 공연 안내 — 극장 공통 규칙인지 미확인"},
+        "running_time": {"value": "80분(<그림자 속 진실>)", "source_url": "https://nol.yanolja.com/ticket/products/26017066", "quote": "80 minutes", "source_date": "2026-12 공연 안내", "kind": "예매처"},
+        "kids": {"value": "만 14세 이상(<그림자 속 진실>)", "source_url": "https://nol.yanolja.com/ticket/products/26017066", "quote": "만 14세이상", "source_date": "2026-12 공연 안내", "kind": "예매처"},
+        "what": {"value": "대관형 소극장 겸 연습실", "source_url": "https://www.instagram.com/jeonpowildclub/", "quote": "전포와일드클럽 소극장 🔗대관 / 소극장•연습실 예약", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "2026.12: 연극 <크리스마스 라이즈>(12.12~30), 힙합 라이브 <깽세 X 다준>(12.19), 크리스마스 시네마 클래식(12.24), 연극 <그림자 속 진실>(12.2~5)", "source_url": "http://litt.ly/jeonpowildclub", "quote": "[12월 12일-30일] 연극 <크리스마스 라이즈>", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "payment", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {"type_mismatch": "대관 소극장·연습실(연극·힙합 라이브·상영) — theater 유형으로 보는 게 맞음"},
+      "notes": "대관 문의 전화·메일은 litt.ly에 공개. 공연별 예약 링크 대부분 booking.naver.com — 열지 않음. 객석 수 못 찾음."
+    },
+    {
+      "token": "h91d_689iOsllOMZXtacRw",
+      "name": "책방익힘",
+      "type": "special",
+      "fields": {
+        "address": {"value": "경남 거제시 장승포로1길 13", "source_url": "https://www.instagram.com/ikhimbooks/", "quote": "거제도 장승포로1길13", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "hours": {"value": "10:00~21:00", "source_url": "https://www.instagram.com/ikhimbooks/", "quote": "10:00-21:00 매주 월,화 휴무", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "closed_days": {"value": "매주 월·화", "source_url": "https://www.instagram.com/ikhimbooks/", "quote": "매주 월,화 휴무", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "책과 커피가 있는 동네책방", "source_url": "https://www.instagram.com/ikhimbooks/", "quote": "책과 커피 그리고 사람이 함께 익어갑니다", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "food_drink": {"value": "커피 판매", "source_url": "https://www.instagram.com/ikhimbooks/", "quote": "책과 커피 그리고 사람이", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "booking", "booking_url", "payment", "kids", "seats_or_capacity", "open_year", "operator", "photo", "regular_program", "visit_without_event", "fee", "first_visit"],
+      "flags": {},
+      "notes": "bio 주소 옆 '2019.06.25'는 라벨이 없어 개업일로 보이나 open_year에 넣지 않음 — 설문에서 확인. bio 링크는 브런치(운영자 글로 보임, 열지 않음). 웹 검색에 안 잡힘."
+    },
+    {
+      "token": "3-hreoTeYpt6FgBYCvAdyw",
+      "name": "피스카인드홈 (책방)",
+      "type": "special",
+      "fields": {
+        "address": {"value": "부산 중구 흑교로52번길 6-1, 2층", "source_url": "https://www.instagram.com/peace.kind.home/", "quote": "부산 중구 흑교로 52번길 6-1, 2층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "floor": {"value": "2층", "source_url": "https://www.instagram.com/peace.kind.home/", "quote": "6-1, 2층", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "what": {"value": "책을 읽고 만드는 책방 — 독립출판물 입고·워크숍·북토크", "source_url": "https://litt.ly/franco", "quote": "책을 읽고, 만드는 모든 순간의 책방", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "regular_program": {"value": "독립출판물 상시 입고(구글폼, '책을 둘 곳이 없어질 때까지 누구나 환영'), 마우스 북페어·다운타우너 참여", "source_url": "https://litt.ly/franco", "quote": "책을 둘 곳이 없어질 때까지 누구나 환영!", "source_date": "2026-12-18 조회", "kind": "링크페이지"}
+      },
+      "not_found": ["entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "visit_without_event", "fee", "first_visit"],
+      "flags": {},
+      "notes": "메일 contact@peacekindhome.kr(bio). 운영시간·휴무 공개 자료 없음. 링크 페이지 '워크숍 및 행사'·'북토크, 이벤트' 칸이 비어 있음. 같은 흑교로(보수동)에 갤러리H(흑교로56)."
+    },
+    {
+      "token": "a9cvxEZ1l721XUBqMbPlYw",
+      "name": "나다소극장",
+      "type": "theater",
+      "fields": {
+        "transit": {"value": "경성대·부경대 인근", "source_url": "https://www.instagram.com/nadatheater2015/", "quote": "부산 경성대,부경대 나다소극장", "source_date": "2026-12-18 조회", "kind": "공식", "partial": true},
+        "regular_program": {"value": "연극 축제 'HANADA 페스티벌' 주최", "source_url": "https://www.instagram.com/nadatheater2015/", "quote": "부산 최대 연극 축제 HANADA 페스티벌", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["address", "floor", "entrance", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking", "booking_url", "payment", "kids", "food_drink", "seats_or_capacity", "open_year", "operator", "photo", "ticket_pickup", "entry_start", "seat_assign", "late_entry", "running_time", "participation", "discounts"],
+      "flags": {},
+      "notes": "bio 링크 blog.naver.com/nadatheater — 네이버로 연결, 열지 않음. 웹 검색(3회)에 '나다소극장'·'HANADA 페스티벌' 모두 안 잡힘. 아이디의 2015는 개관 연도로 보이나 근거로 쓰지 않음. DB 주소(남구 용소로40번길 11 지하1층)는 다시 확인 못 함 — 지하라 계단 질문 필요."
+    },
+    {
+      "token": "7js2JRGviu1cSulc_CN8AA",
+      "name": "소극장 빨간객석",
+      "type": "theater",
+      "fields": {
+        "address": {"value": "경남 창원시 마산합포구 오동동14길 62", "source_url": "https://redtheater.kr", "quote": "경남 창원시 마산합포구 오동동14길 62", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "seats_or_capacity": {"value": "50석", "source_url": "https://redtheater.kr", "quote": "50석", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "open_year": {"value": "2021", "source_url": "https://redtheater.kr", "quote": "2021년 전용 공연장 '소극장 빨간객석'을 개관", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "operator": {"value": "극단 불씨촌(1977년 마산 창단 전문예술단체)", "source_url": "https://www.instagram.com/red_theater_/", "quote": "since1977 전문예술단체 극단불씨촌", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "공연 문의 0507-1428-8345", "source_url": "https://www.instagram.com/red_theater_/", "quote": "☎️ 0507-1428-8345", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "discounts": {"value": "관극회원: 정기공연 정가 대비 약 40% 할인 + 동반인 할인", "source_url": "https://redtheater.kr", "quote": "모든 정기공연 할인 (정가 대비 약 40% 할인)", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "regular_program": {"value": "극단 정기공연·창작극·번역극", "source_url": "https://redtheater.kr", "quote": "정기 공연, 창작극, 번역극 등", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "food_drink", "photo", "ticket_pickup", "entry_start", "seat_assign", "late_entry", "running_time", "participation"],
+      "flags": {},
+      "notes": "누리집 메뉴에 '오시는 길'·'소극장 빨간객석 소개'가 있으나 하위 주소를 얻지 못함. DB 주소의 '지하1층'은 공개 자료로 다시 확인 못 함. 인스타 링크 하나는 보이지 않음."
+    },
+    {
+      "token": "kq6iHqVAWCbDZl4Vblq3pA",
+      "name": "용천지랄소극장",
+      "type": "theater",
+      "fields": {
+        "address": {"value": "부산 남구 수영로334번길 36-1 (대연동 '문화골목' 안)", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "[48512] 부산광역시 남구 수영로334번길 36-1", "source_date": "2026-04-28 수정", "kind": "관광정보", "note": "DB 주소 '용소로13번길 36-1'과 도로명이 다름 — 확인 필요"},
+        "seats_or_capacity": {"value": "80석", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "80석의 객석을 갖춘 용천지랄 소극장", "source_date": "2026-04-28 수정", "kind": "관광정보"},
+        "open_year": {"value": "2008(문화골목 개관 연도)", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "2008년 개관 하였으며", "source_date": "2026-04-28 수정", "kind": "관광정보", "note": "문화골목 전체의 개관 연도 — 소극장 단독 연도인지 미확인"},
+        "parking": {"value": "주차 불가", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "불가능", "source_date": "2026-04-28 수정", "kind": "관광정보"},
+        "restroom": {"value": "있음(남녀 구분) — 문화골목 기준", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "있음(남/여 구분)", "source_date": "2026-04-28 수정", "kind": "관광정보"},
+        "food_drink": {"value": "같은 골목에 카페 '다반', 주점 '몽로'·'고방', 라이브카페 '노가다' 등", "source_url": "https://www.ktriptips.com/kor/tourspot/3011182", "quote": "다반, a coffee shop", "source_date": "2026-04-28 수정", "kind": "관광정보", "note": "WebFetch 요약 문구"},
+        "regular_program": {"value": "극단 누리에 공연(예: <춘천, 거기> 12.2~12.6), 부산국제연극제 공연장으로 쓰임", "source_url": "https://www.instagram.com/nurie_1997/", "quote": "<춘천,거기> 12.2(수)~12.6(일) 용천지랄 소극장", "source_date": "2026-12-18 조회", "kind": "공식"},
+        "booking": {"value": "공연별 네이버 예약(극단누리에 공연 기준)", "source_url": "https://www.instagram.com/nurie_1997/", "quote": "booking.naver.com/booking/5/bizes/1097589", "source_date": "2026-12-18 조회", "kind": "공식"}
+      },
+      "not_found": ["floor", "entrance", "transit", "elevator", "wheelchair", "hours", "closed_days", "booking_url", "payment", "kids", "operator", "photo", "ticket_pickup", "entry_start", "seat_assign", "late_entry", "running_time", "participation", "discounts"],
+      "flags": {},
+      "notes": "DB 인스타 @nurie_1997 은 극장 계정이 아니라 '극단누리에' 계정 — 극장 상주 단체인지 미확인. 문화골목은 건축가 최윤식 대표가 조성(운영 주체로 단정하지 않음). 극장 자체 공식 채널 못 찾음."
+    },
+    {
+      "token": "Q1XrbUmKHlynktC94dkc9w",
+      "name": "현장아트홀",
+      "type": "theater",
+      "fields": {
+        "floor": {"value": "3~4층(복합공간 '예술중심 현장' 건물)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1340567", "quote": "전문공연장 ‘현장아트홀’", "source_date": "2020-12-23", "kind": "기사", "old": true},
+        "operator": {"value": "극단 현장(1974년 진주 창단)", "source_url": "https://linktr.ee/ihyunjang", "quote": "1974년 창단한 경남 진주의 극단 현장입니다", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "what": {"value": "극단 현장이 운영하는 복합문화예술공간 '예술중심 현장' 안 전문공연장 — 지하 블랙박스 '현장아지트', 1층 갤러리·카페 '현장에이라운드', 2층 '현장아고라'", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1340567", "quote": "지하 다목적 공연장 ‘현장아지트’", "source_date": "2020-12-23", "kind": "기사", "old": true},
+        "open_year": {"value": "'예술중심 현장' 2020.12.22 개관(현장아트홀은 그 전부터 운영)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1340567", "quote": "온라인 개관식을 지난 22일 오후 6시 30분 개최", "source_date": "2020-12-23", "kind": "기사", "old": true},
+        "food_drink": {"value": "1층 카페(현장에이라운드)", "source_url": "https://knnews.co.kr/news/articleView.php?idxno=1340567", "quote": "전시공간과 카페가 있는 1층", "source_date": "2020-12-23", "kind": "기사", "old": true},
+        "booking": {"value": "공연별 네이버 예약(링크트리)", "source_url": "https://linktr.ee/ihyunjang", "quote": "네이버 예약 :: ❤️2026 실경역사뮤지컬 <의기 논개>", "source_date": "2026-12-18 조회", "kind": "링크페이지"},
+        "regular_program": {"value": "극단 현장 공연 — 2026 실경역사뮤지컬 <의기 논개>", "source_url": "https://linktr.ee/ihyunjang", "quote": "2026 실경역사뮤지컬 <의기 논개>", "source_date": "2026-12-18 조회", "kind": "링크페이지", "note": "실경(야외) 공연이라 현장아트홀 공연이 아닐 수 있음"}
+      },
+      "not_found": ["address", "entrance", "transit", "parking", "elevator", "wheelchair", "restroom", "hours", "closed_days", "booking_url", "payment", "kids", "seats_or_capacity", "photo", "ticket_pickup", "entry_start", "seat_assign", "late_entry", "running_time", "participation", "discounts"],
+      "flags": {},
+      "notes": "공식 누리집 ihyunjang.com 은 응답 없음(30초 시간 초과). DB 주소(진주대로 1038)는 공개 자료로 확인 못 함. 공간 정보는 2020 기사뿐(old) — 객석 수 못 찾음. 극단 후원회원 신청 폼 있음."
+    }
+  ]
+}
