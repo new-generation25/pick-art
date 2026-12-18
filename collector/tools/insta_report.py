@@ -25,6 +25,7 @@ import json
 import os
 import re
 import statistics
+import sys
 import urllib.parse
 import urllib.request
 from datetime import date as _date, datetime, timedelta, timezone
@@ -59,6 +60,64 @@ def load(name):
         return json.load(f)
 
 
+_POSTED = None
+
+
+def _one_post_url(u):
+    """게시물 하나를 가리키는 주소(/p/·/reel/)인가. 스토리 기록의 프로필 스토리 주소는 아니다"""
+    return bool(u) and ("/p/" in u or "/reel/" in u)
+
+
+def posted_all():
+    """posted.json + 업로드 대기열(DB insta_queue)에서 «게시함»인데 posted.json 에 없는 줄.
+
+    2026-12-19 운영자 «18일뿐 아니라 다른 날도 데이터가 없는데 왜 데이터가 빠지는지»:
+    Business Suite 예약 게시는 대기열에만 «게시함»(posted_at = 예약 시각)으로 남고, 다음 회차가 게시물 주소를 찾아
+    posted.json 에 옮겨 적기 전까지는 숫자에 들어가지 않았다(12/18 18시 피드 2건, 12/13·12/15 대기열 스토리 2건).
+    예약 시각이 지난 줄만 넣는다(아직 안 올라간 예약은 세지 않는다). 같은 게시물은 주소로, 주소가 없으면
+    (행사·형식·날짜)로 한 번만 센다. DB 를 못 읽으면 posted.json 만 쓴다.
+    """
+    global _POSTED
+    if _POSTED is not None:
+        return _POSTED
+    base = load("posted.json")
+    out = list(base)
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env.local"))
+        from database import Database
+        rows = (Database().supabase.table("insta_queue")
+                .select("event_id,kind,title,region,scale,posted_at,posted_url")
+                .eq("status", "posted").not_.is_("posted_at", "null").execute().data or [])
+    except Exception as e:  # noqa: BLE001
+        print(f"⚠️ 업로드 대기열을 못 읽어 posted.json 만 셉니다: {str(e)[:120]}")
+        rows = []
+    now = datetime.now(KST)
+    urls = {p.get("post_url") for p in base if _one_post_url(p.get("post_url"))}
+    # posted.json 의 posted_at 은 한국 시각이다(시간대 없이 적힌 줄도 있다) — 리포트 다른 곳처럼 앞 10자리를 날짜로 쓴다
+    keys = {(p.get("event_id"), "story" if p.get("format") == "story" else "feed", (p.get("posted_at") or "")[:10])
+            for p in base}
+    for r in rows:
+        try:
+            t = datetime.fromisoformat(r["posted_at"].replace("Z", "+00:00")).astimezone(KST)
+        except (ValueError, AttributeError):
+            continue
+        if t > now:
+            continue
+        fmt = "story" if r.get("kind") == "story" else "feed"
+        key = (r.get("event_id"), fmt, t.date().isoformat())
+        if r.get("posted_url") in urls or key in keys:
+            continue
+        keys.add(key)
+        out.append({"event_id": r.get("event_id"), "title": r.get("title", ""), "region": r.get("region", ""),
+                    "posted_at": t.isoformat(timespec="seconds"), "post_url": r.get("posted_url") or "",
+                    "scale": r.get("scale", ""), **({"format": "story"} if fmt == "story" else {}),
+                    "note": "예약 게시(업로드 대기열)" + ("" if r.get("posted_url") else " · 주소 확인 전")})
+    _POSTED = out
+    return out
+
+
 def at_of(v):
     """시각이 들어 있는 ISO 값(YYYY-MM-DDTHH:MM…)만 시각으로 쓴다. 날짜만 있으면 ""."""
     v = v or ""
@@ -67,7 +126,7 @@ def at_of(v):
 
 def main():
     rows = []
-    for p in load("posted.json"):
+    for p in posted_all():
         rows.append({"date": p.get("posted_at", "")[:10], "at": at_of(p.get("posted_at")),
                      "kind": "스토리" if p.get("format") == "story" else "게시", "account": "@picka.news",
                      "detail": f"{p.get('region', '')} · {p.get('title', '')}", "link": p.get("post_url", ""),
@@ -223,8 +282,10 @@ def build_daily(runs):
         return days[date]
 
     seen_posts = set()  # 순회공연은 회차마다 줄이 있고 게시물은 하나다 → 게시물 주소로 한 번만 센다
-    for p in load("posted.json"):
-        key = p.get("post_url") or id(p)
+    for p in posted_all():
+        # 스토리 기록은 주소가 모두 프로필 스토리 주소(instagram.com/stories/picka.news/)라 주소로 묶으면
+        # 그동안의 스토리가 통틀어 1건이 된다(2026-12-19 고침) — 게시물 하나를 가리키는 주소일 때만 묶는다
+        key = p.get("post_url") if _one_post_url(p.get("post_url")) else id(p)
         if key in seen_posts:
             continue
         seen_posts.add(key)
@@ -435,7 +496,7 @@ def build_metrics(runs):
     T = today.isoformat()
     w_from = (today - timedelta(days=6)).isoformat()  # 최근 7일 = 오늘 포함 7일
     in7 = lambda d: w_from <= (d or "")[:10] <= T
-    posted, dm, eng, fb = load("posted.json"), load("dm.json"), load("engaged.json"), load("feedback.json")
+    posted, dm, eng, fb = posted_all(), load("dm.json"), load("engaged.json"), load("feedback.json")
     stats = sorted(load("stats.json"), key=lambda s: s["date"])
     visits = load("standing_visits.json") or {}
     asks = [d for d in dm if d.get("status") != "failed"]
