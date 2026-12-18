@@ -279,10 +279,9 @@ function Done({ banner }: { banner?: React.ReactNode }) {
                 <h1 className="pica-display text-[28px] leading-tight text-ink">답해 주셔서 고맙습니다</h1>
                 <p className="mt-3 text-[15.5px] leading-relaxed text-ink">피카가 확인한 뒤 공간 페이지에 실어요. 공간 이름이 나오는 글은 싣기 전에 보여 드릴게요. 바뀐 것이 생기면 같은 링크로 언제든 고쳐 주세요.</p>
                 <div className={`${card} mt-6 p-5 text-[14.5px] leading-relaxed text-ink`}>
-                    <p className="font-bold">설문 링크 공유하기</p>
+                    <p className="font-bold">함께 일하는 분이나 이웃 공간에도 보내 주세요</p>
                     <p className="mt-2 break-all rounded-[12px] bg-paper px-3 py-2.5 font-mono text-[13px] select-all">{link}</p>
                     <button type="button" onClick={share} className={`${secondary} mt-3 !min-h-11`}>{shared || "설문 링크 공유하기"}</button>
-                    <p className="mt-1.5 text-ink-soft">함께 일하는 분이나 이웃 공간에도 보내 주세요.</p>
                 </div>
                 <div className={`${card} mt-4 p-5 text-[14.5px] leading-relaxed text-ink`}>
                     <p className="font-bold">피카 파트너십도 맺어 주세요</p>
