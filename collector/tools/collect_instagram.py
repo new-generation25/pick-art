@@ -66,7 +66,15 @@ def _mark_session(ok):
 
 async def main(dry):
     db = Database()
-    rows = db.supabase.table("whitelist").select("value,name,role,schedule").eq("type", "instagram").execute().data
+    # Supabase 는 한 번에 1000줄까지만 준다 — 인스타 출처가 1000곳을 넘으면(2026-12-19: 1202곳) 뒤쪽 계정이 아예 안 읽혔다. 1000줄씩 나눠 받는다
+    rows, start = [], 0
+    while True:
+        part = db.supabase.table("whitelist").select("value,name,role,schedule").eq("type", "instagram") \
+            .order("created_at").range(start, start + 999).execute().data or []
+        rows += part
+        if len(part) < 1000:
+            break
+        start += 1000
     only = set((arg("only") or "").split(",")) - {""}
     role = arg("role")
     # 수집 주기(2026-11-29, schedule_due.py): 그날 차례인 계정만 읽는다. --only·--all 이면 주기를 보지 않는다
