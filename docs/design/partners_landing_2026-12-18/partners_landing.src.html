@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/partners 상품 소개형 시안 (2026-12-18)</title>
+<style>
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-Regular.ttf");font-weight:400}
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-Medium.ttf");font-weight:500}
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-SemiBold.ttf");font-weight:600}
+@font-face{font-family:"PT";src:url("../mockups_2026-11-26_v2/fonts_full/Pretendard-Bold.ttf");font-weight:700}
+@font-face{font-family:"GB";src:url("../mockups_2026-11-26_v2/fonts_full/GowunBatang-Bold.ttf");font-weight:700}
+@font-face{font-family:"SG";src:url("../mockups_2026-11-26_v2/fonts_full/SpaceGrotesk-VF.ttf");font-weight:300 700}
+:root{--paper:#F4EFE6;--card:#FFFFFF;--soft:#EBE4D7;--ink:#1E1A15;--sub:#6B6257;--accent:#2E6B4E;--accent-soft:#E6EFE9;--line:#E3DBCD;--outline:#CFC5B4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PT",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.page{max-width:480px;margin:0 auto;padding-bottom:96px}
+a{color:inherit}
+.num{font-family:"SG",sans-serif;font-feature-settings:"tnum"}
+.disp{font-family:"GB",serif;font-weight:700;letter-spacing:-.01em}
+
+/* 맨 위 줄 (사이트와 같음) */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .logo{display:flex;align-items:center;gap:6px;font-family:"SG";font-weight:700;font-size:24px;text-decoration:none}
+.top .logo img{height:36px}
+.top .logo i{font-style:normal;color:var(--accent)}
+.top .login{height:40px;padding:0 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--outline);font-weight:700;font-size:14px;display:flex;align-items:center}
+
+/* 공통 덩어리 */
+section{padding:56px 24px 0}
+.eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 0}
+.lead{font-size:16px;line-height:1.7;color:var(--sub);margin:12px 0 0}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 24px;border-radius:26px;font-weight:700;font-size:16px;text-decoration:none}
+.pill.fill{background:var(--accent);color:#fff}
+.pill.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--outline)}
+.pill.wide{display:flex;width:100%}
+.textlink{font-size:15px;font-weight:700;color:var(--accent);text-decoration:none}
+
+/* 1. 첫 화면 */
+.hero{padding:28px 24px 0}
+.hero .art{border-radius:28px;overflow:hidden;background:#F5E8CF;aspect-ratio:16/10;position:relative}
+.hero .art img{position:absolute;left:50%;top:50%;width:78%;transform:translate(-44%,-50%);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.hero .art .stamp{position:absolute;left:16px;bottom:16px;background:#fff;border-radius:16px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(30,26,21,.10)}
+.hero .art .stamp b{font-family:"SG";font-size:20px;color:var(--accent);margin-right:2px}
+.hero h1{font-family:"GB";font-weight:700;font-size:32px;line-height:1.3;margin:28px 0 0}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:17px}
+.hero .cta{margin-top:28px;display:grid;gap:12px}
+.hero .free{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:#fff;font-size:13px;font-weight:600;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+.chip svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* 2. 이렇게 실려요 */
+.shelf{display:flex;gap:14px;overflow-x:auto;margin:24px -24px 0;padding:0 24px 8px;scrollbar-width:none}
+.tile{flex:none;width:148px}
+.tp{aspect-ratio:3/4;border-radius:16px;background:var(--accent-soft);border-top:4px solid var(--accent);padding:14px 12px;display:flex;flex-direction:column}
+.tp .d{font-family:"SG";font-weight:700;font-size:20px}
+.tp .t{font-family:"GB";font-weight:700;font-size:15px;line-height:1.35;margin-top:8px;flex:1}
+.tp .s{font-size:11px;color:var(--sub)}
+.tile .k{font-size:12px;font-weight:700;color:var(--accent);margin-top:10px}
+.tile .n{font-size:15px;font-weight:700;margin-top:2px}
+.tile .v{font-size:13px;color:var(--sub);margin-top:2px}
+.orgcard{flex:none;width:200px;border-radius:16px;background:#fff;padding:16px;box-shadow:0 1px 4px rgba(30,26,21,.08)}
+.orgcard .seal{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.note{font-size:13px;color:var(--sub);margin-top:8px}
+
+/* 3. 하실 일 */
+.steps{margin-top:28px;display:grid;gap:12px}
+.step{display:flex;gap:16px;align-items:flex-start;background:#fff;border-radius:20px;padding:20px;box-shadow:0 1px 4px rgba(30,26,21,.06)}
+.step .no{flex:none;width:40px;height:40px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-family:"SG";font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.step b{display:block;font-size:17px;line-height:1.4}
+.step p{margin:6px 0 0;font-size:15px;line-height:1.65;color:var(--sub)}
+.step p a{color:var(--ink);font-weight:700}
+.quiet{margin-top:16px;font-size:14px;line-height:1.65;color:var(--sub)}
+
+/* 4. 무료로 드리는 것 */
+.feats{margin-top:28px;display:grid;gap:12px}
+.feat{background:#fff;border-radius:20px;padding:22px 20px;box-shadow:0 1px 4px rgba(30,26,21,.06)}
+.feat .ic{width:44px;height:44px;border-radius:14px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.feat .ic svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:18px;margin:14px 0 0;line-height:1.4}
+.feat p{margin:6px 0 0;font-size:15px;line-height:1.65;color:var(--sub)}
+.feat .small{font-size:13px;color:var(--sub);margin-top:10px}
+.feat .go{display:inline-block;margin-top:12px}
+.soon{margin-top:20px;border-radius:20px;background:var(--soft);padding:20px}
+.soon .h{font-size:14px;font-weight:700;color:var(--sub)}
+.soon .row{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+.soon .row b{font-size:16px;display:block}
+.soon .row p{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--sub)}
+.tag{flex:none;margin-top:2px;padding:2px 8px;border-radius:10px;background:#fff;font-size:11px;font-weight:700;color:var(--sub)}
+
+/* 5. 약속 */
+.promise{margin:28px 0 0;background:var(--accent);color:#fff;border-radius:24px;padding:28px 22px}
+.promise h2{color:#fff;margin:0;font-size:24px}
+.promise ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:16px}
+.promise li{display:flex;gap:12px}
+.promise li svg{flex:none;width:20px;height:20px;margin-top:2px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.promise li b{display:block;font-size:16px}
+.promise li span{display:block;font-size:14px;line-height:1.6;opacity:.85;margin-top:2px}
+
+/* 6. 신청 */
+.join{background:#fff;border-radius:24px;padding:28px 20px;margin-top:24px;box-shadow:0 1px 4px rgba(30,26,21,.06)}
+.join .cnt{font-size:14px;color:var(--sub);margin-top:6px}
+.join .cnt b{color:var(--accent);font-family:"SG"}
+.fake{margin-top:20px;display:grid;gap:14px}
+.fake .lab{font-size:14px;font-weight:700}
+.fake .in{height:52px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);display:flex;align-items:center;padding:0 16px;color:#A39A8C;font-size:15px}
+.fake .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fake .seg span{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--outline)}
+.fake .seg span.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fake .agree{border-radius:14px;background:var(--paper);padding:14px 16px;font-size:14px;line-height:1.6}
+.formnote{font-size:12px;color:var(--sub);margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+
+/* 7. 자주 묻는 것 */
+.faq{margin-top:20px;display:grid;gap:10px}
+.faq details{background:#fff;border-radius:16px;padding:0 18px;box-shadow:0 1px 3px rgba(30,26,21,.05)}
+.faq summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:"SG";font-size:22px;color:var(--accent)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 18px;font-size:15px;line-height:1.7;color:var(--sub)}
+.inst{margin-top:28px;border-radius:16px;background:var(--soft);padding:0 18px}
+.inst summary{list-style:none;min-height:56px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}
+.inst p{font-size:14px;line-height:1.7;color:var(--sub);margin:0 0 16px}
+.foot{padding:28px 24px 0;font-size:13px;color:var(--sub);line-height:1.6}
+
+/* 아래 고정 버튼 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 70%,rgba(244,239,230,0))}
+.bar .pill{max-width:448px;margin:0 auto;box-shadow:0 8px 20px rgba(46,107,78,.25)}
+.bar.hide{display:none}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <a class="logo" href="#"><img src="logo_top.png" alt=""><span>pica<i>.</i></span></a>
+  <span class="login">로그인</span>
+</header>
+
+<!-- 1. 첫 화면: 한 문장 + 숫자 + 버튼 하나 -->
+<div class="hero">
+  <div class="art">
+    <img src="pica_02_deliver.png" alt="편지를 물고 나는 까치 피카">
+    <div class="stamp"><b>45</b>곳과 함께하고 있어요</div>
+  </div>
+  <p class="eyebrow" style="margin-top:28px">예술가·작은 단체께</p>
+  <h1 style="margin-top:8px">내 공연·전시,<br>피카에 <em>무료로</em><br>실어 드려요</h1>
+  <p class="lead">부산과 김해·창원·진주의 공연·전시를 날짜순으로 모아 보여 줘요. 작은 극단, 동네 갤러리 행사도 큰 기관 행사와 같은 크기로요.</p>
+  <div class="cta" id="heroCta">
+    <a class="pill fill wide" href="#join">무료로 파트너십 맺기</a>
+    <a class="pill line wide" href="#">리플렛 한 장으로 알리기</a>
+  </div>
+  <div class="free">
+    <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>무료</span>
+    <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>한 번 동의</span>
+    <span class="chip"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>언제든 그만두기</span>
+  </div>
+</div>
+
+<!-- 2. 이렇게 실려요 -->
+<section>
+  <p class="eyebrow">미리 보기</p>
+  <h2>이렇게 실려요</h2>
+  <p class="lead">날짜가 먼저 보이고, 누르면 원본 공지·예매 링크로 이어져요.</p>
+  <div class="shelf">
+    <div class="tile"><div class="tp"><span class="d">12.5–12.7</span><span class="t">연극 〈○○○○〉</span><span class="s">정보: 단체 인스타그램</span></div><p class="k">공연 · 연극</p><p class="n">연극 〈○○○○〉</p><p class="v">김해 ○○소극장</p></div>
+    <div class="tile"><div class="tp"><span class="d">12.10–12.21</span><span class="t">○○○ 개인전</span><span class="s">정보: 단체 인스타그램</span></div><p class="k">전시 · 회화·드로잉</p><p class="n">○○○ 개인전</p><p class="v">창원 ○○갤러리</p></div>
+    <div class="orgcard"><p style="margin:0;font-size:12px;color:var(--sub)">단체 페이지</p><p style="margin:4px 0 0;font-size:18px;font-weight:700">극단 ○○</p><span class="seal">협약</span><p style="margin:12px 0 0;font-size:14px;line-height:1.6">다가오는 행사 <b class="num">2</b> · 지난 행사 <b class="num">5</b></p><p style="margin:2px 0 0;font-size:14px;line-height:1.6">이 단체 일정만 캘린더로 구독</p></div>
+  </div>
+  <p class="note">예시예요. 실제 단체 이름은 가렸어요.</p>
+</section>
+
+<!-- 3. 하실 일 -->
+<section>
+  <p class="eyebrow">하실 일</p>
+  <h2>세 가지면 끝이에요</h2>
+  <div class="steps">
+    <div class="step"><span class="no">1</span><div><b>평소처럼 공식 SNS에 올리세요</b><p>피카가 기관 누리집·단체 인스타그램 300여 곳을 살펴, 공지가 올라오면 찾아 확인한 뒤 실어요.</p></div></div>
+    <div class="step"><span class="no">2</span><div><b>한 번 동의해 주세요</b><p><a href="#join">아래 신청 칸</a>에 네 칸만 적으면, 그다음 공지부터는 묻지 않고 바로 실어요.</p></div></div>
+    <div class="step"><span class="no">3</span><div><b>빠진 게 있으면 알려 주세요</b><p><a href="#">리플렛 사진 한 장</a>이나 <a href="#">행사 제보</a>로 보내 주세요. 카카오톡 채널 «피카»에서 보내셔도 돼요.</p></div></div>
+  </div>
+  <p class="quiet">관객·출연자 개인 연락처, 잔여석, 매출은 받지 않아요. 정기 회의나 보고도 없어요.</p>
+</section>
+
+<!-- 4. 무료로 드리는 것 (지금 되는 것만) + 곧 생겨요 -->
+<section>
+  <p class="eyebrow">지금 바로</p>
+  <h2>무료로 드리는 것</h2>
+  <div class="feats">
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+      <h3>날짜·장소·예매를 한눈에</h3>
+      <p>원본 링크와 함께 실려요. 관객은 «내 주변» 지도로 찾고, 즐겨찾기와 내 캘린더에 넣을 수 있어요.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></div>
+      <h3>단체·공간 페이지</h3>
+      <p>다가오는 행사와 지난 행사를 한 페이지에. 그 단체 일정만 캘린더로 구독할 수 있어요.</p>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>
+      <h3>사진 한 장으로 등록</h3>
+      <p>리플렛·포스터를 올리면 피카가 글자를 읽어 정리해요. 운영자 확인 뒤 실려요.</p>
+      <p class="small">로그인 필요 · 하루 5장까지</p>
+      <a class="textlink go" href="#">사진 올리기 →</a>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+      <h3>카카오톡으로 보내기</h3>
+      <p>채널 «피카»에서 «행사 제보하기»를 누르고 사진을 보내 주세요. 로그인은 필요 없어요.</p>
+      <p class="small">하루 5건까지 · 받은 사진은 포스터로 쓰지 않아요</p>
+      <a class="textlink go" href="#">카카오톡 채널 열기 →</a>
+    </div>
+    <div class="feat">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <h3>노출·클릭 정리</h3>
+      <p>피카에서 몇 번 보였고 원본 안내·캘린더 추가가 몇 번 눌렸는지, 메일로 요청하시면 달마다 보내 드려요.</p>
+    </div>
+  </div>
+  <div class="soon">
+    <p class="h" style="margin:0">곧 생겨요</p>
+    <div class="row"><span class="tag">준비 중</span><div><b>예매·결제 대행</b><p>계좌이체로 파는 공연도 카드·간편결제로 바로 예매하게. 수수료는 정해지면 먼저 알려 드려요.</p></div></div>
+    <div class="row"><span class="tag">준비 중</span><div><b>맞춤 지원사업 알림</b><p>단체 조건에 맞을 수 있는 공고만, 마감 2주 전에.</p></div></div>
+  </div>
+</section>
+
+<!-- 5. 약속 -->
+<section>
+  <div class="promise" style="margin-top:0">
+    <h2>피카가 지키는 약속</h2>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>공연 정보는 단체의 것이에요</b><span>요청하시면 7일 안에 내려요.</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>돈을 낸 단체가 위에 뜨지 않아요</b><span>목록은 날짜·지역 규칙으로만 정렬해요.</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>연락처는 공개하지 않아요</b><span>연락에만 써요.</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>확인한 정보만 실어요</b><span>날짜가 없거나 확인이 안 되면 먼저 물어봐요.</span></div></li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><div><b>단체 개별 정보를 팔지 않아요</b><span>지역·장르별 건수 같은 비식별 통계만 공공에 제공할 수 있어요.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. 신청 -->
+<section id="join" style="scroll-margin-top:64px">
+  <p class="eyebrow">신청</p>
+  <h2>무료로 파트너십 맺기</h2>
+  <p class="lead">한 번 동의해 주시면 그다음 공지부터는 묻지 않고 바로 실어요. 언제든 그만둘 수 있어요.</p>
+  <div class="join">
+    <p class="cnt" style="margin:0">지금까지 <b>45</b>곳이 함께하고 있어요</p>
+    <div class="fake">
+      <div class="seg"><span class="on">개인 · 작가·연주자</span><span>단체·공간</span></div>
+      <div><p class="lab" style="margin:0 0 8px">단체·활동 이름</p><div class="in">극단 이름, 갤러리 이름, 활동명</div></div>
+      <div><p class="lab" style="margin:0 0 8px">공식 SNS·누리집 주소</p><div class="in">https://instagram.com/계정</div></div>
+      <div><p class="lab" style="margin:0 0 8px">담당자 이름 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">연락받을 분 이름</div></div>
+      <div><p class="lab" style="margin:0 0 8px">담당 연락처 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">전화 또는 메일</div></div>
+      <div class="agree">☐ <b>아래 내용에 모두 동의해요</b><br><span style="color:var(--sub)">게재 · 자동 수집 · 확인 · 연락처(개인정보)</span></div>
+      <a class="pill fill wide" href="#">로그인하고 보내기</a>
+    </div>
+    <p class="formnote">시안 메모: 양식 칸과 순서는 지금 AgreementForm 그대로 둡니다. 흰 둥근 상자 안에 넣고 칸 높이·둥글기만 맞춥니다.</p>
+  </div>
+  <p class="quiet">메일로 보내셔도 돼요: <b style="color:var(--ink)">pick.art.pica@gmail.com</b></p>
+</section>
+
+<!-- 7. 자주 묻는 것 -->
+<section>
+  <h2>자주 묻는 것</h2>
+  <div class="faq">
+    <details open><summary>돈이 드나요?</summary><p>게재, 정정, 단체·공간 페이지, 리플렛 등록, 노출·클릭 정리는 모두 무료예요. 준비 중인 예매·결제 대행만 결제 수수료가 생길 수 있고, 정해지면 미리 알려 드려요.</p></details>
+    <details><summary>동의 안 하면 안 실리나요?</summary><p>공식 SNS에 공개한 공지는 확인한 뒤 실을 수 있어요. 다만 작은 단체·개인 계정은 먼저 여쭙고 실어요. 동의해 두시면 묻는 단계 없이 바로 실려요.</p></details>
+    <details><summary>홍보물도 만들어 주나요?</summary><p>피카는 홍보물을 만들지 않아요. 맡길 곳을 묻는 단체를 위해 추천 업체 목록을 준비하고 있어요(준비 중). 소개 수수료는 받지 않아요.</p></details>
+    <details><summary>예매·결제도 맡길 수 있나요?</summary><p>준비하고 있어요. 수수료와 정산 날짜가 정해지면 이 페이지에 먼저 알려 드릴게요. 미리 써 보고 싶으면 메일로 알려 주세요.</p></details>
+    <details><summary>이미 KOPIS에 올리는데 따로 알려야 하나요?</summary><p>KOPIS에 올린 공연은 피카가 자동으로 받아요. 전시나 무료 공연처럼 KOPIS에 안 들어가는 행사는 리플렛이나 제보로 알려 주세요.</p></details>
+    <details><summary>사진·포스터는 어떻게 쓰나요?</summary><p>허락한 범위에서 피카 사이트와 인스타그램 @picka.news 소개에만 써요. 휴대폰으로 찍은 사진은 포스터로 쓰지 않아요.</p></details>
+    <details><summary>내리고 싶으면요?</summary><p>메일 한 통이나, 로그인해서 보낸 신청이면 위 «내가 보낸 신청»의 «철회 요청»으로요. 7일 안에 단체 정보를 내려요.</p></details>
+  </div>
+  <details class="inst"><summary>기관·공공 담당자께 →</summary><p>공공 데이터(KOPIS)에 안 잡히는 공연 이야기. 지금 페이지의 접는 칸 내용을 그대로 둡니다.</p></details>
+</section>
+
+<p class="foot">숫자는 예시예요(시안). 실제 화면은 지금처럼 DB에서 읽어요.</p>
+</div>
+
+<!-- 아래 고정 버튼: 신청 칸이 보이면 숨김 -->
+<div class="bar hide" id="bar"><a class="pill fill wide" href="#join">무료로 파트너십 맺기</a></div>
+<script>
+// 첫 화면 버튼이 보이는 동안, 그리고 신청 칸에 닿은 뒤에는 숨긴다
+const bar=document.getElementById('bar'),join=document.getElementById('join'),hero=document.getElementById('heroCta');
+let heroIn=true,joinIn=false,joinPast=false;
+const upd=()=>bar.classList.toggle('hide',heroIn||joinIn||joinPast);
+new IntersectionObserver(([e])=>{heroIn=e.isIntersecting||e.boundingClientRect.top>0;upd()}).observe(hero);
+new IntersectionObserver(([e])=>{joinIn=e.isIntersecting;joinPast=!e.isIntersecting&&e.boundingClientRect.top<0;upd()}).observe(join);
+upd();
+</script>
+</body>
+</html>
