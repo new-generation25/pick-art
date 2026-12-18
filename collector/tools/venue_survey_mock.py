@@ -95,7 +95,7 @@ const itemPrefill={};S.prefill_fields.forEach(p=>p.items.forEach(id=>{(itemPrefi
 const ctypeItem=ITEMS.c_type;
 // 예매처(작품 하나)에서 온 값 중 공연마다 다를 수 있는 칸 — «늘 같아요/공연마다 달라요»로 묻는다
 const PER_SHOW=new Set(['ticket_pickup','entry_start','seat_assign','late_entry','discounts','running_time','participation','photo']);
-let st={type:'theater',view:'landing',ans:{},cards:{},errs:{},withPrefill:true,photos:[],notice:''};
+let st={type:'theater',view:'form1',ans:{},cards:{},errs:{},withPrefill:true,photos:[],notice:''};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const typeLabel=id=>TYPES.find(t=>t.id===id).label;
 const curType=()=>{const o=st.ans.c_type;const t=TYPES.find(t=>t.label===o);return t?t.id:null};
@@ -170,8 +170,8 @@ function check(part){const e={};const cards=prefillCards(part),cov=coveredIds(pa
  return e}
 function go(v){st.view=v;st.errs={};window.scrollTo(0,0);render()}
 function bind(){const A=document.body;
- A.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{st.type=b.dataset.type;reset();render()});
- A.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{st.withPrefill=b.dataset.pf==='1';reset();render()});
+ A.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{st.type=b.dataset.type;reset();go(st.view==='form2'?'form2':'form1')});
+ A.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{st.withPrefill=b.dataset.pf==='1';reset();go(st.view==='form2'?'form2':'form1')});
  A.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{st.notice='';go(b.dataset.view)});
  A.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.notice='';go(b.dataset.go)});
  A.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{const k=b.dataset.card;st.cards[k]={...(st.cards[k]||{}),status:b.dataset.st};delete st.errs['card-'+k];render()});
