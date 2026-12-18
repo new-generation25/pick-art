@@ -224,8 +224,11 @@ export function SurveyApp({ token: initialToken, stats }: { token?: string; stat
                     )}
                     {sections.map(sec => (
                         <fieldset key={sec.id} className={`${card} m-0 flex flex-col gap-7 border-0 px-5 py-6`}>
-                            <legend className="float-left w-full text-[19px] font-bold leading-snug text-ink">{sec.label}</legend>
-                            {sec.intro && <p className="-mt-5 text-[14.5px] leading-relaxed text-ink-soft">{sec.intro}</p>}
+                            {/* 설명 글은 제목(legend) 안에 둔다 — 예전 «-mt-4» 문단은 legend 와 겹쳐 보였다(12/18 데스크톱 1024px, 2부 «공간 이야기 — 콘텐츠 재료») */}
+                            <legend className="float-left w-full text-[19px] font-bold leading-snug text-ink">
+                                {sec.label}
+                                {sec.intro && <span className="mt-2 block text-[14.5px] font-normal leading-relaxed text-ink-soft">{sec.intro}</span>}
+                            </legend>
                             {sec.items.map(it => (
                                 <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} hasContact={hasContact} onChange={v => setA(it.id, v)} />
                             ))}
