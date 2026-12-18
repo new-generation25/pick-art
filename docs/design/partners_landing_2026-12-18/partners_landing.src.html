@@ -113,8 +113,9 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 .fake .lab{font-size:14px;font-weight:700}
 .fake .in{height:52px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper);display:flex;align-items:center;padding:0 16px;color:#A39A8C;font-size:15px}
 .fake .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fake .seg span{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--outline)}
-.fake .seg span.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fake .seg button{font:inherit;cursor:pointer;border:0;background:#fff;color:var(--ink);height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--outline)}
+.fake .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.fake .more{border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);padding:14px 16px;font-size:14px;font-weight:700}
 .fake .agree{border-radius:14px;background:var(--paper);padding:14px 16px;font-size:14px;line-height:1.6}
 .formnote{font-size:12px;color:var(--sub);margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 
@@ -254,12 +255,13 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
   <div class="join">
     <p class="cnt" style="margin:0">지금까지 <b>45</b>곳이 함께하고 있어요</p>
     <div class="fake">
-      <div class="seg"><span class="on">개인 · 작가·연주자</span><span>단체·공간</span></div>
-      <div><p class="lab" style="margin:0 0 8px">단체·활동 이름</p><div class="in">극단 이름, 갤러리 이름, 활동명</div></div>
+      <div class="seg" role="radiogroup" aria-label="누구인가요"><button type="button" class="on" data-t="person" aria-pressed="true">개인 · 작가·연주자</button><button type="button" data-t="org" aria-pressed="false">단체·공간</button></div>
+      <div><p class="lab" style="margin:0 0 8px" id="nameLab">활동 이름</p><div class="in" id="nameIn">작가 이름, 활동명</div></div>
       <div><p class="lab" style="margin:0 0 8px">공식 SNS·누리집 주소</p><div class="in">https://instagram.com/계정</div></div>
       <div><p class="lab" style="margin:0 0 8px">담당자 이름 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">연락받을 분 이름</div></div>
       <div><p class="lab" style="margin:0 0 8px">담당 연락처 <span style="font-weight:500;color:var(--sub)">공개하지 않아요</span></p><div class="in">전화 또는 메일</div></div>
-      <div class="agree">☐ <b>아래 내용에 모두 동의해요</b><br><span style="color:var(--sub)">게재 · 자동 수집 · 확인 · 연락처(개인정보)</span></div>
+      <div class="more" id="more" hidden>더 적기 (선택) · 대표자 · 고유번호·사업자등록번호</div>
+      <div class="agree">☐ <b>아래 내용에 모두 동의해요</b><br><span style="color:var(--sub)" id="agreeList">게재 · 자동 수집 · 확인 · 연락처(개인정보)</span></div>
       <a class="pill fill wide" href="#">로그인하고 보내기</a>
     </div>
     <p class="formnote">시안 메모: 양식 칸과 순서는 지금 AgreementForm 그대로 둡니다. 흰 둥근 상자 안에 넣고 칸 높이·둥글기만 맞춥니다.</p>
@@ -288,6 +290,15 @@ h2{font-family:"GB";font-weight:700;font-size:26px;line-height:1.3;margin:8px 0 
 <!-- 아래 고정 버튼: 신청 칸이 보이면 숨김 -->
 <div class="bar hide" id="bar"><a class="pill fill wide" href="#join">무료로 파트너십 맺기</a></div>
 <script>
+// 개인/단체 전환: 지금 AgreementForm 과 같은 차이(이름 칸 문구, 단체만 대표자·고유번호와 «권한» 동의)
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  const org=b.dataset.t==='org';
+  document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+  document.getElementById('nameLab').textContent=org?'단체·활동 이름':'활동 이름';
+  document.getElementById('nameIn').textContent=org?'극단 이름, 갤러리 이름, 활동명':'작가 이름, 활동명';
+  document.getElementById('more').hidden=!org;
+  document.getElementById('agreeList').textContent=org?'게재 · 자동 수집 · 확인 · 연락처(개인정보) · 권한':'게재 · 자동 수집 · 확인 · 연락처(개인정보)';
+}));
 // 첫 화면 버튼이 보이는 동안, 그리고 신청 칸에 닿은 뒤에는 숨긴다
 const bar=document.getElementById('bar'),join=document.getElementById('join'),hero=document.getElementById('heroCta');
 let heroIn=true,joinIn=false,joinPast=false;
