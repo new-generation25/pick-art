@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Download, X } from "lucide-react";
 import { askInstall, installKind } from "@/lib/install";
 import { chromeIntent, inAppBrowser, isAndroid } from "@/lib/inApp";
-import { countSite, countSiteOnce } from "@/lib/countSite";
+import { countSite, countSiteOnce, countUtmFromUrl } from "@/lib/countSite";
 import { InstallGuide, useInstallKind } from "./InstallApp";
 
 /**
@@ -54,6 +54,7 @@ export function InstallBand() {
         try { until = Number(localStorage.getItem(HIDE_KEY) || 0); } catch { /* 저장소를 못 쓰면 띠를 보인다 */ }
         setDismissed(Date.now() < until);
         if (e.app) countSiteOnce("inapp_visit");
+        countUtmFromUrl(window.location.search);   // utm 유입(첫 화면 주소에 utm 이 붙었을 때만)
 
         const onInstalled = () => countSite("app_installed");
         // 꼬리말 «앱 설치»: 설치 창을 띄울 수 있으면 바로, 아니면 시트

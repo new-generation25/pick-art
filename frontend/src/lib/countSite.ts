@@ -23,3 +23,23 @@ export function countSiteOnce(kind: SiteCountKind) {
     } catch { /* 저장소를 못 쓰면 그냥 센다 */ }
     countSite(kind);
 }
+
+/**
+ * utm 유입 (12/20, 인스타 프로필·스토리 링크 스티커에 utm 을 붙인다). Vercel 방문 집계는 utm 기준을 유료에서만 주므로
+ * utm 이 붙은 주소로 들어온 창 하나를 날짜·source·medium·campaign 별 숫자 하나로 센다(count_utm). 같은 창에서 같은 조합은 한 번만
+ */
+export function countUtmFromUrl(search: string) {
+    const q = new URLSearchParams(search);
+    const source = (q.get("utm_source") || "").trim();
+    if (!source) return;
+    const medium = (q.get("utm_medium") || "").trim();
+    const campaign = (q.get("utm_campaign") || "").trim();
+    if (typeof navigator === "undefined" || navigator.webdriver || BOT.test(navigator.userAgent)) return;
+    if (isOpsDevice()) return;
+    try {
+        const key = `pica-utm-${source}|${medium}|${campaign}`;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+    } catch { /* 저장소를 못 쓰면 그냥 센다 */ }
+    void supabase.rpc("count_utm", { p_source: source, p_medium: medium, p_campaign: campaign }).then(() => undefined, () => undefined);
+}
