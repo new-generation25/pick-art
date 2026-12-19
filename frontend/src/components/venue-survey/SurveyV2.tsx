@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import {
-    buildConfirm, checkPart, coveredIds, itemById, kindWord, picaCount, prefillRows, questionSections, rowGroups, shown, typeFromAnswer, typeOption,
-    type Answers, type FieldError, type Fixes, type FixStatus, type Item, type Prefill, type Row, type SurveyDef, type TypeId,
+    buildConfirm, buildPayload, checkPart, coveredIds, itemById, kindWord, picaCount, prefillRows, questionSections, rowGroups, shown, typeFromAnswer, typeOption,
+    type Answers, type Confirm, type FieldError, type Fixes, type FixStatus, type Item, type Prefill, type Row, type SurveyDef, type TypeId,
 } from "@/lib/venueSurveyV2";
 
 // 공간 안내 설문 v2 화면 (판 2026-12-19). 참고 화면: docs/partner/venue_survey_v2_mock.html (콘텐츠 질 세션)
-// 2026-12-19 운영자 «실제 페이지로 만들고 내가 볼수 있게만 권한을 주면되잖아 임시적으로» — 지금은 관리자 미리보기
-// (/venue-survey/preview)에서만 연다. 보내기는 검사만 하고 저장하지 않는다(onSubmit 이 없으면 저장 없음).
+// 관리자 미리보기(/venue-survey/preview, PreviewV2)와 공개 설문(/venue-survey[/토큰], SurveyLiveV2)이 같이 쓴다.
+// save 가 없으면(미리보기) 보내기는 검사만 하고 저장하지 않는다. 있으면 submit_venue_survey_v2 로 저장한다(2026-12-19 공개 전환).
 // 모양(색·버튼·카드)은 v1 SurveyApp.tsx 와 같다.
 
 export type SurveyView = "landing" | "form1" | "form2" | "done";
@@ -41,21 +41,43 @@ type Props = {
     onView: (v: SurveyView) => void;
     /** 위에 붙일 표시줄(미리보기 안내 등) */
     banner?: React.ReactNode;
+    /** 이어서 답할 때 서버에 있던 값 */
+    initial?: Initial;
+    /** 저장(공개 설문). 오류 글을 돌려주면 보내지 않은 것. 없으면 미리보기(저장 없음) */
+    save?: (part: 1 | 2, body: SaveBody) => Promise<SaveResult>;
+    /** 사진 한 장 올리기(공개 설문) → 저장소 경로. 없으면 이 화면에만 보인다 */
+    uploadPhoto?: (file: File) => Promise<string>;
+    /** 첫 화면을 바꿔 그린다(공용 링크 /venue-survey 의 소개 화면). start() 로 1부를 연다 */
+    renderLanding?: (start: () => void) => React.ReactNode;
+    /** 이 공간 설문 링크(끝 화면에 «이어서 고치기» 링크로) */
+    link?: string;
 };
 
-export function SurveyV2({ def, name, prefill, type: startType, view, onView, banner }: Props) {
-    const [answers, setAnswers] = useState<Answers>(() => (startType ? { c_type: typeOption(def, startType) } : {}));
-    const [fixes, setFixes] = useState<Fixes>({});
-    const [allOk, setAllOk] = useState(false);
+export type Initial = { answers: Answers; fixes: Fixes; allOk: boolean; hasContact: boolean; photosSaved: number; part1At: string | null; part2At: string | null };
+export type SaveBody = { answers: Answers; confirm: Confirm | null; venue: { name: string; address: string; insta: string } | null; photos: string[] | null };
+export type SaveResult = { error: string; field?: string } | null;
+type Photo = { url: string; path?: string };
+
+export function SurveyV2({ def, name, prefill, type: startType, view, onView, banner, initial, save, uploadPhoto, renderLanding, link }: Props) {
+    const [answers, setAnswers] = useState<Answers>(() => initial?.answers ?? (startType ? { c_type: typeOption(def, startType) } : {}));
+    const [fixes, setFixes] = useState<Fixes>(() => initial?.fixes ?? {});
+    const [allOk, setAllOk] = useState(() => initial?.allOk ?? false);
     const [errors, setErrors] = useState<FieldError[]>([]);
     const [notice, setNotice] = useState("");
+    const [serverErr, setServerErr] = useState("");
+    const [sending, setSending] = useState(false);
+    const [hasContact, setHasContact] = useState(() => initial?.hasContact ?? false);
+    const [part1At, setPart1At] = useState(() => initial?.part1At ?? null);
     const [venue, setVenue] = useState({ name: "", address: "", insta: "" });
-    const [photos, setPhotos] = useState<string[]>([]);
-    const self = !prefill;
+    const [photos, setPhotos] = useState<Photo[]>([]);
+    const [photoBusy, setPhotoBusy] = useState(0);
+    // 공용 링크(이름 없음)일 때만 «어느 공간인가요». 공간별 링크는 사전조사 값이 없어도 묻지 않는다
+    const self = !name;
     const type = typeFromAnswer(def, answers.c_type);
 
     const go = (v: SurveyView, keepNotice = false) => {
         setErrors([]);
+        setServerErr("");
         if (!keepNotice) setNotice("");
         onView(v);
         window.scrollTo({ top: 0 });
@@ -74,6 +96,7 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
     };
     const errOf = (id: string) => errors.find(e => e.id === id)?.msg;
 
+    if (view === "landing" && renderLanding) return <Shell banner={banner}>{renderLanding(() => go("form1"))}</Shell>;
     if (view === "landing") {
         return (
             <Shell banner={banner}>
@@ -89,30 +112,60 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
                         <li>2부 공간 이야기·숫자·사진 — 모두 선택, 1부 뒤 바로 이어져요</li>
                         <li>공간 이름이 나오는 글은 싣기 전에 보여 드려요</li>
                     </ul>
+                    {part1At && <p className="mt-5 rounded-[16px] bg-card px-4 py-3.5 text-[15px] leading-relaxed text-ink">1부를 받았어요{initial?.part2At ? ", 2부도 받았어요" : ""}. 고칠 것이 있으면 아래에서 고쳐 주세요.</p>}
                     <div className="mt-7 grid gap-3">
-                        <button type="button" className={primary} onClick={() => go("form1")}>시작하기</button>
+                        {part1At ? (
+                            <>
+                                <button type="button" className={primary} onClick={() => go("form2")}>{initial?.part2At ? "2부 고치기" : "2부 이어서 하기"}</button>
+                                <button type="button" className={secondary} onClick={() => go("form1")}>1부 고치기</button>
+                            </>
+                        ) : (
+                            <button type="button" className={primary} onClick={() => go("form1")}>시작하기</button>
+                        )}
                     </div>
                 </div>
             </Shell>
         );
     }
 
-    if (view === "done") return <Done banner={banner} />;
+    if (view === "done") return <Done banner={banner} link={link} />;
 
     const part: 1 | 2 = view === "form1" ? 1 : 2;
     const rows = prefillRows(def, prefill, type, part);
     const covered = coveredIds(rows);
     const sections = questionSections(def, part, type, answers, covered);
 
-    const submit = () => {
-        const errs = checkPart(def, part, type, answers, { rows, fixes, allOk, venue: part === 1 && self ? venue : undefined });
+    const submit = async () => {
+        // 이어서 고칠 때 연락처는 서버에 있다(돌려주지 않는다) — 비워 두면 그대로 둔다
+        const errs = checkPart(def, part, type, answers, { rows, fixes, allOk, venue: part === 1 && self ? venue : undefined })
+            .filter(e => !(hasContact && e.id === "c_contact"));
         setErrors(errs);
+        setServerErr("");
         if (errs.length) {
             document.getElementById(`q-${errs[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
             return;
         }
-        // 저장은 아직 없다(관리자 미리보기). 공개할 때 buildPayload·buildConfirm 을 submit_venue_survey_v2 로 보낸다
-        void buildConfirm(rows, fixes, part === 1 && allOk);
+        if (photoBusy) { setServerErr("사진을 올리는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
+        if (save) {
+            setSending(true);
+            const res = await save(part, {
+                answers: buildPayload(def, part, type, answers, rows, fixes),
+                confirm: part === 1 ? buildConfirm(rows, fixes, allOk) : null,
+                venue: part === 1 && self ? { name: venue.name.trim(), address: venue.address.trim(), insta: venue.insta.trim() } : null,
+                // 새로 올린 사진이 있을 때만 바꾼다(없으면 앞서 보낸 사진을 그대로 둔다)
+                photos: part === 2 && photos.length ? photos.flatMap(p => (p.path ? [p.path] : [])) : null,
+            });
+            setSending(false);
+            if (res) {
+                setServerErr(res.error);
+                if (res.field) setErrors([{ id: res.field, msg: "이 칸을 확인해 주세요." }]);
+                return;
+            }
+            if (part === 1) {
+                setPart1At(new Date().toISOString());
+                if (answers.c_contact) { setHasContact(true); setAnswers(a => ({ ...a, c_contact: "" })); }
+            }
+        }
         if (part === 1) {
             setNotice("1부를 받았어요. 고맙습니다. 이어서 2부(모두 선택)도 답해 주시면 처음 가는 사람을 위한 콘텐츠에 쓸 수 있어요.");
             go("form2", true);
@@ -180,19 +233,22 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
                                 {inline.length > 0 && <RowGroup label="" rows={inline} {...rowProps} />}
                                 {sec.items.map(it => (
                                     <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} onChange={v => setA(it.id, v)}
-                                        pica={picaCount(prefill, it)} photoSlots={def.types.find(t => t.id === type)?.photo_slots || []} photos={photos} setPhotos={setPhotos} />
+                                        pica={picaCount(prefill, it)} photoSlots={def.types.find(t => t.id === type)?.photo_slots || []} photos={photos} setPhotos={setPhotos}
+                                        upload={uploadPhoto} busy={photoBusy} setBusy={setPhotoBusy} saved={initial?.photosSaved || 0} />
                                 ))}
                             </fieldset>
                         );
                     })}
                     {part === 1 && !type && <p className="text-[15px] text-ink-soft">공간 유형을 고르면 그 유형 문항이 이어서 나와요.</p>}
 
-                    {errors.length > 0 && (
+                    {part === 1 && hasContact && <p className="text-[14px] text-ink-soft">연락처는 받아 두었어요. 바꿀 때만 다시 적어 주세요.</p>}
+                    {errors.length > 0 && !serverErr && (
                         <div className="rounded-[14px] bg-soft px-4 py-3 text-[15px] text-ink" role="alert">
                             답하지 않은 필수 문항 {errors.length}개가 있어요. 표시된 칸을 확인해 주세요.
                         </div>
                     )}
-                    <button type="submit" className={`${primary} mt-2`}>{part === 1 ? "1부 보내고 2부로" : "2부 보내기"}</button>
+                    {serverErr && <div className="rounded-[14px] bg-soft px-4 py-3 text-[15px] font-semibold text-[#b3261e]" role="alert">{serverErr}</div>}
+                    <button type="submit" disabled={sending} className={`${primary} mt-2`}>{sending ? "보내는 중…" : part === 1 ? "1부 보내고 2부로" : "2부 보내기"}</button>
                     {part === 2 && <button type="button" className={secondary} onClick={() => go("done")}>2부는 건너뛰고 끝내기</button>}
                 </form>
             </div>
@@ -246,7 +302,7 @@ function SummaryRow({ row, def, answers, fixes, prefill, errOf, setA, setFix, on
                     {fx.status === "corrected" && (
                         <div className="mt-3.5 flex flex-col gap-5">
                             {items.length > 0 ? items.map(it => (
-                                <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} onChange={v => setA(it.id, v)} pica={picaCount(prefill, it)} photoSlots={[]} photos={[]} setPhotos={() => {}} />
+                                <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} onChange={v => setA(it.id, v)} pica={picaCount(prefill, it)} photoSlots={[]} photos={[]} setPhotos={() => {}} busy={0} setBusy={() => {}} saved={0} />
                             )) : (
                                 <div>
                                     <input
@@ -264,7 +320,7 @@ function SummaryRow({ row, def, answers, fixes, prefill, errOf, setA, setFix, on
     );
 }
 
-function Done({ banner }: { banner?: React.ReactNode }) {
+function Done({ banner, link: own }: { banner?: React.ReactNode; link?: string }) {
     const [shared, setShared] = useState("");
     const link = `${SITE_URL}/venue-survey`;
     const share = async () => {
@@ -278,6 +334,13 @@ function Done({ banner }: { banner?: React.ReactNode }) {
             <div className="pt-7">
                 <h1 className="pica-display text-[28px] leading-tight text-ink">답해 주셔서 고맙습니다</h1>
                 <p className="mt-3 text-[15.5px] leading-relaxed text-ink">피카가 확인한 뒤 공간 페이지에 실어요. 공간 이름이 나오는 글은 싣기 전에 보여 드릴게요. 바뀐 것이 생기면 같은 링크로 언제든 고쳐 주세요.</p>
+                {own && (
+                    <div className={`${card} mt-6 p-5 text-[14.5px] leading-relaxed text-ink`}>
+                        <p className="font-bold">이 공간 설문 링크</p>
+                        <p className="mt-2 break-all rounded-[12px] bg-paper px-3 py-2.5 font-mono text-[13px] select-all">{own}</p>
+                        <p className="mt-1 text-ink-soft">이 링크로 들어오면 이어서 답하거나 고칠 수 있어요.</p>
+                    </div>
+                )}
                 <div className={`${card} mt-6 p-5 text-[14.5px] leading-relaxed text-ink`}>
                     <p className="font-bold">함께 일하는 분이나 이웃 공간에도 보내 주세요</p>
                     <p className="mt-2 break-all rounded-[12px] bg-paper px-3 py-2.5 font-mono text-[13px] select-all">{link}</p>
@@ -317,16 +380,17 @@ function TextField({ id, label, value, max, placeholder, error, onChange }: { id
 
 type QProps = {
     it: Item; value: unknown; error?: string; onChange: (v: unknown) => void; pica: number | null;
-    photoSlots: string[]; photos: string[]; setPhotos: (f: (p: string[]) => string[]) => void;
+    photoSlots: string[]; photos: Photo[]; setPhotos: (f: (p: Photo[]) => Photo[]) => void;
+    upload?: (file: File) => Promise<string>; busy: number; setBusy: (f: (n: number) => number) => void; saved: number;
 };
 
-function Question({ it, value, error, onChange, pica, photoSlots, photos, setPhotos }: QProps) {
+function Question({ it, value, error, onChange, pica, photoSlots, photos, setPhotos, upload, busy, setBusy, saved }: QProps) {
     const star = it.required ? " *" : "";
     const head = <p className="text-[16.5px] font-bold leading-snug text-ink">{it.q}{star}</p>;
     const err = error && <p className={errText}>{error}</p>;
     const box = `rounded-[16px] ${error ? "p-1.5 shadow-[inset_0_0_0_2px_#b3261e]" : ""}`;
 
-    if (it.kind === "photo") return <PhotoGrid it={it} slots={photoSlots} photos={photos} setPhotos={setPhotos} />;
+    if (it.kind === "photo") return <PhotoGrid it={it} slots={photoSlots} photos={photos} setPhotos={setPhotos} upload={upload} busy={busy} setBusy={setBusy} saved={saved} />;
     if (it.kind === "check") {
         return (
             <div id={`q-${it.id}`} className={box}>
@@ -397,16 +461,31 @@ function Question({ it, value, error, onChange, pica, photoSlots, photos, setPho
     );
 }
 
-/** 사진 칸: 3열 격자, max_count 장(10). 앞 세 칸은 유형별 이름(photo_slots). 미리보기라 올리지 않고 이 화면에만 보인다 */
-function PhotoGrid({ it, slots, photos, setPhotos }: { it: Item; slots: string[]; photos: string[]; setPhotos: (f: (p: string[]) => string[]) => void }) {
+/** 사진 칸: 3열 격자, max_count 장(10). 앞 세 칸은 유형별 이름(photo_slots).
+ *  upload 가 있으면(공개 설문) 고르는 즉시 줄여서 올리고 경로를 받는다. 없으면(미리보기) 이 화면에만 보인다 */
+function PhotoGrid({ it, slots, photos, setPhotos, upload, busy, setBusy, saved }: {
+    it: Item; slots: string[]; photos: Photo[]; setPhotos: (f: (p: Photo[]) => Photo[]) => void;
+    upload?: (file: File) => Promise<string>; busy: number; setBusy: (f: (n: number) => number) => void; saved: number;
+}) {
     const n = it.max_count || 10;
     const urls = useRef<string[]>([]);
+    const [err, setErr] = useState("");
     useEffect(() => () => { urls.current.forEach(u => URL.revokeObjectURL(u)); }, []);
     const add = (files: FileList | null) => {
         if (!files) return;
-        const fresh = [...files].filter(f => f.type.startsWith("image/")).map(f => URL.createObjectURL(f));
-        urls.current.push(...fresh);
-        setPhotos(p => [...p, ...fresh].slice(0, n));
+        setErr("");
+        const room = n - photos.length - busy;
+        const picked = [...files].filter(f => f.type.startsWith("image/")).slice(0, Math.max(0, room));
+        for (const file of picked) {
+            const url = URL.createObjectURL(file);
+            urls.current.push(url);
+            if (!upload) { setPhotos(p => [...p, { url }].slice(0, n)); continue; }
+            setBusy(b => b + 1);
+            upload(file)
+                .then(path => setPhotos(p => [...p, { url, path }].slice(0, n)))
+                .catch(() => setErr("사진 한 장을 올리지 못했어요. 다른 사진으로 다시 해 주세요."))
+                .finally(() => setBusy(b => b - 1));
+        }
     };
     const cells: React.ReactNode[] = [];
     for (let i = 0; i < n; i++) {
@@ -416,11 +495,13 @@ function PhotoGrid({ it, slots, photos, setPhotos }: { it: Item; slots: string[]
             cells.push(
                 <div key={i} className={base}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ph} alt={label || `사진 ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={ph.url} alt={label || `사진 ${i + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                     <button type="button" aria-label={`사진 ${i + 1} 빼기`} onClick={() => setPhotos(p => p.filter((_, j) => j !== i))} className="absolute right-1 top-1 z-[2] h-6 w-6 rounded-full bg-[rgba(26,26,26,.75)] text-[14px] text-white">×</button>
                     {label && <span className="absolute inset-x-0 bottom-0 z-[1] bg-[rgba(26,26,26,.6)] p-0.5 text-[11.5px] text-white">{label}</span>}
                 </div>,
             );
+        } else if (i === photos.length && busy > 0) {
+            cells.push(<div key={i} className={base} role="status">올리는 중…</div>);
         } else if (i === photos.length) {
             cells.push(
                 <label key={i} className={`${base} cursor-pointer`}>
@@ -436,7 +517,9 @@ function PhotoGrid({ it, slots, photos, setPhotos }: { it: Item; slots: string[]
         <div id={`q-${it.id}`}>
             <p className="text-[16.5px] font-bold leading-snug text-ink">{it.q}</p>
             <p className="mt-0.5 text-[13.5px] text-ink-soft">{photos.length}/{n}장{slots.length ? ` · 앞 세 칸은 ${slots.join("·")} 사진이면 좋아요` : ""}</p>
+            {saved > 0 && <p className="mt-0.5 text-[13.5px] text-ink-soft">앞서 보낸 사진 {saved}장이 있어요. 새로 올려 보내면 새 사진으로 바뀌어요.</p>}
             <div className="mt-2.5 grid grid-cols-3 gap-2">{cells}</div>
+            {err && <p className={errText}>{err}</p>}
         </div>
     );
 }

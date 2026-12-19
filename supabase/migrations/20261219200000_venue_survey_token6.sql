@@ -2,7 +2,7 @@
 -- 이 파일: 표 제약·외래키를 바꾸고, 지금 있는 토큰(대상 158·셀프·시험)을 모두 6자 새 값으로 바꾼다.
 --   연 곳 0곳(대상 opened_at 모두 null, 12/19 확인)이라 옛 링크가 퍼진 곳은 없다.
 --   주의: 주소 검사({22,64} → {6,64})가 배포되기 전에는 6자 링크가 «잘못된 링크»로 열린다 → 배포 전 발송 금지.
--- 셀프 등록이 새 토큰을 6자로 만드는 것은 다음 파일(20261219200100)에서 — 배포 뒤에 적용한다.
+-- 셀프 등록 6자 토큰은 v2 저장 함수(20261219190000 submit_venue_survey_v2)가 만든다. v1 submit 은 공개 전환 뒤 쓰지 않는다.
 
 -- 1. 길이 제약 22 → 6
 ALTER TABLE public.venue_survey_invites DROP CONSTRAINT IF EXISTS venue_survey_invites_token_check;

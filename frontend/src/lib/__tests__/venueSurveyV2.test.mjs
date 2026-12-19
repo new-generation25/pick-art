@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
-    TYPE_IDS, buildConfirm, buildPayload, checkPart, coveredIds, prefillRows, questionSections, rowGroups, typeFromAnswer, typeOption,
+    TYPE_IDS, buildConfirm, buildPayload, checkPart, coveredIds, fixesFromConfirm, prefillRows, questionSections, rowGroups, serverErrorV2, typeFromAnswer, typeOption,
 } from "../venueSurveyV2.ts";
 
 const copy = readFileSync(new URL("../../content/venue_survey_items.json", import.meta.url), "utf8");
@@ -108,4 +108,23 @@ test("보낼 값: 줄이 맡은 문항은 고쳤을 때만, 숫자는 숫자로"
     assert.equal(p0.t_ticket, undefined);
     const p1 = buildPayload(def, 1, "theater", a, rows, { seats_or_capacity: { status: "corrected" } });
     assert.equal(p1.t_seats, 80);
+});
+
+test("저장한 줄 확인 상태 → 고치기 상태(이어서 고칠 때)", () => {
+    const { fixes, allOk } = fixesFromConfirm({ address: { status: "confirmed" }, ticket_pickup: { status: "corrected" }, hours: { status: "unknown" }, x: { status: "corrected", value: "새 값" } });
+    assert.equal(allOk, true);
+    assert.deepEqual(fixes, { ticket_pickup: { status: "corrected" }, hours: { status: "unknown" }, x: { status: "corrected", value: "새 값" } });
+    assert.deepEqual(fixesFromConfirm(null), { fixes: {}, allOk: false });
+    // 저장했다 다시 읽어도 같은 확인 상태가 나온다
+    const conf = buildConfirm([{ key: "a", label: "", field: { value: "v" }, items: [], perShow: false }, { key: "b", label: "", field: { value: "v" }, items: ["t_ticket"], perShow: false }],
+        { b: { status: "unknown" } }, true);
+    assert.deepEqual(fixesFromConfirm(conf), { fixes: { b: { status: "unknown" } }, allOk: true });
+});
+
+test("서버 오류 글: 형식 오류는 그 칸을 가리킨다", () => {
+    assert.equal(serverErrorV2("bad_value:t_ticket").field, "t_ticket");
+    assert.equal(serverErrorV2("contact_required").field, "c_contact");
+    assert.match(serverErrorV2("invalid_token").error, /링크/);
+    assert.match(serverErrorV2("bad_photos").error, /사진/);
+    assert.match(serverErrorV2("???").error, /보내지 못했어요/);
 });

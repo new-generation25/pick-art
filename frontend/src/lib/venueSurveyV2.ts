@@ -205,3 +205,35 @@ export function buildConfirm(rows: Row[], fixes: Fixes, allOk: boolean): Confirm
     }
     return out;
 }
+
+/** 저장해 둔 줄 확인 상태 → 화면의 고치기 상태(confirmed 는 «위 내용이 맞아요»로) */
+export function fixesFromConfirm(confirm: Confirm | null | undefined): { fixes: Fixes; allOk: boolean } {
+    const fixes: Fixes = {};
+    let allOk = false;
+    for (const [k, v] of Object.entries(confirm || {})) {
+        if (!v || typeof v !== "object") continue;
+        if (v.status === "confirmed") allOk = true;
+        else if (v.status === "corrected" || v.status === "unknown" || v.status === "varies") fixes[k] = v.value ? { status: v.status, value: v.value } : { status: v.status };
+    }
+    return { fixes, allOk };
+}
+
+/** 서버 오류 → 읽을 글. field 는 표시할 칸 id(형식 오류일 때) */
+export function serverErrorV2(message: string): { error: string; field?: string } {
+    const m = message || "";
+    const field = m.match(/(?:bad_value|too_long|unknown_item):(\w+)/)?.[1];
+    if (m.includes("daily_limit")) return { error: "오늘은 더 받을 수 없어요. 내일 다시 보내 주시거나 인스타그램 @picka.news로 DM 주세요." };
+    if (m.includes("invalid_token")) return { error: "링크가 맞지 않거나 끊겼어요. 인스타그램 @picka.news로 DM 주세요." };
+    if (m.includes("contact_required")) return { error: "연락드릴 곳을 적어 주세요.", field: "c_contact" };
+    if (m.includes("consent_required")) return { error: "동의에 체크해 주세요.", field: "c_consent" };
+    if (m.includes("respondent_required")) return { error: "답한 분의 이름과 역할을 적어 주세요.", field: "c_respondent" };
+    if (m.includes("type_required")) return { error: "공간 유형을 골라 주세요.", field: "c_type" };
+    if (m.includes("venue_name_required")) return { error: "공간 이름을 적어 주세요.", field: "v_name" };
+    if (m.includes("venue_address_required")) return { error: "공간 주소를 적어 주세요.", field: "v_address" };
+    if (m.includes("bad_insta")) return { error: "인스타그램 계정은 @계정 모양으로 적어 주세요.", field: "v_insta" };
+    if (m.includes("part1_first")) return { error: "1부를 먼저 보내 주세요." };
+    if (m.includes("bad_photos")) return { error: "사진을 저장하지 못했어요. 사진을 다시 올려 주세요.", field: "c_photos" };
+    if (m.includes("confirm")) return { error: "«피카가 찾은 정보»의 고친 값을 확인해 주세요." };
+    if (field) return { error: "답 하나가 형식에 맞지 않아요. 표시된 칸을 확인해 주세요.", field };
+    return { error: "보내지 못했어요. 잠시 뒤 다시 해 주시거나 인스타그램 @picka.news로 DM 주세요." };
+}

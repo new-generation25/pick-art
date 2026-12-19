@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SurveyApp } from "@/components/venue-survey/SurveyApp";
+import { SurveyLiveV2 } from "@/components/venue-survey/SurveyLiveV2";
 import { surveyStats } from "../stats";
 
 // 공간별 설문 링크 (specs/033). 토큰으로 공간 이름·유형을 미리 채우고, 같은 링크로 이어서 답하거나 고친다.
@@ -16,5 +16,5 @@ export default async function VenueSurveyTokenPage({ params, searchParams }: { p
     const { token } = await params;
     const { part } = await searchParams;
     const ok = /^[A-Za-z0-9_-]{6,64}$/.test(token); // 2026-12-19 토큰 22자 → 6자(운영자 «6자로»)
-    return <SurveyApp token={ok ? token : "invalid"} part={part === "2" ? 2 : part === "1" ? 1 : undefined} stats={await surveyStats()} />;
+    return <SurveyLiveV2 token={ok ? token : "invalid"} part={part === "2" ? 2 : part === "1" ? 1 : undefined} stats={await surveyStats()} />;
 }

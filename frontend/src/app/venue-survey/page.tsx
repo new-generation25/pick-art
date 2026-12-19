@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SurveyApp } from "@/components/venue-survey/SurveyApp";
+import { SurveyLiveV2 } from "@/components/venue-survey/SurveyLiveV2";
 import { surveyStats } from "./stats";
 
 // 공간 안내 설문 랜딩 (specs/033). 로그인 없이 연다. 메뉴·사이트맵에 넣지 않고 검색 로봇도 막는다(robots.ts).
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function VenueSurveyPage() {
-    return <SurveyApp stats={await surveyStats()} />;
+    return <SurveyLiveV2 stats={await surveyStats()} />;   // 2026-12-19 v2 공개 전환(«우리 공간도 답하기»도 v2 로)
 }
