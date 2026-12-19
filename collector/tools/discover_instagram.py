@@ -87,7 +87,16 @@ async def main(dry):
     db = Database()
     st, seen = load_state(), load_seen()
     today = date.today()
-    wl = db.supabase.table("whitelist").select("id,value,name,role,score").eq("type", "instagram").execute().data
+    # Supabase 는 한 번에 1000줄까지만 준다(2026-12-19: 인스타 출처 1202곳) — 뒤쪽 계정을 모르는 계정으로 볼 수 있었다.
+    # 1000줄씩 나눠 받는다. created_at 이 같은 줄이 있어 id 로도 정렬한다
+    wl, start = [], 0
+    while True:
+        part = db.supabase.table("whitelist").select("id,value,name,role,score").eq("type", "instagram") \
+            .order("created_at").order("id").range(start, start + 999).execute().data or []
+        wl += part
+        if len(part) < 1000:
+            break
+        start += 1000
     known = {w["value"].rstrip("/").split("/")[-1].lower(): w for w in wl}
     max_new, max_re = int(arg("max-new") or 15), int(arg("max-rescore") or 10)
     log = {"rescored": [], "dormant": [], "added": [], "rejected": [], "skipped": []}
