@@ -23,7 +23,16 @@ from utils import process_and_upload_image  # noqa: E402
 
 async def main(slugs):
     db = Database()
-    wl = {w["value"]: w["name"] for w in db.supabase.table("whitelist").select("name,value").execute().data}
+    # Supabase 는 한 번에 1000줄까지만 준다(2026-12-19: 출처 1352곳) — 1000줄씩 나눠 받는다. created_at 이 같은 줄이 있어 id 로도 정렬한다
+    rows, start = [], 0
+    while True:
+        part = db.supabase.table("whitelist").select("name,value") \
+            .order("created_at").order("id").range(start, start + 999).execute().data or []
+        rows += part
+        if len(part) < 1000:
+            break
+        start += 1000
+    wl = {w["value"]: w["name"] for w in rows}
     scraper = PublicScraper(db)
     async with aiohttp.ClientSession(headers=UA) as session:
         for d in load_all():
