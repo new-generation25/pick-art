@@ -16,7 +16,7 @@ import { InstallGuide, useInstallKind } from "./InstallApp";
  * - 인스타·페이스북·카톡 앱 안 브라우저는 설치·알림이 안 되므로 «사파리·크롬에서 열기» 안내를 대신 보인다
  *   (방문자 대부분이 인스타에서 온다). 안드로이드는 «크롬으로 열기» 버튼이 바로 크롬을 연다
  * - X 를 누르면 7일 동안 숨긴다(이 기기 localStorage, 서버로 보내지 않음)
- * - 아래에 고정 막대가 있는 화면(행사 상세·단체 안내·설문 등)에서는 띠를 숨기고, 홈 «지도로 보기» 알약은 띠 위로 올린다(--pk-band)
+ * - 아래에 고정 막대가 있는 화면(행사 상세·단체 안내·설문 등)에서는 띠를 숨기고, 홈 «지도로 보기» 알약은 띠 위로 올린다(--pk-install-band)
  * 띠 노출·설치 누름·설치 완료·앱 안 브라우저 방문은 날짜별 숫자로만 센다(count_site, 관리자 현황 «앱 설치 안내»)
  */
 const HIDE_KEY = "pica-install-band-hide-until";
@@ -77,17 +77,17 @@ export function InstallBand() {
         if (show && !env?.app) countSiteOnce("install_band_shown");
     }, [show, env]);
 
-    // 띠 높이만큼: 지도 알약은 그 위로(--pk-band), 꼬리말 아래에는 여백(맨 아래 글자가 띠 밑에 깔리지 않게)
+    // 띠 높이만큼: 지도 알약은 그 위로(--pk-install-band), 꼬리말 아래에는 여백(맨 아래 글자가 띠 밑에 깔리지 않게)
     useLayoutEffect(() => {
         if (!show || !band.current) return;
         const h = band.current.offsetHeight;
         const root = document.documentElement;
-        root.style.setProperty("--pk-band", `${h}px`);
+        root.style.setProperty("--pk-install-band", `${h}px`);
         const foot = document.querySelector("footer");
         const prev = foot?.style.paddingBottom ?? "";
         if (foot) foot.style.paddingBottom = `${parseFloat(getComputedStyle(foot).paddingBottom || "0") + h}px`;
         return () => {
-            root.style.removeProperty("--pk-band");
+            root.style.removeProperty("--pk-install-band");
             if (foot) foot.style.paddingBottom = prev;
         };
     }, [show]);
