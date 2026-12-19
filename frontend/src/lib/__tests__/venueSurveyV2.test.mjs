@@ -78,6 +78,12 @@ test("공용 링크: 이름·주소 필수, 유형을 골라야 한다", () => {
     assert.ok(e.includes("v_name") && e.includes("v_address") && e.includes("c_type"));
 });
 
+test("유형을 안 고르면 c_type 오류는 한 번만(«공간 유형을 골라 주세요»)", () => {
+    const e = checkPart(def, 1, null, {}, {}).filter(x => x.id === "c_type");
+    assert.equal(e.length, 1);
+    assert.equal(e[0].msg, "공간 유형을 골라 주세요.");
+});
+
 test("c_kids 는 라이브클럽·재즈바에서 안 보인다", () => {
     const show = (t) => ids(questionSections(def, 1, t, { c_type: typeOption(def, t) }, new Set())).includes("c_kids");
     assert.equal(show("theater"), true);

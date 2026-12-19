@@ -164,6 +164,8 @@ export function checkPart(
         const v = a[it.id];
         if (it.kind === "photo") continue;
         if (isEmpty(v)) {
+            // c_type 은 위에서 «공간 유형을 골라 주세요»로 이미 넣었다 — 두 번 넣으면 «답하지 않은 필수 문항 N개»가 하나 많아진다(12/19)
+            if (errs.some(e => e.id === it.id)) continue;
             if (it.required || fixedIds.has(it.id)) errs.push({ id: it.id, msg: it.kind === "check" ? "동의해 주셔야 보낼 수 있어요." : "답해 주세요." });
             continue;
         }

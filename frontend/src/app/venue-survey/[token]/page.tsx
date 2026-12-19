@@ -15,6 +15,6 @@ export const revalidate = 600;
 export default async function VenueSurveyTokenPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ part?: string }> }) {
     const { token } = await params;
     const { part } = await searchParams;
-    const ok = /^[A-Za-z0-9_-]{22,64}$/.test(token);
+    const ok = /^[A-Za-z0-9_-]{6,64}$/.test(token); // 2026-12-19 토큰 22자 → 6자(운영자 «6자로»)
     return <SurveyApp token={ok ? token : "invalid"} part={part === "2" ? 2 : part === "1" ? 1 : undefined} stats={await surveyStats()} />;
 }
