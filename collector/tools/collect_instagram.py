@@ -67,10 +67,11 @@ def _mark_session(ok):
 async def main(dry):
     db = Database()
     # Supabase 는 한 번에 1000줄까지만 준다 — 인스타 출처가 1000곳을 넘으면(2026-12-19: 1202곳) 뒤쪽 계정이 아예 안 읽혔다. 1000줄씩 나눠 받는다
+    # created_at 이 같은 줄이 있어 id 로 한 번 더 정렬해야 페이지 경계에서 빠지거나 겹치지 않는다
     rows, start = [], 0
     while True:
         part = db.supabase.table("whitelist").select("value,name,role,schedule").eq("type", "instagram") \
-            .order("created_at").range(start, start + 999).execute().data or []
+            .order("created_at").order("id").range(start, start + 999).execute().data or []
         rows += part
         if len(part) < 1000:
             break
