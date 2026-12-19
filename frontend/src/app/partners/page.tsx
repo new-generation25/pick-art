@@ -110,7 +110,7 @@ export default function PartnersPage() {
                     <p className={`${eyebrow} mt-7`}>예술가·작은 단체께</p>
                     <h1 className="pica-display mt-2 text-[32px] leading-[1.3] text-ink"><em className="not-italic text-accent">작은 무대</em>의 공연·전시도<br />큰 무대만큼 닿도록</h1>
                     <p className="mt-3 text-[17px] leading-[1.7] text-ink-soft">
-                        피카는 부산과 김해·창원·진주의 공연·전시를 날짜순으로 모아 보여 주는 곳이에요. 작은 극단, 동네 갤러리 행사도 큰 기관 행사와 같은 크기로 실어요.
+                        피카는 부산과 김해·창원·진주의 공연·전시를 모아, 가까운 곳·장르·날짜로 찾아볼 수 있게 보여 주는 곳이에요. 작은 극단, 동네 갤러리 행사도 찾아 실어요.
                     </p>
                     <div id="partners-hero-cta" className="mt-7 grid gap-3">
                         <a href="#join" className={`${pill} bg-accent text-on-accent`}>파트너십 맺기</a>
@@ -136,7 +136,7 @@ export default function PartnersPage() {
                         <p className="m-0 flex items-baseline gap-1.5"><span className="pica-num text-[44px] font-bold leading-none text-accent">395</span><small className="pica-num text-[16px] text-ink-soft">/ 722건</small></p>
                         <p className="mt-2.5 text-[14px] leading-[1.65] text-ink-soft">11월 25일 피카에 오른 부산·경남 행사 722건 가운데, 공공 데이터 중심 서비스에는 없던 행사예요. 대부분 작은 단체 인스타그램과 기관 누리집에서 직접 찾았어요.</p>
                     </div>
-                    <p className="mt-3.5 text-[16px] leading-[1.7] text-ink">그래서 피카는 흩어진 공지를 매일 모아 공식 출처로 확인하고, 큰 기관 행사와 같은 크기로 날짜순으로 보여 줘요. 광고비를 받고 고르지 않아요.</p>
+                    <p className="mt-3.5 text-[16px] leading-[1.7] text-ink">그래서 피카는 흩어진 공지를 매일 모아 공식 출처로 확인하고, 가까운 곳·장르·날짜로 찾아볼 수 있게 보여 줘요. 광고비를 받고 고르지 않아요.</p>
                 </section>
 
                 {/* 2. 이렇게 실려요 — 실제 화면 캡처(운영자 «이렇게 실려요에 실제 캡처화면으로 대체해») */}

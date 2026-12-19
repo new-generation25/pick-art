@@ -11,7 +11,7 @@ export const revalidate = 600;
 
 export const metadata: Metadata = {
     title: "피카 소개 | 피카 pica",
-    description: "가까운 공연·전시·축제를 공식 출처로 확인해 날짜순으로 알려 드려요. 큰 공연장부터 동네 소극장·서점 갤러리까지 같은 크기로.",
+    description: "부산·경남의 공연·전시·축제를 공식 출처로 확인해, 가까운 곳·장르·날짜로 찾아볼 수 있게 알려 드려요. 큰 공연장부터 동네 소극장·서점 갤러리까지.",
     alternates: { canonical: "/about" },
 };
 
@@ -36,8 +36,8 @@ export default async function AboutPage() {
                     <p className="text-[13px] font-bold tracking-wide text-ink-soft">pica · 피카 소개</p>
                     <h1 className="pica-display mt-2 text-[40px] leading-[1.1] text-ink sm:text-[52px]">이번 주, 어디 가지?</h1>
                     <p className="mt-4 text-[16px] leading-relaxed text-ink">
-                        피카는 가까운 공연·전시·축제를 공식 출처로 확인해서 날짜순으로 알려 줘요.
-                        큰 공연장 공연부터 동네 소극장, 서점 갤러리 전시까지 같은 크기로 보여 줘요. 피카는 픽아트(pick-art)의 준말이에요.
+                        피카는 가까운 공연·전시·축제를 공식 출처로 확인해서, 가까운 곳·장르·날짜로 찾아볼 수 있게 알려 줘요.
+                        큰 공연장 공연부터 동네 소극장, 서점 갤러리 전시까지 함께 실어요. 피카는 픽아트(pick-art)의 준말이에요.
                     </p>
                 </header>
 
