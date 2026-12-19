@@ -8,7 +8,7 @@ import { isOpsDevice } from "@/lib/opsDevice";
  */
 export type CountKind = "view" | "outbound" | "calendar" | "share";
 
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|headless|lighthouse/i;
+export const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|headless|lighthouse/i;
 
 export function countEvent(eventId: string, kind: CountKind) {
     if (typeof navigator === "undefined" || navigator.webdriver || BOT.test(navigator.userAgent)) return;

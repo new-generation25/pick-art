@@ -8,6 +8,7 @@ import {
 import { RefreshCw } from "lucide-react";
 import { SiteVisitsPanel, type SiteVisits } from "@/components/admin/SiteVisitsPanel";
 import { PushMemberStats, RoutineSteps } from "@/components/admin/OpsExtras";
+import { InstallCountsPanel } from "@/components/admin/InstallCountsPanel";
 import { PeriodPicker, TrendChart } from "@/components/admin/TrendCharts";
 import { supabase } from "@/lib/supabase";
 import { BUSAN_DISTRICTS, GN_REGIONS } from "@/lib/regions";
@@ -657,6 +658,8 @@ export default function AdminDashboard() {
                 <SiteVisitsPanel data={ops.snapshots["site_visits"]?.data as unknown as SiteVisits | undefined} updatedAt={ops.snapshots["site_visits"]?.updated_at} />
 
                 <Box id="people"><PushMemberStats /></Box>
+
+                <InstallCountsPanel />
 
                 </>}
             </Stack>

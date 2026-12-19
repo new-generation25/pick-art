@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Box, Container, Group, Text } from "@mantine/core";
 import { INSTAGRAM_URL, InstagramIcon } from "./InstagramLink";
+import { InstallFooterLink } from "./InstallBand";
 
 const linkClass = "text-[13px] font-bold text-ink underline-offset-4 hover:underline";
 
-/** 공개 화면 꼬리말: 브랜드, 인스타그램, 소개·단체 안내, 이용약관, 개인정보처리방침, 운영 주체 («행사 제보하기»·«캘린더로 받아 보기»는 운영자 11/28 지시로 뺌) */
+/** 공개 화면 꼬리말: 브랜드, 인스타그램, 소개·단체 안내·앱 설치, 이용약관, 개인정보처리방침, 운영 주체 («행사 제보하기»·«캘린더로 받아 보기»는 운영자 11/28 지시로 뺌) */
 export function SiteFooter() {
     return (
         <Box component="footer" py={32} bg="var(--pk-paper)" style={{ borderTop: '2px solid var(--pk-line)' }}>
@@ -19,6 +20,8 @@ export function SiteFooter() {
                     <Group gap="md">
                         <Link href="/about" className={linkClass}>피카 소개</Link>
                         <Link href="/partners" className={linkClass}>단체·공간 안내</Link>
+                        {/* 앱 설치 안내(12/19 운영자 «앱설치에 대한 안내가 없는거 아니야?»): 하단 띠와 같은 안내를 연다 */}
+                        <InstallFooterLink className={linkClass} />
                         <Link href="/terms" className={linkClass}>이용약관</Link>
                         <Link href="/privacy" className={linkClass}>개인정보처리방침</Link>
                         {/* 저작권·운영 주체 한 줄(운영자 11/28 «피카 최하단에 릴로컬 넣으면 되잖아», «왜 2024로 돼있어?» → «그렇게 고쳐»).

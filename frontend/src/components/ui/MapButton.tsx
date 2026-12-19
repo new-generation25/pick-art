@@ -17,6 +17,7 @@ const MapSheet = dynamic(() => import("./MapSheet"), { ssr: false });
  * 끝에 걸리기만 해도 숨어 목록을 다 보기 전에 사라졌다(운영자 2026-12-08 «하단에 닫지도 않았는데 너무 일찍 없어지고, 하단에는
  * 지도로 보기가 없는데 없어질 이유가 없을것 같은데»). 이제 숨기지 않고, 대신 꼬리말 아래에 알약 높이만큼 여백을 둬
  * 맨 아래까지 내려도 꼬리말 글자가 알약 밑에 깔리지 않게 한다.
+ * 휴대폰 아래 «앱으로 설치» 띠(InstallBand, 12/19)가 보이면 알약은 띠 높이(--pk-band)만큼 위로 올라간다.
  */
 export function MapButton({ events, summary, showTip = false }: { events: SheetEvent[]; summary: string; showTip?: boolean }) {
     const [open, setOpen] = useState(false);
@@ -38,7 +39,7 @@ export function MapButton({ events, summary, showTip = false }: { events: SheetE
     return (
         <>
             {!open && (
-                <div className="fixed bottom-[18px] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2">
+                <div className="fixed bottom-[calc(18px+var(--pk-band,0px))] left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2">
                     {events.length > 0 && (
                         <button type="button" onClick={() => setOpen(true)} className={`${pill} ${outline}`}>
                             <MapIcon size={18} aria-hidden /> 지도로 보기
