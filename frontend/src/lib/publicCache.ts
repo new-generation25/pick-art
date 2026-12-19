@@ -21,8 +21,11 @@ export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["publis
 export const cachedEventById = unstable_cache(getEventById, ["event-by-id"], opts);
 export const cachedVenueInfo = unstable_cache(getVenueInfo, ["venue-info"], opts);
 export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], opts);
-export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], opts);
-export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], opts);
+// 장소·단체 페이지는 1시간(2026-12-19 전송량): 로봇이 장소 176곳을 하루 수십 번씩 돌아 5분 캐시로도 하루 4천 번 넘게 DB 를 읽었다.
+// 관리자가 고치면 /api/revalidate-public 이 바로 비운다. 수집기가 새로 공개한 행사는 장소·단체 페이지에 최대 1시간 뒤 보인다
+const placeOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
+export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], placeOpts);
+export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts);
 
 // Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다
 const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], opts);
