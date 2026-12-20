@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Download, X } from "lucide-react";
+import { Download, Ellipsis, Share, SquarePlus, X } from "lucide-react";
 import { askInstall, installKind } from "@/lib/install";
 import { chromeIntent, inAppBrowser, isAndroid } from "@/lib/inApp";
 import { countSite, countSiteOnce, countUtmFromUrl } from "@/lib/countSite";
@@ -162,9 +162,23 @@ function InstallSheet({ app, android, kind, onClose }: { app: string | null; and
                     <button type="button" onClick={onClose} aria-label="닫기" className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft"><X size={20} aria-hidden /></button>
                 </div>
                 {app ? (
-                    <div className="text-[14px] leading-[1.6] text-ink">
-                        <p className="font-semibold">{app} 안에서 열렸어요. 앱 설치와 알림은 사파리·크롬에서만 돼요.</p>
-                        <p className="mt-1.5 text-ink-soft">화면 오른쪽 위 ⋯(또는 ⋮) 메뉴에서 «외부 브라우저로 열기»를 누르거나, 주소를 복사해 사파리·크롬에 붙여 넣어 주세요. 그다음 화면 아래 «앱으로 설치»를 누르면 돼요.</p>
+                    <div className="text-[13.5px] leading-[1.55] text-ink">
+                        {/* 아이폰 사파리 시트와 같은 번호 단계로 보여 준다 (12/20 운영자 «이방법») */}
+                        <p className="font-semibold">{app} 안에서 열렸어요. 앱 설치와 알림은 {android ? "크롬" : "사파리"}에서만 돼요.</p>
+                        {android ? (
+                            <ol className="mt-1.5 flex flex-col gap-1 text-ink-soft">
+                                <li className="flex items-center gap-1.5"><b className="text-ink">1</b> 아래 <b className="text-ink">크롬으로 열기</b>를 눌러요</li>
+                                <li className="flex items-center gap-1.5"><b className="text-ink">2</b> 크롬 화면 아래 <b className="text-ink">피카 앱으로 설치하고 알림 받기</b>를 눌러요</li>
+                            </ol>
+                        ) : (
+                            <ol className="mt-1.5 flex flex-col gap-1 text-ink-soft">
+                                <li className="flex items-center gap-1.5"><b className="text-ink">1</b> 오른쪽 위 <Ellipsis className="h-[17px] w-[17px] flex-none text-ink" aria-hidden /> 에서 <b className="text-ink">외부 브라우저로 열기</b>를 골라요</li>
+                                <li className="flex items-center gap-1.5"><b className="text-ink">2</b> 사파리 아래의 <Share className="h-[17px] w-[17px] flex-none text-ink" aria-hidden /><b className="text-ink">공유</b> 버튼을 눌러요</li>
+                                <li className="flex items-center gap-1.5"><b className="text-ink">3</b> <SquarePlus className="h-[17px] w-[17px] flex-none text-ink" aria-hidden /><b className="text-ink">홈 화면에 추가</b>를 골라요</li>
+                                <li className="flex items-center gap-1.5"><b className="text-ink">4</b> 홈 화면의 피카를 열어 알림을 켜요</li>
+                            </ol>
+                        )}
+                        <p className="mt-2 text-[13px] text-ink-soft">메뉴가 안 보이면 주소를 복사해 {android ? "크롬" : "사파리"}에 붙여 넣어 주세요.</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                             {android && (
                                 <a href={chromeIntent(window.location.href)} className="flex h-11 items-center rounded-full bg-accent px-4 text-[14.5px] font-bold text-on-accent no-underline">크롬으로 열기</a>
