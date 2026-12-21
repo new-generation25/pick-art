@@ -162,3 +162,55 @@ export function skipText(r: QRow, rows: QRow[], today: string): string {
     if (!raw) return r.status === "skipped" ? "게시 단계가 올리지 못했습니다(사유 기록 없음)." : "";
     return r.status === "skipped" ? `게시 단계가 건너뜀: ${raw}. 날짜를 다시 정하고 승인하면 올라갑니다.` : raw;
 }
+
+/** 자동 시간 배분에 쓰는 시각(시). 10시 이전에는 올리지 않는다(운영자 12/15), 지난 2주 게시도 10~21시였다 */
+export const SPREAD_FROM = 10, SPREAD_TO = 21;
+/** 오늘 첫 시각은 지금부터 이만큼 뒤 — PC가 요청을 집는 데 10분 + Business Suite 예약 여유 20분 */
+const SPREAD_LEAD_MIN = 30;
+export type SpreadUpdate = { id: string; planned_date: string; planned_time: string; slot: number };
+
+/** «긴급순으로 시간 배치하기»(운영자 2026-12-21): 올릴 날은 그대로 두고, 같은 날 카드를 급한 순으로 10~21시에 고르게 나눈다.
+ *  targets: 시각을 새로 매길 줄. busy: 그날 이미 시각이 잡힌 것(예약 완료·예약 요청 중). urgency: 작을수록 급함. now: HH:MM(한국 시각).
+ *  빈 시각보다 카드가 많으면 같은 시각에 겹친다. 오늘 남은 시각이 없거나 지난 날로 잡힌 줄은 left 로 돌려준다(바꾸지 않음) */
+export function spreadTimes(targets: QRow[], busy: { day: string; hour: number; kind: QRow["kind"] }[], urgency: (r: QRow) => number,
+    today: string, now: string): { updates: SpreadUpdate[]; left: QRow[] } {
+    const updates: SpreadUpdate[] = [], left: QRow[] = [];
+    const by = new Map<string, QRow[]>();
+    for (const r of targets) {
+        if (!r.planned_date || r.planned_date < today) { left.push(r); continue; }
+        const k = `${r.planned_date}|${r.kind}`;
+        by.set(k, [...(by.get(k) || []), r]);
+    }
+    const first = Math.ceil((Number(now.slice(0, 2)) * 60 + Number(now.slice(3, 5)) + SPREAD_LEAD_MIN) / 60);
+    for (const [k, list] of by) {
+        const [day, kind] = k.split("|");
+        const from = day === today ? Math.max(SPREAD_FROM, first) : SPREAD_FROM;
+        const hours = Array.from({ length: Math.max(0, SPREAD_TO - from + 1) }, (_, i) => from + i);
+        if (!hours.length) { left.push(...list); continue; }
+        const free = hours.filter(h => !busy.some(b => b.day === day && b.kind === kind && b.hour === h));
+        const use = free.length ? free : hours;
+        const order = [...list].sort((a, b) => urgency(a) - urgency(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9) || a.created_at.localeCompare(b.created_at));
+        // «n번째»도 시각 순이 되게 이 카드들이 쓰던 번호를 순서대로 다시 나눠 준다(번호가 없던 줄은 뒤 번호)
+        const slots = list.map(r => r.slot).filter((s): s is number => !!s).sort((a, b) => a - b);
+        while (slots.length < order.length) slots.push((slots[slots.length - 1] ?? 0) + 1);
+        order.forEach((r, i) => updates.push({ id: r.id, planned_date: day, slot: slots[i],
+            planned_time: `${String(use[Math.floor(i * use.length / order.length)]).padStart(2, "0")}:00` }));
+    }
+    return { updates, left };
+}
+
+/** «행사일시로 배치»(운영자 2026-12-21): 보는 순서만 바꾼다. 이미 하고 있는 행사(끝나는 날 순) → 시작일별 → 끝났거나 날짜 없는 것.
+ *  start·end 는 YYYY-MM-DD 나 null */
+export function eventDayGroups<T>(items: T[], span: (x: T) => { start: string | null; end: string | null }, today: string): { key: string; items: T[] }[] {
+    const keyOf = (x: T) => {
+        const { start, end } = span(x), st = start || end, en = end || start;
+        if (!st || !en) return "none";
+        return en < today ? "ended" : st < today ? "ongoing" : st;
+    };
+    const rank = (k: string) => k === "ongoing" ? "0" : k === "ended" ? "8" : k === "none" ? "9" : `1${k}`;
+    const by = new Map<string, T[]>();
+    for (const x of items) { const k = keyOf(x); by.set(k, [...(by.get(k) || []), x]); }
+    const endOf = (x: T) => { const { start, end } = span(x); return end || start || "9999"; };
+    return [...by.entries()].sort((a, b) => rank(a[0]).localeCompare(rank(b[0])))
+        .map(([key, list]) => ({ key, items: list.map((x, i) => ({ x, i })).sort((a, b) => endOf(a.x).localeCompare(endOf(b.x)) || a.i - b.i).map(o => o.x) }));
+}

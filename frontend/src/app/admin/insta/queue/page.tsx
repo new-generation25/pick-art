@@ -23,7 +23,7 @@ import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { IgHandle } from "@/app/admin/inbox/igLinks";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, lastFeedPost, nextSlot, postedDay, postedGroups, remain, skipText, warningsOf, ymd,
+    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, eventDayGroups, lastFeedPost, nextSlot, postedDay, postedGroups, remain, skipText, spreadTimes, warningsOf, ymd,
     type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
@@ -502,6 +502,7 @@ export default function InstaQueuePage() {
     const [fConsent, setFConsent] = useState<"" | ConsentType>("");
     const [fRegion, setFRegion] = useState("");
     const [sort, setSort] = useState<"slot" | "urgent">("slot");
+    const [byEvent, setByEvent] = useState(false);   // «올라갈 것»을 행사 날짜로 묶어 보기(운영자 2026-12-21 «행사일시로 배치 버튼»)
     const [events, setEvents] = useState<Record<string, EvRow>>({});
     const [consents, setConsents] = useState<Record<string, Consent>>({}); // raw_post_id → 허락 기록
     const [rawUrls, setRawUrls] = useState<Record<string, string>>({});    // raw_post_id → 원 게시물 주소
@@ -612,12 +613,14 @@ export default function InstaQueuePage() {
     const cur = tab || (groups.wait.length || noCard.length ? "pick" : "ok");
 
     const regions = useMemo(() => [...new Set((rows || []).map(r => r.region).filter(Boolean))].sort() as string[], [rows]);
+    /** 행사 시작·끝(대기열 줄에 없으면 행사 표의 날짜) */
+    const spanOf = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return { start: ymd(r.event_start) || ymd(ev?.event_date_start), end: ymd(r.event_end) || ymd(ev?.event_date_end) }; };
+    const urgencyOf = (r: QRow) => { const { start, end } = spanOf(r); return remain(start, end, today)?.key ?? 1e7; };
     // 보기만 거른다(하루 건수 n/8 은 거르기 전 숫자). 급한 순은 남은 날(시작·종료가 가까운 것)부터
     const view = (list: QRow[]) => {
         const out = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion));
         if (sort === "urgent") {
-            const key = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return remain(ymd(r.event_start) || ymd(ev?.event_date_start), ymd(r.event_end) || ymd(ev?.event_date_end), today)?.key ?? 1e7; };
-            return [...out].sort((a, b) => key(a) - key(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
+            return [...out].sort((a, b) => urgencyOf(a) - urgencyOf(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
         }
         return out;
     };
@@ -649,6 +652,20 @@ export default function InstaQueuePage() {
                         {d && <span className={`pica-num ml-2 text-[13px] font-semibold ${feed > FEED_CAP || story > STORY_CAP ? "text-[#9a4b12]" : "text-ink-soft"}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>}
                     </h3>
                     <div className={grid}>{shown.filter(x => dayOf(x) === d).map(r => card(r, true))}</div>
+                </section>
+            );
+        });
+    };
+    /** «행사일시로 배치»: 올릴 날 대신 행사 날짜로 묶어 본다(올릴 날·시각은 그대로) */
+    const byEventDay = (list: QRow[]) => {
+        const shown = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion));
+        if (!shown.length) return <p className={`mt-3 ${box}`}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
+        return eventDayGroups(shown, spanOf, today).map(g => {
+            const t = g.key === "ongoing" ? "하고 있는 행사 — 끝나는 날 순" : g.key === "ended" ? "끝난 행사" : g.key === "none" ? "행사 날짜 없음" : `행사 ${dayLabel(g.key, today)}`;
+            return (
+                <section key={g.key} aria-label={t}>
+                    <h3 className={head}>{t}<span className="pica-num ml-2 text-[13px] font-semibold text-ink-soft">{g.items.length}건</span></h3>
+                    <div className={grid}>{g.items.map(r => card(r, false))}</div>
                 </section>
             );
         });
@@ -688,6 +705,40 @@ export default function InstaQueuePage() {
         await load();
         setBulkBusy(false);
     }, [schedTargets, email, load]);
+    // 운영자 2026-12-21 «긴급순으로 시간 배치하기(자동 시간 배분)»: 예약 전 승인 카드의 시각을 올릴 날 안에서 급한 순으로 나눈다(규칙은 lib spreadTimes).
+    // 예약 완료·예약 요청 중인 카드는 건드리지 않고 그 시각을 비켜 간다. −/+ 로 바꾼 시각은 목록에 다시 읽지 않으므로 누를 때 DB 를 새로 읽는다.
+    const [spreadBusy, setSpreadBusy] = useState(false);
+    const spreadAll = async () => {
+        setSpreadBusy(true);
+        const [cur, req] = await Promise.all([
+            supabase.from("insta_queue").select(COLS).eq("status", "approved"),
+            supabase.from("insta_now_requests").select("queue_id").eq("kind", "schedule").in("status", ["pending", "running"]),
+        ]);
+        if (cur.error || req.error) { setMsg(`시각을 나누지 못했습니다: ${(cur.error || req.error)!.message}`); setSpreadBusy(false); return; }
+        const asked = new Set((req.data || []).map(q => q.queue_id));
+        const fresh = (cur.data || []) as QRow[];
+        const busy = [
+            ...groups.sched.map(r => ({ day: postedDay(r), hour: Number(fmtHm(r.posted_at).slice(0, 2)), kind: r.kind })),
+            ...fresh.filter(r => asked.has(r.id) && r.planned_date).map(r => ({ day: r.planned_date!, hour: Number((r.planned_time || DEFAULT_TIME).slice(0, 2)), kind: r.kind })),
+        ];
+        const { updates, left } = spreadTimes(fresh.filter(r => !asked.has(r.id)), busy, urgencyOf, today, nowHM());
+        const who = email || "운영자";
+        let saved = 0, fail = "";
+        for (const u of updates) {
+            const { data, error } = await supabase.from("insta_queue")
+                .update({ planned_time: u.planned_time, slot: u.slot, assigned_by: who, updated_by: who, updated_at: new Date().toISOString() })
+                .eq("id", u.id).eq("status", "approved").select("id");
+            if (error) { fail = error.message; break; }
+            saved += data?.length || 0;
+        }
+        const days = [...new Set(updates.map(u => u.planned_date))].sort()
+            .map(d => `${md(d)} ${[...new Set(updates.filter(u => u.planned_date === d).map(u => Number(u.planned_time.slice(0, 2))))].sort((a, b) => a - b).join("·")}시`).join(", ");
+        const rest = left.length ? ` ${left.length}건은 올릴 날에 남은 시각이 없어 그대로 두었습니다 — 날짜를 옮겨 주세요.` : "";
+        setMsg(fail ? `${saved}건만 바꾸고 멈췄습니다: ${fail}`
+            : saved ? `급한 순으로 ${saved}건의 시각을 나눴습니다 — ${days}. 예약은 아직 걸지 않았습니다.${rest}` : `시각을 나눌 카드가 없습니다.${rest}`);
+        await load();
+        setSpreadBusy(false);
+    };
 
     return (
         <NowCtx.Provider value={nowCtx}>
@@ -738,6 +789,14 @@ export default function InstaQueuePage() {
                             <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`h-9 px-3.5 font-bold ${sort === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
                         ))}
                     </div>}
+                    {cur === "ok" && <>
+                        <Button variant={byEvent ? "filled" : "default"} color="dark" radius="xl" size="sm" aria-pressed={byEvent} onClick={() => setByEvent(v => !v)}
+                            title={byEvent ? "다시 누르면 올릴 날 순으로 봅니다" : "행사 날짜가 빠른 순으로 묶어 봅니다. 올릴 날·시각은 바뀌지 않습니다"}>행사일시로 배치</Button>
+                        <Button color="violet" variant="light" radius="xl" size="sm" disabled={spreadBusy || !groups.ok.length} onClick={() => { void spreadAll(); }}
+                            title="예약 전 카드의 시각을 올릴 날 안에서 급한 순으로 10~21시에 나눠 저장합니다(직접 정한 시각도 바뀝니다). 올릴 날과 예약 완료된 카드는 그대로입니다">
+                            {spreadBusy ? "시각 나누는 중" : "긴급순으로 시간 배치하기"}
+                        </Button>
+                    </>}
                 </div>
             )}
 
@@ -751,7 +810,7 @@ export default function InstaQueuePage() {
                     </div>
                 ) : null
             )}
-            {rows && !err && cur === "ok" && byDay([...groups.ok, ...groups.sched], true)}
+            {rows && !err && cur === "ok" && (byEvent ? byEventDay([...groups.ok, ...groups.sched]) : byDay([...groups.ok, ...groups.sched], true))}
             {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(r => card(r, false))}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
             {rows && !err && cur === "posted" && (
                 groups.posted.length ? groups.posted.map(g => (
