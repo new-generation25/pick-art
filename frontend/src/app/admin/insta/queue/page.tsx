@@ -41,6 +41,8 @@ type AskedRaw = { id: string; status: string; source_url: string | null; consent
 type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
+/** 게시함 목록을 한 번에 읽는 줄 수 */
+const POSTED_PAGE = 80;
 const BACKFILL = "기록 옮김(posted.json)";
 /** 시각을 정하지 않은 카드가 올라가는 기본 시각(운영자 2026-12-09 «시간 설정이 없으면(기본설정 오전11시) 업로드») — PC insta_queue.py DEFAULT_TIME 과 같은 값 */
 const DEFAULT_TIME = "11:00";
@@ -499,6 +501,8 @@ export default function InstaQueuePage() {
     const [rows, setRows] = useState<QRow[] | null>(null);
     const [past, setPast] = useState<QRow[]>([]);
     const [all, setAll] = useState<QRow[]>([]);
+    const [postedMax, setPostedMax] = useState(POSTED_PAGE);   // 게시함 목록에서 읽을 줄 수(«이전 게시물 더 보기»로 늘린다)
+    const [postedTotal, setPostedTotal] = useState(0);         // DB 의 posted 전체 건수(예약 완료 포함)
     const [fConsent, setFConsent] = useState<"" | ConsentType>("");
     const [fRegion, setFRegion] = useState("");
     const [sort, setSort] = useState<"slot" | "urgent">("slot");
@@ -519,8 +523,10 @@ export default function InstaQueuePage() {
             .gte("requested_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("requested_at", { ascending: false })
             .then(({ data }) => setNowReqs((data || []) as NowReq[]));
         const [live, done, inQueue, asked] = await Promise.all([
-            supabase.from("insta_queue").select(COLS).in("status", ["queued", "approved", "hold", "posted"]).or(`status.neq.posted,planned_date.gte.${today}`),
-            supabase.from("insta_queue").select(COLS).in("status", ["posted", "skipped"]).order("posted_at", { ascending: false, nullsFirst: false }).limit(80),
+            supabase.from("insta_queue").select(COLS).in("status", ["queued", "approved", "hold", "skipped", "posted"]).or(`status.neq.posted,planned_date.gte.${today}`),
+            // 목록은 최근 것만 읽고(전송량) 건수는 count 로 전체를 받는다 — 읽은 줄만 세어 «게시함»이 75건에서 멈춰 있었다(운영자 2026-12-21).
+            // 건너뜀은 posted_at 이 없어 맨 뒤로 밀려 잘리므로 위 줄에서 읽는다
+            supabase.from("insta_queue").select(COLS, { count: "exact" }).eq("status", "posted").order("posted_at", { ascending: false, nullsFirst: false }).limit(postedMax),
             supabase.from("insta_queue").select("event_id"),
             // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
             supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick,make:content->insta_make,skip:content->insta_skip")
@@ -568,12 +574,13 @@ export default function InstaQueuePage() {
         nc.sort((x, y) => (ymd(x.ev?.event_date_end) || ymd(x.raw.dend) || "9999").localeCompare(ymd(y.ev?.event_date_end) || ymd(y.raw.dend) || "9999"));
         setNoCard(nc);
         setErr("");
+        setPostedTotal(done.count ?? 0);
         setRows((live.data || []) as QRow[]);
         setAll(allRows);
         // 게시함은 오늘 것까지 모두 맨 뒤 «게시함»에(운영자 2026-12-05 «인스타 업로드 된 것은 뒤쪽으로 순서대로 배치»). 건너뜀은 «보류·건너뜀»에
         const seen = new Set<string>();
         setPast(allRows.filter(r => (r.status === "posted" || r.status === "skipped") && !seen.has(r.id) && seen.add(r.id)));
-    }, [today]);
+    }, [today, postedMax]);
     useEffect(() => { (async () => { await load(); })(); }, [load]);
 
     const act = useCallback<Act>(async (list, done) => {
@@ -593,6 +600,7 @@ export default function InstaQueuePage() {
     // ① 승인 기다림(queued) → ② 허락 받음·카드 아직(카드가 생기면 ①로) → ③ 승인함(approved, 그날 10시 1회차가 올림) → ④ 게시함. 보류·건너뜀은 따로.
     const groups = useMemo(() => {
         const r = rows || [];
+        const schedN = past.filter(isScheduled).length;
         const byDate = (list: QRow[]) => [...list].sort((a, b) => (a.planned_date || "9999").localeCompare(b.planned_date || "9999") || (a.kind === b.kind ? 0 : a.kind === "feed" ? -1 : 1) || (a.planned_time || DEFAULT_TIME).localeCompare(b.planned_time || DEFAULT_TIME) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
         return {
             wait: byDate(r.filter(x => x.status === "queued")),
@@ -601,9 +609,9 @@ export default function InstaQueuePage() {
             // ④ 예약 등록 완료: 예약 시각이 아직 안 온 줄 — 올라갈 시각 순(가까운 것부터). 시각이 지나면 ⑤ 게시함으로
             sched: past.filter(isScheduled).sort((a, b) => (a.posted_at || "").localeCompare(b.posted_at || "")),
             posted: postedGroups(past.filter(x => x.status === "posted" && !isScheduled(x))),
-            postedN: past.filter(x => x.status === "posted" && !isScheduled(x)).length,
+            postedN: Math.max(0, postedTotal - schedN),   // 전체 게시 건수(목록에 읽은 것만이 아니라)
         };
-    }, [rows, past]);
+    }, [rows, past, postedTotal]);
     // 경고(같은 출처 7일)는 지난날 게시한 줄까지 넣어 센다(12/7: 전날 게시한 같은 출처를 못 보고 승인 → 게시 단계가 건너뜀)
     const warnRows = useMemo(() => { const ids = new Set((rows || []).map(r => r.id)); return [...(rows || []), ...all.filter(x => !ids.has(x.id))]; }, [rows, all]);
     const rawOf = (r: QRow) => r.event_id ? events[r.event_id]?.raw_post_id : null;
@@ -822,6 +830,11 @@ export default function InstaQueuePage() {
                         <div className={grid}>{g.rows.map(r => card(r, false))}</div>
                     </section>
                 )) : <p className={`mt-3 ${box}`}>아직 없습니다.</p>
+            )}
+            {rows && !err && cur === "posted" && postedTotal > postedMax && (
+                <div className="mt-4 flex justify-center">
+                    <Button variant="default" radius="xl" size="sm" onClick={() => setPostedMax(n => n + POSTED_PAGE)}>이전 게시물 더 보기 · {postedTotal - postedMax}건 남음</Button>
+                </div>
             )}
 
             <Modal opened={!!noCardId} onClose={() => setNoCardId(null)} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">허락 받음 · 카드 아직 — 자세히 보기</span>}
