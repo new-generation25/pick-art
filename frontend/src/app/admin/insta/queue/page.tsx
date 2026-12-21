@@ -54,18 +54,18 @@ const SCHEDULE_LEAD_MIN = 20;
 const HOUR_MIN = 7, HOUR_MAX = 23;
 /** 시각 글자 — 오전·오후 없이 24시간제(운영자 2026-12-09 «오전 오후 구분없이 24시간제로 해»): 14:30 → 14:30 */
 const hmText = (t: string) => t.slice(0, 5);
-/** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 게시 회차가 바로 올린다). 시각이 없으면 기본 11시로 본다 */
+/** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 게시 회차가 새 시각을 잡아 예약한다 — 바로 올리지 않는다, 운영자 2026-12-21). 시각이 없으면 기본 11시로 본다 */
 const timeLate = (d: string, t: string | null | undefined, today: string) => { const e = t || DEFAULT_TIME; return d < today || (d === today && e < nowHM(SCHEDULE_LEAD_MIN)); };
 /** 언제 올라가는지 — 게시 회차가 그 시각으로 Meta Business Suite 예약을 건다(운영자 2026-12-09 «업로드 시간도 설정할수 있도록», «Business Suite 예약»).
- *  시각이 없으면 기본 오전 11시(운영자 2026-12-09). 그 시각이 지났으면 오늘 다시 돌리는 게시 회차가 바로 올린다(운영자 2026-12-09 «당일이라도 업로드 승인») */
+ *  시각이 없으면 기본 오전 11시(운영자 2026-12-09). 그 시각이 지났으면 게시 회차가 2시간 간격으로 새 시각을 잡아 예약한다(운영자 2026-12-21 «원래 프로세스는 예약을 등록하는 거잖아» — 예전에는 바로 올렸다) */
 const whenText = (d: string, today: string, t?: string | null) =>
     !timeLate(d, t, today) ? `${dayLabel(d, today)} ${hmText(t || DEFAULT_TIME)}`
-        : d === today ? `${dayLabel(d, today)} 다음 게시 회차` : dayLabel(d, today);
+        : d === today ? `${dayLabel(d, today)} 이후 새 시각` : dayLabel(d, today);
 /** 지금 어느 단계이고 언제 올라가는지(운영자 2026-12-06 «어떻게 된 시스템인지 이해가 잘 되지 않아») */
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? whenText(d, today, r.planned_time) : "";
     const isLate = !!d && d >= today && timeLate(d, r.planned_time, today);
-    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지나 바로 올림)` : "";
+    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지남 — «긴급순으로 시간 배치하기»나 다음 회차가 새 시각을 잡아 예약)` : "";
     const by = d && !isLate ? "게시 회차가 Business Suite에 예약을 걸어" : "";
     switch (r.status) {
         case "queued": return d ? (d < today ? `승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `승인 기다림 · 승인하면 ${when}에 올라갑니다${late}`) : "승인 기다림 · 날짜가 아직 없습니다";
@@ -103,7 +103,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
-    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 올릴 시각(기본 11시)이 지났으면 오늘 다시 돌리는 게시 회차가 바로 올린다
+    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 올릴 시각(기본 11시)이 지났으면 게시 회차가 새 시각을 잡아 예약한다
     const minDay = today;
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
@@ -151,7 +151,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
                 <input type="date" min={minDay} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
             </label>
             <span className="flex items-center gap-1 text-[13px] text-ink-soft" role="group" aria-label="올릴 시각"
-                title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — 비우면 회차가 바로 올립니다" : "올릴 날을 먼저 정해 주세요"}>
+                title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — 지난 시각이면 회차가 새 시각을 잡습니다" : "올릴 날을 먼저 정해 주세요"}>
                 시각
                 <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
                 <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{hmText(`${String(hour).padStart(2, "0")}:00`)}</span>
@@ -173,13 +173,13 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
             // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
             <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
                 onClick={() => run([{ id: r.id, patch: { status: "approved", planned_time: timeNow } }], `승인했습니다 — ${whenText(r.planned_date!, today, timeNow)}에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
-                {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : "에 올리기"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
+                {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : " 이후 새 시각으로 예약"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
         {r.status === "approved" && (
             // 예약 상태 표시(누르는 단추 아님) — 게시 회차가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
             timeLate(r.planned_date || today, timeNow, today)
-                ? <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — 다음 게시 회차가 바로 올립니다">예약 전 · 시각 지남</Button>
+                ? <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — «긴급순으로 시간 배치하기»를 누르거나, 두면 다음 회차가 2시간 간격으로 새 시각을 잡아 예약합니다. 바로 올리지는 않습니다">예약 전 · 시각 지남</Button>
                 : <NowButton ask={{ kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title }} label="예약 등록하기" disabled={busy}
                     why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르지 않으면 다음 게시 회차가 겁니다)`} />
         )}
@@ -713,7 +713,7 @@ export default function InstaQueuePage() {
         await load();
         setBulkBusy(false);
     }, [schedTargets, email, load]);
-    // 운영자 2026-12-21 «긴급순으로 시간 배치하기(자동 시간 배분)»: 예약 전 승인 카드의 시각을 올릴 날 안에서 급한 순으로 나눈다(규칙은 lib spreadTimes).
+    // 운영자 2026-12-21 «긴급순으로 시간 배치하기(자동 시간 배분)», «2시간 정도 기준»: 예약 전 승인 카드를 급한 순으로 2시간 간격에 놓는다(규칙은 lib spreadTimes).
     // 예약 완료·예약 요청 중인 카드는 건드리지 않고 그 시각을 비켜 간다. −/+ 로 바꾼 시각은 목록에 다시 읽지 않으므로 누를 때 DB 를 새로 읽는다.
     const [spreadBusy, setSpreadBusy] = useState(false);
     const spreadAll = async () => {
@@ -725,25 +725,26 @@ export default function InstaQueuePage() {
         if (cur.error || req.error) { setMsg(`시각을 나누지 못했습니다: ${(cur.error || req.error)!.message}`); setSpreadBusy(false); return; }
         const asked = new Set((req.data || []).map(q => q.queue_id));
         const fresh = (cur.data || []) as QRow[];
+        const minOf = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
         const busy = [
-            ...groups.sched.map(r => ({ day: postedDay(r), hour: Number(fmtHm(r.posted_at).slice(0, 2)), kind: r.kind })),
-            ...fresh.filter(r => asked.has(r.id) && r.planned_date).map(r => ({ day: r.planned_date!, hour: Number((r.planned_time || DEFAULT_TIME).slice(0, 2)), kind: r.kind })),
+            ...past.filter(r => r.status === "posted" && r.posted_at && postedDay(r) >= today).map(r => ({ day: postedDay(r), min: minOf(fmtHm(r.posted_at)), kind: r.kind })),
+            ...fresh.filter(r => asked.has(r.id) && r.planned_date).map(r => ({ day: r.planned_date!, min: minOf(r.planned_time || DEFAULT_TIME), kind: r.kind })),
         ];
-        const { updates, left } = spreadTimes(fresh.filter(r => !asked.has(r.id)), busy, urgencyOf, today, nowHM());
+        const { updates, left } = spreadTimes(fresh.filter(r => !asked.has(r.id)), warnRows, busy, urgencyOf, r => { const x = spanOf(r); return x.end || x.start; }, today, nowHM());
         const who = email || "운영자";
         let saved = 0, fail = "";
         for (const u of updates) {
             const { data, error } = await supabase.from("insta_queue")
-                .update({ planned_time: u.planned_time, slot: u.slot, assigned_by: who, updated_by: who, updated_at: new Date().toISOString() })
+                .update({ planned_date: u.planned_date, planned_time: u.planned_time, slot: u.slot, assigned_by: who, updated_by: who, updated_at: new Date().toISOString() })
                 .eq("id", u.id).eq("status", "approved").select("id");
             if (error) { fail = error.message; break; }
             saved += data?.length || 0;
         }
         const days = [...new Set(updates.map(u => u.planned_date))].sort()
             .map(d => `${md(d)} ${[...new Set(updates.filter(u => u.planned_date === d).map(u => Number(u.planned_time.slice(0, 2))))].sort((a, b) => a - b).join("·")}시`).join(", ");
-        const rest = left.length ? ` ${left.length}건은 올릴 날에 남은 시각이 없어 그대로 두었습니다 — 날짜를 옮겨 주세요.` : "";
+        const rest = left.length ? ` ${left.length}건은 행사가 끝나기 전에 남은 자리가 없어 그대로 두었습니다.` : "";
         setMsg(fail ? `${saved}건만 바꾸고 멈췄습니다: ${fail}`
-            : saved ? `급한 순으로 ${saved}건의 시각을 나눴습니다 — ${days}. 예약은 아직 걸지 않았습니다.${rest}` : `시각을 나눌 카드가 없습니다.${rest}`);
+            : saved ? `급한 순으로 ${saved}건을 2시간 간격으로 나눴습니다 — ${days}. 예약은 아직 걸지 않았습니다.${rest}` : `시각을 나눌 카드가 없습니다.${rest}`);
         await load();
         setSpreadBusy(false);
     };
@@ -759,7 +760,7 @@ export default function InstaQueuePage() {
             {rows && !err && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button color="violet" radius="xl" size="sm" disabled={bulkBusy || !schedTargets.length} onClick={() => { void askScheduleAll(); }}
-                        title={schedTargets.length ? `승인한 카드 ${schedTargets.length}건을 각자 정한 날·시각으로 Business Suite에 예약합니다` : "예약할 수 있는 승인 카드가 없습니다(시각이 20분 안이거나 지난 카드는 다음 게시 회차가 바로 올립니다)"}>
+                        title={schedTargets.length ? `승인한 카드 ${schedTargets.length}건을 각자 정한 날·시각으로 Business Suite에 예약합니다` : "예약할 수 있는 승인 카드가 없습니다(시각이 20분 안이거나 지난 카드는 «긴급순으로 시간 배치하기»로 새 시각을 잡으세요)"}>
                         {schedTargets.length ? `예약 한꺼번에 등록 · ${schedTargets.length}건` : "예약 한꺼번에 등록 · 할 카드 없음"}
                     </Button>
                     {schedWaiting > 0 && <span className="text-[13px] font-semibold text-ink-soft">예약 요청 {schedWaiting}건 기다림·처리 중</span>}
@@ -801,7 +802,7 @@ export default function InstaQueuePage() {
                         <Button variant={byEvent ? "filled" : "default"} color="dark" radius="xl" size="sm" aria-pressed={byEvent} onClick={() => setByEvent(v => !v)}
                             title={byEvent ? "다시 누르면 올릴 날 순으로 봅니다" : "행사 날짜가 빠른 순으로 묶어 봅니다. 올릴 날·시각은 바뀌지 않습니다"}>행사일시로 배치</Button>
                         <Button color="violet" variant="light" radius="xl" size="sm" disabled={spreadBusy || !groups.ok.length} onClick={() => { void spreadAll(); }}
-                            title="예약 전 카드의 시각을 올릴 날 안에서 급한 순으로 10~21시에 나눠 저장합니다(직접 정한 시각도 바뀝니다). 올릴 날과 예약 완료된 카드는 그대로입니다">
+                            title="예약 전 카드를 급한 순으로 10~21시에 2시간 간격으로 놓습니다(직접 정한 시각도 바뀝니다). 그날 자리가 모자라면 덜 급한 카드는 다음 날로 넘깁니다. 예약 완료된 카드는 그대로입니다">
                             {spreadBusy ? "시각 나누는 중" : "긴급순으로 시간 배치하기"}
                         </Button>
                     </>}

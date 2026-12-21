@@ -17,31 +17,46 @@ const REAL = [
     row("상경", "2026-12-22", "2026-12-26", { slot: 1, planned_date: "2026-12-22" }),
 ];
 
-test("급한 순으로 남은 시각에 나누고, 예약된 14시는 비우고, 올릴 날은 그대로", () => {
-    const { updates, left } = spreadTimes(REAL, [{ day: TODAY, hour: 14, kind: "feed" }], urg, TODAY, "12:20");
-    assert.deepEqual(show(updates), ["시네마 21 13:00 2", "씨네플루 21 15:00 3", "라이크 21 16:00 4", "안녕 21 18:00 5", "정키 21 19:00 7", "시절 21 20:00 8", "상경 22 10:00 1"]);
+const endOf = (r) => r.event_end || r.event_start;
+const run = (t, busy, now, rows = t) => spreadTimes(t, rows, busy, urg, endOf, TODAY, now);
+const at = (h, m = 0, day = TODAY, kind = "feed") => ({ day, min: h * 60 + m, kind });
+
+test("12/21 실제 대기열: 14시 예약을 비켜 2시간 간격, 넘치면 덜 급한 것이 다음 날로", () => {
+    const { updates, left } = run(REAL, [at(14)], "12:43");
+    assert.deepEqual(show(updates), ["시네마 21 16:00 1", "씨네플루 21 18:00 2", "라이크 21 20:00 3", "상경 22 10:00 1", "안녕 22 12:00 2", "정키 22 14:00 3", "시절 22 16:00 4"]);
     assert.deepEqual(left, []);
 });
 
-test("지금부터 30분 안의 시각은 쓰지 않는다", () => {
-    assert.equal(spreadTimes([REAL[0]], [], urg, TODAY, "12:30").updates[0].planned_time, "13:00");
-    assert.equal(spreadTimes([REAL[0]], [], urg, TODAY, "12:31").updates[0].planned_time, "14:00");
-    assert.equal(spreadTimes([REAL[0]], [], urg, TODAY, "07:00").updates[0].planned_time, "10:00");
+test("방금 올린 것과도 2시간(±10분) 띄우고, 지금부터 30분 안은 쓰지 않는다", () => {
+    const one = [REAL[0]];
+    assert.equal(run(one, [at(13, 5)], "13:12").updates[0].planned_time, "15:00");
+    assert.equal(run(one, [at(13, 20)], "13:25").updates[0].planned_time, "16:00");
+    assert.equal(run(one, [], "12:30").updates[0].planned_time, "13:00");
+    assert.equal(run(one, [], "12:31").updates[0].planned_time, "14:00");
+    assert.equal(run(one, [], "07:00").updates[0].planned_time, "10:00");
 });
 
-test("남은 시각보다 카드가 많으면 급한 순을 지키며 겹치고, 남은 시각이 없거나 지난 날이면 그대로 둔다", () => {
-    const six = REAL.slice(0, 6);
-    assert.deepEqual(spreadTimes(six, [], urg, TODAY, "19:10").updates.map(u => u.planned_time), ["20:00", "20:00", "20:00", "21:00", "21:00", "21:00"]);
-    const late = spreadTimes([...REAL, row("어제", "2026-12-25", null, { planned_date: "2026-12-20" })], [], urg, TODAY, "20:31");
-    assert.deepEqual(show(late.updates), ["상경 22 10:00 1"]);
-    assert.equal(late.left.length, 7);
+test("오늘 끝나는 행사는 한 시간 간격이라도 오늘, 자리가 아예 없으면 그대로 둔다", () => {
+    const last = row("끝날", "2026-12-21", "2026-12-21");
+    assert.deepEqual(show(run([last], [at(17), at(19), at(21)], "17:20").updates), ["끝날 21 18:00 1"]);
+    const none = run([last], [], "20:45");
+    assert.deepEqual(none.updates, []);
+    assert.equal(none.left.length, 1);
 });
 
-test("그날 시각이 다 차 있으면 겹쳐서라도 매기고, 스토리는 피드 시각과 따로 센다", () => {
-    const busy = [{ day: TODAY, hour: 21, kind: "feed" }];
-    assert.equal(spreadTimes([REAL[0]], busy, urg, TODAY, "20:00").updates[0].planned_time, "21:00");
-    const s = spreadTimes([row("s", "2026-12-28", null, { kind: "story", slot: null })], [{ day: TODAY, hour: 10, kind: "feed" }], urg, TODAY, "08:00");
-    assert.deepEqual(show(s.updates), ["s 21 10:00 1"]);
+test("지난 날로 잡힌 줄은 오늘부터 다시, 다음 날로 넘길 때 하루 8건·같은 출처 7일을 지킨다", () => {
+    assert.deepEqual(show(run([{ ...REAL[0], planned_date: "2026-12-20" }], [], "12:00").updates), ["라이크 21 13:00 1"]);
+    const full = Array.from({ length: 8 }, (_, i) => row(`f${i}`, "2027-01-30", null, { planned_date: "2026-12-22", status: "queued", slot: i + 1 }));
+    assert.deepEqual(show(run([REAL[0]], [], "22:00", [REAL[0], ...full]).updates), ["라이크 23 10:00 1"]);
+    const mine = { ...REAL[0], source_account: "@a" }, same = row("같", "2027-01-30", null, { planned_date: "2026-12-24", source_account: "a" });
+    assert.deepEqual(run([mine], [], "22:00", [mine, same]).updates, []);
+});
+
+test("스토리는 피드 시각과 따로 센다. 번호는 그날 남의 번호를 비킨다", () => {
+    const s = row("s", "2026-12-28", null, { kind: "story", slot: null });
+    assert.deepEqual(show(run([s], [at(10)], "08:00").updates), ["s 21 10:00 1"]);
+    const other = row("o", "2026-12-28", null, { status: "queued", slot: 1 });
+    assert.deepEqual(show(run([REAL[0]], [], "08:00", [REAL[0], other]).updates), ["라이크 21 10:00 2"]);
 });
 
 test("행사일시 순: 하고 있는 것(끝나는 날 순) → 시작일별 → 끝남 → 날짜 없음", () => {
