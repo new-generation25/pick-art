@@ -54,10 +54,10 @@ const SCHEDULE_LEAD_MIN = 20;
 const HOUR_MIN = 7, HOUR_MAX = 23;
 /** 시각 글자 — 오전·오후 없이 24시간제(운영자 2026-12-09 «오전 오후 구분없이 24시간제로 해»): 14:30 → 14:30 */
 const hmText = (t: string) => t.slice(0, 5);
-/** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 게시 회차가 새 시각을 잡아 예약한다 — 바로 올리지 않는다, 운영자 2026-12-21). 시각이 없으면 기본 11시로 본다 */
+/** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 새 시각을 정해야 예약할 수 있다 — 바로 올리지 않는다, 운영자 2026-12-21). 시각이 없으면 기본 11시로 본다 */
 const timeLate = (d: string, t: string | null | undefined, today: string) => { const e = t || DEFAULT_TIME; return d < today || (d === today && e < nowHM(SCHEDULE_LEAD_MIN)); };
-/** 언제 올라가는지 — 게시 회차가 그 시각으로 Meta Business Suite 예약을 건다(운영자 2026-12-09 «업로드 시간도 설정할수 있도록», «Business Suite 예약»).
- *  시각이 없으면 기본 오전 11시(운영자 2026-12-09). 그 시각이 지났으면 게시 회차가 2시간 간격으로 새 시각을 잡아 예약한다(운영자 2026-12-21 «원래 프로세스는 예약을 등록하는 거잖아» — 예전에는 바로 올렸다) */
+/** 언제 올라가는지 — «예약 등록하기»를 누른 카드만 PC 가 그 시각으로 Meta Business Suite 예약을 건다. 승인만 한 카드는 예약하지 않는다(운영자 2026-12-21 «시간 수정, 예약 등록 후에 올리는 거잖아»)(운영자 2026-12-09 «업로드 시간도 설정할수 있도록», «Business Suite 예약»).
+ *  시각이 없으면 기본 오전 11시(운영자 2026-12-09). 그 시각이 지난 카드는 바로 올리지 않는다(운영자 2026-12-21 «원래 프로세스는 예약을 등록하는 거잖아») */
 const whenText = (d: string, today: string, t?: string | null) =>
     !timeLate(d, t, today) ? `${dayLabel(d, today)} ${hmText(t || DEFAULT_TIME)}`
         : d === today ? `${dayLabel(d, today)} 이후 새 시각` : dayLabel(d, today);
@@ -65,18 +65,17 @@ const whenText = (d: string, today: string, t?: string | null) =>
 function stageLine(r: QRow, today: string): string {
     const d = r.planned_date, when = d ? whenText(d, today, r.planned_time) : "";
     const isLate = !!d && d >= today && timeLate(d, r.planned_time, today);
-    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지남 — «긴급순으로 시간 배치하기»나 다음 회차가 새 시각을 잡아 예약)` : "";
-    const by = d && !isLate ? "게시 회차가 Business Suite에 예약을 걸어" : "";
+    const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지남 — 시각을 다시 정하세요)` : "";
     switch (r.status) {
-        case "queued": return d ? (d < today ? `승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `승인 기다림 · 승인하면 ${when}에 올라갑니다${late}`) : "승인 기다림 · 날짜가 아직 없습니다";
-        case "approved": return d ? (d < today ? `승인함 · ${md(d)}에 올라가지 못했습니다` : `승인함 · 예약 전 · ${when}에 ${by ? `${by} ` : ""}올립니다${late}`) : "승인함 · 날짜를 정해 주세요";
+        case "queued": return d ? (d < today ? `승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `승인 기다림 · 올릴 때 ${when}${late} · 승인한 뒤 «예약 등록하기»를 눌러야 올라갑니다`) : "승인 기다림 · 날짜가 아직 없습니다";
+        case "approved": return d ? (d < today ? `승인함 · ${md(d)}에 올라가지 못했습니다` : isLate ? `승인함 · 예약 전${late}` : `승인함 · 예약 전 · «예약 등록하기»를 누르면 ${when}에 올라가게 예약합니다`) : "승인함 · 날짜를 정해 주세요";
         case "posted":
             // 예약을 걸어 둔 줄: posted_at = 예약 시각, 주소는 올라간 뒤에 채운다
             if (isScheduled(r)) return `예약 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 바꾸려면 Business Suite «콘텐츠 › 예약됨»에서`;
             if (r.scheduled_at && !r.posted_url) return `게시함(예약) · ${fmtAt(r.posted_at)} — 게시물 주소는 다음 회차가 채웁니다`;
             return `게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
-        case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인하면 올라갑니다";
+        case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인한 뒤 «예약 등록하기»를 누르면 올라갑니다";
         default: return STATUS_LABEL[r.status];
     }
 }
@@ -103,7 +102,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
-    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 올릴 시각(기본 11시)이 지났으면 게시 회차가 새 시각을 잡아 예약한다
+    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 올릴 시각(기본 11시)이 지났으면 새 시각을 정한 뒤 예약 등록한다
     const minDay = today;
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
@@ -172,16 +171,16 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         {r.status !== "approved" && (
             // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
             <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
-                onClick={() => run([{ id: r.id, patch: { status: "approved", planned_time: timeNow } }], `승인했습니다 — ${whenText(r.planned_date!, today, timeNow)}에 올라갑니다`)} leftSection={<CheckCircle size={14} />}>
+                onClick={() => run([{ id: r.id, patch: { status: "approved", planned_time: timeNow } }], `승인했습니다 — 아직 예약 전입니다. «올라갈 것»에서 시각(지금 ${whenText(r.planned_date!, today, timeNow)})을 확인하고 «예약 등록하기»를 누르세요`)} leftSection={<CheckCircle size={14} />}>
                 {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : " 이후 새 시각으로 예약"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
             </Button>
         )}
         {r.status === "approved" && (
-            // 예약 상태 표시(누르는 단추 아님) — 게시 회차가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
+            // 예약 상태 표시(누르는 단추 아님) — PC 가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
             timeLate(r.planned_date || today, timeNow, today)
-                ? <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — «긴급순으로 시간 배치하기»를 누르거나, 두면 다음 회차가 2시간 간격으로 새 시각을 잡아 예약합니다. 바로 올리지는 않습니다">예약 전 · 시각 지남</Button>
+                ? <Button component="span" variant="light" color="gray" size="xs" radius="xl" style={{ cursor: "default" }} title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — 시각을 다시 정하거나 «긴급순으로 시간 배치하기»를 누른 뒤 «예약 등록하기»를 누르세요. 누르기 전에는 올라가지 않습니다">예약 전 · 시각 지남</Button>
                 : <NowButton ask={{ kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title }} label="예약 등록하기" disabled={busy}
-                    why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르지 않으면 다음 게시 회차가 겁니다)`} />
+                    why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르기 전에는 예약하지 않습니다)`} />
         )}
     </>) : isScheduled(r) ? (
         <Button component="span" variant="light" color="teal" size="xs" radius="xl" style={{ cursor: "default" }} leftSection={<CheckCircle size={14} />}
@@ -597,7 +596,7 @@ export default function InstaQueuePage() {
 
     // 단계별 묶음(운영자 2026-12-06 «인스타 업로드 대기열 페이지를 다시 수정해. 어떻게 된 시스템인지 이해가 잘 되지 않아»):
     // 보이는 순서(운영자 2026-12-09 «승인기다림 > 허락받음 카드아직 > 승인함 이 순서대로»): 운영자가 먼저 할 일부터
-    // ① 승인 기다림(queued) → ② 허락 받음·카드 아직(카드가 생기면 ①로) → ③ 승인함(approved, 그날 10시 1회차가 올림) → ④ 게시함. 보류·건너뜀은 따로.
+    // ① 승인 기다림(queued) → ② 허락 받음·카드 아직(카드가 생기면 ①로) → ③ 승인함(approved, «예약 등록하기»를 눌러야 예약) → ④ 게시함. 보류·건너뜀은 따로.
     const groups = useMemo(() => {
         const r = rows || [];
         const schedN = past.filter(isScheduled).length;
@@ -682,9 +681,9 @@ export default function InstaQueuePage() {
     // 고를 것 = 승인 기다림(카드 있음 → «승인») + 허락 받음·카드 아직(→ «카드뉴스 제작»), 올라갈 것 = 승인함(예약 전) + 예약 완료
     const STEPS = [
         { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "운영자가 결정할 카드입니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르지 않으면 다음 게시 회차가 겁니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
+        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르기 전에는 예약하지도 올리지도 않습니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
         { k: "posted", n: groups.postedN, t: "게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
-        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인하면 다시 올라갑니다." },
+        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인한 뒤 «예약 등록하기»를 누르면 올라갑니다." },
     ] as const;
     const step = STEPS.find(x => x.k === cur)!;
     const detail = detailId ? all.find(r => r.id === detailId) || (rows || []).find(r => r.id === detailId) || null : null;
@@ -754,7 +753,7 @@ export default function InstaQueuePage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 승인한 카드만 올라갑니다. 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
+                카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 승인한 뒤 «올라갈 것»에서 시각을 확인하고 <b className="text-ink">«예약 등록하기»나 «예약 한꺼번에 등록»을 눌러야 올라갑니다</b>(승인만 한 카드는 PC가 예약하지 않습니다). 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
             {rows && !err && (

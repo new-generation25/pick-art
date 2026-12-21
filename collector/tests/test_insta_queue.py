@@ -173,7 +173,7 @@ class _FakeQ:
     def __init__(self, db, table): self.db, self.t, self.f, self.u = db, table, [], None
     def select(self, *a): return self
     def limit(self, *a): return self
-    def order(self, *a): return self
+    def order(self, *a, **k): return self
     @property
     def not_(self): return self
     def update(self, u): self.u = u; return self
@@ -192,7 +192,10 @@ class _FakeQ:
 
 
 class _FakeSb:
-    def __init__(self, rows): self.db = {iq.TABLE: rows}
+    def __init__(self, rows, asked=None):
+        ids = [x["id"] for x in rows] if asked is None else asked
+        reqs = [i if isinstance(i, dict) else {"queue_id": i, "status": "pending"} for i in ids]
+        self.db = {iq.TABLE: rows, "insta_now_requests": [dict(q, kind="schedule") for q in reqs]}
     def table(self, t): return _FakeQ(self.db, t)
 
 
@@ -207,6 +210,25 @@ def test_today_gives_only_schedule_and_prepare_never_says_now(monkeypatch):
     # 행사가 이미 끝나 잡을 시각이 없는 줄: prepare 는 ok:false (바로 올리라고 하지 않는다)
     gone = _FakeSb([dict(_q("gone", "2020-01-01"), planned_date="2020-01-01")])
     assert iq.prepare(gone, "gone")["ok"] is False
+
+
+def test_only_cards_with_schedule_request_are_booked():
+    """운영자 12/21 «승인하고 넘기구 시간을 수정하려고 했지 … 시간 수정, 예약 등록 후에 올리는 거잖아»"""
+    # 승인만 한 6건: 예약할 것 없음, 시각도 그대로
+    sb = _FakeSb([dict(x) for x in REAL + [NOKID]], asked=[])
+    out = iq.today_rows(sb, now=_t1221(12, 43))
+    assert out["schedule"] == [] and out["respaced"] == [] and out["no_slot"] == []
+    assert len(out["not_requested"]) == 6
+    assert all(x["planned_time"] == "11:00" for x in sb.db[iq.TABLE] if x["id"] != "nokid")
+    p = iq.prepare(sb, "cinema")
+    assert p["ok"] is False and "예약 등록하기" in p["reason"]
+    # 하나만 누르면 그것만. 처리 중(running)·끝난(done)·그냥 실패한 요청은 회차가 하지 않고, 로그인이 풀려 넘긴 것은 한다
+    sb = _FakeSb([dict(x) for x in REAL + [NOKID]], asked=[
+        {"queue_id": "cinema", "status": "pending"}, {"queue_id": "raik", "status": "running"}, {"queue_id": "sijeol", "status": "done"},
+        {"queue_id": "junkies", "status": "failed", "result": "작업이 차단됨"}, {"queue_id": "cineflu", "status": "failed", "result": "로그인이 풀려 … 다음 회차(10:00·16:00)가 대신 처리"}])
+    out = iq.today_rows(sb, now=_t1221(12, 43))
+    assert [x["id"] for x in out["schedule"]] == ["cinema", "cineflu"]
+    assert {x["id"] for x in out["not_requested"]} == {"annyeong", "junkies", "sijeol"}
 
 
 def test_same_time_cards_spread_and_result_is_stable():

@@ -11,7 +11,7 @@
   python tools/insta_queue.py push <queue.json> [--slug s1,s2]   카드 그림을 저장소에 올리고 대기열에 넣은 뒤 자동 배정
   python tools/insta_queue.py backfill                            지난 7일 게시(posted.json)를 posted 줄로 옮긴다(한 번)
   python tools/insta_queue.py arrange [--after-run]               자동 배정을 다시 맞춘다(--after-run: 오늘 게시가 끝났으면 내일부터)
-  python tools/insta_queue.py today [--date YYYY-MM-DD] [--download]  예약할 줄(운영자가 승인한 approved 만) — 회차가 schedule 만 예약으로 건다. feed·story(바로 올림)는 늘 비어 있다(2026-12-21).
+  python tools/insta_queue.py today [--date YYYY-MM-DD] [--download]  예약할 줄(운영자가 승인하고 «예약 등록하기»까지 누른 줄만) — 회차가 schedule 만 예약으로 건다. 승인만 한 줄은 not_requested 에 제목만 준다(예약하지 않고 시각도 바꾸지 않음). feed·story(바로 올림)는 늘 비어 있다(2026-12-21).
                                                                   부를 때 시각이 지났거나 붙어 있는 승인 줄을 2시간 간격으로 다시 놓고 DB 에 적는다(respaced).
                                                                   승인 안 된 그날 줄(queued)은 unapproved 에 제목만 준다(올리지 않음, 보고용).
                                                                   2026-12-06 운영자 «승인한 줄만 게시» — 12/6 호랑소가 대기열에 들어간 지 13분 만에 승인 없이 올라갔다.
@@ -432,7 +432,7 @@ def prepare(sb, rid):
     """올리기 직전 한 줄: DB 에서 그 줄을 다시 읽어 지금 상태·캡션·카드를 준다.
 
     오전에 today --download 로 받아 둔 뒤 운영자·다른 세션이 카드나 캡션을 바꿨거나 승인을 거뒀을 수 있다.
-    승인(approved)이 아니면 ok:false. 카드가 바뀌었으면 새로 받아 card_files 를 바꾸고 cards_changed:true 를 준다.
+    승인(approved)이 아니거나 운영자가 «예약 등록하기»를 누르지 않았으면 ok:false. 카드가 바뀌었으면 새로 받아 card_files 를 바꾸고 cards_changed:true 를 준다.
     예약 걸기 직전에도 간격을 다시 보고, 시각이 지났으면 새로 잡는다. 바로 올리는 mode=now 는 없다(운영자 2026-12-21) — 잡을 시각이 없으면 ok:false."""
     respace(sb)
     rows = sb.table(TABLE).select("*").eq("id", rid).execute().data or []
@@ -442,6 +442,8 @@ def prepare(sb, rid):
     if r.get("status") != POSTABLE:
         return {"ok": False, "id": rid, "title": r.get("title"), "status": r.get("status"),
                 "reason": f"지금 상태가 {r.get('status')} — 승인(approved) 줄만 올린다"}
+    if rid not in schedule_requests(sb):
+        return {"ok": False, "id": rid, "title": r.get("title"), "reason": "운영자가 «예약 등록하기»를 누르지 않은 카드 — 예약하지 않는다(승인 뒤 시각을 고치는 중일 수 있음)"}
     at = planned_at(r)
     if not at or at < datetime.now(KST) + timedelta(minutes=SCHEDULE_LEAD_MIN):
         return {"ok": False, "id": rid, "title": r.get("title"), "reason": "예약할 시각을 잡지 못함(행사 전 남은 자리가 없음) — 바로 올리지 않는다. 보고에 적고 넘어간다"}
@@ -497,8 +499,23 @@ FEED_HOURS = (10, 21)     # 올리는 시각(10시 이전 금지 2026-12-15)
 RESLOT_LEAD_MIN = 30      # 새로 잡는 시각은 지금부터 이만큼 뒤(예약 거는 시간 여유)
 
 
-def space_feed(rows, now, ends, kind="feed"):
+def schedule_requests(sb, running=True):
+    """운영자가 «예약 등록하기»·«예약 한꺼번에 등록»을 누른 대기열 줄 id. 예약은 이 줄만 건다.
+    운영자 2026-12-21 «승인하고 넘기구 시간을 수정하려고 했지 … 시간 수정, 예약 등록 후에 올리는 거잖아»
+    — 12/21 6건은 이 요청 없이 승인만 된 카드를 회차가 올린 것이다.
+    줄마다 마지막 요청만 본다: pending(기다림), running(PC 가 처리 중 — running=False 면 뺀다),
+    failed 가운데 PC 로그인이 풀려 시작도 못 해 회차가 대신 하기로 한 것(now_requests.py «대신 처리»). 끝난 요청(done)과 그 밖의 실패는 다시 눌러야 한다."""
+    last = {}
+    for q in (sb.table("insta_now_requests").select("queue_id,status,result,requested_at").eq("kind", "schedule")
+              .order("requested_at", desc=True).limit(500).execute().data or []):
+        last.setdefault(q.get("queue_id"), q)
+    return {i for i, q in last.items() if i and (q.get("status") == "pending" or (running and q.get("status") == "running")
+                                                 or (q.get("status") == "failed" and "대신 처리" in (q.get("result") or "")))}
+
+
+def space_feed(rows, now, ends, kind="feed", only=None):
     """승인한 카드를 예약할 시각으로 띄운다. rows: 대기열 전체 줄. 돌려주는 값: [(id, {planned_date, planned_time[, slot]})]
+    only: 이 id 들만 옮긴다(예약 등록을 누른 줄). 나머지 승인 줄은 운영자가 시각을 고치는 중이라 건드리지 않고 비켜 가지도 않는다. None 이면 승인 줄 모두
     - 아직 남은 시각이고 다른 카드와 한 시간 이상 떨어져 있으면 그대로 둔다
     - 시각이 지났거나(날이 지난 것 포함) 겹치면 급한 순으로 2시간 간격의 새 시각
     - 그날 자리가 없으면 다음 날로(행사 끝나는 날까지, 하루 상한·같은 출처 7일 1건 지킴). 그래도 없으면 한 시간 간격, 그것도 없으면 그대로(올리지 않음)
@@ -533,7 +550,7 @@ def space_feed(rows, now, ends, kind="feed"):
         a = src.get(r["id"]) if kind == "feed" else ""
         return not a or not any(src.get(i) == a and abs((day[i] - d).days) < SOURCE_GAP_DAYS for i in others)
 
-    targets = [r for r in feed if r.get("status") == POSTABLE and planned_at(r)]
+    targets = [r for r in feed if r.get("status") == POSTABLE and planned_at(r) and (only is None or r["id"] in only)]
     move, out = [], []
     for r in sorted(targets, key=lambda r: (planned_at(r), urgency(r))):
         at = planned_at(r)
@@ -572,16 +589,17 @@ def space_feed(rows, now, ends, kind="feed"):
 
 
 def respace(sb, now=None):
-    """space_feed 를 DB 에 적는다. 바꾼 줄을 [{id, title, from, to}] 로 돌려준다"""
+    """예약 등록을 누른 승인 줄에 space_feed 를 해 DB 에 적는다(누르지 않은 줄의 시각은 바꾸지 않는다). 바꾼 줄을 [{id, title, from, to}] 로 돌려준다"""
     now = now or datetime.now(KST)
     rows = _rows(sb)
     by = {r["id"]: r for r in rows}
-    ok = [r for r in rows if r.get("status") == POSTABLE]
+    asked = schedule_requests(sb)
+    ok = [r for r in rows if r.get("status") == POSTABLE and r["id"] in asked]
     if not ok:
         return []
     out = []
     ends = _ends(sb, [r.get("event_id") for r in ok])
-    for rid, upd in space_feed(rows, now, ends) + space_feed(rows, now, ends, "story"):
+    for rid, upd in space_feed(rows, now, ends, only=asked) + space_feed(rows, now, ends, "story", only=asked):
         r = by[rid]
         done = (sb.table(TABLE).update({**upd, "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"), "updated_by": "간격 배정"})
                 .eq("id", rid).eq("status", POSTABLE).execute().data)
@@ -601,7 +619,11 @@ def today_rows(sb, day=None, download=False, now=None):
     ahead = (sb.table(TABLE).select("*").gt("planned_date", day).eq("status", POSTABLE)
              .order("planned_date").execute().data or [])
     approved = [r for r in every if r.get("status") == POSTABLE] + ahead
-    no_slot, sched = split_rows(approved, now)
+    asked = schedule_requests(sb)
+    ready = schedule_requests(sb, running=False)   # PC «지금 요청»이 처리 중인 줄은 회차가 겹쳐 하지 않는다
+    not_requested = [{"id": r["id"], "kind": r.get("kind"), "title": r.get("title"), "planned": f"{r.get('planned_date')} {r.get('planned_time') or DEFAULT_TIME}"}
+                     for r in approved if r["id"] not in asked]
+    no_slot, sched = split_rows([r for r in approved if r["id"] in ready], now)
     if download:
         download_cards(sched)
     # 바로 올리는 묶음은 늘 비어 있다(2026-12-21) — 게시 회차는 schedule 만 예약으로 건다
@@ -611,7 +633,7 @@ def today_rows(sb, day=None, download=False, now=None):
     # 예약해 둔 게시물 중 시각이 지났는데 주소가 없는 것 — 게시물 주소를 찾아 mark --posted 로 채우고 posted.json 에 적는다
     due = (sb.table(TABLE).select("id,kind,title,event_id,posted_at,scheduled_at").eq("status", "posted").is_("posted_url", "null")
            .not_.is_("scheduled_at", "null").lte("posted_at", now.isoformat()).execute().data or [])
-    return {"date": day, "feed": feed, "story": story, "schedule": schedule, "unapproved": unapproved, "scheduled_due": due, "respaced": respaced,
+    return {"date": day, "feed": feed, "story": story, "schedule": schedule, "unapproved": unapproved, "scheduled_due": due, "respaced": respaced, "not_requested": not_requested,
             "no_slot": [{"id": r["id"], "kind": r.get("kind"), "title": r.get("title")} for r in no_slot]}
 
 
