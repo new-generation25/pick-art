@@ -530,7 +530,7 @@ def space_feed(rows, now, ends, kind="feed", only=None):
             at = datetime.fromisoformat(str(r["posted_at"]).replace("Z", "+00:00")).astimezone(KST)
             taken.append(at)
             day[r["id"]] = at.date()
-        elif r.get("status") in LIVE and r.get("planned_date"):
+        elif r.get("status") == POSTABLE and r.get("planned_date"):   # 승인 전 줄의 임시 날은 자리를 차지하지 않는다(날짜는 «올라갈 것»에서 정함, 운영자 2026-12-21)
             day[r["id"]] = _d(r["planned_date"])
     src = {r["id"]: norm(r.get("source_account")) for r in feed}
 

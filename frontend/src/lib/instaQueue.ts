@@ -156,11 +156,11 @@ export function skipText(r: QRow, rows: QRow[], today: string): string {
         if (prev) {
             const free = addDays(postedDay(prev), SAME_SOURCE_DAYS);
             return `같은 출처 @${acc}의 〈${prev.title || "다른 행사"}〉가 ${mdOf(postedDay(prev))}에 피드로 올라가, 같은 출처 피드는 7일에 1건이라는 규칙으로 게시 단계가 건너뛰었습니다. `
-                + (free <= today ? "지금은 올릴 수 있습니다 — 날짜를 다시 정하고 승인하세요." : `${mdOf(free)}부터 올릴 수 있습니다 — 그날 이후로 날짜를 정하고 승인하세요.`);
+                + (free <= today ? "지금은 올릴 수 있습니다 — 승인한 뒤 «올라갈 것»에서 날짜를 정하세요." : `${mdOf(free)}부터 올릴 수 있습니다 — 승인한 뒤 «올라갈 것»에서 그날 이후로 날짜를 정하세요.`);
         }
     }
     if (!raw) return r.status === "skipped" ? "게시 단계가 올리지 못했습니다(사유 기록 없음)." : "";
-    return r.status === "skipped" ? `게시 단계가 건너뜀: ${raw}. 날짜를 다시 정하고 승인하면 올라갑니다.` : raw;
+    return r.status === "skipped" ? `게시 단계가 건너뜀: ${raw}. 승인하면 «올라갈 것»에서 날짜를 다시 정할 수 있습니다.` : raw;
 }
 
 /** 자동 시간 배분에 쓰는 시각(시). 10시 이전에는 올리지 않는다(운영자 12/15). PC insta_queue.py FEED_HOURS 와 같은 값 */

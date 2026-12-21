@@ -32,5 +32,5 @@ test("건너뛴 이유: 누구 때문에, 언제부터", () => {
 
 test("사유만 있는 건너뜀은 그대로 + 할 일", () => {
     const r = row({ status: "skipped", skipped_reason: "허락 없음" });
-    assert.match(skipText(r, [r], TODAY), /허락 없음.*날짜를 다시 정하고 승인/);
+    assert.match(skipText(r, [r], TODAY), /허락 없음.*승인하면 «올라갈 것»에서 날짜를 다시/);
 });

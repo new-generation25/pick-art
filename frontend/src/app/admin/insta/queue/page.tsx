@@ -67,15 +67,16 @@ function stageLine(r: QRow, today: string): string {
     const isLate = !!d && d >= today && timeLate(d, r.planned_time, today);
     const late = isLate ? ` (${hmText(r.planned_time || DEFAULT_TIME)}이 지남 — 시각을 다시 정하세요)` : "";
     switch (r.status) {
-        case "queued": return d ? (d < today ? `승인 기다림 · 잡힌 날(${md(d)})이 지났습니다 — 다음 회차가 새 날을 잡습니다` : `승인 기다림 · 올릴 때 ${when}${late} · 승인한 뒤 «예약 등록하기»를 눌러야 올라갑니다`) : "승인 기다림 · 날짜가 아직 없습니다";
+        // 날짜·시각은 «올라갈 것»에서만 정한다(운영자 2026-12-21 «고를것 에서는 날짜 시간을 예약하는 칸이 아니고, 인스타로 올릴지 아닐지 검토하고 카드뉴스만 제작하는건데»)
+        case "queued": return "승인 기다림 · 인스타에 올릴지 정해 주세요";
         case "approved": return d ? (d < today ? `승인함 · ${md(d)}에 올라가지 못했습니다` : isLate ? `승인함 · 예약 전${late}` : `승인함 · 예약 전 · «예약 등록하기»를 누르면 ${when}에 올라가게 예약합니다`) : "승인함 · 날짜를 정해 주세요";
         case "posted":
             // 예약을 걸어 둔 줄: posted_at = 예약 시각, 주소는 올라간 뒤에 채운다
             if (isScheduled(r)) return `예약 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 바꾸려면 Business Suite «콘텐츠 › 예약됨»에서`;
             if (r.scheduled_at && !r.posted_url) return `게시함(예약) · ${fmtAt(r.posted_at)} — 게시물 주소는 다음 회차가 채웁니다`;
             return `게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
-        case "hold": return "보류 · 날짜를 정하고 승인하면 다시 올라갈 수 있습니다";
-        case "skipped": return "건너뜀 · 날짜를 다시 정하고 승인한 뒤 «예약 등록하기»를 누르면 올라갑니다";
+        case "hold": return "보류 · 승인하면 «올라갈 것»으로 갑니다";
+        case "skipped": return "건너뜀 · 승인하면 «올라갈 것»에서 날짜·시각을 다시 정할 수 있습니다";
         default: return STATUS_LABEL[r.status];
     }
 }
@@ -102,11 +103,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const [reason, setReason] = useState("");
     const run = async (ids: { id: string; patch: Partial<QRow> }[], done?: string) => { setBusy(true); const ok = await act(ids, done); setBusy(false); return ok; };
     const pending = PENDING.includes(r.status);
-    // 오늘 날짜도 승인할 수 있다(운영자 2026-12-09) — 올릴 시각(기본 11시)이 지났으면 새 시각을 정한 뒤 예약 등록한다
     const minDay = today;
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
-    const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 날짜·단추를 보인다
-    const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), status: r.status === "approved" ? "approved" : "queued", skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
+    const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 단추를 보인다
+    const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
     // 시각은 한 시간 단위 −/+ 단추로(운영자 2026-12-09 «예약 시간은 그냥 시간 단위로 +- 버튼으로»).
     // 시각은 늘 들어 있다 — 비어 있으면 11:00(운영자 2026-12-09 «11:00 로 기본 입력이 되어있어야지», DB 기본값도 11:00)
     // 누를 때마다 목록을 다시 불러오면 깜박이고 카드가 자리를 옮긴다(운영자 2026-12-09 «하나씩 누를때 마다 적용되면(깜박이면) 10번정도를 어떻게 눌러»)
@@ -143,14 +143,15 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const resetTime = () => setTimeQuiet(defH);
     /** 화면에 보이는 지금 시각(저장 전이어도) — 단계 줄·승인 단추가 이것을 쓴다 */
     const timeNow = `${String(hour).padStart(2, "0")}:00`;
-    const dateBox = open ? (
+    // 날짜·시각 칸은 승인한 카드에만(«올라갈 것»)
+    const dateBox = r.status === "approved" ? (
         <Group gap="xs" wrap="wrap" align="center">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
                 올릴 날
                 <input type="date" min={minDay} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
             </label>
             <span className="flex items-center gap-1 text-[13px] text-ink-soft" role="group" aria-label="올릴 시각"
-                title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — 지난 시각이면 회차가 새 시각을 잡습니다" : "올릴 날을 먼저 정해 주세요"}>
+                title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — «예약 등록하기»를 눌러야 예약됩니다" : "올릴 날을 먼저 정해 주세요"}>
                 시각
                 <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
                 <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{hmText(`${String(hour).padStart(2, "0")}:00`)}</span>
@@ -169,10 +170,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         {pending && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "hold", planned_date: null, slot: null } }], "보류했습니다")} leftSection={<PauseCircle size={14} />}>보류</Button>}
         {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
         {r.status !== "approved" && (
-            // 지난 날짜로는 승인하지 않는다(12/7 건너뛴 카드에 «승인 — 12/7에 올리기»가 눌렸다) — 올릴 날을 오늘 이후로 먼저 정한다
-            <Button color="teal" size="xs" radius="xl" disabled={busy || !dateOk} title={dateOk ? undefined : `올릴 날을 ${md(minDay)} 이후로 먼저 정해 주세요`}
-                onClick={() => run([{ id: r.id, patch: { status: "approved", planned_time: timeNow } }], `승인했습니다 — 아직 예약 전입니다. «올라갈 것»에서 시각(지금 ${whenText(r.planned_date!, today, timeNow)})을 확인하고 «예약 등록하기»를 누르세요`)} leftSection={<CheckCircle size={14} />}>
-                {dateOk ? `승인 — ${md(r.planned_date!)}${!timeLate(r.planned_date!, timeNow, today) ? ` ${timeNow} 예약` : " 이후 새 시각으로 예약"}` : r.planned_date ? `승인(${md(r.planned_date)}은 지남 — 날짜 먼저)` : "승인(날짜 먼저)"}
+            // 승인은 올릴지만 정한다 — 날짜·시각은 «올라갈 것»에서. 잡아 둔 날이 없거나 지났으면 오늘로 넣어 두고 거기서 고치게 한다(예약 등록을 누르기 전에는 올라가지 않는다)
+            <Button color="teal" size="xs" radius="xl" disabled={busy}
+                onClick={() => run([{ id: r.id, patch: { status: "approved", skipped_reason: null, ...(dateOk ? {} : { planned_date: today, slot: nextSlot(rows, today, r.kind, r.id) }) } }], "승인했습니다 — «올라갈 것»에서 날짜·시각을 정하고 «예약 등록하기»를 누르세요")} leftSection={<CheckCircle size={14} />}>
+                승인
             </Button>
         )}
         {r.status === "approved" && (
@@ -238,7 +239,8 @@ type CardProps = { r: QRow; ev?: EvRow; rows: QRow[]; warnRows: QRow[]; today: s
 function cardBits(r: QRow, ev: EvRow | undefined, warnRows: QRow[], today: string) {
     const start = ymd(r.event_start) || ymd(ev?.event_date_start), end = ymd(r.event_end) || ymd(ev?.event_date_end);
     const left = remain(start, end, today);
-    const warns = warningsOf(r, warnRows, ev, today);
+    // 승인 전에는 날짜를 정하지 않으므로 날짜에 관한 경고(지난 날·그날 건수·행사 끝난 뒤)는 보이지 않는다
+    const warns = warningsOf(r, warnRows, ev, today).filter(w => r.status !== "queued" || w.code === "same_source" || w.code === "no_consent");
     const skip = r.status === "skipped" || r.status === "hold" ? skipText(r, warnRows, today) : "";
     const lastPost = r.kind === "feed" ? lastFeedPost(warnRows, r.source_account, r.id) : null;
     return { start, end, left, warns, skip, lastPost };
@@ -252,7 +254,7 @@ function QueueCard({ r, ev, rows, warnRows, today, act, consent, origin, onOpen 
             dates={periodText(start, end)} place={[r.region || ev?.region, r.venue || ev?.venue].filter(Boolean).join(" · ")}
             head={<>
                 <Badge color={stageColor(r)} variant="light" radius="md" style={{ textTransform: "none" }}>{stageShort(r)}</Badge>
-                <Text size="sm" fw={700}>{r.kind === "feed" ? "피드" : "스토리"}{r.slot && r.status !== "posted" && r.planned_date ? ` · ${md(r.planned_date)} ${r.slot}번째` : ""}</Text>
+                <Text size="sm" fw={700}>{r.kind === "feed" ? "피드" : "스토리"}{r.slot && r.status === "approved" && r.planned_date ? ` · ${md(r.planned_date)} ${r.slot}번째` : ""}</Text>
                 {r.source_account && <Text size="sm" fw={700} style={{ wordBreak: "break-all" }}><IgHandle handle={r.source_account} /></Text>}
                 {r.consent_type && <Badge color={r.consent_type === "standing" ? "teal" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{CONSENT_LABEL[r.consent_type]}</Badge>}
                 {r.scale && <Badge variant="default" size="sm" style={{ textTransform: "none" }}>{r.scale}</Badge>}
@@ -504,7 +506,6 @@ export default function InstaQueuePage() {
     const [postedTotal, setPostedTotal] = useState(0);         // DB 의 posted 전체 건수(예약 완료 포함)
     const [fConsent, setFConsent] = useState<"" | ConsentType>("");
     const [fRegion, setFRegion] = useState("");
-    const [sort, setSort] = useState<"slot" | "urgent">("slot");
     const [byEvent, setByEvent] = useState(false);   // «올라갈 것»을 행사 날짜로 묶어 보기(운영자 2026-12-21 «행사일시로 배치 버튼»)
     const [events, setEvents] = useState<Record<string, EvRow>>({});
     const [consents, setConsents] = useState<Record<string, Consent>>({}); // raw_post_id → 허락 기록
@@ -612,7 +613,8 @@ export default function InstaQueuePage() {
         };
     }, [rows, past, postedTotal]);
     // 경고(같은 출처 7일)는 지난날 게시한 줄까지 넣어 센다(12/7: 전날 게시한 같은 출처를 못 보고 승인 → 게시 단계가 건너뜀)
-    const warnRows = useMemo(() => { const ids = new Set((rows || []).map(r => r.id)); return [...(rows || []), ...all.filter(x => !ids.has(x.id))]; }, [rows, all]);
+    // 승인 전(queued) 줄은 PC 가 임시로 적어 둔 날이 있을 뿐 날을 차지하지 않는다 — 건수·간격·경고를 셀 때 뺀다
+    const warnRows = useMemo(() => { const ids = new Set((rows || []).map(r => r.id)); return [...(rows || []), ...all.filter(x => !ids.has(x.id))].filter(x => x.status !== "queued"); }, [rows, all]);
     const rawOf = (r: QRow) => r.event_id ? events[r.event_id]?.raw_post_id : null;
     const consentOf = (r: QRow) => { const raw = rawOf(r); return raw ? consents[raw] : undefined; };
     const originOf = (r: QRow) => { const raw = rawOf(r); const ev = r.event_id ? events[r.event_id] : undefined; return (raw && rawUrls[raw]) || ev?.insta_post_url || ev?.original_url || null; };
@@ -623,35 +625,28 @@ export default function InstaQueuePage() {
     /** 행사 시작·끝(대기열 줄에 없으면 행사 표의 날짜) */
     const spanOf = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return { start: ymd(r.event_start) || ymd(ev?.event_date_start), end: ymd(r.event_end) || ymd(ev?.event_date_end) }; };
     const urgencyOf = (r: QRow) => { const { start, end } = spanOf(r); return remain(start, end, today)?.key ?? 1e7; };
-    // 보기만 거른다(하루 건수 n/8 은 거르기 전 숫자). 급한 순은 남은 날(시작·종료가 가까운 것)부터
+    // 보기만 거른다. 순서는 남은 날(시작·종료)이 짧은 것부터
     const view = (list: QRow[]) => {
         const out = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion));
-        if (sort === "urgent") {
-            return [...out].sort((a, b) => urgencyOf(a) - urgencyOf(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
-        }
-        return out;
+        return [...out].sort((a, b) => urgencyOf(a) - urgencyOf(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
     };
     const head = "mb-2 mt-6 px-1 text-[15px] font-bold text-ink";
     const grid = "grid gap-4";
     const box = "rounded-[14px] bg-card px-4 py-3 text-[13.5px] text-ink-soft";
-    const card = (r: QRow, canMove = sort === "slot") => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} warnRows={warnRows}
+    const card = (r: QRow, canMove = false) => <QueueCard key={`${r.id}-${r.updated_at}`} r={r} ev={r.event_id ? events[r.event_id] : undefined} rows={rows || []} warnRows={warnRows}
         today={today} act={act} canMove={canMove} consent={consentOf(r)} origin={originOf(r)} onOpen={() => setDetailId(r.id)} />;
-    /** 날짜별 묶음 — 제목에 그날 전체 배정(승인 기다림+승인함+게시함) 피드·스토리 수 */
+    /** 날짜별 묶음 — 제목에 그날 전체 배정(승인함+게시함) 피드·스토리 수 */
     // 예약 완료 줄은 실제로 올라갈 날(posted_at = 예약 시각), 나머지는 올릴 날
     const dayOf = (x: QRow) => isScheduled(x) ? postedDay(x) : (x.planned_date || "");
     const timeOf = (x: QRow) => isScheduled(x) ? fmtHm(x.posted_at) : (x.planned_time || DEFAULT_TIME).slice(0, 5);
-    // 운영자 2026-12-16 «올라갈것에도 게시할것 처럼 날짜별 묶어서»: «올라갈 것»은 «급한 순»과 상관없이 늘 날짜별(게시함과 같이) — byDate 를 넘긴다
-    const byDay = (list: QRow[], byDate = false) => {
-        if (sort === "urgent" && !byDate) {
-            const shown = view(list);
-            return shown.length ? <div className={`mt-3 ${grid}`}>{shown.map(r => card(r))}</div> : <p className={`mt-3 ${box}`}>거른 조건에 맞는 카드가 없습니다.</p>;
-        }
+    // 운영자 2026-12-16 «올라갈것에도 게시할것 처럼 날짜별 묶어서»: «올라갈 것»은 «급한 순»과 상관없이 늘 날짜별(게시함과 같이)
+    const byDay = (list: QRow[]) => {
         const shown = list.filter(r => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion))
             .sort((a, b) => (dayOf(a) || "9999").localeCompare(dayOf(b) || "9999") || timeOf(a).localeCompare(timeOf(b)));
-        const ds = [...new Set(shown.map(dayOf))];
+        const ds = [...new Set(shown.map(dayOf))], counted = (rows || []).filter(x => x.status !== "queued");
         if (!ds.length) return <p className={`mt-3 ${box}`}>{list.length ? "거른 조건에 맞는 카드가 없습니다." : "없습니다."}</p>;
         return ds.map(d => {
-            const feed = d ? dayRows(rows || [], d, "feed").length : 0, story = d ? dayRows(rows || [], d, "story").length : 0;
+            const feed = d ? dayRows(counted, d, "feed").length : 0, story = d ? dayRows(counted, d, "story").length : 0;
             return (
                 <section key={d || "none"} aria-label={d ? dayLabel(d, today) : "날짜 없음"}>
                     <h3 className={head}>
@@ -680,10 +675,10 @@ export default function InstaQueuePage() {
     // 탭 4개(운영자 2026-12-15 «승인함 올라갈것과/예약등록 완료를 탭으로 구분할 필요가 없고, 버튼으로 예약등록이 됐는지 안됐는지만 표시. 그 앞단계도 마찬가지»):
     // 고를 것 = 승인 기다림(카드 있음 → «승인») + 허락 받음·카드 아직(→ «카드뉴스 제작»), 올라갈 것 = 승인함(예약 전) + 예약 완료
     const STEPS = [
-        { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "운영자가 결정할 카드입니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
+        { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "인스타에 올릴지 정하는 곳입니다. 날짜·시각은 여기서 정하지 않고 «올라갈 것»에서 정합니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
         { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르기 전에는 예약하지도 올리지도 않습니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
         { k: "posted", n: groups.postedN, t: "게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
-        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 올릴 날을 정하고 승인한 뒤 «예약 등록하기»를 누르면 올라갑니다." },
+        { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 승인하면 «올라갈 것»으로 가고, 거기서 날짜·시각을 정합니다." },
     ] as const;
     const step = STEPS.find(x => x.k === cur)!;
     const detail = detailId ? all.find(r => r.id === detailId) || (rows || []).find(r => r.id === detailId) || null : null;
@@ -753,18 +748,9 @@ export default function InstaQueuePage() {
         <div className="pt-4">
             <h1 className="pica-display text-[25px] leading-tight text-ink">인스타 업로드 대기열</h1>
             <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 승인한 뒤 «올라갈 것»에서 시각을 확인하고 <b className="text-ink">«예약 등록하기»나 «예약 한꺼번에 등록»을 눌러야 올라갑니다</b>(승인만 한 카드는 PC가 예약하지 않습니다). 카드마다 «올릴 날»과 «시각»(−/+ 한 시간 단위, 24시간제, 기본 11:00)을 정할 수 있고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
+                카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 인스타에 올릴지 정해 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 그다음 «올라갈 것»에서 날짜·시각을 정하고 <b className="text-ink">«예약 등록하기»나 «예약 한꺼번에 등록»을 눌러야 올라갑니다</b>(승인만 한 카드는 PC가 예약하지 않습니다). 시각은 −/+ 한 시간 단위(24시간제, 기본 11:00)이고, 그 시각으로 Business Suite 예약 게시가 걸립니다.
                 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.
             </p>
-            {rows && !err && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Button color="violet" radius="xl" size="sm" disabled={bulkBusy || !schedTargets.length} onClick={() => { void askScheduleAll(); }}
-                        title={schedTargets.length ? `승인한 카드 ${schedTargets.length}건을 각자 정한 날·시각으로 Business Suite에 예약합니다` : "예약할 수 있는 승인 카드가 없습니다(시각이 20분 안이거나 지난 카드는 «긴급순으로 시간 배치하기»로 새 시각을 잡으세요)"}>
-                        {schedTargets.length ? `예약 한꺼번에 등록 · ${schedTargets.length}건` : "예약 한꺼번에 등록 · 할 카드 없음"}
-                    </Button>
-                    {schedWaiting > 0 && <span className="text-[13px] font-semibold text-ink-soft">예약 요청 {schedWaiting}건 기다림·처리 중</span>}
-                </div>
-            )}
             {err && <p className="pica-err mt-3" role="alert">{err}</p>}
             {msg && <p className="mt-2 text-[13px] font-semibold text-accent" role="status">{msg}</p>}
             {!rows && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>}
@@ -792,11 +778,6 @@ export default function InstaQueuePage() {
                         <option value="">지역 전체</option>
                         {regions.map(x => <option key={x} value={x}>{x}</option>)}
                     </select>
-                    {cur === "pick" && <div className="inline-flex overflow-hidden rounded-full bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]" role="group" aria-label="정렬">
-                        {([["slot", "날짜별"], ["urgent", "급한 순"]] as const).map(([k, label]) => (
-                            <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`h-9 px-3.5 font-bold ${sort === k ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
-                        ))}
-                    </div>}
                     {cur === "ok" && <>
                         <Button variant={byEvent ? "filled" : "default"} color="dark" radius="xl" size="sm" aria-pressed={byEvent} onClick={() => setByEvent(v => !v)}
                             title={byEvent ? "다시 누르면 올릴 날 순으로 봅니다" : "행사 날짜가 빠른 순으로 묶어 봅니다. 올릴 날·시각은 바뀌지 않습니다"}>행사일시로 배치</Button>
@@ -804,12 +785,21 @@ export default function InstaQueuePage() {
                             title="예약 전 카드를 급한 순으로 10~21시에 2시간 간격으로 놓습니다(직접 정한 시각도 바뀝니다). 그날 자리가 모자라면 덜 급한 카드는 다음 날로 넘깁니다. 예약 완료된 카드는 그대로입니다">
                             {spreadBusy ? "시각 나누는 중" : "긴급순으로 시간 배치하기"}
                         </Button>
+                        <Button color="violet" radius="xl" size="sm" disabled={bulkBusy || !schedTargets.length} onClick={() => { void askScheduleAll(); }}
+                            title={schedTargets.length ? `승인한 카드 ${schedTargets.length}건을 각자 정한 날·시각으로 Business Suite에 예약합니다` : "예약할 수 있는 승인 카드가 없습니다(시각이 20분 안이거나 지난 카드는 «긴급순으로 시간 배치하기»로 새 시각을 잡으세요)"}>
+                            {schedTargets.length ? `예약 한꺼번에 등록 · ${schedTargets.length}건` : "예약 한꺼번에 등록 · 할 카드 없음"}
+                        </Button>
+                        {schedWaiting > 0 && <span className="text-[13px] font-semibold text-ink-soft">예약 요청 {schedWaiting}건 기다림·처리 중</span>}
                     </>}
                 </div>
             )}
 
             {/* ② 허락 받음·카드 아직: 같은 카드 틀(운영자 2026-12-07 «허락받음 카드아직도 동일한 카드형태»). 단추 없음 — 카드는 PC 정기 회차가 만든다 */}
-            {rows && !err && cur === "pick" && (groups.wait.length > 0 || !noCard.length) && byDay(groups.wait)}
+            {rows && !err && cur === "pick" && groups.wait.length > 0 && <>
+                <h3 className={head}>승인 기다림 — 남은 날이 짧은 순</h3>
+                {view(groups.wait).length ? <div className={grid}>{view(groups.wait).map(r => card(r))}</div> : <p className={box}>거른 조건에 맞는 카드가 없습니다.</p>}
+            </>}
+            {rows && !err && cur === "pick" && !groups.wait.length && !noCard.length && <p className={`mt-3 ${box}`}>없습니다.</p>}
             {rows && !err && cur === "pick" && noCard.length > 0 && <h3 className={head}>카드 아직 — «카드뉴스 제작»을 누르면 다음 PC 회차가 먼저 만듭니다</h3>}
             {rows && !err && cur === "pick" && (
                 noCard.length ? (
@@ -818,7 +808,7 @@ export default function InstaQueuePage() {
                     </div>
                 ) : null
             )}
-            {rows && !err && cur === "ok" && (byEvent ? byEventDay([...groups.ok, ...groups.sched]) : byDay([...groups.ok, ...groups.sched], true))}
+            {rows && !err && cur === "ok" && (byEvent ? byEventDay([...groups.ok, ...groups.sched]) : byDay([...groups.ok, ...groups.sched]))}
             {rows && !err && cur === "stuck" && (groups.stuck.length ? <div className={`mt-3 ${grid}`}>{view(groups.stuck).map(r => card(r, false))}</div> : <p className={`mt-3 ${box}`}>없습니다.</p>)}
             {rows && !err && cur === "posted" && (
                 groups.posted.length ? groups.posted.map(g => (
