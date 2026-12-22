@@ -37,7 +37,7 @@ const fmtAt = (iso: string | null | undefined) => iso ? new Date(iso).toLocaleSt
 /** 24시간제 시:분(한국 시각) */
 const fmtHm = (iso: string | null | undefined) => iso ? new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 type EvRow = QEvent & { status?: string; poster_image_url?: string | null; original_url?: string | null; insta_post_url?: string | null };
-type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; notes: unknown; pick: { at?: string; by?: string } | null; make: { at?: string; by?: string } | null; skip: { at?: string; by?: string } | null };
+type AskedRaw = { id: string; status: string; source_url: string | null; consent: Consent | null; title: string | null; reason: string | null; dend: string | null; image_urls?: string[] | null; notes: unknown; pick: { at?: string; by?: string } | null; make: { at?: string; by?: string } | null; skip: { at?: string; by?: string } | null };
 type NoCard = { raw: AskedRaw; ev?: EvRow };
 type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promise<boolean>;
 
@@ -348,11 +348,14 @@ function NoCardHead({ nc, left, stage, temp }: { nc: NoCard; left: ReturnType<ty
         {left && <Badge color={left.urgent ? "orange" : "gray"} variant="light" size="sm" style={{ textTransform: "none" }}>{left.text}</Badge>}
     </>);
 }
+// 포스터: 앱에 공개된 행사의 포스터, 아직 공개 전이면 대기함 글에 저장해 둔 그림(raw_posts.image_urls)
+// (운영자 2026-12-22 «공개판단에서 인스타 대기열로 넘어왔는데 포스터가 왜 안보여?» — 공개 전 글은 행사 줄이 없어 빈 칸이었다)
+const posterOf = ({ raw, ev }: NoCard): string | null => ev?.poster_image_url || raw.image_urls?.[0] || null;
 function NoCardCard({ nc, today, onOpen, onDone }: { nc: NoCard; today: string; onOpen: () => void; onDone: (m: string) => void }) {
     const { raw, ev } = nc;
     const { s, e, left, stage, line, temp } = noCardBits(nc, today);
     return (
-        <AdminEventCard thumb={ev?.poster_image_url} title={ev?.title || raw.title || "(제목 없음)"} onOpen={onOpen} openLabel="자세히"
+        <AdminEventCard thumb={posterOf(nc)} title={ev?.title || raw.title || "(제목 없음)"} onOpen={onOpen} openLabel="자세히"
             dates={periodText(s, e)} place={[ev?.region, ev?.venue].filter(Boolean).join(" · ")}
             head={<NoCardHead nc={nc} left={left} stage={stage} temp={temp} />}
             status={<>
@@ -375,7 +378,7 @@ function NoCardDetail({ nc, today, onClose, onDone }: { nc: NoCard; today: strin
     return (
         <div className="grid gap-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
             <div>
-                <Slides urls={ev?.poster_image_url ? [ev.poster_image_url] : []} />
+                <Slides urls={posterOf(nc) ? [posterOf(nc)!] : []} />
                 {origin
                     ? <a href={origin} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[14.5px] font-bold text-white no-underline">
                         {isInsta ? <InstagramIcon size={18} /> : <ExternalLink size={16} aria-hidden />}{isInsta ? "인스타그램에서 원문 열기" : "원문 페이지 열기"}
@@ -529,7 +532,7 @@ export default function InstaQueuePage() {
             supabase.from("insta_queue").select(COLS, { count: "exact" }).eq("status", "posted").order("posted_at", { ascending: false, nullsFirst: false }).limit(postedMax),
             supabase.from("insta_queue").select("event_id"),
             // 허락(DM·댓글 yes)을 받은 글 — 아직 카드가 없는 것을 위에 보이려고(운영자 2026-12-05 «동의를 받았는데, 아직 콘텐츠가 만들어지지 않은것»)
-            supabase.from("raw_posts").select("id,status,source_url,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick,make:content->insta_make,skip:content->insta_skip")
+            supabase.from("raw_posts").select("id,status,source_url,image_urls,consent:content->consent_ask,title:content->>title,reason:content->>review_reason,dend:content->ai_suggestion->>date_end,notes:content->admin_notes,pick:content->insta_pick,make:content->insta_make,skip:content->insta_skip")
                 // 허락받은 글 + 공개 판단에서 «인스타 대기열로» 넘긴 글(content.insta_pick, 운영자 2026-12-07)
                 .or("content->consent_ask->>status.eq.yes,content->insta_pick.not.is.null").not("status", "in", "(REJECTED,DUPLICATE,EXPIRED)"),
         ]);
