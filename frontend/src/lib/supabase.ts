@@ -8,13 +8,21 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+/**
+ * 공개 목록이 쓰는 열만 (2026-12-22 Supabase 전송량: 지역 목록을 select=* 로 읽어 부산 목록 한 번에 약 420KB였다).
+ * 쓰는 곳: 홈·지역 피드(HomeFeed 카드·선반·정렬·곧 끝남·세부 갈래), 아이 구분(kidsInfo: title·description·category·kids_override),
+ * 행사 상세의 «같은 주 이 지역 행사», 지역 메타(venue_id·시작일), 소개 화면(category), 공간 설문 통계(venue_id).
+ * 목록 화면에 열을 새로 쓰려면 여기에 더한다. 상세(getEventById)는 그대로 모든 열을 읽는다
+ */
+export const LIST_COLUMNS = 'id,title,description,category,subcategory,region,venue,venue_id,event_date_start,event_date_end,poster_image_url,poster_thumb_url,poster_placeholder,is_free,price_info,pica_note,source,kids_override';
+
 export async function getPublishedEvents(filters?: { region?: string; regions?: string[]; category?: string; categories?: string[]; search?: string; date?: string; ended?: string }) {
     // 기본은 끝나지 않은 행사만. ended=1 이면 종료 1개월 이내 행사도 맨 뒤에 붙인다.
     // 종료 1개월이 지난 행사는 공개 피드에 나오지 않는다 (3개월이 지나면 관리자 저장공간 화면에서 삭제 후보가 된다)
     const today = todayKST();
     let query = supabase
         .from('events')
-        .select('*')
+        .select(LIST_COLUMNS)
         .eq('status', 'PUBLISHED')
         .gte('event_date_end', filters?.ended === '1' ? monthsAgoKST(1) : today);
 

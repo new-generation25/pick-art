@@ -17,7 +17,11 @@ export const PUBLIC_TTL = 300;
 
 const opts = { revalidate: PUBLIC_TTL, tags: [PUBLIC_TAG] };
 
-export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["published-events"], opts);
+// 공개 목록(홈·지역·상세의 같은 지역 행사)은 1시간(2026-12-22 전송량, 운영자 «고쳐»): 로봇이 쉬지 않고 들어와 5분 캐시로는
+// «부산 진행 중 행사 전체»를 하루 247번(한도 288번) 다시 읽었다. 관리자가 고치면 /api/revalidate-public 이 바로 비운다.
+// 수집기·공개 판단으로 새로 공개된 행사는 목록에 최대 1시간 뒤 보인다
+const listOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
+export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["published-events-list"], listOpts);
 export const cachedEventById = unstable_cache(getEventById, ["event-by-id"], opts);
 export const cachedVenueInfo = unstable_cache(getVenueInfo, ["venue-info"], opts);
 export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], opts);
@@ -28,7 +32,7 @@ export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], plac
 export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts);
 
 // Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다
-const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], opts);
+const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], listOpts);
 export async function cachedDistrictVenueIds(district: string): Promise<Set<string>> {
     return new Set(await districtIds(district));
 }
