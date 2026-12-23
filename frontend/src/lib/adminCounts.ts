@@ -103,13 +103,15 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
             return ((data || []) as { marked: boolean }[]).filter(r => !r.marked).length;
         })(), 0),
         safe("실행 기록", (async () => {
-            const { data, error } = await supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs", "collector_alerts"]);
+            // 마지막 회차만 담은 collector_runs_last 를 읽는다(2026-12-23 전송량: collector_runs 전체 약 1.5MB 를 관리자 화면을 열 때·승인할 때마다 읽었다).
+            // 메뉴 숫자는 마지막 회차 줄과 그 시각만 쓴다(latestRunRows·checkMissedRun)
+            const { data, error } = await supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs_last", "collector_alerts"]);
             if (error) throw new Error(error.message);
             return Object.fromEntries((data || []).map(r => [r.name as string, (r.data as { rows?: unknown[] } | null)?.rows || []]));
         })(), {} as Record<string, unknown[]>),
     ]);
 
-    const runs = (snaps["collector_runs"] || []) as CollectorRun[];
+    const runs = (snaps["collector_runs_last"] || []) as CollectorRun[];
     const alerts = (snaps["collector_alerts"] || []) as CollectorAlert[];
     const last = latestRunRows(runs).filter(r => r.kind !== "publish");
     // 운영자가 «확인»한 경고는 세지 않는다(운영자 2026-11-28 «확인 하면 없어지는 걸로»)

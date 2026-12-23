@@ -232,9 +232,28 @@ def record(db, new_rows, quiet=None, suffix="", now=None):
         {"label": "원본", "value": "collector/logs/scheduled_*.log"}]}, now)
     ok_alerts = _write(db, alerts_name, {"rows": alerts, "meta": [
         {"label": "규칙", "value": "collector/rules/alerts.json"}]}, now)
+    # 마지막 회차 줄만 따로(2026-12-23 Supabase 전송량, 운영자 «이번 주 묶음 1~4번 고쳐»): 관리자 메뉴 숫자는 마지막 회차만 쓰는데
+    # collector_runs 전체(약 1.5MB, 최근 KEEP_RUNS회)를 관리자 화면을 열 때·승인할 때마다 읽었다
+    write_last(db, rows, suffix, now)
     open_alerts = [a for a in alerts if not a.get("resolved_at")]
     return {"ok": ok_runs and ok_alerts, "rows": rows, "opened": opened, "resolved": resolved,
             "open": open_alerts, "runs": len({r["run_at"] for r in rows})}
+
+
+def last_run_rows(rows):
+    """rows 가운데 가장 늦은 run_at 의 줄만"""
+    ats = [r.get("run_at") for r in rows if r.get("run_at")]
+    if not ats:
+        return []
+    last = max(ats)
+    return [r for r in rows if r.get("run_at") == last]
+
+
+def write_last(db, rows, suffix="", now=None):
+    """collector_runs_last: 마지막 회차 줄만 담은 작은 묶음(관리자 메뉴 숫자·회차 놓침 확인용)"""
+    now = now or datetime.now(timezone.utc).isoformat()
+    return _write(db, f"collector_runs_last{suffix}", {"rows": last_run_rows(rows), "meta": [
+        {"label": "원본", "value": f"collector_runs{suffix} 의 마지막 회차"}]}, now)
 
 
 def record_steps(db, run_at, step_lines, head="", keep=14, now=None):

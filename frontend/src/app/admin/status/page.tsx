@@ -107,7 +107,9 @@ async function loadOps(): Promise<Ops> {
             return (data?.[0]?.collected_at as string) || null;
         })(), null as string | null),
         safe((async () => {
-            const { data, error } = await supabase.from("ops_snapshots").select("name,data,updated_at");
+            // 이 화면이 쓰는 묶음만(2026-12-23 전송량: 전부 읽으면 약 2.4MB — insta_activity 776KB 등은 다른 화면 것)
+            const { data, error } = await supabase.from("ops_snapshots").select("name,data,updated_at")
+                .in("name", ["insta_metrics", "site_visits", "collector_runs", "collector_alerts", "app_daily"]);
             if (error) throw new Error(`인스타 스냅숏: ${error.message}`);
             return (data || []) as Snapshot[];
         })(), [] as Snapshot[]),
