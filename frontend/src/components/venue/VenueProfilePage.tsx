@@ -104,7 +104,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                     <section className={sec} aria-labelledby="v-up">
                         <h2 id="v-up" className={`${h2} flex items-baseline gap-1`}>다가오는 행사{shelf.length > 0 && <span className="pica-num text-[20px] font-semibold text-accent">{shelf.length}</span>}</h2>
                         {shelf.length === 0 ? (
-                            <p className="mt-3 text-[15px] text-ink-soft">지금 올라온 행사가 없습니다. 소식 받기를 켜 두면 새 행사가 올라올 때 알려 드려요.</p>
+                            <p className="mt-3 text-[15px] text-ink-soft">지금 올라온 행사가 없습니다. 하트를 눌러 두면 새 행사가 올라올 때 알려 드려요.</p>
                         ) : (
                             <ul className={shelf.length === 1 ? "mt-3.5" : "-mx-4 mt-3.5 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] min-[900px]:mx-0 min-[900px]:gap-[18px] min-[900px]:px-0"}>
                                 {shelf.map(e => {
