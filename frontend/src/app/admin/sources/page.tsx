@@ -21,6 +21,7 @@ import { CONSENT_HINT, CONSENT_LABEL, type Consent } from "../inbox/ConsentGroup
 import { consentRank, fetchSiteConsents, instaHandle, SITE_CONSENT_HINT, SITE_CONSENT_LABEL, type SiteConsent } from "@/lib/siteConsent";
 import { BIG_ORDER, FIELDS, GN, bigOf, fieldLabel, fieldOf, matchField, matchRegion, regionLabel, roleOf, scheduleLabel } from "@/lib/sourceStats";
 import { normName, sourceSpace } from "@/lib/orgClass";
+import { readAll } from "@/lib/readAll";
 import SourceStatsView, { type SourcePick } from "./SourceStatsView";
 
 interface SourceItem {
@@ -133,13 +134,15 @@ export default function SourcesPage() {
 
     const fetchItems = useCallback(async () => {
         const [w, snap, vn] = await Promise.all([
-            supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district,schedule").order("created_at", { ascending: false }).limit(3000),
+            // 1,000행씩 끝까지(12/23: 1,390곳 중 최신 1,000곳만 보였다). created_at 이 같은 줄이 있어 id 로 한 번 더 정렬
+            readAll<SourceItem>((from, to) => supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district,schedule")
+                .order("created_at", { ascending: false }).order("id").range(from, to)),
             // 출처별 마지막 실행만 담은 작은 묶음(약 55KB)을 읽는다 — collector_runs 전체(약 1.5MB)를 열 때마다 읽었다(2026-12-23 전송량)
             supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs_by_source", "collector_alerts"]),
             supabase.from("venues").select("name,aliases").limit(3000),
         ]);
-        setError(w.error ? `출처를 읽지 못했습니다: ${w.error.message}` : "");
-        setItems((w.data || []) as SourceItem[]);
+        setError(w.error ? `출처를 읽지 못했습니다: ${w.error}` : "");
+        setItems(w.data);
         const rowsOf = (name: string) => ((snap.data || []).find(r => r.name === name)?.data as { rows?: unknown[] } | undefined)?.rows || [];
         let runs = rowsOf("collector_runs_by_source");
         if (!(snap.data || []).some(r => r.name === "collector_runs_by_source")) {   // PC 가 아직 작은 묶음을 쓰기 전이면 예전처럼 전체를 읽는다
