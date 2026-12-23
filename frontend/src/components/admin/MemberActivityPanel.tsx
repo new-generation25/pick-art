@@ -1,0 +1,133 @@
+"use client";
+
+// 운영 현황 «이용자» 묶음 (2026-12-23 운영자 «피카앱의 운영현황을 볼 수 있는 수치를 대시보드에 추가해»).
+// 지금 있는 자료만 쓴다(새로 기록하는 것 없음): 회원·접속은 관리자 전용 DB 함수 admin_member_activity(합계만, 누가 언제 왔는지는 내지 않음),
+// 로그인 흐름·들어온 곳은 ops_snapshots.site_visits(Vercel 방문 집계, 30일). 접속은 로그인 토큰 흔적으로 낸 추정값이다.
+import { useEffect, useState } from "react";
+import { Box, Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
+import { supabase } from "@/lib/supabase";
+import type { SiteVisits } from "./SiteVisitsPanel";
+
+type Week = { week: string; joined: number; joined_no_agreement: number; active: number; active_from_before: number };
+type Activity = {
+    members: number; agreement: number; no_agreement: number; incomplete: number;
+    active7: number; active7_agreement: number; active7_before: number; returned: number;
+    push_members: number; favorites_members: number; views7: number; outbound7: number; weekly: Week[];
+};
+
+// 들어온 곳 묶기: 인스타 = instagram.com + l.instagram.com, 페이스북 = facebook.com·m.·l., 로그인 왕복(accounts.google.com·kauth.kakao.com)은 뺀다
+const REF_GROUPS: { label: string; keys: RegExp }[] = [
+    { label: "직접", keys: /^\(직접\)$/ },
+    { label: "인스타그램", keys: /(^|\.)instagram\.com$/ },
+    { label: "구글 검색", keys: /^(www\.)?google\.[a-z.]+$/ },
+    { label: "페이스북", keys: /(^|\.)facebook\.com$/ },
+    { label: "Threads", keys: /(^|\.)threads\.(net|com)$/ },
+];
+const LOGIN_TRIP = /^(accounts\.google\.com|kauth\.kakao\.com)$/;
+
+function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
+    return (
+        <Paper withBorder p="md" radius="md" h="100%">
+            <Text size="sm" c="dimmed" fw={600}>{label}</Text>
+            <Text fz={30} fw={800} lh={1.2} mt={4} style={{ fontVariantNumeric: "tabular-nums" }}>{value}</Text>
+            {sub && <Text size="xs" c="dimmed" mt={4}>{sub}</Text>}
+        </Paper>
+    );
+}
+
+export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
+    const [a, setA] = useState<Activity | null>(null);
+    const [err, setErr] = useState("");
+    useEffect(() => {
+        let alive = true;
+        supabase.rpc("admin_member_activity").then(({ data, error }) => {
+            if (!alive) return;
+            if (error) setErr(error.message); else setA(data as Activity);
+        });
+        return () => { alive = false; };
+    }, []);
+
+    const page = (k: string) => visits?.pages.find(p => p.key === k)?.visitors ?? null;
+    const flow = [["로그인 화면", page("/login")], ["로그인 마침", page("/auth/callback")], ["가입 화면", page("/welcome")]] as const;
+    const refs = visits?.referrers || [];
+    const grouped = REF_GROUPS.map(g => ({ label: g.label, n: refs.filter(r => g.keys.test(r.key)).reduce((t, r) => t + r.visitors, 0) }));
+    const others = refs.filter(r => r.key !== "Others" && !LOGIN_TRIP.test(r.key) && !REF_GROUPS.some(g => g.keys.test(r.key))).reduce((t, r) => t + r.visitors, 0);
+    const refRows = [...grouped, { label: "그 밖", n: others }].filter(r => r.n > 0);
+    const refMax = Math.max(1, ...refRows.map(r => r.n));
+    const weekMax = Math.max(1, ...(a?.weekly || []).map(w => Math.max(w.joined, w.active)));
+
+    return (
+        <Box id="members">
+            <Text fw={800} fz={18}>이용자</Text>
+            <Text size="xs" c="dimmed" mb="sm">회원은 운영자를 뺀 가입 계정. 접속은 로그인 기록(토큰 갱신)으로 추정한 값이라 짧은 방문은 빠지고 열어 둔 창은 잡힐 수 있습니다 · 누가 왔는지는 보이지 않고 합계만 셉니다</Text>
+            {err && <Text size="sm" c="red">이용자 수치를 읽지 못했습니다: {err}</Text>}
+            {!a && !err && <Text size="sm" c="dimmed">불러오는 중…</Text>}
+            {a && (
+                <Stack gap="md">
+                    <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
+                        <Tile label="회원" value={a.members.toLocaleString()} sub={`협약 신청 ${a.agreement} · 협약 없음 ${a.no_agreement}${a.incomplete ? ` · 가입 화면 미완료 ${a.incomplete}` : ""}`} />
+                        <Tile label="최근 7일 접속" value={a.active7.toLocaleString()} sub={`그중 7일보다 전에 가입한 회원 ${a.active7_before} · 협약 신청 ${a.active7_agreement}`} />
+                        <Tile label="가입 뒤 다시 온 회원" value={a.returned.toLocaleString()} sub={`가입한 날 뒤 한 번이라도 · 회원의 ${a.members ? Math.round(a.returned / a.members * 100) : 0}%`} />
+                        <Tile label="알림 받는 회원" value={a.push_members.toLocaleString()} sub={`휴대폰 알림 구독 · 찜 ${a.favorites_members}건`} />
+                    </SimpleGrid>
+
+                    <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+                        <Paper withBorder p="md" radius="md">
+                            <Text size="sm" fw={700}>주별 회원</Text>
+                            <Group gap={12} mt={4} mb={8}>
+                                <Group gap={4}><Box w={10} h={10} style={{ background: "#4f8f6f", borderRadius: 2 }} /><Text size="xs" c="dimmed">새 가입</Text></Group>
+                                <Group gap={4}><Box w={10} h={10} style={{ background: "#d6893a", borderRadius: 2 }} /><Text size="xs" c="dimmed">전부터 있던 회원 중 접속</Text></Group>
+                            </Group>
+                            <Stack gap={6}>
+                                {a.weekly.map(w => (
+                                    <Group key={w.week} gap={8} wrap="nowrap" title={`${w.week} 주: 새 가입 ${w.joined}(협약 없음 ${w.joined_no_agreement}) · 접속 ${w.active} · 전부터 있던 회원 ${w.active_from_before}`}>
+                                        <Text size="xs" w={42} style={{ flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{w.week.slice(5).replace("-", "/")}</Text>
+                                        <Box style={{ flex: 1, minWidth: 0 }}>
+                                            <Box h={8} style={{ width: `${w.joined / weekMax * 100}%`, minWidth: w.joined ? 2 : 0, background: "#4f8f6f", borderRadius: 2 }} />
+                                            <Box h={8} mt={2} style={{ width: `${w.active_from_before / weekMax * 100}%`, minWidth: w.active_from_before ? 2 : 0, background: "#d6893a", borderRadius: 2 }} />
+                                        </Box>
+                                        <Text size="xs" w={56} ta="right" style={{ fontVariantNumeric: "tabular-nums" }}>{w.joined} · {w.active_from_before}</Text>
+                                    </Group>
+                                ))}
+                            </Stack>
+                            <Text size="xs" c="dimmed" mt={6}>주는 월요일부터. 마지막 주는 오늘까지</Text>
+                        </Paper>
+
+                        <Stack gap="md">
+                            <Paper withBorder p="md" radius="md">
+                                <Text size="sm" fw={700}>로그인 흐름 <Text span size="xs" c="dimmed">(30일 방문자)</Text></Text>
+                                <Group gap={6} mt={8} wrap="wrap">
+                                    {flow.map(([l, n], i) => (
+                                        <Group key={l} gap={6} wrap="nowrap">
+                                            {i > 0 && <Text c="dimmed">→</Text>}
+                                            <Box><Text size="xs" c="dimmed">{l}</Text><Text fw={800} fz={20} style={{ fontVariantNumeric: "tabular-nums" }}>{n ?? "—"}</Text></Box>
+                                        </Group>
+                                    ))}
+                                </Group>
+                            </Paper>
+                            <Paper withBorder p="md" radius="md">
+                                <Text size="sm" fw={700}>행사 조회 → 원본 안내 누름 <Text span size="xs" c="dimmed">(최근 7일)</Text></Text>
+                                <Text fw={800} fz={20} mt={6} style={{ fontVariantNumeric: "tabular-nums" }}>{a.views7} → {a.outbound7}
+                                    <Text span size="sm" c="dimmed" fw={600}> ({a.views7 ? Math.round(a.outbound7 / a.views7 * 100) : 0}%)</Text></Text>
+                            </Paper>
+                            <Paper withBorder p="md" radius="md">
+                                <Text size="sm" fw={700} mb={6}>들어온 곳 <Text span size="xs" c="dimmed">(30일 방문자, 로그인 왕복 뺌)</Text></Text>
+                                {refRows.length === 0 ? <Text size="xs" c="dimmed">방문 자료가 아직 없습니다</Text> : (
+                                    <Stack gap={4}>
+                                        {refRows.map(r => (
+                                            <Group key={r.label} gap={8} wrap="nowrap">
+                                                <Text size="sm" w={76} style={{ flexShrink: 0 }}>{r.label}</Text>
+                                                <Box style={{ flex: 1, minWidth: 0 }}><Box h={10} style={{ width: `${r.n / refMax * 100}%`, minWidth: 2, background: "#4f8f6f", borderRadius: 2 }} /></Box>
+                                                <Text size="sm" w={40} ta="right" style={{ fontVariantNumeric: "tabular-nums" }}>{r.n}</Text>
+                                            </Group>
+                                        ))}
+                                    </Stack>
+                                )}
+                            </Paper>
+                        </Stack>
+                    </SimpleGrid>
+                </Stack>
+            )}
+        </Box>
+    );
+}

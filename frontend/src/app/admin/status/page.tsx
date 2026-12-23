@@ -10,6 +10,7 @@ import { SiteVisitsPanel, type SiteVisits } from "@/components/admin/SiteVisitsP
 import { PushMemberStats, RoutineSteps } from "@/components/admin/OpsExtras";
 import { InstallCountsPanel } from "@/components/admin/InstallCountsPanel";
 import { UtmVisitsPanel } from "@/components/admin/UtmVisitsPanel";
+import { MemberActivityPanel } from "@/components/admin/MemberActivityPanel";
 import { PeriodPicker, TrendChart } from "@/components/admin/TrendCharts";
 import { supabase } from "@/lib/supabase";
 import { BUSAN_DISTRICTS, GN_REGIONS } from "@/lib/regions";
@@ -28,7 +29,7 @@ import InstaTrends from "@/components/admin/InstaTrends";
 // (운영자 2026-11-28 «확인 하면 없어지는 걸로»: 확인한 경고는 메뉴 숫자와 «살펴볼 것»에서 빠지고, 다시 켜지면 다시 보인다).
 
 const MEMBER_GOAL = 10000; // 유료 전환 기준: 가입 회원 1만 명 (docs/PLAN_community_2026-11.md 11절, profiles 행 수)
-const SECTIONS = [["alerts", "살펴볼 것"], ["trends", "추이"], ["collect", "수집"], ["spread", "분포"], ["site-visits", "방문"], ["people", "알림·회원"]] as const;
+const SECTIONS = [["alerts", "살펴볼 것"], ["members", "이용자"], ["trends", "추이"], ["collect", "수집"], ["spread", "분포"], ["site-visits", "방문"], ["people", "알림·회원"]] as const;
 const KIND_COLOR: Record<SourceKind, string> = {
     KOPIS: "#2e6b4e",
     "기관 공식": "#73a88d",
@@ -502,9 +503,12 @@ export default function AdminDashboard() {
                     <Tile label="7일 안에 볼 수 있는" value={supply.within7.toLocaleString()} sub={`30일 ${supply.within30} · 60일 ${supply.within60}`} />
                     <Tile label="최근 7일 새 행사" value={added7.toLocaleString()} sub="DB에 새로 공개된 건수" />
                     <Tile label="가입 회원" value={ops.members.toLocaleString()} sub={
-                        <Stack gap={4}><span>유료 전환 기준 {MEMBER_GOAL.toLocaleString()}명</span>
+                        <Stack gap={4}><span>프로필 수 — 운영자 포함, 가입 화면 미완료 제외(«이용자»의 회원 수와 다름) · 유료 전환 기준 {MEMBER_GOAL.toLocaleString()}명</span>
                             <Progress value={Math.min(100, (ops.members / MEMBER_GOAL) * 100)} size="sm" /></Stack>} />
                 </SimpleGrid>
+
+                {/* 이용자(2026-12-23 운영자 «운영현황을 볼 수 있는 수치를 대시보드에 추가해») — 공급(행사 수)보다 이용자를 먼저 */}
+                <MemberActivityPanel visits={ops.snapshots["site_visits"]?.data as unknown as SiteVisits | undefined} />
 
                 <Box id="trends">
                     <Group justify="space-between" align="center" mb="sm" wrap="wrap">
