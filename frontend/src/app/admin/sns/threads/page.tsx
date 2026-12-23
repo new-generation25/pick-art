@@ -226,7 +226,7 @@ function HistoryRow({ h, showDate }: { h: ThreadHistory; showDate: boolean }) {
                 <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="block w-full text-left">
                     {open
                         ? <span className="block whitespace-pre-wrap break-words text-[14.5px] leading-[1.6] text-ink">{[h.body || "", ...(h.more || [])].join("\n\n")}</span>
-                        : <span className={`block whitespace-pre-line break-words text-[14.5px] leading-[1.6] ${insta ? "line-clamp-1 text-ink-soft" : "line-clamp-2 text-ink"}`}>{foldBody(h.body || "") || "(글 없음)"}</span>}
+                        : <span className={`whitespace-pre-line break-words text-[14.5px] leading-[1.6] ${insta ? "line-clamp-1 text-ink-soft" : "line-clamp-2 text-ink"}`}>{foldBody(h.body || "") || "(글 없음)"}</span>}
                 </button>
                 <span className={`mt-1 inline-block text-[12px] font-semibold ${insta ? "text-ink-soft" : "text-accent"}`}>{facts}</span>
             </div>
