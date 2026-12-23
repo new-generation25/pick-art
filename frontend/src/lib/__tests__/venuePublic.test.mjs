@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { buildVenueProfile, food, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
+import { buildVenueProfile, food, orderPhotos, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
 
 const def = JSON.parse(readFileSync(new URL("../../content/venue_survey_items.json", import.meta.url), "utf8"));
 const table = JSON.parse(readFileSync(new URL("../../content/venue_page_sentences.json", import.meta.url), "utf8"));
@@ -29,15 +29,24 @@ test("소개 글·한마디는 싣는 데 동의했을 때만", () => {
     assert.deepEqual(Object.keys(publicAnswers(def, "special", { ...a, c_publish_consent: true })).sort(), ["c_intro", "c_transit", "s_oneline", "s_story", "sp_worry_answer"]);
 });
 
-test("사진은 사용 동의가 있을 때만, 대표 → 나머지 → 입구(1번째 칸) 순서", () => {
+test("사진: 사용 동의가 있을 때만. 고른 순서·대표·입구가 있으면 그대로, 없으면 첫 사진이 대표이고 입구 표시 없음(12/23)", () => {
     const base = { answers: { c_parking: "주차 공간 없음" }, photos: ["a/entr.jpg", "a/in.jpg", "a/desk.jpg"] };
     assert.deepEqual(buildVenueProfile(def, table, iv, sv(base)).photoPaths, []);
-    const p = buildVenueProfile(def, table, iv, sv({ ...base, photo_consent: true }));
+    const p0 = buildVenueProfile(def, table, iv, sv({ ...base, photo_consent: true }));
+    assert.deepEqual([p0.photoPaths, p0.entrance], [["a/entr.jpg", "a/in.jpg", "a/desk.jpg"], null]);
+    const p = buildVenueProfile(def, table, iv, sv({ ...base, photo_consent: true, photo_meta: { cover: 1, entrance: 0, order: [1, 2, 0] } }));
     assert.deepEqual(p.photoPaths, ["a/in.jpg", "a/desk.jpg", "a/entr.jpg"]);
     assert.equal(p.entrance, 2);
     assert.equal(p.steps.find(s => s.title === "찾아올 때").entrance, true);
-    const one = buildVenueProfile(def, table, iv, sv({ ...base, photos: ["a/only.jpg"], photo_consent: true }));
-    assert.deepEqual([one.photoPaths, one.entrance], [["a/only.jpg"], null]);
+    assert.deepEqual(orderPhotos({ photos: base.photos, photo_consent: true, photo_meta: { cover: 2 } }).photoPaths, ["a/desk.jpg", "a/entr.jpg", "a/in.jpg"]);
+    assert.deepEqual(orderPhotos({ photos: base.photos, photo_consent: true, photo_meta: { order: [9, 1] } }).photoPaths, ["a/in.jpg"], "없는 자리는 버린다");
+});
+
+test("기타: public 표시가 있는 것만 기본 정보 끝에(12/23 모퉁이극장)", () => {
+    const p = buildVenueProfile(def, table, iv, sv({ answers: { c_parking: "주차 공간 없음" }, extra: [{ label: "대관료", value: "별도 문의", public: true }, { label: "메모", value: "비공개" }, { label: "연락", value: "010-1234-5678", public: true }] }));
+    assert.ok(p.facts.some(f => f.label === "대관료" && f.value === "별도 문의"));
+    assert.ok(!p.facts.some(f => f.label === "메모"));
+    assert.ok(!p.facts.some(f => f.label === "연락"), "휴대전화 같은 연락처는 싣지 않는다");
 });
 
 test("고친 값이 미리 찾은 값보다 앞서고, 모르겠어요·확인 필요 메모·연락처가 든 값은 싣지 않는다", () => {

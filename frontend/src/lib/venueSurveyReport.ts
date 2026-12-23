@@ -6,7 +6,7 @@ import type { Answers, Confirm, Item, SurveyDef, TypeId } from "./venueSurveyV2"
 
 const isEmpty = (v: unknown) => v === undefined || v === null || v === false || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
 
-export type ExtraItem = { label: string; value: string; source?: string; at?: string };
+export type ExtraItem = { label: string; value: string; source?: string; at?: string; public?: boolean };
 export type Resp = {
     id: string; nm: string; type: TypeId | null; region: string; p1: string; p2: string | null;
     photos: number; photoConsent: boolean; answers: Answers; confirm: Confirm; prefill: Record<string, { value?: string } | undefined>;

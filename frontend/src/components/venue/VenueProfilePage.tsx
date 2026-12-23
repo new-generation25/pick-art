@@ -91,7 +91,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                             {profile?.oneline && <p className="mt-2.5 text-[15.5px] leading-[1.65] text-ink min-[900px]:text-[17px]">{profile.oneline}</p>}
                             <div className="mt-4 flex gap-2 min-[900px]:max-w-[420px]">
                                 {/* 길찾기·소식 받기(장소 찜)는 지금 쓰는 단추 그대로 */}
-                                <VenueActions venue={venue} />
+                                <VenueActions venue={venue} hideRoute={profile?.hideRoute} />
                             </div>
                             <AdminPartnerControl table="venues" id={venue.id} since={venue.partner_since ?? null} />
                         </div>
@@ -270,6 +270,6 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
     );
 }
 
-function VenueActions({ venue }: { venue: Venue }) {
-    return <><VenueFollowButton venueId={venue.id} icon /><VenueRoute name={venue.name} region={venue.region} lat={venue.lat} lng={venue.lng} appname={new URL(SITE_URL).host} block /></>;
+function VenueActions({ venue, hideRoute }: { venue: Venue; hideRoute?: boolean }) {
+    return <><VenueFollowButton venueId={venue.id} icon />{!hideRoute && <VenueRoute name={venue.name} region={venue.region} lat={venue.lat} lng={venue.lng} appname={new URL(SITE_URL).host} block />}</>;
 }

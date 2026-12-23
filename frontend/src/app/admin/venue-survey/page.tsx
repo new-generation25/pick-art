@@ -178,7 +178,12 @@ export default function AdminVenueSurveyPage() {
                             {r.extra.map((x, i) => (
                                 <div key={i} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] gap-2 text-[13.5px]">
                                     <dt className="text-ink-soft">{x.label}</dt>
-                                    <dd className="text-ink">{x.value}{x.source && <span className="block text-[12px] text-ink-soft">{x.source}</span>}</dd>
+                                    <dd className="text-ink">{x.value}{x.source && <span className="block text-[12px] text-ink-soft">{x.source}</span>}
+                                        {/* public: 참이면 공간 페이지 기본 정보에 싣는다(12/23). 누르면 바뀐다 */}
+                                        <button type="button" className={`mt-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-bold ${x.public ? "bg-[#e6f4ea] text-[#1e6b35]" : "bg-paper text-ink-soft"}`}
+                                            onClick={async () => { const next = r.extra.map((y, j) => (j === i ? { ...y, public: !y.public } : y)); const { error: e } = await supabase.from("venue_surveys").update({ extra: next }).eq("id", r.id); if (e) setError(`저장하지 못했습니다: ${e.message}`); else load(); }}>
+                                            {x.public ? "페이지에 실음" : "페이지에 안 실음"}
+                                        </button></dd>
                                     <button type="button" aria-label={`${r.nm} «${x.label}» 지우기`} className="h-7 w-7 rounded-full text-ink-soft hover:bg-paper"
                                         onClick={async () => { if (!window.confirm(`«${x.label}» 줄을 지울까요?`)) return; const next = r.extra.filter((_, j) => j !== i); const { error: e } = await supabase.from("venue_surveys").update({ extra: next }).eq("id", r.id); if (e) setError(`지우지 못했습니다: ${e.message}`); else load(); }}>×</button>
                                 </div>
@@ -262,12 +267,13 @@ function ExtraForm({ rs, onSaved, onError }: { rs: Resp[]; onSaved: () => void; 
     const [label, setLabel] = useState("");
     const [value, setValue] = useState("");
     const [source, setSource] = useState("");
+    const [pub, setPub] = useState(false);
     const [busy, setBusy] = useState(false);
     const save = async () => {
         const r = rs.find(x => x.id === id);
         if (!r || !label.trim() || !value.trim()) return;
         setBusy(true);
-        const next = [...r.extra, { label: label.trim().slice(0, 60), value: value.trim().slice(0, 500), source: source.trim().slice(0, 120) || undefined, at: new Date().toISOString() }];
+        const next = [...r.extra, { label: label.trim().slice(0, 60), value: value.trim().slice(0, 500), source: source.trim().slice(0, 120) || undefined, at: new Date().toISOString(), public: pub }];
         const { error } = await supabase.from("venue_surveys").update({ extra: next }).eq("id", r.id);
         setBusy(false);
         if (error) { onError(`기타를 저장하지 못했습니다: ${error.message}`); return; }
@@ -286,6 +292,7 @@ function ExtraForm({ rs, onSaved, onError }: { rs: Resp[]; onSaved: () => void; 
             </div>
             <div className="flex flex-wrap gap-2">
                 <input aria-label="받은 곳" placeholder="받은 곳 (예: 인스타 DM 12/23)" value={source} onChange={e => setSource(e.currentTarget.value)} className={`${field} min-w-0 flex-1`} />
+                <label className="flex h-10 items-center gap-1.5 text-[13.5px] text-ink"><input type="checkbox" checked={pub} onChange={e => setPub(e.currentTarget.checked)} />공간 페이지에 싣기</label>
                 <button type="button" disabled={busy || !id || !label.trim() || !value.trim()} onClick={save} className="h-10 rounded-full bg-accent px-4 text-[14px] font-bold text-on-accent disabled:opacity-40">{busy ? "저장 중…" : "더하기"}</button>
             </div>
         </div>

@@ -6,6 +6,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import sentences from "@/content/venue_page_sentences.json";
 import { SURVEY_V2 } from "./venueSurveyDefV2";
+import { sameAddress } from "./venueSurveyReport";
 import { buildVenueProfile, pickSurvey, type InviteRow, type SentenceTable, type SurveyRow, type VenueProfile } from "./venuePublic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,13 +30,22 @@ export async function getVenueProfile(venueId: string): Promise<VenueProfile | n
     if (inv.error) { console.error("venue profile invites", inv.error.message); return null; }
     const invites = (inv.data || []) as InviteRow[];
     const toks = invites.map(i => i.token).filter(t => /^[A-Za-z0-9_-]{1,64}$/.test(t));
-    let q = sb.from("venue_surveys").select("invite_token,venue_id,type,answers,confirm,photos,photo_consent,self_name,self_insta,part1_at,part2_at").not("part1_at", "is", null);
+    let q = sb.from("venue_surveys").select("invite_token,venue_id,type,answers,confirm,photos,photo_consent,photo_meta,extra,self_name,self_insta,part1_at,part2_at").not("part1_at", "is", null);
     // 초대 링크로 답한 응답은 venue_surveys.venue_id 가 비어 있을 수 있다(제이작업실·봄날의책방) — 초대 토큰으로도 찾는다
     q = toks.length ? q.or(`venue_id.eq.${venueId},invite_token.in.(${toks.join(",")})`) : q.eq("venue_id", venueId);
     const sv = await q.order("part1_at", { ascending: false }).limit(10);
     if (sv.error) { console.error("venue profile surveys", sv.error.message); return null; }
     const pick = pickSurvey(invites, (sv.data || []) as SurveyRow[]);
-    return pick ? buildVenueProfile(SURVEY_V2, sentences as unknown as SentenceTable, pick.invite, pick.survey) : null;
+    const prof = pick ? buildVenueProfile(SURVEY_V2, sentences as unknown as SentenceTable, pick.invite, pick.survey) : null;
+    if (!prof) return null;
+    // 공간이 적은 주소가 피카 좌표의 주소와 다르면(창원 블레이홀 12/23) 확인될 때까지 길찾기를 숨긴다 — 글 주소와 길찾기가 다른 곳을 가리키지 않게
+    const said = prof.facts.find(f => f.label === "주소")?.value;
+    if (said) {
+        const { data: v } = await sb.from("venues").select("address").eq("id", venueId).maybeSingle();
+        const known = (v as { address?: string | null } | null)?.address;
+        if (known && !sameAddress(said, known)) prof.hideRoute = true;
+    }
+    return prof;
 }
 
 /** 비공개 저장소 사진의 짧은 서명 주소 */

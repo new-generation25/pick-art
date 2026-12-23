@@ -27,6 +27,10 @@ export type SurveyRow = {
     invite_token: string | null; venue_id: string | null; type: string | null; answers: Answers | null; confirm: Confirm | null;
     photos: string[] | null; photo_consent: boolean | null; self_name: string | null; self_insta: string | null;
     part1_at: string | null; part2_at: string | null;
+    /** 사진 {cover, entrance, order} — photos 의 0부터 센 자리(2026-12-23). 없으면 첫 사진이 대표, 입구 표시 없음 */
+    photo_meta?: { cover?: number | null; entrance?: number | null; order?: number[] | null } | null;
+    /** 설문 밖에서 받은 내용. public 이 참인 항목만 싣는다(12/23 운영자가 확정한 DM: 모퉁이극장 «기타» 6건) */
+    extra?: { label?: string; value?: string; public?: boolean }[] | null;
 };
 export type PublicFact = { label: string; value: string; href?: string; external?: boolean };
 export type PublicStep = { title: string; lines: string[]; entrance: boolean };
@@ -45,6 +49,8 @@ export type VenueProfile = {
     entrance: number | null;
     /** 공간이 답한 날(한국 날짜, 2026.12.23) */
     at: string;
+    /** 공간이 적은 주소와 피카 좌표의 주소가 다르면 길찾기를 숨긴다(서버가 venues.address 와 견줘 채운다) */
+    hideRoute?: boolean;
 };
 
 const TYPES: TypeId[] = ["theater", "rental_hall", "live_club", "music_bar", "salon_classical", "gallery", "special"];
@@ -308,6 +314,23 @@ const SAY: { ids: string[]; title: string }[] = [
     { ids: ["s_story"], title: "이 공간을 연 이유" },
 ];
 
+/** 사진 순서(2026-12-23 공간 설문 세션이 사진을 보고 고른 값, 나중에 고치기 화면에서 공간이 고른다).
+ *  photo_meta.order 가 있으면 그 순서(없는 자리는 버림), 없으면 대표(cover, 기본 0)를 맨 앞에. 입구는 photo_meta.entrance 가 있을 때만 */
+export function orderPhotos(survey: Pick<SurveyRow, "photos" | "photo_consent" | "photo_meta">): { photoPaths: string[]; entrance: number | null } {
+    if (survey.photo_consent !== true) return { photoPaths: [], entrance: null };
+    const all = (survey.photos || []).map(p => (typeof p === "string" && p && !p.includes("..") ? p : ""));
+    const ok = (i: unknown): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < all.length && !!all[i as number];
+    const m = survey.photo_meta || {};
+    let idx: number[] = Array.isArray(m.order) ? [...new Set(m.order.filter(ok))] : [];
+    if (!idx.length) {
+        const cover = ok(m.cover) ? m.cover : 0;
+        idx = [cover, ...all.map((_, i) => i).filter(i => i !== cover)].filter(ok);
+    }
+    idx = idx.slice(0, 10);
+    const ent = ok(m.entrance) ? idx.indexOf(m.entrance) : -1;
+    return { photoPaths: idx.map(i => all[i]), entrance: ent >= 0 ? ent : null };
+}
+
 /** 설문 한 응답 → 공간 페이지에 싣는 내용. 실을 것이 하나도 없으면 null */
 export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: InviteRow | null, survey: SurveyRow): VenueProfile | null {
     const type = (TYPES as string[]).includes(String(survey.type)) ? (survey.type as TypeId) : null;
@@ -317,9 +340,12 @@ export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: 
     const { steps, vary } = buildSteps(def, table, type, pub, rows);
     const say: PublicSay[] = [];
     for (const g of SAY) for (const id of g.ids) if (typeof pub[id] === "string") { say.push({ title: g.title, text: String(pub[id]).trim() }); break; }
-    const photos = survey.photo_consent === true ? (survey.photos || []).filter(p => typeof p === "string" && p && !p.includes("..")).slice(0, 10) : [];
-    const photoPaths = photos.length >= 2 ? [...photos.slice(1), photos[0]] : photos;
-    const entrance = photos.length >= 2 ? photoPaths.length - 1 : null;
+    const { photoPaths, entrance } = orderPhotos(survey);
+    // 설문 밖에서 받은 내용 중 공개 표시(public)가 있는 것만 기본 정보 끝에 붙인다
+    for (const x of survey.extra || []) {
+        const label = String(x?.label || "").trim(), value = String(x?.value || "").trim();
+        if (x?.public === true && label && value && !hasContact(value)) facts.push({ label, value });
+    }
     if (entrance !== null) { const s = steps.find(x => x.title === "찾아올 때"); if (s) s.entrance = true; else steps.unshift({ title: "찾아올 때", lines: [], entrance: true }); }
     const oneline = typeof pub.s_oneline === "string" ? pub.s_oneline.trim() : null;
     const intro = typeof pub.c_intro === "string" ? pub.c_intro.trim() : null;
