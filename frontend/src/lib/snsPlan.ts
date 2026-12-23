@@ -16,7 +16,7 @@ export type AccountItem = { label?: string; value?: string; sub?: string };
 /** 실제로 올라간 글(게시함). PC 가 Threads 에서 읽어 올린다(12/24~). 숫자 칸은 null 이면 모르는 것 — 0 으로 쓰지 않는다 */
 export type ThreadHistory = {
     at?: string | null; url?: string | null; source?: "text" | "insta" | string | null; tag?: string | null; body?: string | null; more?: string[] | null;
-    likes?: number | null; replies?: number | null; views?: number | null; profile?: number | null; follows?: number | null; checked?: string | null;
+    likes?: number | null; replies?: number | null; reposts?: number | null; views?: number | null; profile?: number | null; follows?: number | null; checked?: string | null;
 };
 export type ThreadsPlan = { profile: string; manage: string; posts: ThreadPost[]; drafts: ThreadPost[]; account: AccountItem[]; results: ThreadResult[]; history: ThreadHistory[] };
 
@@ -168,3 +168,60 @@ export function reactions(h: ThreadHistory): [string, number][] {
     const pairs: [string, number | null | undefined][] = [["조회", h.views], ["좋아요", h.likes], ["답글", h.replies], ["프로필 방문", h.profile], ["팔로우", h.follows]];
     return pairs.filter((x): x is [string, number] => typeof x[1] === "number");
 }
+
+// ── 탭 모양 개선(운영자 2026-12-24 «쓰레드탭 ui도 조금더 개선해», 시안 docs/insta/쓰레드탭_시안.html) ──
+
+/** «YYYY-MM-DD» 에 n일 더하기 */
+export function addDays(date: string, n: number): string {
+    const [y, m, d] = date.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** 오늘과 며칠 차이(오늘 0, 내일 1, 어제 -1) */
+export function dayDiff(date: string, today: string): number {
+    const t = (x: string) => { const [y, m, d] = x.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+    return Math.round((t(date) - t(today)) / 86400000);
+}
+
+export type NextItem = { kind: "post"; p: ThreadPost } | { kind: "gap"; date: string; hasDraft: boolean };
+
+/** «올라갈 것» 목록에 글이 없는 날을 끼운다: 첫 예정일부터 마지막 예정일 뒤 2일까지. 시각 지난 글(맨 위)과 날짜 없는 글(맨 뒤)에는 끼우지 않는다 */
+export function withGaps(next: ThreadPost[], drafts: ThreadPost[], today: string, after = 2): NextItem[] {
+    const isDay = (p: ThreadPost) => /^\d{4}-\d{2}-\d{2}$/.test(p.date || "");
+    const draftDays = new Set(drafts.filter(isDay).map(p => p.date as string));
+    const gap = (date: string): NextItem => ({ kind: "gap", date, hasDraft: draftDays.has(date) });
+    const out: NextItem[] = [];
+    let d = "";
+    for (const p of next) {
+        if (!isDay(p) || (p.date as string) < today) { out.push({ kind: "post", p }); continue; }
+        if (!d) d = p.date as string;
+        while (d < (p.date as string)) { out.push(gap(d)); d = addDays(d, 1); }
+        out.push({ kind: "post", p });
+        d = addDays(p.date as string, 1);
+    }
+    if (d) {
+        const firstUndated = out.findIndex(x => x.kind === "post" && !isDay(x.p));
+        const tail = Array.from({ length: after }, (_, i) => gap(addDays(d, i)));
+        if (firstUndated < 0) out.push(...tail); else out.splice(firstUndated, 0, ...tail);
+    }
+    return out;
+}
+
+export type HistorySort = "new" | "replies" | "likes";
+
+/** 거르고 정렬: 최근은 시각 늦은 것부터, 답글·좋아요는 많은 것부터(모르는 값은 맨 뒤, 같으면 최근 것부터) */
+export function sortHistory(items: ThreadHistory[], filter: HistoryFilter, sort: HistorySort): ThreadHistory[] {
+    const keep = items.filter(h => !filter || (filter === "insta" ? h.source === "insta" : h.source !== "insta"));
+    const byAt = (a: ThreadHistory, b: ThreadHistory) => (b.at || "").localeCompare(a.at || "");
+    if (sort === "new") return [...keep].sort(byAt);
+    return [...keep].sort((a, b) => ((b[sort] ?? -1) - (a[sort] ?? -1)) || byAt(a, b));
+}
+
+/** 거르기 단추의 건수 */
+export function sourceCounts(items: ThreadHistory[]): Record<HistoryFilter, number> {
+    const insta = items.filter(h => h.source === "insta").length;
+    return { "": items.length, text: items.length - insta, insta };
+}
+
+/** 접힌 본문: 빈 줄을 뺀다 */
+export const foldBody = (s: string) => s.split("\n").filter(x => x.trim()).join("\n");

@@ -102,3 +102,33 @@ test("게시함: history 가 없으면 posted 있는 글로, 날짜별로 최근
     assert.equal(groupByDay(hist, "text").flatMap(g => g.items).length, 3);
     assert.deepEqual(reactions({ views: 120, likes: 0, replies: null }), [["조회", 120], ["좋아요", 0]]);
 });
+
+// ── 탭 모양 개선: 빈 날 끼우기·정렬·건수 (2026-12-24 운영자 «쓰레드탭 ui도 조금더 개선해») ──
+import { addDays, dayDiff, foldBody, sortHistory, sourceCounts, withGaps } from "../snsPlan.ts";
+
+test("날짜 계산", () => {
+    assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+    assert.equal(dayDiff("2026-12-25", "2026-12-24"), 1);
+    assert.equal(dayDiff("2026-12-24", "2026-12-24"), 0);
+});
+
+test("빈 날 끼우기: 첫 예정일부터 마지막 뒤 2일까지, 시각 지난 글·날짜 없는 글에는 안 끼움, 초안 있는 날 표시", () => {
+    const next = [{ date: "2026-12-22", time: "19:00" }, { date: "2026-12-24", time: "18:00" }, { date: "2026-12-24", time: "21:00" }, { date: "2026-12-26", time: "19:00" }, { date: null }];
+    const items = withGaps(next, [{ date: "2026-12-27" }], "2026-12-24");
+    assert.deepEqual(items.map(x => x.kind === "gap" ? `gap ${x.date}${x.hasDraft ? " 초안" : ""}` : `${x.p.date} ${x.p.time ?? ""}`.trim()), [
+        "2026-12-22 19:00", "2026-12-24 18:00", "2026-12-24 21:00", "gap 2026-12-25", "2026-12-26 19:00",
+        "gap 2026-12-27 초안", "gap 2026-12-28", "null",
+    ]);
+    assert.deepEqual(withGaps([], [], "2026-12-24"), []);
+});
+
+test("게시함 정렬·건수·접힌 본문", () => {
+    const h = [{ at: "2026-12-23 19:00", source: "text", replies: 2, likes: 5 }, { at: "2026-12-22 19:00", source: "insta", replies: null, likes: 9 },
+        { at: "2026-12-24 10:00", source: "text", replies: 2, likes: 0 }];
+    assert.deepEqual(sortHistory(h, "", "new").map(x => x.at.slice(5, 10)), ["12-24", "12-23", "12-22"]);
+    assert.deepEqual(sortHistory(h, "", "replies").map(x => x.at.slice(5, 10)), ["12-24", "12-23", "12-22"]);
+    assert.deepEqual(sortHistory(h, "", "likes").map(x => x.at.slice(5, 10)), ["12-22", "12-23", "12-24"]);
+    assert.deepEqual(sortHistory(h, "insta", "new").length, 1);
+    assert.deepEqual(sourceCounts(h), { "": 3, text: 2, insta: 1 });
+    assert.equal(foldBody("a\n\n  \nb"), "a\nb");
+});
