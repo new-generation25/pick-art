@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Paper, SimpleGrid, Table, Text, Title } from "@mantine/core";
+import { Empty, ErrorNote, Fold, SectionHead, StatBand, Table } from "@/components/admin/ui";
+import { md } from "@/lib/adminTime";
 import { supabase } from "@/lib/supabase";
 
 // «현황» › 앱 설치 안내 (12/19 운영자 «앱설치에 대한 안내가 없는거 아니야?»). 휴대폰 하단 «앱으로 설치» 띠(InstallBand)가
@@ -37,32 +38,24 @@ export function InstallCountsPanel() {
     const at = (d: string, k: Kind) => (rows || []).find(r => r.day === d && r.kind === k)?.n ?? 0;
 
     return (
-        <Paper withBorder radius="md" p="md" id="install-counts">
-            <Title order={4}>앱 설치 안내</Title>
-            <Text size="xs" c="dimmed" mb="sm">휴대폰 하단 «앱으로 설치» 띠와 꼬리말 «앱 설치»의 날짜별 숫자입니다. 최근 30일 합계, 아래 표는 기록이 있는 최근 {DAYS}일.</Text>
-            {error && <Text size="sm" className="pica-err">읽지 못했습니다: {error}</Text>}
-            <SimpleGrid cols={{ base: 2, sm: 4 }} mb="sm">
-                {KINDS.map(k => (
-                    <div key={k.kind} title={k.what}>
-                        <Text size="xs" c="dimmed">{k.name}</Text>
-                        <Text fw={800} fz={22}>{rows ? sum(k.kind).toLocaleString() : "…"}</Text>
-                    </div>
-                ))}
-            </SimpleGrid>
-            {rows && days.length === 0 && !error && <Text size="sm" c="dimmed">아직 기록이 없습니다.</Text>}
+        <>
+            <SectionHead id="install-counts" title="앱 설치 안내" sub="최근 30일 합계" />
+            {error ? <ErrorNote>앱 설치 숫자를 읽지 못했습니다: {error}</ErrorNote>
+                : rows && days.length === 0 ? <Empty>아직 기록이 없습니다.</Empty>
+                    : <StatBand items={KINDS.map(k => ({ label: k.name, title: k.what, value: rows ? sum(k.kind) : "…" }))} />}
             {days.length > 0 && (
-                <Table verticalSpacing={2} fz="xs">
-                    <Table.Thead>
-                        <Table.Tr><Table.Th>날짜</Table.Th>{KINDS.map(k => <Table.Th key={k.kind} ta="right">{k.name}</Table.Th>)}</Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
+                <Fold title={`날짜별(기록이 있는 최근 ${DAYS}일)과 세는 방법`}>
+                    <Table caption="앱 설치 안내 날짜별" minWidth={520} head={[{ label: "날짜" }, ...KINDS.map(k => ({ label: k.name, num: true }))]}>
                         {days.map(d => (
-                            <Table.Tr key={d}><Table.Td>{d.slice(5).replace("-", "/")}</Table.Td>{KINDS.map(k => <Table.Td key={k.kind} ta="right">{at(d, k.kind)}</Table.Td>)}</Table.Tr>
+                            <tr key={d}><td>{md(d)}</td>{KINDS.map(k => <td key={k.kind} className="pica-num text-right">{at(d, k.kind).toLocaleString("ko-KR")}</td>)}</tr>
                         ))}
-                    </Table.Tbody>
-                </Table>
+                    </Table>
+                    <ul className="m-0 mt-2 list-disc space-y-0.5 pl-5 text-[13px] leading-relaxed text-ink-soft">
+                        <li>휴대폰 하단 «앱으로 설치» 띠와 꼬리말 «앱 설치»의 숫자입니다.</li>
+                        {KINDS.map(k => <li key={k.kind}>{k.name}: {k.what}</li>)}
+                    </ul>
+                </Fold>
             )}
-            {KINDS.map(k => <Text key={k.kind} size="xs" c="dimmed">{k.name}: {k.what}</Text>)}
-        </Paper>
+        </>
     );
 }

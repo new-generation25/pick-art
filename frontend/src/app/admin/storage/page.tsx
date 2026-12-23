@@ -1,9 +1,14 @@
 "use client";
 
+// 현황 › 전송량·저장공간 › 저장공간. 전송량(/admin/usage)과 메뉴 칩 하나로 묶여 맨 위 탭으로 오간다.
+// 한도 두 칸과 «끝난 행사 정리»만 펼치고 묶음별·월별·표별·큰 파일은 «자세히»로 접는다(2026-12-24 관리자 화면 통일).
+
 import { useState, useEffect } from "react";
-import { HardDrive, Database, Image as ImageIcon, AlertTriangle, RefreshCw, CalendarX, Trash2 } from "lucide-react";
+import { Button } from "@mantine/core";
+import { Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { Box, Container, Title, Text, SimpleGrid, Paper, ThemeIcon, Progress, Group, Stack, Badge, Anchor, Table, Button, Alert, Modal, ScrollArea, rem } from "@mantine/core";
+import { AdminModal, Card, Empty, ErrorNote, Fold, InfoNote, Loading, PageHead, Pill, SectionHead, StatBand, Table, Tabs } from "@/components/admin/ui";
+const VIEWS = [{ key: "usage", label: "전송량", href: "/admin/usage" }, { key: "storage", label: "저장공간", href: "/admin/storage" }];
 
 // Supabase 무료 플랜 한도 (supabase.com/pricing, 2026-11-01 확인). 플랜을 바꾸면 여기만 고친다.
 const STORAGE_LIMIT = 1024 ** 3;       // 파일 저장 1 GB
@@ -32,8 +37,17 @@ function formatBytes(n: number): string {
     return `${(n / 1024 ** 3).toFixed(2)} GB`;
 }
 
-function usageColor(pct: number) {
-    return pct >= 90 ? "red" : pct >= 70 ? "orange" : "teal";
+/** 찬 정도의 색: 90%부터 이상, 70%부터 주의 */
+const barTone = (pct: number) => pct >= 90 ? { bar: "bg-bad", text: "text-bad" } : pct >= 70 ? { bar: "bg-warn", text: "text-warn" } : { bar: "bg-accent", text: "text-accent" };
+
+/** 저장 묶음·DB 표의 영어 이름 → 화면 글. 없는 이름은 그대로 보인다 */
+const KO: Record<string, string> = {
+    posters: "포스터", "event-images": "행사 그림", leaflets: "받은 리플렛", avatars: "회원 그림", "venue-photos": "공간 사진", "venue-survey-photos": "공간 설문 사진",
+    raw_posts: "수집 원본", events: "공개 행사", event_counts_daily: "행사별 노출·클릭", ops_snapshots: "운영 숫자 묶음", crawl_logs: "수집 기록", whitelist: "출처",
+    venues: "공간", orgs: "단체", event_orgs: "행사·단체 연결", insta_queue: "인스타 대기열", profiles: "회원", venue_surveys: "공간 설문 답", push_sent: "보낸 알림",
+};
+function Name({ v }: { v: string }) {
+    return KO[v] ? <>{KO[v]} <span className="text-[12px] text-ink-soft">{v}</span></> : <>{v}</>;
 }
 
 const publicUrl = (bucket: string, name: string) =>
@@ -48,6 +62,7 @@ export default function AdminStoragePage() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [purging, setPurging] = useState(false);
     const [purgeResult, setPurgeResult] = useState<string | null>(null);
+    const [purgeError, setPurgeError] = useState<string | null>(null);   // 삭제 실패·일부 이미지 실패(용량 읽기 실패와 따로 보인다)
 
     const fetchUsage = async () => {
         setLoading(true);
@@ -64,9 +79,10 @@ export default function AdminStoragePage() {
     const purge = async () => {
         setPurging(true);
         setPurgeResult(null);
+        setPurgeError(null);
         const { data, error } = await supabase.rpc("purge_ended_events");
         if (error) {
-            setError(`삭제하지 못했습니다: ${error.message}`);
+            setPurgeError(`삭제하지 못했습니다: ${error.message}`);
             setPurging(false);
             setConfirmOpen(false);
             return;
@@ -82,17 +98,15 @@ export default function AdminStoragePage() {
             removed += gone?.length ?? 0;
         }
         const freed = files.reduce((s, f) => s + f.bytes, 0);
-        setPurgeResult(
-            `행사 ${data.events}건 삭제, 원본 ${data.raw_posts}건 정리, 이미지 ${removed}/${files.length}개 삭제 (${formatBytes(freed)})` +
-            (failures.length ? ` · 이미지 삭제 실패: ${failures.join(", ")}` : "")
-        );
+        setPurgeResult(`행사 ${data.events}건 삭제, 원본 ${data.raw_posts}건 정리, 이미지 ${removed}/${files.length}개 삭제 (${formatBytes(freed)})`);
+        if (failures.length) setPurgeError(`이미지 삭제 실패: ${failures.join(", ")}`);
         setPurging(false);
         setConfirmOpen(false);
         fetchUsage();
     };
 
     useEffect(() => {
-        fetchUsage();
+        (async () => { await fetchUsage(); })();
     }, []);
 
     const storagePct = usage ? (usage.storage_bytes / STORAGE_LIMIT) * 100 : 0;
@@ -102,236 +116,137 @@ export default function AdminStoragePage() {
     const unusedBytes = usage?.buckets.reduce((s, b) => s + b.unused_bytes, 0) ?? 0;
 
     const meters = [
-        { title: "이미지 저장공간", used: usage?.storage_bytes ?? 0, limit: STORAGE_LIMIT, pct: storagePct, icon: HardDrive },
-        { title: "데이터베이스", used: usage?.db_bytes ?? 0, limit: DB_LIMIT, pct: dbPct, icon: Database },
+        { title: "이미지 저장공간", used: usage?.storage_bytes ?? 0, limit: STORAGE_LIMIT, pct: storagePct },
+        { title: "데이터베이스", used: usage?.db_bytes ?? 0, limit: DB_LIMIT, pct: dbPct },
     ];
 
     return (
-        <Box pb={40}>
-            <Container fluid px={0} pt={32}>
-                <Group justify="space-between" align="end" mb={40}>
-                    {/* 제목 앞 그림은 뺐다: 다른 관리자 화면처럼 제목이 본문 왼쪽 선에서 시작한다(운영자 2026-11-28 «너비 맞춰») */}
-                    <Box>
-                        <Title order={1} size={rem(32)} fw={900}>저장공간</Title>
-                        <Text c="dimmed" fw={500}>수집한 포스터 이미지와 데이터베이스가 차지하는 용량을 무료 플랜 한도와 비교합니다.</Text>
-                    </Box>
-                    <Button variant="light" color="indigo" leftSection={<RefreshCw size={14} />} onClick={fetchUsage} loading={loading}>
-                        새로고침
-                    </Button>
-                </Group>
+        <div>
+            {/* 제목 앞 그림은 뺐다: 다른 관리자 화면처럼 제목이 본문 왼쪽 선에서 시작한다(운영자 2026-11-28 «너비 맞춰») */}
+            <PageHead title="전송량·저장공간" desc="포스터 이미지와 데이터베이스가 무료 플랜 한도를 얼마나 채웠는지 봅니다." />
+            <Tabs label="전송량·저장공간 보기" items={VIEWS} value="storage" />
 
-                {error && (
-                    <Alert color="red" icon={<AlertTriangle size={16} />} mb="xl" title="용량을 불러오지 못했습니다">
-                        {error}
-                    </Alert>
-                )}
+            {error && <ErrorNote>용량을 불러오지 못했습니다: {error}</ErrorNote>}
+            {loading && !usage && !error && <Loading />}
+            {!loading && !usage && !error && <Empty>아직 용량 자료가 없습니다.</Empty>}
 
-                {loading && !usage ? (
-                    <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-                        {[1, 2].map(i => <Paper key={i} h={160} radius="xl" withBorder className="animate-pulse" />)}
-                    </SimpleGrid>
-                ) : usage && (
-                    <Stack gap={40}>
-                        {/* 한도 대비 사용량 */}
-                        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-                            {meters.map(m => (
-                                <Paper key={m.title} p="xl" radius="xl" withBorder shadow="sm">
-                                    <Group justify="space-between" mb="lg">
-                                        <Group gap="sm">
-                                            <ThemeIcon size={40} radius="xl" color={usageColor(m.pct)} variant="light">
-                                                <m.icon size={20} />
-                                            </ThemeIcon>
-                                            <Text fw={900}>{m.title}</Text>
-                                        </Group>
-                                        <Text fw={900} c={usageColor(m.pct)}>{m.pct.toFixed(1)}%</Text>
-                                    </Group>
-                                    <Progress value={Math.max(m.pct, 0.5)} color={usageColor(m.pct)} size="lg" radius="xl" mb="sm" />
-                                    <Text size="sm" c="dimmed" fw={600}>{formatBytes(m.used)} / {formatBytes(m.limit)}</Text>
-                                </Paper>
+            {/* 한도 대비 사용량 */}
+            {usage && (
+                <div className="mt-2.5 grid gap-2.5 md:grid-cols-2">
+                    {meters.map(m => (
+                        <Card key={m.title} label={m.title}>
+                            <div className="flex items-baseline justify-between gap-3">
+                                <h2 className="text-[14px] font-bold text-ink">{m.title}</h2>
+                                <span className={`pica-num text-[24px] font-bold leading-none ${barTone(m.pct).text}`}>{m.pct.toFixed(1)}%</span>
+                            </div>
+                            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-soft" role="progressbar" aria-label={m.title} aria-valuenow={Math.round(m.pct)} aria-valuemin={0} aria-valuemax={100}>
+                                <div className={`h-full rounded-full ${barTone(m.pct).bar}`} style={{ width: `${Math.min(100, Math.max(m.pct, 0.5))}%` }} />
+                            </div>
+                            <p className="mt-2 text-[13px] text-ink-soft">{formatBytes(m.used)} / {formatBytes(m.limit)}</p>
+                        </Card>
+                    ))}
+                </div>
+            )}
+
+            {/* 끝난 행사 정리 */}
+            {ended && (
+                <>
+                    <SectionHead title="끝난 행사 정리" sub={`기준일 ${ended.today}`} />
+                    <StatBand items={[
+                        { label: "진행 중·예정", value: ended.ongoing, sub: "공개 화면에 보임" },
+                        { label: "종료 1개월 이내", value: ended.ended_recent, sub: "«종료» 표시, 이용자가 켜면 보임" },
+                        { label: "종료 1~3개월", value: ended.ended_hidden, sub: "공개 화면에서 숨김" },
+                        { label: "종료 3개월 초과", value: ended.purge_events + ended.purge_raw_posts, tone: ended.items.length > 0 ? "warn" : undefined, sub: `삭제 후보(행사 ${ended.purge_events} · 원본 ${ended.purge_raw_posts})` },
+                    ]} />
+                    {purgeError && <ErrorNote className="mt-2.5">{purgeError}</ErrorNote>}
+                    {purgeResult && <InfoNote className="mt-2.5">{purgeResult}</InfoNote>}
+
+                    {ended.items.length === 0 ? <Empty>종료 3개월이 지난 행사가 없습니다. 지울 것이 없습니다.</Empty> : (
+                        <Card className="mt-2.5" label="지울 행사">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-[14px] font-bold text-ink">{ended.cut_3m} 이전에 끝난 것 {ended.items.length}건 · 이미지 {ended.purge_files}개 · {formatBytes(ended.purge_bytes)}</p>
+                                <Button size="xs" color="red" variant="light" leftSection={<Trash2 size={14} aria-hidden />} onClick={() => setConfirmOpen(true)}>완전 삭제</Button>
+                            </div>
+                            <ul className="mt-2 max-h-[260px] list-none divide-y divide-line overflow-y-auto p-0">
+                                {ended.items.map(i => (
+                                    <li key={i.kind + i.id} className="flex items-center gap-2.5 py-1.5 text-[13.5px] text-ink">
+                                        <span className="shrink-0"><Pill tone={i.kind === "event" ? "ok" : "plain"}>{i.kind === "event" ? "공개 행사" : "수집 원본"}</Pill></span>
+                                        <span className="min-w-0 flex-1 truncate">{i.title || "(제목 없음)"}</span>
+                                        <span className="shrink-0 text-[12.5px] text-ink-soft">{i.date_end} 종료</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Card>
+                    )}
+                </>
+            )}
+
+            {usage && (
+                <Fold title="자세히 — 이미지 묶음별 · 월별 증가 · 데이터베이스 표별 · 큰 파일" className="mt-5">
+                    <SectionHead title="묶음별 이미지" sub={`파일 ${totalFiles.toLocaleString()}개 · 평균 ${formatBytes(totalFiles ? Math.round(usage.storage_bytes / totalFiles) : 0)}`} />
+                    {usage.buckets.length === 0 ? <Empty>저장된 파일이 없습니다.</Empty> : (
+                        <Table caption="묶음별 이미지" minWidth={440} head={[{ label: "묶음" }, { label: "파일 수", num: true }, { label: "용량", num: true }, { label: "쓰이지 않는 파일", num: true }]}>
+                            {usage.buckets.map(b => (
+                                <tr key={b.bucket}>
+                                    <td className="font-bold"><Name v={b.bucket} /></td>
+                                    <td className="pica-num text-right">{b.files.toLocaleString()}</td>
+                                    <td className="pica-num text-right">{formatBytes(b.bytes)}</td>
+                                    <td className="text-right">{b.unused_files > 0 ? <Pill tone="warn">{b.unused_files}개 · {formatBytes(b.unused_bytes)}</Pill> : <span className="text-ink-soft">0</span>}</td>
+                                </tr>
                             ))}
-                        </SimpleGrid>
+                        </Table>
+                    )}
+                    <p className="mt-2 px-1 text-[12.5px] text-ink-soft">
+                        쓰이지 않는 파일: 공개 행사의 포스터에도, 수집 원본의 이미지 목록에도 없는 파일입니다.
+                        {unusedFiles > 0 && ` 지금 ${unusedFiles}개, ${formatBytes(unusedBytes)}를 정리할 수 있습니다.`}
+                    </p>
 
-                        {/* 끝난 행사 정리 */}
-                        {ended && (
-                            <Paper p="xl" radius="xl" withBorder shadow="sm">
-                                <Group mb="lg" justify="space-between">
-                                    <Group gap="sm">
-                                        <ThemeIcon variant="light" color="indigo" radius="md"><CalendarX size={18} /></ThemeIcon>
-                                        <Title order={3} size="h3" fw={900}>끝난 행사 정리</Title>
-                                    </Group>
-                                    <Text size="sm" c="dimmed" fw={600}>기준일 {ended.today}</Text>
-                                </Group>
-                                <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md" mb="lg">
-                                    {[
-                                        { label: "진행 중·예정", value: ended.ongoing, note: "공개 피드에 표시", color: "teal" },
-                                        { label: "종료 1개월 이내", value: ended.ended_recent, note: "'종료' 표시, 사용자가 켜면 보임", color: "gray" },
-                                        { label: "종료 1~3개월", value: ended.ended_hidden, note: "공개 피드에서 숨김", color: "gray" },
-                                        { label: "종료 3개월 초과", value: ended.purge_events + ended.purge_raw_posts, note: `삭제 후보 (행사 ${ended.purge_events} · 원본 ${ended.purge_raw_posts})`, color: "orange" },
-                                    ].map(c => (
-                                        <Paper key={c.label} p="md" radius="lg" bg="gray.0">
-                                            <Text size="xs" fw={700} c="dimmed">{c.label}</Text>
-                                            <Text size={rem(28)} fw={900} c={c.color}>{c.value.toLocaleString()}</Text>
-                                            <Text size="xs" c="dimmed">{c.note}</Text>
-                                        </Paper>
-                                    ))}
-                                </SimpleGrid>
-
-                                {purgeResult && <Alert color="teal" mb="md">{purgeResult}</Alert>}
-
-                                {ended.items.length === 0 ? (
-                                    <Text size="sm" c="dimmed">종료 3개월이 지난 행사가 없습니다. 지울 것이 없습니다.</Text>
-                                ) : (
-                                    <>
-                                        <Group justify="space-between" mb="sm">
-                                            <Text fw={700}>
-                                                {ended.cut_3m} 이전에 끝난 것 {ended.items.length}건 · 이미지 {ended.purge_files}개 · {formatBytes(ended.purge_bytes)}
-                                            </Text>
-                                            <Button color="red" leftSection={<Trash2 size={14} />} onClick={() => setConfirmOpen(true)}>
-                                                완전 삭제
-                                            </Button>
-                                        </Group>
-                                        <ScrollArea.Autosize mah={260}>
-                                            <Table verticalSpacing={4}>
-                                                <Table.Tbody>
-                                                    {ended.items.map(i => (
-                                                        <Table.Tr key={i.kind + i.id}>
-                                                            <Table.Td><Badge size="xs" variant="light" color={i.kind === "event" ? "indigo" : "gray"}>{i.kind === "event" ? "공개 행사" : "수집 원본"}</Badge></Table.Td>
-                                                            <Table.Td><Text size="sm" lineClamp={1}>{i.title || "(제목 없음)"}</Text></Table.Td>
-                                                            <Table.Td ta="right"><Text size="sm" c="dimmed">{i.date_end} 종료</Text></Table.Td>
-                                                        </Table.Tr>
-                                                    ))}
-                                                </Table.Tbody>
-                                            </Table>
-                                        </ScrollArea.Autosize>
-                                    </>
-                                )}
-                            </Paper>
-                        )}
-
-                        {/* 버킷별 */}
-                        <Paper p="xl" radius="xl" withBorder shadow="sm">
-                            <Group mb="lg" justify="space-between">
-                                <Group gap="sm">
-                                    <ThemeIcon variant="light" color="indigo" radius="md"><ImageIcon size={18} /></ThemeIcon>
-                                    <Title order={3} size="h3" fw={900}>버킷별 이미지</Title>
-                                </Group>
-                                <Text size="sm" c="dimmed" fw={600}>
-                                    파일 {totalFiles.toLocaleString()}개 · 평균 {formatBytes(totalFiles ? Math.round(usage.storage_bytes / totalFiles) : 0)}
-                                </Text>
-                            </Group>
-                            <Table verticalSpacing="sm">
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th>버킷</Table.Th>
-                                        <Table.Th ta="right">파일 수</Table.Th>
-                                        <Table.Th ta="right">용량</Table.Th>
-                                        <Table.Th ta="right">쓰이지 않는 파일</Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {usage.buckets.length === 0 && (
-                                        <Table.Tr><Table.Td colSpan={4}><Text c="dimmed" size="sm">저장된 파일이 없습니다.</Text></Table.Td></Table.Tr>
-                                    )}
-                                    {usage.buckets.map(b => (
-                                        <Table.Tr key={b.bucket}>
-                                            <Table.Td fw={700}>{b.bucket}</Table.Td>
-                                            <Table.Td ta="right">{b.files.toLocaleString()}</Table.Td>
-                                            <Table.Td ta="right">{formatBytes(b.bytes)}</Table.Td>
-                                            <Table.Td ta="right">
-                                                {b.unused_files > 0
-                                                    ? <Badge color="orange" variant="light">{b.unused_files}개 · {formatBytes(b.unused_bytes)}</Badge>
-                                                    : <Text size="sm" c="dimmed">0</Text>}
-                                            </Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
+                    <div className="grid gap-x-2.5 md:grid-cols-2">
+                        <div className="min-w-0">
+                            <SectionHead title="월별 이미지 증가" />
+                            <Table caption="월별 이미지 증가" head={[{ label: "월" }, { label: "파일", num: true }, { label: "용량", num: true }]}>
+                                {usage.by_month.map(m => (
+                                    <tr key={m.month}><td className="pica-num">{m.month}</td><td className="pica-num text-right">{m.files.toLocaleString()}</td><td className="pica-num text-right">{formatBytes(m.bytes)}</td></tr>
+                                ))}
                             </Table>
-                            <Text size="xs" c="dimmed" mt="md">
-                                쓰이지 않는 파일: 공개 행사(events)의 포스터에도, 수집 원본(raw_posts)의 이미지 목록에도 없는 파일입니다.
-                                {unusedFiles > 0 && ` 지금 ${unusedFiles}개, ${formatBytes(unusedBytes)}를 정리할 수 있습니다.`}
-                            </Text>
-                        </Paper>
-
-                        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-                            {/* 월별 증가 */}
-                            <Paper p="xl" radius="xl" withBorder shadow="sm">
-                                <Title order={3} size="h4" fw={900} mb="lg">월별 이미지 증가</Title>
-                                <Table verticalSpacing="xs">
-                                    <Table.Thead>
-                                        <Table.Tr><Table.Th>월</Table.Th><Table.Th ta="right">파일</Table.Th><Table.Th ta="right">용량</Table.Th></Table.Tr>
-                                    </Table.Thead>
-                                    <Table.Tbody>
-                                        {usage.by_month.map(m => (
-                                            <Table.Tr key={m.month}>
-                                                <Table.Td>{m.month}</Table.Td>
-                                                <Table.Td ta="right">{m.files.toLocaleString()}</Table.Td>
-                                                <Table.Td ta="right">{formatBytes(m.bytes)}</Table.Td>
-                                            </Table.Tr>
-                                        ))}
-                                    </Table.Tbody>
-                                </Table>
-                            </Paper>
-
-                            {/* 테이블별 */}
-                            <Paper p="xl" radius="xl" withBorder shadow="sm">
-                                <Title order={3} size="h4" fw={900} mb="lg">테이블별 DB 용량</Title>
-                                <Table verticalSpacing="xs">
-                                    <Table.Thead>
-                                        <Table.Tr><Table.Th>테이블</Table.Th><Table.Th ta="right">행(추정)</Table.Th><Table.Th ta="right">용량</Table.Th></Table.Tr>
-                                    </Table.Thead>
-                                    <Table.Tbody>
-                                        {usage.tables.slice(0, 8).map(t => (
-                                            <Table.Tr key={t.name}>
-                                                <Table.Td>{t.name}</Table.Td>
-                                                <Table.Td ta="right">{t.rows_estimate < 0 ? "-" : t.rows_estimate.toLocaleString()}</Table.Td>
-                                                <Table.Td ta="right">{formatBytes(t.bytes)}</Table.Td>
-                                            </Table.Tr>
-                                        ))}
-                                    </Table.Tbody>
-                                </Table>
-                            </Paper>
-                        </SimpleGrid>
-
-                        {/* 큰 파일 */}
-                        <Paper p="xl" radius="xl" withBorder shadow="sm">
-                            <Title order={3} size="h4" fw={900} mb="lg">가장 큰 파일 10개</Title>
-                            <Table verticalSpacing="xs">
-                                <Table.Thead>
-                                    <Table.Tr><Table.Th>파일</Table.Th><Table.Th ta="right">용량</Table.Th><Table.Th ta="right">상태</Table.Th></Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>
-                                    {usage.largest.map(f => (
-                                        <Table.Tr key={f.bucket + f.name}>
-                                            <Table.Td>
-                                                <Anchor href={publicUrl(f.bucket, f.name)} target="_blank" size="sm">{f.name}</Anchor>
-                                            </Table.Td>
-                                            <Table.Td ta="right">{formatBytes(f.bytes)}</Table.Td>
-                                            <Table.Td ta="right">
-                                                <Badge variant="light" color={f.used ? "teal" : "orange"}>{f.used ? "사용 중" : "안 쓰임"}</Badge>
-                                            </Table.Td>
-                                        </Table.Tr>
-                                    ))}
-                                </Table.Tbody>
+                        </div>
+                        <div className="min-w-0">
+                            <SectionHead title="데이터베이스 표별 용량" sub="큰 것 8개" />
+                            <Table caption="데이터베이스 표별 용량" head={[{ label: "표" }, { label: "줄 수(추정)", num: true }, { label: "용량", num: true }]}>
+                                {usage.tables.slice(0, 8).map(t => (
+                                    <tr key={t.name}><td><Name v={t.name} /></td><td className="pica-num text-right">{t.rows_estimate < 0 ? "-" : t.rows_estimate.toLocaleString()}</td><td className="pica-num text-right">{formatBytes(t.bytes)}</td></tr>
+                                ))}
                             </Table>
-                        </Paper>
-                    </Stack>
-                )}
-            </Container>
+                        </div>
+                    </div>
 
-            <Modal opened={confirmOpen} onClose={() => !purging && setConfirmOpen(false)} title={<Text fw={900}>끝난 행사를 완전히 삭제할까요?</Text>} centered>
+                    <SectionHead title="가장 큰 파일 10개" />
+                    <Table caption="가장 큰 파일 10개" head={[{ label: "파일" }, { label: "용량", num: true }, { label: "상태", num: true }]}>
+                        {usage.largest.map(f => (
+                            <tr key={f.bucket + f.name}>
+                                <td className="[overflow-wrap:anywhere]"><a href={publicUrl(f.bucket, f.name)} target="_blank" rel="noopener noreferrer" className="text-accent">{f.name}</a></td>
+                                <td className="pica-num whitespace-nowrap text-right">{formatBytes(f.bytes)}</td>
+                                <td className="whitespace-nowrap text-right"><Pill tone={f.used ? "ok" : "warn"}>{f.used ? "사용 중" : "안 쓰임"}</Pill></td>
+                            </tr>
+                        ))}
+                    </Table>
+                </Fold>
+            )}
+
+            <AdminModal opened={confirmOpen} onClose={() => !purging && setConfirmOpen(false)} title="끝난 행사를 완전히 삭제할까요?" size="md">
                 {ended && (
-                    <Stack gap="sm">
-                        <Text size="sm">{ended.cut_3m} 이전에 끝난 행사를 정리합니다. 되돌릴 수 없습니다.</Text>
-                        <Text size="sm">· 공개 행사 {ended.purge_events}건을 삭제합니다.</Text>
-                        <Text size="sm">· 수집 원본 {ended.purge_raw_posts}건은 제목과 종료일만 남기고 비웁니다. 같은 글을 다시 수집하지 않게 하기 위해서입니다.</Text>
-                        <Text size="sm">· 이미지 {ended.purge_files}개를 Storage에서 지워 {formatBytes(ended.purge_bytes)}를 확보합니다.</Text>
-                        <Group justify="flex-end" mt="md">
-                            <Button variant="default" onClick={() => setConfirmOpen(false)} disabled={purging}>취소</Button>
-                            <Button color="red" onClick={purge} loading={purging}>완전 삭제</Button>
-                        </Group>
-                    </Stack>
+                    <div className="grid gap-2 text-[14px] leading-relaxed text-ink">
+                        <p>{ended.cut_3m} 이전에 끝난 행사를 정리합니다. 되돌릴 수 없습니다.</p>
+                        <p>· 공개 행사 {ended.purge_events}건을 삭제합니다.</p>
+                        <p>· 수집 원본 {ended.purge_raw_posts}건은 제목과 종료일만 남기고 비웁니다. 같은 글을 다시 수집하지 않게 하기 위해서입니다.</p>
+                        <p>· 이미지 {ended.purge_files}개를 Storage에서 지워 {formatBytes(ended.purge_bytes)}를 확보합니다.</p>
+                        <div className="mt-2 flex justify-end gap-2">
+                            <Button size="xs" variant="default" onClick={() => setConfirmOpen(false)} disabled={purging}>취소</Button>
+                            <Button size="xs" color="red" onClick={purge} loading={purging}>완전 삭제</Button>
+                        </div>
+                    </div>
                 )}
-            </Modal>
-        </Box>
+            </AdminModal>
+        </div>
     );
 }

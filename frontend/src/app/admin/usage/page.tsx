@@ -1,52 +1,41 @@
 "use client";
 
-// 현황 › 전송량 (2026-12-23 운영자 «이 내용을 '현황' 아래에 메뉴로 추가해 넣어»).
+// 현황 › 전송량·저장공간 › 전송량 (2026-12-23 운영자 «이 내용을 '현황' 아래에 메뉴로 추가해 넣어»).
 // Supabase 무료 한도(전송량 5GB/월)를 넘겨 유예 중인 문제: 하루 전송량, 이번 주기 누계·예상, 고친 것(배포 여부), 원인, 남은 후보.
 // 자료: ops_snapshots.supabase_usage — PC 예약 작업 pick-art-supabase-usage(매일 22시)가 대시보드 숫자를 적고
 // collector/tools/publish_supabase_usage.py 로 올린다. 보기 전용.
+// 저장공간(/admin/storage)과 메뉴 칩 하나로 묶여 맨 위 탭으로 오간다. 판단에 쓰는 것(판정·숫자·하루 막대)만 펼치고 작업 기록은 접는다(2026-12-24).
 import { useMemo } from "react";
-import { ExternalLink } from "lucide-react";
-import { dayTone, projectByCycle, projectByRecent, readUsage, recentAvgMb, verdictOf, type UsageDay, type UsageMeta } from "@/lib/egressUsage";
-import { basisLabel, useSnapshot } from "../sns/snapshot";
+import { dayTone, projectByCycle, projectByRecent, readUsage, recentAvgMb, verdictOf, type UsageData, type UsageDay, type UsageMeta } from "@/lib/egressUsage";
+import { useSnapshot } from "../sns/snapshot";
+import { Card, Empty, ErrorNote, Fold, LinkPill, List, Loading, PageHead, Pill, SectionHead, StatGrid, Table, Tabs } from "@/components/admin/ui";
+import { dayTime, md } from "@/lib/adminTime";
 
-const WARN = "text-[#9a4b12]";
+const VIEWS = [{ key: "usage", label: "전송량", href: "/admin/usage" }, { key: "storage", label: "저장공간", href: "/admin/storage" }];
 const fmtGb = (x: number | null | undefined) => (x == null ? "—" : `${x.toFixed(2)}GB`);
 const fmtMb = (x: number | null | undefined) => (x == null ? "—" : `${Math.round(x)}MB`);
-const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 
-function Tile({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
-    return (
-        <div className="rounded-2xl bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-            <p className="text-[12.5px] font-semibold text-ink-soft">{label}</p>
-            <p className={`pica-num mt-1 text-[24px] font-bold leading-none ${warn ? WARN : "text-ink"}`}>{value}</p>
-            {sub && <p className="mt-1.5 text-[12px] leading-snug text-ink-soft">{sub}</p>}
-        </div>
-    );
-}
-
-/** 하루 막대(PostgREST·저장소 쌓기) + 목표 100MB·한도 속도 160MB 선 */
+/** 하루 막대(아래 = 자료 읽기, 위 옅은 칸 = 포스터 그림) + 목표 100MB·한도 속도 160MB 선 */
 function DayBars({ days, meta }: { days: UsageDay[]; meta: UsageMeta }) {
     const shown = days.slice(-21);
     const top = Math.max(meta.daily_quota_mb * 1.25, ...shown.map(d => d.egress_mb || 0));
     const pct = (mb: number) => `${Math.min(100, (mb / top) * 100)}%`;
-    if (!shown.length) return <p className="rounded-xl bg-card px-4 py-3 text-[13.5px] text-ink-soft">아직 하루 숫자가 없습니다.</p>;
+    // 휴대폰에서는 글자가 겹쳐 숫자·날짜를 하루 걸러 적는다(막대는 모두 그리고, 마지막 날은 늘 적는다)
+    const thin = (i: number) => (shown.length > 10 && (shown.length - 1 - i) % 2 ? "invisible sm:visible" : "");
+    if (!shown.length) return <Empty>아직 하루 숫자가 없습니다.</Empty>;
     return (
-        <div className="rounded-2xl bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
+        <Card>
             <div className="relative h-[200px]">
-                {[{ mb: meta.daily_quota_mb, t: `한도 속도 ${meta.daily_quota_mb}MB` }, { mb: meta.target_mb, t: `목표 ${meta.target_mb}MB` }].map(l => (
-                    <div key={l.mb} className="absolute inset-x-0 border-t border-dashed border-ink-soft/50" style={{ bottom: pct(l.mb) }}>
-                        <span className="absolute right-0 -top-[18px] text-[11px] font-semibold text-ink-soft">{l.t}</span>
-                    </div>
-                ))}
-                <div className="absolute inset-0 flex items-end gap-1.5">
-                    {shown.map(d => {
+                {[meta.daily_quota_mb, meta.target_mb].map(mb => <div key={mb} className="absolute inset-x-0 border-t border-dashed border-ink-soft/50" style={{ bottom: pct(mb) }} />)}
+                <div className="absolute inset-0 flex items-end gap-1 sm:gap-1.5">
+                    {shown.map((d, i) => {
                         const tone = dayTone(d.egress_mb, meta);
                         const total = d.egress_mb || 0, storage = Math.min(total, d.storage_mb || 0);
-                        const color = tone === "over" ? "bg-[#9a4b12]" : tone === "near" ? "bg-ink-soft" : "bg-accent";
+                        const color = tone === "over" ? "bg-warn" : tone === "near" ? "bg-ink-soft" : "bg-accent";
                         return (
                             <div key={d.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-                                title={`${d.day} 합계 ${fmtMb(d.egress_mb)} · PostgREST ${fmtMb(d.postgrest_mb)} · 저장소 ${fmtMb(d.storage_mb)}`}>
-                                <span className="pica-num mb-0.5 text-[11px] font-bold text-ink">{Math.round(total)}</span>
+                                title={`${d.day} 합계 ${fmtMb(d.egress_mb)} · 자료 읽기 ${fmtMb(d.postgrest_mb)} · 포스터 그림 ${fmtMb(d.storage_mb)}`}>
+                                <span className={`pica-num mb-0.5 text-[11px] font-bold text-ink ${thin(i)}`}>{Math.round(total)}</span>
                                 <div className="flex w-full max-w-[34px] flex-col overflow-hidden rounded-t-md" style={{ height: pct(total) }}>
                                     <div className="w-full bg-line" style={{ height: total ? `${(storage / total) * 100}%` : 0 }} />
                                     <div className={`w-full flex-1 ${color}`} />
@@ -56,24 +45,35 @@ function DayBars({ days, meta }: { days: UsageDay[]; meta: UsageMeta }) {
                     })}
                 </div>
             </div>
-            <div className="mt-1 flex gap-1.5">
-                {shown.map(d => <span key={d.day} className="pica-num min-w-0 flex-1 text-center text-[11px] text-ink-soft">{md(d.day)}</span>)}
+            <div className="mt-1 flex gap-1 sm:gap-1.5">
+                {shown.map((d, i) => <span key={d.day} className="pica-num flex min-w-0 flex-1 justify-center text-[11px] text-ink-soft"><span className={thin(i)}>{md(d.day)}</span></span>)}
             </div>
-            <p className="mt-2 text-[12px] text-ink-soft">UTC 날짜 기준(대시보드와 같음). 막대 아래 옅은 칸은 저장소(포스터 그림), 나머지는 DB 읽기(PostgREST). 갈색은 한도 속도({meta.daily_quota_mb}MB)를 넘은 날.</p>
-        </div>
+            <p className="mt-2 text-[12px] text-ink-soft">막대 위쪽 옅은 칸은 포스터 그림, 아래는 앱이 읽은 자료입니다. 점선은 위가 한도 속도 {meta.daily_quota_mb}MB, 아래가 목표 {meta.target_mb}MB이고, 갈색은 한도 속도를 넘은 날입니다. 날짜는 UTC 기준(Supabase 화면과 같음)입니다.</p>
+        </Card>
     );
 }
 
 export default function AdminUsagePage() {
     const snap = useSnapshot("supabase_usage");
     const u = useMemo(() => readUsage(snap.data), [snap.data]);
-    if (snap.loading) return <p className="pt-6 text-[14px] text-ink-soft">읽는 중…</p>;
-    if (!u) return (
-        <div className="pt-4">
-            <h1 className="pica-display text-[25px] leading-tight text-ink">전송량</h1>
-            <p className="mt-3 text-[14px] text-ink-soft">{snap.error ? `읽지 못했습니다: ${snap.error}` : "자료가 아직 올라오지 않았습니다. PC 에서 python collector/tools/publish_supabase_usage.py 를 돌리면 올라옵니다."}</p>
+    const meta = u?.meta;
+    return (
+        <div>
+            <PageHead title="전송량·저장공간"
+                desc={meta ? `Supabase ${!meta.plan || meta.plan === "Free" ? "무료" : meta.plan} 플랜은 한 달 전송량 ${meta.quota_gb}GB까지입니다(하루 평균 ${meta.daily_quota_mb}MB, 목표는 ${meta.target_mb}MB 아래).` : "Supabase 전송량이 한 달 한도 안에 드는지 봅니다."}
+                right={meta?.dashboard && <LinkPill href={meta.dashboard} external>Supabase 사용량</LinkPill>} />
+            <Tabs label="전송량·저장공간 보기" items={VIEWS} value="usage" />
+            {snap.loading ? <Loading />
+                : snap.error ? <ErrorNote>전송량을 읽지 못했습니다: {snap.error}</ErrorNote>
+                    : !u ? <>
+                        <Empty>자료가 아직 올라오지 않았습니다. PC 예약 작업이 매일 22시에 올립니다.</Empty>
+                        <Fold title="지금 바로 올리려면"><p className="text-[13px] text-ink-soft">PC에서 python collector/tools/publish_supabase_usage.py 를 실행하면 올라옵니다.</p></Fold>
+                    </> : <UsageBody u={u} updatedAt={snap.updatedAt} />}
         </div>
     );
+}
+
+function UsageBody({ u, updatedAt }: { u: UsageData; updatedAt: string | null }) {
     const { meta, cycle, days } = u;
     const byCycle = projectByCycle(cycle, meta.cycle_days);
     const byRecent = projectByRecent(days, cycle, meta.cycle_days, 3);
@@ -81,71 +81,54 @@ export default function AdminUsagePage() {
     const last = [...days].reverse().find(d => d.egress_mb != null);
     const avg3 = recentAvgMb(days, 3, cycle?.start);
     const waiting = u.fixes.filter(f => f.deploy === "배포 대기").length;
+    const over = (gb: number | null | undefined) => (gb != null && gb > meta.quota_gb ? "warn" as const : undefined);
+    const records = [`고친 것 ${u.fixes.length}건`, u.causes.length > 0 && `원인 조사 ${u.causes.length}건`, u.remaining.length > 0 && `남은 후보 ${u.remaining.length}건`, meta.warning && "경고 문구"].filter(Boolean).join(" · ");
 
     return (
-        <div className="pt-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="pica-display text-[25px] leading-tight text-ink">전송량</h1>
-                    <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-soft">
-                        Supabase {meta.plan || "Free"} 플랜은 한 달(주기) 전송량 {meta.quota_gb}GB 까지입니다 — 하루 평균 {meta.daily_quota_mb}MB, 목표는 {meta.target_mb}MB 아래.
-                        {meta.grace_until && <> 지난 주기에 넘겨 <b className="text-ink">{meta.grace_until.replace(/^(\d+)-(\d+)-(\d+)$/, "$1년 $2월 $3일")}까지 유예</b> 중이고, 그때도 넘는 속도면 프로젝트가 제한됩니다.</>}
-                        {" "}{basisLabel(snap.updatedAt)}
-                    </p>
-                </div>
-                {meta.dashboard && <a href={meta.dashboard} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.12)]">Supabase 사용량 <ExternalLink size={14} aria-hidden /></a>}
+        <>
+            <Card className="mt-2.5" label="판정">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-ink">
+                    <Pill tone={v === "over" ? "warn" : v === "in" ? "ok" : "plain"}>{v === "over" ? "한도 넘는 속도" : v === "in" ? "한도 안" : "아직 판단할 숫자가 없음"}</Pill>
+                    {last && <b>마지막 하루({md(last.day)}) {fmtMb(last.egress_mb)}</b>}
+                    {updatedAt && <span className="text-[12.5px] text-ink-soft">자료 기준 {dayTime(updatedAt)}</span>}
+                </p>
+                {meta.grace_until && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">지난 주기에 넘겨 <b className="text-ink">{meta.grace_until.replace(/^(\d+)-(\d+)-(\d+)$/, "$1년 $2월 $3일")}까지 유예</b> 중이고, 그때도 넘는 속도면 프로젝트가 제한됩니다.</p>}
+                {waiting > 0 && <p className="mt-1 text-[13px] font-semibold text-warn">고친 것 {waiting}건이 아직 배포 대기라 숫자에 안 들어갔습니다.</p>}
+            </Card>
+
+            <div className="mt-2.5">
+                <StatGrid cols="md:grid-cols-4" items={[
+                    { label: "이번 주기 누계", value: fmtGb(cycle?.egress_gb), sub: cycle?.start ? `${md(cycle.start)}부터${cycle.checked_at ? ` · ${md(cycle.checked_at)} 읽음` : ""}` : undefined },
+                    { label: "주기 끝 예상(최근 3일 속도)", value: fmtGb(byRecent), tone: over(byRecent), sub: avg3 != null ? `최근 3일 평균 ${fmtMb(avg3)}/일` : undefined },
+                    { label: "주기 끝 예상(주기 평균)", value: fmtGb(byCycle), tone: over(byCycle), sub: `한도 ${meta.quota_gb}GB` },
+                    { label: "지난 주기", value: fmtGb(meta.prev_cycle?.egress_gb), tone: over(meta.prev_cycle?.egress_gb), sub: meta.prev_cycle ? `${md(meta.prev_cycle.start)}~${md(meta.prev_cycle.end)} · 캐시 ${fmtGb(meta.prev_cycle.cached_egress_gb)}` : undefined },
+                ]} />
             </div>
 
-            <div className={`mt-4 rounded-2xl px-4 py-3 text-[15px] font-bold ${v === "over" ? "bg-[#fff1e0] text-[#8a4b00]" : v === "in" ? "bg-[var(--pk-accent-soft)] text-accent" : "bg-card text-ink-soft"}`}>
-                {v === "over" ? "한도 넘는 속도" : v === "in" ? "한도 안" : "아직 판단할 숫자가 없음"}
-                {last && <span className="ml-2 font-semibold">· 마지막 하루({md(last.day)}) {fmtMb(last.egress_mb)}</span>}
-                {waiting > 0 && <span className="ml-2 text-[13px] font-semibold">· 고친 것 {waiting}건이 아직 배포 대기라 숫자에 안 들어갔습니다</span>}
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-                <Tile label="이번 주기 누계" value={fmtGb(cycle?.egress_gb)} sub={cycle?.start ? `${md(cycle.start)}부터 · ${cycle.checked_at ? `${md(cycle.checked_at.slice(0, 10))} 읽음` : ""}` : undefined} />
-                <Tile label="주기 끝 예상(최근 3일 속도)" value={fmtGb(byRecent)} warn={byRecent != null && byRecent > meta.quota_gb} sub={avg3 != null ? `최근 3일 평균 ${fmtMb(avg3)}/일` : undefined} />
-                <Tile label="주기 끝 예상(주기 평균)" value={fmtGb(byCycle)} warn={byCycle != null && byCycle > meta.quota_gb} sub={`한도 ${meta.quota_gb}GB`} />
-                <Tile label="지난 주기" value={fmtGb(meta.prev_cycle?.egress_gb)} warn={(meta.prev_cycle?.egress_gb ?? 0) > meta.quota_gb}
-                    sub={meta.prev_cycle ? `${md(meta.prev_cycle.start)}~${md(meta.prev_cycle.end)} · 캐시 ${fmtGb(meta.prev_cycle.cached_egress_gb)}` : undefined} />
-            </div>
-
-            <h2 className="mb-2 mt-6 px-1 text-[15px] font-bold text-ink">하루 전송량</h2>
+            <SectionHead title="하루 전송량" />
             <DayBars days={days} meta={meta} />
 
-            <h2 className="mb-2 mt-6 px-1 text-[15px] font-bold text-ink">고친 것 <span className="pica-num text-[13px] font-semibold text-ink-soft">{u.fixes.length}건</span></h2>
-            <div className="overflow-x-auto rounded-2xl bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-                <table className="w-full min-w-[640px] text-left text-[13px]">
-                    <thead className="text-[12px] text-ink-soft">
-                        <tr className="border-b border-line"><th className="px-3 py-2 font-semibold">날짜</th><th className="px-3 py-2 font-semibold">어디</th><th className="px-3 py-2 font-semibold">무엇</th><th className="px-3 py-2 font-semibold">반영</th></tr>
-                    </thead>
-                    <tbody>
-                        {[...u.fixes].reverse().map((f, i) => (
-                            <tr key={`${f.commit}-${i}`} className="border-b border-line/60 align-top last:border-0">
-                                <td className="pica-num whitespace-nowrap px-3 py-2 text-ink-soft">{md(f.date)}</td>
-                                <td className="whitespace-nowrap px-3 py-2 text-ink">{f.where}</td>
-                                <td className="px-3 py-2 text-ink">{f.what}{f.effect && <span className="block text-[12px] text-ink-soft">{f.effect}</span>}</td>
-                                <td className={`whitespace-nowrap px-3 py-2 font-semibold ${f.deploy === "배포 대기" ? WARN : "text-ink-soft"}`}>{f.deploy || "—"}{f.commit && <span className="pica-num block text-[11px] font-normal text-ink-soft">{f.commit}</span>}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {u.causes.length > 0 && <>
-                <h2 className="mb-2 mt-6 px-1 text-[15px] font-bold text-ink">원인 조사</h2>
-                <ul className="grid gap-1.5 rounded-2xl bg-card p-4 text-[13.5px] leading-relaxed text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-                    {u.causes.map((c, i) => <li key={i}><span className="pica-num mr-2 text-ink-soft">{md(c.date)}</span>{c.text}</li>)}
-                </ul>
-            </>}
-
-            {u.remaining.length > 0 && <>
-                <h2 className="mb-2 mt-6 px-1 text-[15px] font-bold text-ink">남은 후보</h2>
-                <ul className="grid list-disc gap-1.5 rounded-2xl bg-card p-4 pl-8 text-[13.5px] leading-relaxed text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-                    {u.remaining.map((r, i) => <li key={i}>{r}</li>)}
-                </ul>
-            </>}
-            {meta.warning && <p className="mt-4 px-1 text-[12px] text-ink-soft">대시보드 경고 문구: «{meta.warning}»</p>}
-        </div>
+            <Fold title={`작업 기록 — ${records}`} className="mt-4">
+                {u.fixes.length > 0 && <Table caption="고친 것" minWidth={600} head={[{ label: "날짜" }, { label: "어디" }, { label: "고친 것" }, { label: "반영" }]}>
+                    {[...u.fixes].reverse().map((f, i) => (
+                        <tr key={`${f.commit}-${i}`}>
+                            <td className="pica-num whitespace-nowrap text-ink-soft">{md(f.date)}</td>
+                            <td className="whitespace-nowrap">{f.where}</td>
+                            <td>{f.what}{f.effect && <span className="block text-[12px] text-ink-soft">{f.effect}</span>}</td>
+                            <td className={`whitespace-nowrap font-semibold ${f.deploy === "배포 대기" ? "text-warn" : "text-ink-soft"}`}>{f.deploy || "—"}{f.commit && <span className="pica-num block text-[11px] font-normal text-ink-soft">{f.commit}</span>}</td>
+                        </tr>
+                    ))}
+                </Table>}
+                {u.causes.length > 0 && <>
+                    <SectionHead title="원인 조사" />
+                    <List>{u.causes.map((c, i) => <p key={i} className="px-4 py-2 text-[13.5px] leading-relaxed text-ink"><span className="pica-num mr-2 text-ink-soft">{md(c.date)}</span>{c.text}</p>)}</List>
+                </>}
+                {u.remaining.length > 0 && <>
+                    <SectionHead title="남은 후보" />
+                    <List>{u.remaining.map((r, i) => <p key={i} className="px-4 py-2 text-[13.5px] leading-relaxed text-ink">{r}</p>)}</List>
+                </>}
+                {meta.warning && <p className="mt-3 px-1 text-[12.5px] text-ink-soft">Supabase 화면의 경고 문구: «{meta.warning}»</p>}
+            </Fold>
+        </>
     );
 }

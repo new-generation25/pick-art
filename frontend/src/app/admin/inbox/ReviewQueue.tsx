@@ -18,13 +18,15 @@ import { useState } from "react";
 import { rejectedContent, useRejectDialog, withEdits, type RejectChoice } from "./rejectReason";
 import { useSameEvent } from "./sameEventContext";
 import { supabase } from "@/lib/supabase";
-import { Box, Button, Group, Stack, Text, Title, Badge, Checkbox } from "@mantine/core";
+import { Button, Checkbox } from "@mantine/core";
 import { CheckCircle, XCircle, ArrowRight, Clock, AlertTriangle, Layers } from "lucide-react";
 import { DateFields, JudgeCard } from "./JudgeCard";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
 import { askFarPublish, isFar } from "@/lib/publishRules";
 import { todayKST } from "@/lib/utils";
+import { dayTime } from "@/lib/adminTime";
+import { Chips, Empty, Inset, Loading, MoreButton, Pill, SectionHead, useNotice } from "@/components/admin/ui";
 
 export type ReviewBucket = "candidate" | "consent" | "human";
 
@@ -68,12 +70,6 @@ export const BUCKET_LABEL: Record<ReviewBucket, string> = {
     human: "사람 판단",
 };
 
-const BUCKET_NOTE: Record<ReviewBucket, string> = {
-    candidate: "기관 계정이고 날짜·장소가 있는 후보입니다. 골라서 승인하면 그 자리에서 날짜·중복·포스터·링크를 확인한 뒤 공개합니다.",
-    consent: "작가·단체 계정 글입니다. 소개 허락(댓글·DM)을 받았으면 바로 «공개 승인»을 누르세요.",
-    human: "제보 계정·날짜 없음·장소 없음 글입니다. 원본을 보고 공개할 만하면 바로 «공개 승인»을 누르세요. 날짜가 없는 글은 시작일·끝나는 날을 넣어야 승인됩니다. 작가·단체 글이라 허락이 필요하면 «동의 필요로 옮기기»를 누르세요.",
-};
-
 // 피카가 다루지 않는 글(collector/tools/triage_review.py 규칙 2-1, 운영자 코멘트 11/29) — 상태 REJECTED 로 간다
 export const NOT_COVERED: Record<string, string> = {
     roundup: "행사 모음", recruit: "모집·공모", promo: "홍보·기념 이벤트", library_book: "도서관 책·독서 이벤트",
@@ -92,6 +88,9 @@ const REASON_LABEL: Record<string, string> = {
     no_venue: "장소 없음",
     no_role: "계정 역할 모름",
     venue_unclear: "장소 확인 필요",
+    informant_needs_consent: "제보 계정이 올린 작가·단체 글 — 게시 동의 필요",
+    ended: "지난 행사", published_same: "이미 공개된 행사와 같음", pending_same: "공개 전 다른 글과 같은 행사", claude_duplicate: "Claude 판별: 이미 있는 행사와 같음",
+    needs_screen: "판별 대기", requeued_for_screen: "판별 대기", screened_event: "Claude 판별: 행사 — 갈래는 사람이 정함",
 };
 
 const ISO = /^20\d\d-\d\d-\d\d$/;
@@ -101,11 +100,12 @@ function errMsg(e: unknown): string {
     return String(e);
 }
 
+/** 분류 이유를 우리말로. 규칙 이름(영문)은 자세히 창의 «분류 기록» 한 줄에만 보인다 */
 export function reasonText(reason?: string): string {
     if (!reason) return "";
     if (reason.startsWith("publish_failed: ")) return `공개 검증 실패 — ${reason.slice("publish_failed: ".length)}`;
-    if (reason.startsWith("admin_moved")) return "관리자가 공개 후보로 옮김";
-    return REASON_LABEL[reason] ? `${REASON_LABEL[reason]} (${reason})` : reason;
+    if (reason.startsWith("admin_moved")) return "운영자가 옮긴 글";
+    return REASON_LABEL[reason] || (/^[a-z0-9_]+$/.test(reason) ? "그 밖의 규칙 — 자세히 창의 «분류 기록»에 있음" : reason);
 }
 
 /** 승인 상태: none(승인 전) · waiting(승인됨, 다음 실행 대기) · failed(승인 뒤 검증 실패, 다음 실행에서 다시 봄) */
@@ -114,13 +114,6 @@ export function approvalState(c: ReviewContent): "none" | "waiting" | "failed" {
     const approved = Date.parse(c.publish_approved_at);
     const failed = c.publish_failed_at ? Date.parse(c.publish_failed_at) : NaN;
     return !isNaN(failed) && failed >= approved ? "failed" : "waiting";
-}
-
-function fmtTime(iso?: string): string {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return iso;
-    return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 /** DB 에서 최신 content 를 읽는다(REVIEW 인 줄만). 없거나 상태가 바뀌었으면 결과에서 빠진다 */
@@ -181,7 +174,7 @@ interface Props {
     posts: ReviewPost[];
     loading: boolean;
     onChanged: (changes: ReviewChange[]) => void;
-    /** 묶음 안에 넣을 때: 제목 줄·설명을 그리지 않는다(동의 필요의 계정별 묶음) */
+    /** 묶음 안에 넣을 때: 제목·거르기 줄을 그리지 않는다(동의 필요의 계정별 묶음·최근 결과의 카드 하나) */
     compact?: boolean;
     /** 승인·옮기기를 누른 관리자(메일). raw_posts 는 관리자만 읽는 표다 */
     actor?: string;
@@ -197,6 +190,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
     const [busy, setBusy] = useState(false);
     const { ask: askReject, dialog: rejectDialog } = useRejectDialog();
     const same = useSameEvent();
+    const notice = useNotice();
     const othersOf = (id: string) => same.groupOf(id)?.others || [];
     // 공개 후보 안 갈래 버튼(운영자 2026-11-29 «그렇게 버튼 달아. 공공기관, 상시동의 이렇게», «지금 기준은 피카앱이잖아»):
     // 둘 다 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글. 인스타·페이스북 게시 기준과는 다르다.
@@ -334,7 +328,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
             onChanged(r.changes);
             if (r.failed.length) alert(`처리하지 못한 것 ${r.failed.length}건\n\n${r.failed.slice(0, 10).join("\n")}`);
         } catch (e) {
-            alert(`처리하지 못했습니다: ${errMsg(e)}`);
+            notice.bad(`처리하지 못했습니다: ${errMsg(e)}`);
         }
         setBusy(false);
     };
@@ -349,7 +343,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
             onChanged(r.changes);
             if (r.failed.length) alert(`처리하지 못한 것 ${r.failed.length}건\n\n${r.failed.slice(0, 10).join("\n")}`);
         } catch (e) {
-            alert(`처리하지 못했습니다: ${errMsg(e)}`);
+            notice.bad(`처리하지 못했습니다: ${errMsg(e)}`);
         }
         setBusy(false);
     };
@@ -379,7 +373,7 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
             }
             onChanged(changes);
         } catch (e) {
-            alert(`옮기지 못했습니다: ${errMsg(e)}`);
+            notice.bad(`옮기지 못했습니다: ${errMsg(e)}`);
         }
         setBusy(false);
     };
@@ -388,56 +382,29 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
         setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
     return (
-        <Box mb={compact ? 8 : 40}>
+        <div>
             {rejectDialog}
-            {!compact && <Group justify="space-between" mb="xs" wrap="wrap">
-                <Title order={2} size="h3">{bucket === "human" ? "인스타 글" : BUCKET_LABEL[bucket]} <span className="pica-num text-accent">{posts.length}</span></Title>
-                {bucket === "candidate" && selectable.length > 0 && (
-                    <Group gap="xs">
+            {!compact && bucket === "human" && <SectionHead title="인스타 글" n={loading ? null : posts.length} />}
+            {!compact && bucket === "candidate" && !loading && (
+                <Chips className="mb-3 mt-2.5" label="공개 후보 갈래" value={kind} onChange={k => { setKind(k); setShown(PAGE); }}
+                    items={[{ key: "all", label: "전체", n: posts.length }, { key: "official_complete", label: "공공기관", n: kindCount("official_complete") }, { key: "standing_consent", label: "상시동의", n: kindCount("standing_consent") }]}
+                    right={selectable.length > 0 && <>
                         <Checkbox
                             label="모두 고르기"
                             checked={picked.length > 0 && picked.length === selectable.length}
                             indeterminate={picked.length > 0 && picked.length < selectable.length}
                             onChange={() => setSelected(picked.length === selectable.length ? [] : selectable)}
                         />
-                        <Button
-                            color="teal"
-                            radius="xl"
-                            leftSection={<CheckCircle size={16} />}
-                            disabled={picked.length === 0}
-                            loading={busy}
-                            onClick={approveSelected}
-                        >
-                            선택한 {picked.length}건 공개 승인
-                        </Button>
-                    </Group>
-                )}
-            </Group>}
-            {!compact && <Text size="sm" c="dimmed" mb={bucket === "candidate" ? "sm" : "lg"}>{BUCKET_NOTE[bucket]}</Text>}
-            {!compact && bucket === "candidate" && (
-                <div className="mb-5">
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="공개 후보 갈래">
-                        {([["all", "전체", posts.length], ["official_complete", "공공기관", kindCount("official_complete")], ["standing_consent", "상시동의", kindCount("standing_consent")]] as const).map(([k, label, n]) => (
-                            <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setShown(PAGE); }}
-                                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold ${kind === k ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                                {label}<span className={`pica-num text-[12.5px] ${kind === k ? "text-on-accent" : "text-accent"}`}>{n}</span>
-                            </button>
-                        ))}
-                    </div>
-                    <p className="mt-1.5 px-1 text-[12.5px] leading-relaxed text-ink-soft">
-                        {kind === "official_complete" ? "공공기관: 기관 계정 글이고 날짜·장소가 있어 피카 앱에 허락 없이 공개할 수 있는 글입니다."
-                            : kind === "standing_consent" ? "상시동의: 피카 앱 협약으로 앞으로의 소식까지 공개를 허락한 작가·단체 계정 글(날짜 있음)이라 피카 앱에 허락을 다시 받지 않고 공개할 수 있는 글입니다."
-                                : "공공기관·상시동의 글은 모두 피카 앱(picka.news 행사 목록)에 허락 없이 공개할 수 있는 글입니다. 인스타그램 게시 기준과는 다릅니다."}
-                    </p>
-                </div>
+                        {picked.length > 0 && <Button size="xs" color="teal" leftSection={<CheckCircle size={14} />} loading={busy} onClick={approveSelected}>선택한 {picked.length}건 공개 승인</Button>}
+                    </>} />
             )}
 
             {loading ? (
-                <p className="pica-empty">불러오는 중…</p>
+                <Loading />
             ) : view.length === 0 ? (
-                <p className="pica-empty">{bucket === "human" ? "남은 인스타 글이 없습니다." : "이 무더기에 남은 후보가 없습니다."}</p>
-            ) : (
-                <Stack gap="md">
+                <Empty>{bucket === "human" ? "남은 인스타 글이 없습니다." : "남은 후보가 없습니다."}</Empty>
+            ) : (<>
+                <div className="grid gap-3">
                     {view.slice(0, shown).map((post) => {
                         const c = post.content || {};
                         const a = c.ai_suggestion || {};
@@ -449,27 +416,20 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                         const group = same.groupOf(post.id);
                         return (
                             <JudgeCard key={post.id} post={post} onOpen={onOpen ? () => onOpen(post) : undefined}
-                                leading={bucket === "candidate" ? (
+                                leading={bucket === "candidate" && !compact ? (
                                     <Checkbox mt={4} aria-label="공개 승인할 후보로 고르기" checked={selected.includes(post.id)}
                                         disabled={state === "waiting"} onChange={() => toggle(post.id)} />
                                 ) : undefined}
                                 reason={c.review_reason ? { text: reasonText(c.review_reason), tone: String(c.review_reason).startsWith("publish_failed") ? "red" : "dimmed" } : undefined}
                                 status={<>
                                     {bucket === "candidate" && !datesOk && (
-                                        <Group gap={4}>
-                                            <AlertTriangle size={14} color="var(--mantine-color-orange-6)" />
-                                            <Text size="xs" c="orange.7">시작일·끝나는 날이 모두 있어야 공개 검증을 통과합니다.</Text>
-                                        </Group>
+                                        <p className="flex items-start gap-1 text-[13px] leading-snug text-warn"><AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />시작일·끝나는 날이 모두 있어야 공개 검증을 통과합니다.</p>
                                     )}
                                     {state === "waiting" && (
-                                        <Badge color="teal" variant="light" size="lg" radius="md" leftSection={<Clock size={12} />} style={{ alignSelf: "flex-start", textTransform: "none" }}>
-                                            승인됨({fmtTime(c.publish_approved_at)}), 바로 공개하지 못함 — 다음 정기 실행이 다시 확인
-                                        </Badge>
+                                        <p><Pill tone="warn"><Clock size={12} className="shrink-0" aria-hidden />승인됨({dayTime(c.publish_approved_at)}), 바로 공개하지 못함 — 다음 정기 실행이 다시 확인</Pill></p>
                                     )}
                                     {state === "failed" && (
-                                        <Badge color="red" variant="light" size="lg" radius="md" leftSection={<AlertTriangle size={12} />} style={{ alignSelf: "flex-start", textTransform: "none" }}>
-                                            승인됨, 검증 실패({fmtTime(c.publish_failed_at)}) — 다음 정기 실행에서 다시 확인
-                                        </Badge>
+                                        <p><Pill tone="bad"><AlertTriangle size={12} className="shrink-0" aria-hidden />승인됨, 검증 실패({dayTime(c.publish_failed_at)}) — 다음 정기 실행에서 다시 확인</Pill></p>
                                     )}
                                 </>}
                                 extra={askDates || group ? (<>
@@ -478,21 +438,21 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                                         onStart={(v) => setTypedDate(post.id, "start", v)} onEnd={(v) => setTypedDate(post.id, "end", v)} />}
                                 </>) : undefined}
                                 actions={<>
-                                    <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => reject(post)} leftSection={<XCircle size={14} />}>
+                                    <Button variant="default" size="xs" disabled={busy} onClick={() => reject(post)} leftSection={<XCircle size={14} />}>
                                         반영 안 함
                                     </Button>
                                     {bucket === "human" && state !== "waiting" && (
-                                        <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => moveToConsent(post)} rightSection={<ArrowRight size={14} />}>
+                                        <Button variant="default" size="xs" disabled={busy} onClick={() => moveToConsent(post)} rightSection={<ArrowRight size={14} />}>
                                             동의 필요로 옮기기
                                         </Button>
                                     )}
                                     {state === "waiting" && group && (
-                                        <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => cleanDuplicates(post)} leftSection={<Layers size={14} />}>
+                                        <Button variant="default" size="xs" disabled={busy} onClick={() => cleanDuplicates(post)} leftSection={<Layers size={14} />}>
                                             나머지 {group.others.length}건 중복으로 정리
                                         </Button>
                                     )}
                                     {state !== "waiting" && (
-                                        <Button color="teal" size="xs" radius="xl" disabled={busy || (bucket !== "candidate" && !datesOk && !typedOk)}
+                                        <Button color="teal" size="xs" disabled={busy || (bucket !== "candidate" && !datesOk && !typedOk)}
                                             title={bucket !== "candidate" && !datesOk && !typedOk ? "시작일·끝나는 날을 넣어야 승인할 수 있습니다" : undefined}
                                             onClick={() => approveOne(post, bucket === "candidate" || datesOk ? undefined : t)} leftSection={<CheckCircle size={14} />}>
                                             공개 승인
@@ -502,25 +462,21 @@ export function ReviewQueue({ bucket, posts, loading, onChanged, compact = false
                             />
                         );
                     })}
-                    {view.length > shown && (
-                        <Button variant="default" radius="xl" onClick={() => setShown(n => n + PAGE)}>
-                            더 보기 ({shown}/{view.length})
-                        </Button>
-                    )}
-                </Stack>
-            )}
-        </Box>
+                </div>
+                <MoreButton left={view.length - shown} onClick={() => setShown(n => n + PAGE)} />
+            </>)}
+        </div>
     );
 }
 
 /** 같은 행사로 보이는 다른 게시물(specs/029): 대표 바꾸기·묶음 풀기 */
 function SameEventBox({ group, waiting, onRep, onUnlink }: { group: { key: string; others: ReviewPost[] }; waiting: boolean; onRep: (id: string) => void; onUnlink: () => void }) {
     return (
-        <div className="rounded-[10px] border border-line bg-paper px-3 py-2" aria-label="같은 행사로 보이는 글">
+        <section aria-label="같은 행사로 보이는 글"><Inset>
             <p className="text-[13px] font-bold text-ink">
                 <Layers size={13} className="mr-1 inline align-[-2px]" aria-hidden />같은 행사로 보이는 글 {group.others.length}건 더
             </p>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-soft">
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
                 같은 계정·같은 제목입니다. {waiting
                     ? "이 대표 글은 승인돼 있습니다. «나머지 중복으로 정리»를 누르면 아래 글은 «반영 안 함 · 중복»으로 갑니다."
                     : "«공개 승인»을 누르면 이 대표 글만 승인하고 아래 글은 «반영 안 함 · 중복»으로 정리합니다. «반영 안 함»은 묶음 전체에 적용됩니다."}
@@ -530,14 +486,14 @@ function SameEventBox({ group, waiting, onRep, onUnlink }: { group: { key: strin
                     <li key={o.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12.5px] text-ink">
                         <span className="min-w-0 flex-1 basis-[180px]" style={{ wordBreak: "break-word" }}>
                             {o.content?.title || "제목 없음"}
-                            <span className="text-ink-soft"> · {BUCKET_LABEL[o.content?.review_bucket as ReviewBucket] || o.content?.review_bucket || "—"} · {fmtRange(o)}{approvalState(o.content || {}) === "waiting" ? " · 승인됨" : ""}</span>
+                            <span className="text-ink-soft"> · {BUCKET_LABEL[o.content?.review_bucket as ReviewBucket] || "갈래 없음"} · {fmtRange(o)}{approvalState(o.content || {}) === "waiting" ? " · 승인됨" : ""}</span>
                         </span>
                         <a href={o.source_url} target="_blank" rel="noopener noreferrer" className="shrink-0 font-semibold text-accent underline underline-offset-2">원문</a>
                         <button type="button" onClick={() => onRep(o.id)} className="shrink-0 font-semibold text-accent underline underline-offset-2">이 글을 대표로</button>
                     </li>
                 ))}
             </ul>
-            <button type="button" onClick={onUnlink} className="mt-1.5 text-[12px] font-semibold text-ink-soft underline underline-offset-2">다른 행사면 묶음 풀기(따로 보기)</button>
-        </div>
+            <button type="button" onClick={onUnlink} className="mt-1.5 text-[12.5px] font-semibold text-ink-soft underline underline-offset-2">다른 행사면 묶음 풀기(따로 보기)</button>
+        </Inset></section>
     );
 }

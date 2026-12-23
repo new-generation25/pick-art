@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { ErrorNote, Loading, PageHead } from "@/components/admin/ui";
 
 export default function AdminFlowPage() {
     const [html, setHtml] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export default function AdminFlowPage() {
             const text = await r.text();
             // 링크는 새 탭으로(iframe 안에서 다른 페이지가 열리지 않게)
             setHtml(text.replace(/<head([^>]*)>/i, `<head$1><base target="_blank">`));
-        })();
+        })().catch(() => setErr("흐름도를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요."));
     }, []);
 
     // 문서 높이에 맞춰 iframe 높이를 늘린다(같은 출처 sandbox 라 읽을 수 있다). 창 폭이 바뀌면 다시 잰다
@@ -38,11 +39,10 @@ export default function AdminFlowPage() {
     }, [html]);
 
     return (
-        <div className="pt-4">
-            <h1 className="pica-display text-[25px] leading-tight text-ink">수집·공개 흐름</h1>
-            <p className="mt-0.5 text-[13px] text-ink-soft">피카가 행사를 모으고, 판단하고, 공개하고, 인스타에 올리는 흐름입니다. 관리자만 볼 수 있습니다.</p>
-            {err && <p className="pica-err mt-3" role="alert">{err}</p>}
-            {!html && !err && <p className="mt-4 text-[13px] text-ink-soft">불러오는 중…</p>}
+        <div>
+            <PageHead title="수집·공개 흐름" desc="피카가 행사를 모으고, 판단하고, 공개하고, 인스타에 올리는 흐름입니다. 관리자만 볼 수 있습니다." />
+            {err && <ErrorNote>{err}</ErrorNote>}
+            {!html && !err && <Loading />}
             {html && (
                 <iframe ref={ref} srcDoc={html} title="피카 수집·공개 흐름도" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                     className="mt-3 block w-full rounded-[14px] border-0 bg-white" style={{ height: "80vh" }} />

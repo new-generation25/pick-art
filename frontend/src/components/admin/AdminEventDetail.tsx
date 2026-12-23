@@ -43,6 +43,9 @@ export function eventCardFields(e: AdminEvent): Pick<AdminEventCardProps, "thumb
     };
 }
 
+/** 숨긴 사람 칸에 수집기 도구(hide_events.py)가 적는 값 → 화면 말 */
+export const HIDDEN_BY: Record<string, string> = { "세션: hide_events": "작업 세션" };
+
 const BY: Record<string, string> = { admin: "운영자 확정", kopis: "KOPIS 장르", rule: "규칙 판정" };
 
 export function AdminEventDetail({ ev, onClose, children }: { ev: AdminEvent | null; onClose: () => void; children?: ReactNode }) {
@@ -81,7 +84,7 @@ function Body({ ev, children }: { ev: AdminEvent; children?: ReactNode }) {
                     <section className="mt-3 rounded-[14px] bg-[var(--pk-accent-soft)] px-4 py-3" aria-label="숨긴 이유">
                         <p className={label}>숨긴 이유</p>
                         <p className="text-[15px] font-bold text-ink">{ev.hidden_reason || "기록 없음"}</p>
-                        <p className="mt-1 text-[13px] text-ink-soft">{ev.hidden_by || "기록 없음"}{ev.hidden_at ? ` · ${dayTime(ev.hidden_at)}` : ""}</p>
+                        <p className="mt-1 text-[13px] text-ink-soft">{HIDDEN_BY[ev.hidden_by || ""] || ev.hidden_by || "기록 없음"}{ev.hidden_at ? ` · ${dayTime(ev.hidden_at)}` : ""}</p>
                     </section>
                 )}
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Paper, SimpleGrid, Text, Title } from "@mantine/core";
+import { useEffect, useState, type ReactNode } from "react";
+import { Card, Empty, ErrorNote, Fold, LinkPill, Loading, SectionHead, StatBand, Table } from "@/components/admin/ui";
+import { dayTime } from "@/lib/adminTime";
 import { supabase } from "@/lib/supabase";
 
 // «현황»에 더한 것 (specs/019 A6): 회차 요약(자동화가 한 일), 휴대폰 알림·회원 숫자.
@@ -11,12 +12,22 @@ import { supabase } from "@/lib/supabase";
 type Step = { name: string; text: string };
 type Run = { run_at: string; head?: string; steps: Step[] };
 
-const runLabel = (iso: string) => {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
 // 수집기 요약 줄 앞의 표시(✅ ⚠️ ❌)는 겹쳐 붙어 있어 하나만 남긴다
 const clean = (t: string) => t.replace(/^((✅|⚠️|❌)\s*)+/u, m => m.trim().split(/\s+/)[0] + " ").trim();
+const headOf = (r: Run) => r.head ? clean(r.head).replace(/^(✅|⚠️|❌)\s*/u, "") : "";
+
+function Steps({ steps }: { steps: Step[] }) {
+    return (
+        <dl className="m-0 grid gap-x-3 text-[13.5px] leading-relaxed text-ink sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-y-1">
+            {steps.map((s, k) => (
+                <div key={k} className="mb-1.5 sm:contents">
+                    <dt className="font-bold">{s.name || "기타"}</dt>
+                    <dd className="m-0 min-w-0 [overflow-wrap:anywhere]">{clean(s.text)}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
 
 export function RoutineSteps() {
     const [runs, setRuns] = useState<Run[] | null>(null);
@@ -33,29 +44,30 @@ export function RoutineSteps() {
         return () => { cancelled = true; };
     }, []);
 
+    const [last, ...past] = runs || [];
     return (
-        <Paper withBorder radius="md" p="md" id="routine-steps">
-            <Title order={4}>회차 요약 — 자동화가 한 일</Title>
-            <Text size="xs" c="dimmed" mb="sm">정기 실행(매일 10:00·16:00)이 끝날 때 단계마다 한 줄씩 남깁니다. 최근 14회.</Text>
-            {error && <Text size="sm" className="pica-err">읽지 못했습니다: {error}</Text>}
-            {runs && runs.length === 0 && !error && <Text size="sm" c="dimmed">아직 남긴 회차가 없습니다. 다음 정기 실행부터 쌓입니다.</Text>}
-            {(runs || []).map((r, i) => (
-                <details key={r.run_at} open={i === 0} style={{ borderTop: i ? "1px solid var(--mantine-color-gray-2)" : undefined, padding: "8px 0" }}>
-                    <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 14 }}>
-                        {runLabel(r.run_at)} 회차
-                        {r.head && <span style={{ fontWeight: 500, color: "var(--mantine-color-dimmed)", marginLeft: 8, fontSize: 13 }}>{clean(r.head).replace(/^(✅|⚠️|❌)\s*/u, "")}</span>}
-                    </summary>
-                    <div style={{ marginTop: 6, display: "grid", gap: 4 }}>
-                        {r.steps.map((s, k) => (
-                            <div key={k} style={{ display: "flex", gap: 8, fontSize: 13.5, lineHeight: 1.5, flexWrap: "wrap" }}>
-                                <span style={{ fontWeight: 700, flex: "0 0 132px" }}>{s.name || "기타"}</span>
-                                <span style={{ flex: "1 1 240px", minWidth: 0, wordBreak: "break-word" }}>{clean(s.text)}</span>
-                            </div>
-                        ))}
-                    </div>
-                </details>
-            ))}
-        </Paper>
+        <>
+            <SectionHead id="routine-steps" title="회차 요약" sub="정기 실행(매일 10:00·16:00)이 끝날 때 단계마다 한 줄씩" />
+            {error && <ErrorNote>회차 요약을 읽지 못했습니다: {error}</ErrorNote>}
+            {!runs && <Loading />}
+            {runs && !last && !error && <Empty>아직 남긴 회차가 없습니다. 다음 정기 실행부터 쌓입니다.</Empty>}
+            {last && (
+                <Card>
+                    <h3 className="mb-2 text-[14px] font-bold text-ink">{dayTime(last.run_at)} 회차{last.head && <span className="ml-2 text-[13px] font-normal text-ink-soft">{headOf(last)}</span>}</h3>
+                    <Steps steps={last.steps} />
+                    {past.length > 0 && (
+                        <Fold title="지난 회차" n={`${past.length}회`} className="mt-3">
+                            {past.map(r => (
+                                <Fold key={r.run_at} className="border-t border-line py-1" lazy
+                                    title={<><span className="text-ink">{dayTime(r.run_at)} 회차</span>{r.head && <span className="ml-2 font-normal">{headOf(r)}</span>}</>}>
+                                    <Steps steps={r.steps} />
+                                </Fold>
+                            ))}
+                        </Fold>
+                    )}
+                </Card>
+            )}
+        </>
     );
 }
 
@@ -63,26 +75,18 @@ type PushStats = { devices: number; users: number; failing: number; sent: { day:
 type MemberStats = { members: number; admins: number; new_7d: number; new_30d: number; with_region: number; favorites: number; favorite_users: number; venue_follows: number; venue_follow_users: number };
 const KIND_LABEL: Record<string, string> = { favorite_eve: "찜한 행사 전날", weekend: "주말 행사 요약", venue_new: "찜한 장소 새 행사" };
 
-function Num({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
-    return (
-        <div>
-            <Text size="xs" c="dimmed">{label}</Text>
-            <Text fw={800} size="xl" style={{ fontVariantNumeric: "tabular-nums", lineHeight: 1.2 }}>{typeof value === "number" ? value.toLocaleString("ko-KR") : value}</Text>
-            {sub && <Text size="xs" c="dimmed">{sub}</Text>}
-        </div>
-    );
-}
-
-export function PushMemberStats() {
+/** 휴대폰 알림과 찜·내 지역. 회원 수는 «회원» 묶음(MemberActivityPanel)에 있어 여기서는 뺐다. beside 는 넓은 화면에서 알림 오른쪽에 놓을 것 */
+export function PushMemberStats({ beside }: { beside?: ReactNode }) {
     const [push, setPush] = useState<PushStats | null>(null);
     const [members, setMembers] = useState<MemberStats | null>(null);
-    const [error, setError] = useState("");
+    const [error, setError] = useState({ push: "", members: "" });
     useEffect(() => {
         let cancelled = false;
         (async () => {
             const [p, m] = await Promise.all([supabase.rpc("admin_push_stats"), supabase.rpc("admin_member_stats")]);
             if (cancelled) return;
-            if (p.error || m.error) setError((p.error || m.error)!.message);
+            const why = (r: typeof p) => r.error?.message || (r.data ? "" : "받은 숫자가 비어 있습니다");
+            setError({ push: why(p), members: why(m) });
             setPush((p.data as PushStats) || null); setMembers((m.data as MemberStats) || null);
         })();
         return () => { cancelled = true; };
@@ -93,42 +97,39 @@ export function PushMemberStats() {
     const sentIn = (kind: string, days: number) => (push?.sent || []).filter(s => s.kind === kind && s.day >= since(days)).reduce((n, s) => n + s.n, 0);
 
     return (
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-            <Paper withBorder radius="md" p="md" id="push-stats">
-                <Title order={4}>휴대폰 알림</Title>
-                <Text size="xs" c="dimmed" mb="sm">켠 기기 수와 최근 보낸 알림 수입니다. 누구에게 보냈는지는 여기 나오지 않습니다.</Text>
-                {error && <Text size="sm" className="pica-err">읽지 못했습니다: {error}</Text>}
-                {push && (
-                    <>
-                        <SimpleGrid cols={3} spacing="sm">
-                            <Num label="알림 켠 기기" value={push.devices} />
-                            <Num label="알림 켠 회원" value={push.users} />
-                            <Num label="보내기 실패 중인 기기" value={push.failing} sub="10번 실패하면 구독을 지움" />
-                        </SimpleGrid>
-                        <div style={{ marginTop: 12, display: "grid", gap: 4 }}>
-                            {Object.keys(KIND_LABEL).map(k => (
-                                <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13.5 }}>
-                                    <span>{KIND_LABEL[k]}</span>
-                                    <span style={{ fontVariantNumeric: "tabular-nums" }}>최근 7일 <b>{sentIn(k, 7)}</b>통 · 30일 <b>{sentIn(k, 30)}</b>통</span>
-                                </div>
-                            ))}
+        <>
+            <div className="grid gap-x-2.5 md:grid-cols-2">
+                <div className="min-w-0">
+                    <SectionHead id="push-stats" title="휴대폰 알림" sub="누구에게 보냈는지는 나오지 않습니다" />
+                    {error.push && <ErrorNote>알림 숫자를 읽지 못했습니다: {error.push}</ErrorNote>}
+                    {!push && !error.push && <Loading />}
+                    {push && <>
+                        <StatBand items={[
+                            { label: "알림 켠 기기", value: push.devices },
+                            { label: "알림 켠 회원", value: push.users },
+                            { label: "보내기 실패 중", value: push.failing, sub: "기기 · 10번 실패하면 구독을 지움", tone: push.failing ? "warn" : undefined },
+                        ]} />
+                        <div className="mt-2.5">
+                            <Table caption="최근 보낸 알림 수" head={[{ label: "보낸 알림(통)" }, { label: "최근 7일", num: true }, { label: "30일", num: true }]}>
+                                {Object.keys(KIND_LABEL).map(k => (
+                                    <tr key={k}><td>{KIND_LABEL[k]}</td><td className="pica-num text-right">{sentIn(k, 7).toLocaleString("ko-KR")}</td><td className="pica-num text-right">{sentIn(k, 30).toLocaleString("ko-KR")}</td></tr>
+                                ))}
+                            </Table>
                         </div>
-                    </>
-                )}
-            </Paper>
-            <Paper withBorder radius="md" p="md" id="member-stats">
-                <Title order={4}>회원</Title>
-                <Text size="xs" c="dimmed" mb="sm">숫자만 봅니다. 한 명씩 보려면 <a href="/admin/members" style={{ color: "inherit", textDecoration: "underline" }}>회원 목록</a>으로 가세요.</Text>
-                {members && (
-                    <SimpleGrid cols={3} spacing="sm">
-                        <Num label="가입 회원" value={members.members} sub={`관리자 ${members.admins}명 포함`} />
-                        <Num label="최근 7일 가입" value={members.new_7d} sub={`30일 ${members.new_30d}명`} />
-                        <Num label="내 지역 정함" value={members.with_region} />
-                        <Num label="찜한 행사" value={members.favorites} sub={`회원 ${members.favorite_users}명`} />
-                        <Num label="찜한 장소" value={members.venue_follows} sub={`회원 ${members.venue_follow_users}명`} />
-                    </SimpleGrid>
-                )}
-            </Paper>
-        </SimpleGrid>
+                    </>}
+                </div>
+                {beside && <div className="min-w-0">{beside}</div>}
+            </div>
+            <SectionHead id="member-stats" title="찜·내 지역" sub="운영자 포함" right={<LinkPill href="/admin/members">회원 목록</LinkPill>} />
+            {error.members && <ErrorNote>회원 숫자를 읽지 못했습니다: {error.members}</ErrorNote>}
+            {members && (
+                <StatBand items={[
+                    { label: "최근 7일 가입", value: members.new_7d, sub: `30일 ${members.new_30d}명` },
+                    { label: "내 지역 정함", value: members.with_region, sub: `가입 ${members.members}명 중(운영자 ${members.admins}명)` },
+                    { label: "찜한 행사", value: members.favorites, sub: `회원 ${members.favorite_users}명` },
+                    { label: "찜한 장소", value: members.venue_follows, sub: `회원 ${members.venue_follow_users}명` },
+                ]} />
+            )}
+        </>
     );
 }

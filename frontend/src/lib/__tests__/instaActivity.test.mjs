@@ -44,9 +44,11 @@ test("최근 7일 vs 그 전 7일", () => {
     assert.equal(weekCompare("2026-11-29", [A("1", "2026-11-20", "게시")], []).find(r => r.key === "posts").prev, null);
 });
 
-test("일반 댓글 한도: 11/28까지 20, 11/29부터 0 (나머지는 같다)", () => {
+test("일반 댓글 한도: 11/28까지 20, 11/29~12/7은 0, 12/8부터 다시 20 (나머지는 같다)", () => {
     assert.deepEqual(limitsOn("2026-11-28"), { posts: 5, follows: 12, comments: 20, dms: 40 });
     assert.deepEqual(limitsOn("2026-11-29"), { posts: 5, follows: 12, comments: 0, dms: 40 });
+    assert.deepEqual(limitsOn("2026-12-07"), { posts: 8, follows: 12, comments: 0, dms: 40 });
+    assert.deepEqual(limitsOn("2026-12-08"), { posts: 8, follows: 12, comments: 20, dms: 40 });
 });
 
 test("허락 DM 칸: 보낸 DM / DM 으로 받은 허락(댓글로 받은 허락은 빼고, via 없는 옛 줄은 센다)", () => {

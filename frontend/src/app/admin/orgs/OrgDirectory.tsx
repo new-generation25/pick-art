@@ -3,13 +3,14 @@
 // 출처·단체 › 단체 / 개인 (specs/019 A5 → 운영자 2026-11-29 «출처/단체 > 출처/단체/개인 > 단체나 개인은 공연장, 전시장, 분야 로 다시 볼수 있게»).
 // 행사의 주최·주관으로 이어진 기관·단체·계정(단체)과 개인. 협약 표시(맺은 날), 종류, 인스타 계정을 고치고 메모를 남긴다.
 // 메모는 관리자만 읽는 표(org_admin_notes)에 있다.
-// 보기 칩: 전체 · 공연장 · 전시장 · 분야별 — 가르는 규칙은 lib/orgClass.ts (장소 목록·이름·연결된 행사·협약 신청·출처 분야).
+// 보기 탭: 전체 · 공연장 · 전시장 · 분야별 — 가르는 규칙은 lib/orgClass.ts (장소 목록·이름·연결된 행사·협약 신청·출처 분야).
 // 화면이 읽어서 가를 뿐 DB 에 적지 않는다. 단체는 몇백 곳이라 한 번에 읽어 이 화면에서 거른다.
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Button, Group, Modal, Select, Stack, Text, TextInput, Textarea } from "@mantine/core";
-import { ExternalLink, Pencil, Search } from "lucide-react";
+import { Button, Select, TextInput, Textarea } from "@mantine/core";
+import { ExternalLink, Pencil } from "lucide-react";
+import { AdminModal, Empty, ErrorNote, FilterBar, List, Loading, MoreButton, PageHead, Pill, ResultLine, Row, SearchBox, SectionHead, SelectPill, Tabs, type TabItem } from "@/components/admin/ui";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { appendOrgNote } from "@/lib/orgNotes";
@@ -18,6 +19,7 @@ import { classifyOrg, FIELD_GROUPS, groupOfEvent, normName, UNCLASSIFIED, type O
 type Org = { id: string; name: string; kind: "기관" | "단체" | "계정" | "개인"; insta_handle: string | null; small: boolean; partner_since: string | null };
 const COLS = "id,name,kind,insta_handle,small,partner_since";
 const SHOW = 60;
+const FIELD_SHOW = 10;   // 분야별 보기에서 분야마다 먼저 보이는 수
 type Only = "" | "partner" | "small";
 type View = "all" | "공연장" | "전시장" | "field";
 
@@ -34,12 +36,18 @@ async function readAll<T>(q: (from: number) => PromiseLike<{ data: unknown[] | n
     return out;
 }
 
+/** 출처와 단체·개인의 차이. 출처 화면(admin/sources)의 «쓰는 법»에도 같은 글을 쓴다 */
+export function SourceVsOrg() {
+    return <p><b className="text-ink">출처</b>는 피카가 읽는 계정·누리집이고, <b className="text-ink">단체·개인</b>은 행사 주최·주관으로 이름이 오른 곳이라 서로 다른 목록입니다(겹치는 곳은 일부). «출처 있음»은 그 인스타 계정을 피카가 읽고 있다는 뜻입니다. 출처 숫자·그래프는 <Link href="/admin/sources#stats" className="font-semibold text-accent">출처 › 통계</Link>에 있습니다.</p>;
+}
+
 export default function OrgDirectory({ person }: { person: boolean }) {
     const word = person ? "개인" : "단체";
     const [typed, setTyped] = useState("");
     const [kind, setKind] = useState("");
     const [only, setOnly] = useState<Only>("");
     const [view, setView] = useState<View>("all");
+    const [openFields, setOpenFields] = useState<Set<string>>(new Set());   // 분야별 보기에서 모두 편 분야
     const [orgs, setOrgs] = useState<Org[]>([]);
     const [cls, setCls] = useState<Record<string, OrgClass>>({});
     const [sourceHandles, setSourceHandles] = useState<Set<string>>(new Set());
@@ -142,112 +150,87 @@ export default function OrgDirectory({ person }: { person: boolean }) {
         setEditing(null);
     };
 
-    const row = (o: Org, last: boolean) => {
+    const row = (o: Org) => {
         const c = cls[o.id];
         return (
-            <div key={o.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 ${last ? "" : "border-b border-line"}`}>
-                <span className="min-w-0 flex-1 basis-[200px]">
-                    <span className="block text-[15px] font-semibold text-ink">{o.name}</span>
-                    <span className="block text-[12.5px] text-ink-soft">
-                        {o.kind}{o.small ? " · 소규모" : ""}{o.insta_handle ? ` · @${o.insta_handle}` : ""}
-                        {c?.space ? ` · ${c.space}` : ""}{c ? ` · ${c.field}${c.fieldBasis ? `(${c.fieldBasis})` : ""}` : ""}
+            <Row key={o.id} title={o.name}
+                meta={[o.kind, o.small && "소규모", o.insta_handle && `@${o.insta_handle}`, c?.space, c && `${c.field}${c.fieldBasis ? `(${c.fieldBasis})` : ""}`].filter(Boolean).join(" · ")}
+                badges={<>
+                    {o.insta_handle && sourceHandles.has(o.insta_handle.toLowerCase()) && <Pill title="이 인스타 계정을 피카가 출처로 읽고 있습니다">출처 있음</Pill>}
+                    {o.partner_since && <Pill tone="ok">협약 {o.partner_since}부터</Pill>}
+                    <span className="-my-1 ml-auto flex items-center gap-1">
+                        <Button component={Link} href={`/orgs/${o.id}`} target="_blank" size="xs" variant="subtle" color="gray" rightSection={<ExternalLink size={12} aria-hidden />}>보기</Button>
+                        <Button size="xs" variant="default" onClick={() => openEdit(o)} leftSection={<Pencil size={13} aria-hidden />}>고치기</Button>
                     </span>
-                </span>
-                {o.insta_handle && sourceHandles.has(o.insta_handle.toLowerCase()) && <span className="shrink-0 rounded-md border border-[color-mix(in_srgb,var(--pk-accent)_45%,transparent)] px-2 py-0.5 text-[12px] font-bold text-accent" title="이 인스타 계정을 피카가 출처로 읽고 있습니다">출처 있음</span>}
-                {o.partner_since && <span className="shrink-0 rounded-md bg-[var(--pk-accent-soft)] px-2 py-0.5 text-[12px] font-bold text-accent">협약 {o.partner_since}부터</span>}
-                <span className="flex shrink-0 items-center gap-1.5">
-                    <Link href={`/orgs/${o.id}`} target="_blank" className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-accent no-underline">보기 <ExternalLink size={12} aria-hidden /></Link>
-                    <button type="button" onClick={() => openEdit(o)} className="flex h-8 items-center gap-1 rounded-full border border-line px-2.5 text-[13px] font-semibold text-ink"><Pencil size={13} aria-hidden />고치기</button>
-                </span>
-            </div>
+                </>} />
         );
     };
-    const box = "mt-2 overflow-hidden rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]";
-    const sel = "h-9 max-w-full rounded-full border-0 bg-card px-3 text-[13.5px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]";
-    const VIEWS: { k: View; label: string }[] = [
-        { k: "all", label: `전체 ${filtered.length}` },
-        ...(person ? [] : [{ k: "공연장" as View, label: `공연장 ${nSpace.공연장}` }, { k: "전시장" as View, label: `전시장 ${nSpace.전시장}` }]),
-        { k: "field", label: "분야별" },
+    const failed = !!error && !orgs.length;   // 읽지 못했을 때는 0을 보이지 않는다
+    const n = (v: number) => loading ? "…" : failed ? null : v;
+    const tabs: TabItem<View>[] = [
+        { key: "all", label: "전체", n: n(filtered.length) },
+        ...(person ? [] : [{ key: "공연장" as View, label: "공연장", n: n(nSpace.공연장) }, { key: "전시장" as View, label: "전시장", n: n(nSpace.전시장) }]),
+        { key: "field", label: "분야별" },
     ];
 
     return (
-        <div className="pt-4">
-            <h1 className="pica-display text-[25px] leading-tight text-ink">{word}</h1>
-            {person ? (
-                <p className="mt-0.5 text-[13px] text-ink-soft">작가·연주자처럼 개인으로 활동하는 사람입니다. 종류가 «개인»이거나 협약 신청을 «개인»으로 한 곳이 여기 보입니다. 종류를 바꾸면 «단체»로 옮겨 갑니다.</p>
-            ) : (
-                <p className="mt-0.5 text-[13px] text-ink-soft">행사의 주최·주관으로 이어진 기관·단체·계정입니다. 새 단체는 정기 실행이 행사와 함께 만들고, 협약 신청을 확인할 때도 만들어집니다.</p>
-            )}
-            <p className="mt-1 text-[13px] text-ink-soft"><b className="text-ink">출처</b> = 피카가 읽는 계정·누리집 · <b className="text-ink">단체·개인</b> = 행사 주최로 이름이 오른 곳. «출처 있음»은 그 인스타 계정을 피카가 읽고 있다는 뜻입니다. 출처 숫자·그래프는 <Link href="/admin/sources#stats" className="font-semibold text-accent">출처 › 통계</Link>에 있습니다.</p>
+        <div className="pb-10">
+            <PageHead title={word}
+                desc={person ? "작가·연주자처럼 개인으로 활동하는 사람입니다." : "행사의 주최·주관으로 이어진 기관·단체·계정입니다."}
+                help={<div className="grid gap-2">
+                    {person
+                        ? <p>종류가 «개인»이거나 협약 신청을 «개인»으로 한 곳이 여기 보입니다. 종류를 바꾸면 «단체»로 옮겨 갑니다.</p>
+                        : <p>새 단체는 정기 실행이 행사와 함께 만들고, 협약 신청을 확인할 때도 만들어집니다. 종류를 «개인»으로 바꾸면 «개인» 화면으로 옮겨 갑니다.</p>}
+                    <SourceVsOrg />
+                    {!person && <p><b className="text-ink">공연장·전시장</b>은 장소 목록과 이름이 같거나 이름에 극장·홀(공연장)·갤러리·미술관(전시장)이 든 곳입니다. 이름으로 못 가르면 연 행사가 더 많은 쪽으로 봅니다.</p>}
+                    <p><b className="text-ink">분야</b>는 협약 신청에 적은 활동 분야 → 연결된 행사의 갈래 중 가장 많은 것 → 출처(인스타 계정)의 분야 순서로 정했습니다. 셋 다 없으면 «{UNCLASSIFIED}»입니다.</p>
+                </div>} />
 
-            <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="보기">
-                {VIEWS.map(v => (
-                    <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => { setView(v.k); setShown(SHOW); }}
-                        className={`h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold ${view === v.k ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>{loading && v.k !== "field" ? v.label.replace(/\d+$/, "…") : v.label}</button>
-                ))}
-            </div>
+            <Tabs label="보기" items={tabs} value={view} onChange={k => { setView(k); setShown(SHOW); }} />
+            <FilterBar>
+                <SearchBox value={typed} onChange={v => { setTyped(v); setShown(SHOW); }} placeholder="이름·인스타 계정으로 찾기" />
+                {!person && <SelectPill label="종류" value={kind} onChange={v => { setKind(v); setShown(SHOW); }}
+                    options={[{ value: "", label: "종류 전체" }, ...["기관", "단체", "계정"].map(k => ({ value: k, label: k }))]} />}
+                <SelectPill<Only> label="협약·소규모" value={only} onChange={v => { setOnly(v); setShown(SHOW); }}
+                    options={[{ value: "", label: "협약·소규모 전체" }, { value: "partner", label: "협약만" }, { value: "small", label: "소규모만" }]} />
+            </FilterBar>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <label className="flex h-9 min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-full bg-card px-3 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-                    <Search size={15} className="shrink-0 text-ink-soft" aria-hidden />
-                    <input className="min-w-0 flex-1 bg-transparent text-[14px] text-ink !outline-none" placeholder="이름·인스타 계정으로 찾기" value={typed} onChange={e => { setTyped(e.currentTarget.value); setShown(SHOW); }} aria-label={`${word} 찾기`} />
-                </label>
-                {!person && (
-                    <select className={sel} value={kind} onChange={e => { setKind(e.currentTarget.value); setShown(SHOW); }} aria-label="종류">
-                        <option value="">종류 전체</option><option value="기관">기관</option><option value="단체">단체</option><option value="계정">계정</option>
-                    </select>
-                )}
-                <select className={sel} value={only} onChange={e => { setOnly(e.currentTarget.value as Only); setShown(SHOW); }} aria-label="묶음">
-                    <option value="">모두</option><option value="partner">협약만</option><option value="small">소규모만</option>
-                </select>
-            </div>
-
-            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
-            {loading ? <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">읽는 중…</p> : view === "field" ? (
-                <>
-                    <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">
-                        분야는 협약 신청에 적은 활동 분야 → 연결된 행사의 갈래 중 가장 많은 것 → 출처(인스타 계정)의 분야 순서로 정했습니다. 셋 다 없으면 «{UNCLASSIFIED}».
-                    </p>
-                    {groups.map(({ g, list: gl }) => (
-                        <section key={g} className="mt-4" aria-label={g}>
-                            <h2 className="px-1 text-[14.5px] font-bold text-ink">{g} <span className="pica-num font-semibold text-ink-soft">{gl.length}</span></h2>
-                            <div className={box}>{gl.map((o, i) => row(o, i === gl.length - 1))}</div>
+            {error && <ErrorNote>{error}</ErrorNote>}
+            {loading ? <Loading /> : failed ? null : view === "field" ? <>
+                <ResultLine total={filtered.length} unit="곳" />
+                {groups.length === 0 && <Empty>조건에 맞는 곳이 없습니다.</Empty>}
+                {groups.map(({ g, list: gl }) => {
+                    const all = openFields.has(g);
+                    return (
+                        <section key={g} aria-label={g}>
+                            <SectionHead title={g} n={gl.length} />
+                            <List>{(all ? gl : gl.slice(0, FIELD_SHOW)).map(row)}</List>
+                            {!all && gl.length > FIELD_SHOW && <Button className="mt-2" size="xs" variant="default" onClick={() => setOpenFields(prev => new Set(prev).add(g))}>모두 보기 · {gl.length.toLocaleString("ko-KR")}곳</Button>}
                         </section>
-                    ))}
-                </>
-            ) : (
-                <>
-                    <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">
-                        <b className="pica-num text-ink">{list.length.toLocaleString("ko-KR")}</b>곳{list.length > shown ? ` 중 ${shown}곳 보는 중` : ""}
-                        {view !== "all" && " · 장소 목록과 이름이 같거나 이름에 극장·홀(공연장)·갤러리·미술관(전시장)이 든 곳. 이름으로 못 가르면 연 행사가 더 많은 쪽"}
-                    </p>
-                    {list.length === 0 && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">조건에 맞는 {word}이 없습니다.</p>}
-                    {list.length > 0 && <div className={box}>{list.slice(0, shown).map((o, i) => row(o, i === Math.min(shown, list.length) - 1))}</div>}
-                    {list.length > shown && (
-                        <div className="mt-3 text-center">
-                            <button type="button" onClick={() => setShown(n => n + SHOW)} className="h-9 rounded-full border border-line bg-card px-4 text-[13.5px] font-semibold text-ink">더 보기 ({shown}/{list.length})</button>
-                        </div>
-                    )}
-                </>
-            )}
+                    );
+                })}
+            </> : <>
+                <ResultLine total={list.length} shown={Math.min(shown, list.length)} unit="곳" />
+                {list.length === 0 ? <Empty>조건에 맞는 곳이 없습니다.</Empty> : <List>{list.slice(0, shown).map(row)}</List>}
+                <MoreButton left={list.length - shown} unit="곳" onClick={() => setShown(v => v + SHOW)} />
+            </>}
 
-            <Modal opened={!!editing} onClose={() => setEditing(null)} title={editing?.name || word} centered>
+            <AdminModal opened={!!editing} onClose={() => setEditing(null)} title={editing?.name || word} size="md" error={formMsg}>
                 {editing && (
-                    <Stack gap="sm">
+                    <div className="grid gap-3">
                         <Select label="종류" data={["기관", "단체", "개인", "계정"]} value={form.kind} allowDeselect={false} onChange={v => setForm({ ...form, kind: v || "단체" })} />
                         <TextInput label="인스타 계정" placeholder="@ 없이" value={form.insta_handle} onChange={e => setForm({ ...form, insta_handle: e.currentTarget.value })} />
                         <TextInput label="협약 맺은 날" type="date" max={todayKST()} value={form.partner_since} onChange={e => setForm({ ...form, partner_since: e.currentTarget.value })}
                             description="날짜가 있으면 단체 화면에 «협약» 도장이 보입니다. 비우면 협약 표시를 풉니다." />
-                        {savedNote && <Text size="xs" c="dimmed" style={{ whiteSpace: "pre-wrap" }}>지금까지의 메모(관리자만 봄): {savedNote}</Text>}
+                        {savedNote && <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink-soft">지금까지의 메모(관리자만 봄): {savedNote}</p>}
                         <Textarea label="메모 덧붙이기(관리자만 봄)" autosize minRows={2} value={form.note} onChange={e => setForm({ ...form, note: e.currentTarget.value })} maxLength={300} />
-                        {formMsg && <Text size="sm" className="pica-err" role="alert">{formMsg}</Text>}
-                        <Group justify="flex-end">
-                            <Button variant="default" onClick={() => setEditing(null)}>취소</Button>
-                            <Button loading={busy} onClick={save}>저장</Button>
-                        </Group>
-                    </Stack>
+                        <div className="flex justify-end gap-2">
+                            <Button size="xs" variant="default" onClick={() => setEditing(null)}>취소</Button>
+                            <Button size="xs" loading={busy} onClick={save}>저장</Button>
+                        </div>
+                    </div>
                 )}
-            </Modal>
+            </AdminModal>
         </div>
     );
 }

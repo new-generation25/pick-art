@@ -6,13 +6,14 @@
 // 버튼으로 다시 돌릴 수도 있다. 화면을 닫으면 멈추고, 남은 것은 다음에 화면을 열 때나 PC 예약 회차의 판별(screen_review.py)이 잇는다.
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@mantine/core";
 import { ScanSearch } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { clearAdminReadCache } from "@/lib/adminReadCache";
 
 type Progress = { done: number; total: number; waiting: number; counts: Record<string, number>; failed: number; lastFail: string };
 const WORKERS = 3;
-const NAMES: Record<string, string> = { candidate: "공개 후보", consent: "동의 필요", human: "사람 판단", reject: "반려", duplicate: "중복", expired: "끝남" };
+const NAMES: Record<string, string> = { candidate: "공개 후보", consent: "동의 필요", human: "사람 판단", reject: "반영 안 함", duplicate: "중복", expired: "끝남" };
 
 async function call(body: Record<string, unknown>) {
     const { data } = await supabase.auth.getSession();
@@ -25,7 +26,7 @@ async function call(body: Record<string, unknown>) {
     return j;
 }
 
-/** waiting: 지금 판별 대기 수(이 화면이 읽은 REVIEW 중 review_bucket=screen). onDone: 끝나면 목록 다시 읽기 */
+/** Claude 띠의 한 줄(판별 대기가 있을 때만). waiting: 지금 판별 대기 수(이 화면이 읽은 REVIEW 중 review_bucket=screen). onDone: 끝나면 목록 다시 읽기 */
 export function ScreenRunner({ waiting, loading, onDone }: { waiting: number; loading: boolean; onDone: () => void }) {
     const [run, setRun] = useState<Progress | null>(null);
     const [last, setLast] = useState<Progress | null>(null);
@@ -76,13 +77,13 @@ export function ScreenRunner({ waiting, loading, onDone }: { waiting: number; lo
         : last ? `방금 판별 ${last.done}건${parts(last) ? ` · ${parts(last)}` : ""}${last.failed ? ` · 실패 ${last.failed}(${last.lastFail})` : ""}${waiting ? ` · 남은 판별 대기 ${waiting}건` : ""}`
             : `판별 대기 ${waiting}건 — 새로 수집한 글을 Claude가 읽고 갈래에 넣습니다`;
     return (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl bg-card px-3 py-2.5 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-            <button type="button" onClick={() => { void go(); }} disabled={!!run || waiting === 0}
+        <div className="flex items-center gap-x-3">
+            <Button variant="light" size="xs" className="shrink-0" onClick={() => { void go(); }} disabled={!!run || waiting === 0}
                 title={run ? "판별 중입니다" : waiting === 0 ? "판별 대기 글이 없습니다" : "판별 대기 글을 Claude가 지금 읽고 갈래에 넣습니다"}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-[13.5px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.12)] disabled:opacity-50">
-                <ScanSearch size={15} aria-hidden className={run ? "animate-pulse" : ""} />{run ? "판별 중…" : "판별"}
-            </button>
-            <p className={`min-w-0 flex-1 text-[13px] ${err || run?.failed || last?.failed ? "font-semibold text-[#8f2218]" : "text-ink-soft"}`} role="status">{err || line}</p>
+                leftSection={<ScanSearch size={14} aria-hidden className={run ? "animate-pulse" : ""} />}>
+                {run ? "판별 중…" : "판별"}
+            </Button>
+            <p className={`min-w-0 flex-1 text-[13px] leading-snug ${err || run?.failed || last?.failed ? "font-semibold text-bad" : "text-ink-soft"}`} role="status">{err || line}</p>
         </div>
     );
 }

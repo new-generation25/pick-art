@@ -7,17 +7,14 @@
 import { createContext, useContext, useState } from "react";
 import { Button } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
+import { dayTime } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { Inset } from "@/components/admin/ui";
 import { notesOf, type AdminNote } from "./notes";
 import { MemoNowButton } from "@/components/admin/MemoNowButton";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
-const fmt = (iso?: string) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
 
 /** 메모를 쓴 뒤 화면 목록의 content 를 바꾸는 함수(공개 판단 page.tsx 가 넣는다). 없으면 카드 안에서만 바뀐다 */
 export const NoteSavedContext = createContext<((id: string, content: Record<string, unknown>) => void) | null>(null);
@@ -51,20 +48,20 @@ export function CardNote({ postId, content, actor, title }: { postId: string; co
     return (
         <div className="flex flex-col gap-1">
             {last && (
-                <p className="rounded-[8px] bg-soft px-2.5 py-1.5 text-[12.5px] leading-snug text-ink" style={{ wordBreak: "break-word" }}>
+                <Inset className="[overflow-wrap:anywhere]">
                     <span className="font-semibold">메모</span> {last.text}
-                    <span className="ml-1 text-ink-soft">· {fmt(last.at)}{last.by ? ` · ${last.by.split("@")[0]}` : ""}{notes.length > 1 ? ` · 모두 ${notes.length}개(자세히에서)` : ""}</span>
-                </p>
+                    <span className="ml-1 text-ink-soft">· {dayTime(last.at)}{last.by ? ` · ${last.by.split("@")[0]}` : ""}{notes.length > 1 ? ` · 모두 ${notes.length}개(자세히에서)` : ""}</span>
+                </Inset>
             )}
             <div className="flex items-center gap-1.5">
                 {/* Enter = 저장(한글 조합 중 Enter 는 빼고), 자세히 창의 코멘트 칸과 같다 */}
                 <input value={draft} onChange={e => setDraft(e.currentTarget.value)} maxLength={MAX_LEN} placeholder="메모 (Enter 저장)" aria-label="운영자 메모"
                     onKeyDown={e => { if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return; e.preventDefault(); if (!busy) save(); }}
-                    className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[13px] text-ink" />
-                {draft.trim() && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={save}>저장</Button>}
+                    className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[16px] text-ink sm:text-[13px]" />
+                {draft.trim() && <Button variant="default" size="xs" disabled={busy} onClick={save}>저장</Button>}
                 {last && !draft.trim() && <MemoNowButton rawPostId={postId} title={title} disabled={busy} />}
             </div>
-            {msg && <p className="text-[12px] text-ink-soft" role="status">{msg}</p>}
+            {msg && <p className={`text-[12.5px] ${msg.startsWith("저장하지") ? "font-semibold text-bad" : "text-ink-soft"}`} role="status">{msg}</p>}
         </div>
     );
 }

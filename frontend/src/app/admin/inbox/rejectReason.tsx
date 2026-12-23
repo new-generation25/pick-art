@@ -10,7 +10,8 @@
 //   admin_edits[] {at, by, field, before, after} — 운영자가 값을 고치거나 되돌릴 때마다 한 줄
 
 import { useCallback, useRef, useState } from "react";
-import { Modal } from "@mantine/core";
+import { Button } from "@mantine/core";
+import { AdminModal, Chips } from "@/components/admin/ui";
 
 export const REJECT_REASONS = [
     { code: "not_event", label: "행사 아님" },
@@ -70,25 +71,18 @@ export function useRejectDialog() {
     const ok = !!code && (!needComment || comment.trim().length > 0);
 
     const dialog = (
-        <Modal opened={title !== null} onClose={() => close(null)} centered size="md" zIndex={400}
-            title={<span className="text-[15px] font-bold text-ink">반영하지 않는 이유</span>} classNames={{ content: "pica-portal" }}>
+        <AdminModal opened={title !== null} onClose={() => close(null)} size="md" zIndex={400} title="반영하지 않는 이유">
             <p className="text-[13.5px] leading-relaxed text-ink">«{title}»을(를) 반영하지 않습니다. 이유를 하나 골라 주세요. 규칙을 고치는 근거로 남습니다.</p>
-            <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="반영하지 않는 이유">
-                {REJECT_REASONS.map(r => (
-                    <button key={r.code} type="button" role="radio" aria-checked={code === r.code} onClick={() => setCode(r.code)}
-                        className={`h-9 rounded-full px-3.5 text-[13.5px] font-semibold ${code === r.code ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#CFC5B4]"}`}>{r.label}</button>
-                ))}
-            </div>
+            <Chips<RejectCode | ""> className="mt-3" label="반영하지 않는 이유" value={code} onChange={setCode} items={REJECT_REASONS.map(r => ({ key: r.code, label: r.label }))} />
             <textarea value={comment} onChange={e => setComment(e.currentTarget.value)} rows={2} maxLength={500}
-                placeholder={needComment ? "기타 이유를 적어 주세요(꼭)" : "덧붙일 말(없어도 됨)"} aria-label="반려 코멘트"
+                placeholder={needComment ? "기타 이유를 적어 주세요(꼭)" : "덧붙일 말(없어도 됨)"} aria-label="반영하지 않는 이유에 덧붙일 말"
                 className="mt-3 w-full rounded-[10px] border border-line bg-card px-3 py-2 text-[15px] text-ink" />
-            {needComment && !comment.trim() && <p className="mt-1 text-[12.5px] font-semibold text-[#9a4b12]">«기타»를 고르면 코멘트를 꼭 적어야 합니다.</p>}
+            {needComment && !comment.trim() && <p className="mt-1 text-[12.5px] font-semibold text-warn">«기타»를 고르면 코멘트를 꼭 적어야 합니다.</p>}
             <div className="mt-3 flex justify-end gap-2">
-                <button type="button" onClick={() => close(null)} className="h-9 rounded-full px-3 text-[13.5px] font-semibold text-ink-soft">취소</button>
-                <button type="button" disabled={!ok} onClick={() => code && close({ code, comment })}
-                    className="h-9 rounded-full bg-ink px-4 text-[13.5px] font-bold text-paper disabled:opacity-40">반영 안 함</button>
+                <Button variant="subtle" color="gray" size="xs" onClick={() => close(null)}>취소</Button>
+                <Button variant="light" color="red" size="xs" disabled={!ok} onClick={() => code && close({ code, comment })}>반영 안 함</Button>
             </div>
-        </Modal>
+        </AdminModal>
     );
     return { ask, dialog };
 }

@@ -5,15 +5,19 @@
 //   «올라갈 것»에 글 없는 날 줄, 게시함은 날짜별 줄·건수 거르기·정렬(최근/답글/좋아요)·20건씩 더 보기. 색은 화면 팔레트만.
 // 12/24 운영자 «인스타그램 처럼 올라갈것 게시함 등 탭으로 구분해야지. 지난 자료도 넣고»: 탭 «초안 / 올라갈 것 / 게시함»(처음은 올라갈 것).
 //   게시함 = 실제로 올라간 글(sns_threads.data.history, 없으면 posts 의 posted). 시각이 지났는데 올라간 기록이 없는 글은 «올라갈 것» 맨 위.
+// 12/24 관리자 화면 통일: 짜임·문구는 위 시안 그대로, 부품(제목·탭·숫자 띠·목록·배지·더 보기)과 켜진 색만 components/admin/ui.tsx 것으로
 // 오늘부터 예정된 글을 날짜·시각 순으로, 글 전문과 이어지는 글까지. 바꿀 문구(proposal)가 있으면 «지금 예약된 글»과 나눠 보인다.
 // 초안(drafts)은 «예약 안 함». 자료: ops_snapshots sns_threads(lib/snsPlan.ts)
 // 12/23 운영자 «수동버튼 추가해서 저장하면 수정 반영하도록», «업로드 된건 업로드 됐다고. 표시.», «이 기능 앱 내의 쓰레드 페이지에 넣어»:
 //   예정 글 «수정» → «저장하고 Threads에 반영» = insta_now_requests(kind=threads_edit, payload={before,after}) 한 줄.
 //   PC(now_requests.py 10분마다 → threads_edit.py)가 Threads 예약 글을 고치고 자료를 다시 올린다. 올라간 글은 posts[].posted 로 «업로드됨».
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
+import { dayTime, md, mdw, weekday } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { Chips, Empty, ErrorNote, Fold, Inset, LinkPill, List, Loading, MoreButton, PageHead, Pill, SectionHead, StageTabs, StatBand, Table } from "@/components/admin/ui";
 import {
     charCount, checkEdit, dayDiff, editTitle, foldBody, kstNow, pickEdit, postedItems, readThreads, requestFor, sortHistory, sourceCounts,
     splitByTime, toPost, uploadState, withGaps, THREADS_LIMIT,
@@ -21,43 +25,38 @@ import {
 } from "@/lib/snsPlan";
 import { basisLabel, useSnapshot } from "../snapshot";
 
-const BTN = "h-8 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50";
-
-/** 쓰레드 수정 요청 줄들. 반영을 기다리는 줄이 있으면 1분마다 다시 읽는다 */
+/** 쓰레드 수정 요청 줄들. 반영을 기다리는 줄이 있으면 1분마다 다시 읽는다(PC 가 바꾼 것을 보려고 관리자 읽기 기억을 비우고) */
 function useEditRequests() {
     const [reqs, setReqs] = useState<EditRequest[]>([]);
+    const [err, setErr] = useState("");
+    const [loaded, setLoaded] = useState(false);
     const [tick, setTick] = useState(0);
     const reload = useCallback(() => setTick(t => t + 1), []);
     useEffect(() => {
         let cancelled = false;
         void supabase.from("insta_now_requests").select("id,status,requested_at,done_at,result,payload")
             .eq("kind", "threads_edit").order("requested_at", { ascending: false }).limit(60)
-            .then(({ data }) => { if (!cancelled && data) setReqs(data as EditRequest[]); });
+            .then(({ data, error }) => {
+                if (cancelled) return;
+                setErr(error ? error.message : "");
+                if (data) { setReqs(data as EditRequest[]); setLoaded(true); }
+            });
         return () => { cancelled = true; };
     }, [tick]);
     const waiting = reqs.some(r => r.status === "pending" || r.status === "running");
     useEffect(() => {
         if (!waiting) return;
-        const t = setInterval(reload, 60_000);
+        const t = setInterval(() => { clearAdminReadCache(); reload(); }, 60_000);
         return () => clearInterval(t);
     }, [waiting, reload]);
-    return { reqs, reload };
+    return { reqs, err, loaded, reload };
 }
 
-const hm = (iso?: string | null) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
 const isDay = (s?: string | null) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
-/** «12/24» */
-const md = (date: string) => (isDay(date.slice(0, 10)) ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : date);
-/** «목» */
-const wd = (date: string) => { const [y, m, d] = date.slice(0, 10).split("-").map(Number); return "일월화수목금토"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
 
 function Count({ text }: { text: string }) {
     const n = charCount(text.trim());
-    return <span className={`pica-num text-[11.5px] ${n > THREADS_LIMIT ? "font-bold text-red-700" : "text-ink-soft"}`}>{n}/{THREADS_LIMIT}</span>;
+    return <span className={`pica-num text-[11.5px] ${n > THREADS_LIMIT ? "font-bold text-bad" : "text-ink-soft"}`}>{n}/{THREADS_LIMIT}</span>;
 }
 
 const FIELD = "w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[14px] text-ink";
@@ -103,12 +102,12 @@ function EditForm({ p, posts, onDone, onCancel }: { p: ThreadPost; posts: Thread
                 </label>
             ))}
             <div className="flex flex-wrap items-center gap-2">
-                <button type="button" className={`${BTN} bg-accent text-white`} disabled={busy || !check.ok} onClick={save}>
-                    {busy ? "요청하는 중…" : "저장하고 Threads에 반영"}</button>
-                <button type="button" className={`${BTN} bg-paper text-ink`} disabled={busy} onClick={onCancel}>닫기</button>
-                {!check.ok && <span className="text-[12.5px] font-semibold text-[#8a4b00]">{check.why}</span>}
-                {err && <span className="text-[12.5px] font-semibold text-red-700">{err}</span>}
+                <Button size="xs" radius="xl" disabled={busy || !check.ok} onClick={save}>
+                    {busy ? "요청하는 중…" : "저장하고 Threads에 반영"}</Button>
+                <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={onCancel}>닫기</Button>
+                {!check.ok && <span className="text-[12.5px] font-semibold text-warn">{check.why}</span>}
             </div>
+            {err && <ErrorNote className="">{err}</ErrorNote>}
             <p className="text-[11.5px] text-ink-soft">저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 이어지는 글의 개수는 Threads에서 바꿉니다.</p>
         </div>
     );
@@ -127,15 +126,15 @@ function RequestLine({ r, onChanged }: { r: EditRequest; onChanged: () => void }
         else if (!data?.length) setMsg("PC가 이미 시작해 취소하지 못했습니다");
         onChanged();
     };
-    const box = "mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold";
+    const box = "mt-3 flex max-w-[44em] flex-wrap items-center gap-2";
     if (r.status === "pending") return (
-        <div className={`${box} bg-accent-soft text-accent`}>반영 요청함 · 10분 안에 PC가 시작
-            <button type="button" className={`${BTN} h-7 bg-card text-ink`} disabled={busy} onClick={cancel}>요청 취소</button>
-            {msg && <span className="text-red-700">{msg}</span>}
-        </div>);
-    if (r.status === "running") return <div className={`${box} bg-accent-soft text-accent`}>Threads에 반영 중</div>;
-    if (r.status === "done") return <div className={`${box} bg-accent-soft text-accent`}>반영됨{r.done_at ? ` · ${hm(r.done_at)}` : ""}{r.result ? <span className="font-normal"> — {r.result}</span> : null}</div>;
-    if (r.status === "failed") return <div className={`${box} bg-paper text-red-700`}>반영하지 못함: <span className="font-normal">{r.result || "이유가 적히지 않음"} — «수정»을 눌러 다시 저장할 수 있습니다</span></div>;
+        <Inset className={box}><Pill tone="ok">반영 요청함 · 10분 안에 PC가 시작</Pill>
+            <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={cancel}>요청 취소</Button>
+            {msg && <span className="font-semibold text-bad">{msg}</span>}
+        </Inset>);
+    if (r.status === "running") return <Inset className={box}><Pill tone="ok">Threads에 반영 중</Pill></Inset>;
+    if (r.status === "done") return <Inset className={box}><Pill tone="ok">반영됨{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>{r.result}</Inset>;
+    if (r.status === "failed") return <Inset className={box}><Pill tone="bad">반영하지 못함</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"} — «수정»을 눌러 다시 저장할 수 있습니다</span></Inset>;
     return null;
 }
 
@@ -164,12 +163,13 @@ function PostRow({ p, draft = false, now, edit }: {
     const k = isDay(p.date) ? dayDiff(p.date as string, now.slice(0, 10)) : 99;
     const canEdit = !!edit && !uploadState(p, now);
     return (
-        <article className="grid gap-2.5 border-t border-line px-4 py-4 first:border-t-0 md:grid-cols-[84px_minmax(0,1fr)_230px] md:gap-5 md:px-5 md:py-[18px]">
+        <article className="grid gap-2.5 px-4 py-4 md:grid-cols-[84px_minmax(0,1fr)_230px] md:gap-5 md:px-5 md:py-[18px]">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 md:block">
-                <b className="pica-num block text-[18px] leading-tight text-ink md:text-[22px]">{isDay(p.date) ? md(p.date as string) : "날짜 미정"}</b>
-                {isDay(p.date) && <span className="block text-[13px] text-ink-soft">{wd(p.date as string)}요일{p.time ? ` ${p.time.slice(0, 5)}` : ""}</span>}
-                {!draft && !unconfirmed && (k === 0 || k === 1) && <em className="inline-block rounded-full bg-accent px-2 text-[12px] font-semibold not-italic leading-[1.7] text-white md:mt-1.5">{k ? "내일" : "오늘"}</em>}
-                {unconfirmed && <em className="inline-block rounded-full bg-paper px-2 text-[12px] font-semibold not-italic leading-[1.7] text-ink md:mt-1.5">예약 시각 지남 · 업로드 확인 전</em>}
+                <b className="pica-num block text-[18px] leading-tight text-ink md:text-[22px]">{isDay(p.date) ? md(p.date) : "날짜 미정"}</b>
+                {isDay(p.date) && <span className="block text-[13px] text-ink-soft">{weekday(p.date)}요일{p.time ? ` ${p.time.slice(0, 5)}` : ""}</span>}
+                {!draft && !unconfirmed && (k === 0 || k === 1) && <span className="md:mt-1.5 md:block"><Pill tone="ok">{k ? "내일" : "오늘"}</Pill></span>}
+                {unconfirmed && <span className="md:mt-1.5 md:block"><Pill tone="warn" title="예약 시각이 지났는데 올라간 기록이 없습니다">
+                    <span><span className="md:hidden">예약 </span>시각 지남<span className="md:hidden"> · </span><span className="md:block md:text-[11px] md:font-semibold">업로드 확인 전</span></span></Pill></span>}
             </div>
             {editing && edit ? (
                 <div className="min-w-0 md:col-span-2">
@@ -197,9 +197,9 @@ function PostRow({ p, draft = false, now, edit }: {
                     {edit?.req && <RequestLine r={edit.req} onChanged={edit.onChanged} />}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-soft md:flex-col md:flex-nowrap md:items-start md:justify-start">
-                    {draft ? <span className="rounded-full bg-paper px-3 py-1.5 text-[13px] font-bold text-ink">초안 · 예약 안 함</span>
-                        : canEdit && <button type="button" className="order-2 h-[34px] rounded-full bg-accent-soft px-4 text-[13px] font-bold text-accent disabled:opacity-50 md:order-none"
-                            disabled={locked} onClick={() => setEditing(true)} title={locked ? "반영을 기다리는 요청이 있어 잠겼습니다" : "이 예약 글을 고칩니다"}>수정</button>}
+                    {draft ? <Pill>초안 · 예약 안 함</Pill>
+                        : canEdit && <Button variant="light" size="xs" radius="xl" className="order-2 md:order-none"
+                            disabled={locked} onClick={() => setEditing(true)} title={locked ? "반영을 기다리는 요청이 있어 잠겼습니다" : "이 예약 글을 고칩니다"}>수정</Button>}
                     {p.hold && !draft && <span className="font-semibold text-ink">{p.hold}</span>}
                     {p.use && <div>답을 쓸 곳<strong className="block text-[13px] font-semibold leading-normal text-ink">{p.use}</strong></div>}
                     <span className="pica-num whitespace-nowrap">{p.tag ? `#${p.tag} · ` : ""}{charCount((p.body || "").trim())}자</span>
@@ -220,8 +220,8 @@ function HistoryRow({ h, showDate }: { h: ThreadHistory; showDate: boolean }) {
         typeof h.views === "number" ? `조회 ${h.views.toLocaleString("ko-KR")}` : "", typeof h.profile === "number" ? `프로필 방문 ${h.profile}` : "",
         typeof h.follows === "number" ? `팔로우 ${h.follows}` : ""].filter(Boolean).join(" · ");
     return (
-        <article className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-t border-line px-3.5 py-3 first:border-t-0 md:grid-cols-[48px_minmax(0,1fr)_170px_62px] md:items-start md:gap-4 md:px-[18px]">
-            <div className="pica-num col-span-2 text-[13.5px] leading-snug text-ink-soft md:col-span-1 md:leading-[1.7]">{showDate ? md(h.at || "") : (h.at || "").slice(11, 16)}</div>
+        <article className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-3.5 py-3 md:grid-cols-[48px_minmax(0,1fr)_170px_62px] md:items-start md:gap-4 md:px-[18px]">
+            <div className="pica-num col-span-2 text-[13.5px] leading-snug text-ink-soft md:col-span-1 md:leading-[1.7]">{showDate ? md(h.at) : (h.at || "").slice(11, 16)}</div>
             <div className="col-span-2 min-w-0 md:col-span-1">
                 <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="block w-full text-left">
                     {open
@@ -241,8 +241,8 @@ function HistoryRow({ h, showDate }: { h: ThreadHistory; showDate: boolean }) {
 /** 글이 없는 날 줄 */
 function GapRow({ date, hasDraft, onDraft }: { date: string; hasDraft: boolean; onDraft: () => void }) {
     return (
-        <div className="flex items-center gap-3 border-t border-dashed border-line bg-paper/50 px-4 py-3 text-[13.5px] text-ink-soft md:gap-5 md:px-5">
-            <span className="pica-num font-bold md:w-[84px]">{md(date)} {wd(date)}</span>예약된 글 없음
+        <div className="flex items-center gap-3 border-dashed bg-paper/50 px-4 py-3 text-[13.5px] text-ink-soft md:gap-5 md:px-5">
+            <span className="pica-num font-bold md:w-[84px]">{md(date)} {weekday(date)}</span>예약된 글 없음
             {hasDraft && <button type="button" className="font-bold text-accent" onClick={onDraft}>초안 보기</button>}
         </div>
     );
@@ -251,25 +251,20 @@ function GapRow({ date, hasDraft, onDraft }: { date: string; hasDraft: boolean; 
 function ResultsTable({ results }: { results: ThreadResult[] }) {
     if (!results.length) return null;
     return (
-        <details className="mt-3 rounded-2xl bg-card p-4">
-            <summary className="cursor-pointer text-[14px] font-bold text-ink">글 종류별 반응</summary>
-            <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-[13px]">
-                    <thead><tr className="text-left text-ink-soft"><th className="py-1 pr-2">날짜</th><th className="pr-2">글</th><th className="pr-2 text-right">조회</th><th className="pr-2 text-right">프로필 방문</th><th className="text-right">팔로우</th></tr></thead>
-                    <tbody>{results.map((r, i) => (
-                        <tr key={i} className="border-t border-line"><td className="py-1.5 pr-2">{r.date}</td><td className="pr-2">{r.name}{r.kind ? <span className="text-ink-soft"> · {r.kind}</span> : null}</td>
-                            <td className="pica-num pr-2 text-right">{r.views ?? ""}</td><td className="pica-num pr-2 text-right">{r.profile ?? ""}</td><td className="pica-num text-right">{r.follows ?? ""}</td></tr>
-                    ))}</tbody>
-                </table>
-                {results[0]?.checked && <p className="mt-1 text-[11.5px] text-ink-soft">확인한 때: {results[0].checked}</p>}
-            </div>
-        </details>
+        <Fold title="글 종류별 반응" n={results.length} className="mt-5">
+            <Table caption="글 종류별 반응" minWidth={460} head={[{ label: "날짜" }, { label: "글" }, { label: "조회", num: true }, { label: "프로필 방문", num: true }, { label: "팔로우", num: true }]}>
+                {results.map((r, i) => (
+                    <tr key={i}><td className="pica-num whitespace-nowrap">{md(r.date) || r.date}</td><td>{r.name}{r.kind ? <span className="text-ink-soft"> · {r.kind}</span> : null}</td>
+                        <td className="pica-num text-right">{r.views ?? ""}</td><td className="pica-num text-right">{r.profile ?? ""}</td><td className="pica-num text-right">{r.follows ?? ""}</td></tr>
+                ))}
+            </Table>
+            {results[0]?.checked && <p className="mt-1.5 px-1 text-[12px] text-ink-soft">확인한 때: {results[0].checked}</p>}
+        </Fold>
     );
 }
 
 type Tab = "draft" | "next" | "posted";
 const PAGE = 20;
-const LIST = "overflow-hidden rounded-2xl bg-card shadow-[0_1px_4px_rgba(30,26,21,.1)]";
 
 export default function AdminSnsThreadsPage() {
     const snap = useSnapshot("sns_threads");
@@ -292,101 +287,77 @@ export default function AdminSnsThreadsPage() {
         return g;
     }, [page]);
     const dayTotal = (d: string) => sorted.filter(h => (h.at || "").startsWith(d)).length;
-    const { reqs, reload: reloadReqs } = useEditRequests();
-    // PC 가 반영을 마치면(done) 고쳐진 글을 받으려고 자료를 다시 읽는다
+    const { reqs, err: reqErr, loaded: reqLoaded, reload: reloadReqs } = useEditRequests();
+    // PC 가 반영을 마치면(화면을 연 뒤 새로 done) 고쳐진 글을 받으려고 읽기 기억을 비우고 자료를 다시 읽는다
     const doneKey = reqs.filter(r => r.status === "done").map(r => r.id).join(",");
     const { reload: reloadSnap } = snap;
-    useEffect(() => { if (doneKey) reloadSnap(); }, [doneKey, reloadSnap]);
+    const seenDone = useRef<string | null>(null);
+    useEffect(() => {
+        if (!reqLoaded) return;
+        if (seenDone.current !== null && seenDone.current !== doneKey) { clearAdminReadCache(); reloadSnap(); }
+        seenDone.current = doneKey;
+    }, [reqLoaded, doneKey, reloadSnap]);
 
-    const TABS: { k: Tab; t: string; n: number; d: string }[] = [
-        { k: "draft", t: "초안", n: drafts.length, d: "아직 Threads에 예약하지 않은 글입니다." },
-        { k: "next", t: "올라갈 것", n: next.length, d: "«수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다." },
-        { k: "posted", t: "게시함", n: posted.length, d: "Threads에 실제로 올라간 글입니다." },
+    const TABS: { key: Tab; label: string; n: number; d: string }[] = [
+        { key: "draft", label: "초안", n: drafts.length, d: "아직 Threads에 예약하지 않은 글입니다." },
+        { key: "next", label: "올라갈 것", n: next.length, d: "«수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다." },
+        { key: "posted", label: "게시함", n: posted.length, d: "Threads에 실제로 올라간 글입니다." },
     ];
-    const cur = TABS.find(x => x.k === tab) || TABS[1];
-    const acc = plan.account;
-    const odd = acc.length % 2 === 1;
+    const cur = TABS.find(x => x.key === tab) || TABS[1];
     const pickFilter = (k: HistoryFilter) => { setFilter(k); setShown(PAGE); };
     const pickSort = (k: HistorySort) => { setSort(k); setShown(PAGE); };
 
     return (
-        <div className="pt-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="pica-display text-[25px] leading-tight text-ink">쓰레드</h1>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">새 예약·삭제는 Threads에서 합니다. {basisLabel(snap.updatedAt)}</p>
-                </div>
-                <div className="flex gap-2">
-                    {plan.manage && <a href={plan.manage} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.12)]">예약 관리 <ExternalLink size={14} aria-hidden /></a>}
-                    {plan.profile && <a href={plan.profile} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.12)]">프로필 <ExternalLink size={14} aria-hidden /></a>}
-                </div>
-            </div>
-            {snap.error && <p className="mt-3 text-[14px] font-semibold text-red-700">읽지 못했습니다: {snap.error}</p>}
+        <div>
+            <PageHead title="쓰레드" desc={<>새 예약·삭제는 Threads에서 합니다. {snap.loading || snap.error ? "" : basisLabel(snap.updatedAt)}</>}
+                right={<>
+                    {plan.manage && <LinkPill external href={plan.manage}>예약 관리</LinkPill>}
+                    {plan.profile && <LinkPill external href={plan.profile}>프로필</LinkPill>}
+                </>} />
+            {snap.error && <ErrorNote>쓰레드 자료를 읽지 못했습니다: {snap.error}</ErrorNote>}
+            {reqErr && <ErrorNote>수정 요청 기록을 읽지 못했습니다 — 반영을 기다리는 글에도 «수정»이 열려 있을 수 있습니다: {reqErr}</ErrorNote>}
 
-            {acc.length > 0 && (
-                <dl className="mt-4 grid grid-cols-2 rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)] md:flex">
-                    {acc.map((a, i) => {
-                        const lastOdd = odd && i === acc.length - 1;
-                        return (
-                            <div key={i} className={`min-w-0 px-3.5 py-2.5 md:flex-1 md:border-l md:border-line md:py-3 md:first:border-l-0 ${lastOdd ? "col-span-2 flex items-baseline gap-2 border-t border-line md:block md:border-t-0" : ""}`}>
-                                <dt className="text-[12px] text-ink-soft">{a.label}</dt>
-                                <dd className="pica-num m-0 text-[18px] font-bold leading-snug text-ink">{a.value}</dd>
-                                {a.sub && <p className="hidden text-[11.5px] leading-snug text-ink-soft md:block">{a.sub}</p>}
-                            </div>
-                        );
-                    })}
-                </dl>
-            )}
-
-            <nav className="mt-5 grid grid-cols-3 gap-2" aria-label="단계">
-                {TABS.map(x => (
-                    <button key={x.k} type="button" aria-pressed={cur.k === x.k} onClick={() => setTab(x.k)}
-                        className={`flex flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left ${cur.k === x.k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.08)]"}`}>
-                        <span className="text-[13px] font-bold">{x.t}</span>
-                        <span className="pica-num text-[22px] font-bold leading-tight">{snap.loading ? "…" : x.n}<span className="ml-0.5 text-[13px] font-semibold">건</span></span>
-                    </button>
-                ))}
-            </nav>
-            <p className="mx-0.5 my-3 text-[13px] text-ink-soft">{cur.d}</p>
-
-            {snap.loading ? <p className="py-8 text-center text-ink-soft">불러오는 중…</p> : <>
-                {cur.k === "draft" && (drafts.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">초안이 없습니다.</p>
-                    : <div className={LIST}>{drafts.map((p, i) => <PostRow key={`d-${i}`} p={p} now={now} draft />)}</div>)}
-
-                {cur.k === "next" && (next.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">올라갈 글이 없습니다.</p>
-                    : <div className={LIST}>{nextItems.map((x, i) => x.kind === "gap"
-                        ? <GapRow key={`g-${x.date}`} date={x.date} hasDraft={x.hasDraft} onDraft={() => setTab("draft")} />
-                        : <PostRow key={`${x.p.date}-${x.p.time}-${i}`} p={x.p} now={now}
-                            edit={x.p.date ? { posts: plan.posts, req: requestFor(reqs, x.p), onChanged: reloadReqs } : undefined} />)}</div>)}
-
-                {cur.k === "posted" && (<>
-                    <div className="mt-3.5 flex flex-wrap justify-between gap-x-4 gap-y-2">
-                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="거르기">
-                            {([["", "전체"], ["text", "Threads 글"], ["insta", "인스타 공유"]] as [HistoryFilter, string][]).map(([k, t]) => (
-                                <button key={k || "all"} type="button" aria-pressed={filter === k} onClick={() => pickFilter(k)}
-                                    className={`h-[34px] rounded-full px-3 text-[13px] font-semibold ${filter === k ? "bg-ink text-paper" : "bg-card text-ink"}`}>{t} <span className="pica-num">{counts[k]}</span></button>
-                            ))}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="정렬">
-                            {([["new", "최근"], ["replies", "답글 많은"], ["likes", "좋아요 많은"]] as [HistorySort, string][]).map(([k, t]) => (
-                                <button key={k} type="button" aria-pressed={sort === k} onClick={() => pickSort(k)}
-                                    className={`h-[34px] px-1.5 text-[13px] font-semibold ${sort === k ? "text-accent underline underline-offset-[5px]" : "text-ink-soft"}`}>{t}</button>
-                            ))}
-                        </div>
+            {!snap.error && <>
+                {/* 휴대폰: 작은 풀이는 숨기고, 개수가 홀수면 마지막 칸을 두 칸 폭으로(12/24 시안) */}
+                {plan.account.length > 0 && (
+                    <div className="mt-4 [&>div>:last-child:nth-child(odd)]:col-span-2 [&>div>div>span:nth-child(3)]:hidden md:[&>div>div>span:nth-child(3)]:block">
+                        <StatBand items={plan.account.map(a => ({ label: a.label || "", value: a.value, sub: a.sub }))} />
                     </div>
-                    {sorted.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">올라간 글이 없습니다.</p>
-                        : sort === "new" ? days.map(g => (
-                            <section key={g.date}>
-                                <h3 className="pica-num mx-0.5 mb-2 mt-[22px] text-[14px] font-bold text-ink">{md(g.date)} ({wd(g.date)})<span className="ml-1.5 font-medium text-ink-soft">{dayTotal(g.date)}건</span></h3>
-                                <div className={LIST}>{g.items.map((h, i) => <HistoryRow key={`${h.at}-${i}`} h={h} showDate={false} />)}</div>
-                            </section>
-                        )) : <div className={`${LIST} mt-3.5`}>{page.map((h, i) => <HistoryRow key={`${h.at}-${i}`} h={h} showDate />)}</div>}
-                    {sorted.length > shown && (
-                        <button type="button" onClick={() => setShown(shown + PAGE)}
-                            className="mx-auto mt-4 block h-10 rounded-full bg-card px-[22px] text-[14px] font-bold text-ink shadow-[0_1px_4px_rgba(30,26,21,.12)]">{Math.min(PAGE, sorted.length - shown)}건 더 보기</button>
-                    )}
-                    <ResultsTable results={plan.results} />
-                </>)}
+                )}
+
+                <StageTabs items={TABS} value={cur.key} onChange={setTab} label="단계" loading={snap.loading} />
+                <p className="my-3 px-1 text-[13px] text-ink-soft">{cur.d}</p>
+
+                {snap.loading ? <Loading /> : <>
+                    {cur.key === "draft" && (drafts.length === 0 ? <Empty>초안이 없습니다.</Empty>
+                        : <List>{drafts.map((p, i) => <PostRow key={`d-${i}`} p={p} now={now} draft />)}</List>)}
+
+                    {cur.key === "next" && (next.length === 0 ? <Empty>올라갈 글이 없습니다.</Empty>
+                        : <List>{nextItems.map((x, i) => x.kind === "gap"
+                            ? <GapRow key={`g-${x.date}`} date={x.date} hasDraft={x.hasDraft} onDraft={() => setTab("draft")} />
+                            : <PostRow key={`${x.p.date}-${x.p.time}-${i}`} p={x.p} now={now}
+                                edit={x.p.date ? { posts: plan.posts, req: requestFor(reqs, x.p), onChanged: reloadReqs } : undefined} />)}</List>)}
+
+                    {cur.key === "posted" && (<>
+                        <Chips<HistoryFilter> label="거르기" value={filter} onChange={pickFilter}
+                            items={[{ key: "", label: "전체", n: counts[""] }, { key: "text", label: "Threads 글", n: counts.text }, { key: "insta", label: "인스타 공유", n: counts.insta }]}
+                            right={<div className="flex flex-wrap gap-1.5" role="group" aria-label="정렬">
+                                {([["new", "최근"], ["replies", "답글 많은"], ["likes", "좋아요 많은"]] as [HistorySort, string][]).map(([k, t]) => (
+                                    <button key={k} type="button" aria-pressed={sort === k} onClick={() => pickSort(k)}
+                                        className={`h-8 px-1.5 text-[13px] font-semibold ${sort === k ? "text-accent underline underline-offset-[5px]" : "text-ink-soft"}`}>{t}</button>
+                                ))}
+                            </div>} />
+                        {sorted.length === 0 ? <Empty>올라간 글이 없습니다.</Empty>
+                            : sort === "new" ? days.map(g => (
+                                <section key={g.date}>
+                                    <SectionHead title={mdw(g.date)} sub={<span className="pica-num">{dayTotal(g.date)}건</span>} />
+                                    <List>{g.items.map((h, i) => <HistoryRow key={`${h.at}-${i}`} h={h} showDate={false} />)}</List>
+                                </section>
+                            )) : <List className="mt-3.5">{page.map((h, i) => <HistoryRow key={`${h.at}-${i}`} h={h} showDate />)}</List>}
+                        <MoreButton left={sorted.length - shown} onClick={() => setShown(shown + PAGE)} />
+                        <ResultsTable results={plan.results} />
+                    </>)}
+                </>}
             </>}
         </div>
     );

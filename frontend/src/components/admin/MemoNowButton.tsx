@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Button } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { Pill, useNotice } from "@/components/admin/ui";
 
 export function MemoNowButton({ rawPostId, queueId, eventId, title, disabled }: {
     rawPostId?: string | null; queueId?: string | null; eventId?: string | null; title?: string | null; disabled?: boolean;
@@ -15,11 +16,11 @@ export function MemoNowButton({ rawPostId, queueId, eventId, title, disabled }: 
     const { email } = useAdmin();
     const [state, setState] = useState<"" | "busy" | "asked" | "err">("");
     const [err, setErr] = useState("");
+    const notice = useNotice();
     if (state === "asked")
-        return <Button component="span" variant="light" color="violet" size="xs" radius="xl" style={{ cursor: "default" }}
-            title="PC가 10분 안에 Claude로 이 메모를 처리합니다(PC가 꺼져 있으면 다음 회차가 합니다)">바로 처리 요청함</Button>;
+        return <Pill tone="ok" title="PC가 10분 안에 Claude로 이 메모를 처리합니다(PC가 꺼져 있으면 다음 회차가 합니다)">바로 처리 요청함</Pill>;
     return (
-        <Button color="violet" variant="light" size="xs" radius="xl" disabled={disabled || state === "busy"}
+        <Button variant="light" size="xs" radius="xl" disabled={disabled || state === "busy"}
             title={state === "err" ? `요청하지 못했습니다: ${err}` : "회차를 기다리지 않고 10분 안에 PC가 이 메모를 처리합니다"}
             onClick={async () => {
                 setState("busy");
@@ -27,7 +28,7 @@ export function MemoNowButton({ rawPostId, queueId, eventId, title, disabled }: 
                     kind: "memo", raw_post_id: rawPostId || null, queue_id: queueId || null, event_id: eventId || null, title: title || null,
                     requested_by: email || "운영자",
                 });
-                if (error) { setErr(error.message); setState("err"); } else setState("asked");
+                if (error) { setErr(error.message); setState("err"); notice.bad(`요청하지 못했습니다: ${error.message}`); } else setState("asked");
             }}>
             {state === "err" ? "다시 바로 처리" : "바로 처리"}
         </Button>

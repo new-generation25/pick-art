@@ -9,8 +9,10 @@
 // 화면을 닫으면 판단이 멈추고, 다시 누르면 남은 것부터 이어서 한다.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@mantine/core";
 import { Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { dayTime } from "@/lib/adminTime";
 import { clearAdminReadCache } from "@/lib/adminReadCache";
 import { publishNow, publishSummary } from "./publishNow";
 
@@ -22,12 +24,6 @@ type Req = {
 type Progress = { done: number; total: number; publish: number; reject: number; hold: number; skipped: number; failed: number; lastFail: string };
 
 const WORKERS = 3;
-const fmt = (iso?: string | null) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
-
 async function call(body: Record<string, unknown>) {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
@@ -39,7 +35,7 @@ async function call(body: Record<string, unknown>) {
     return j;
 }
 
-/** counts: 지금 판단 대상 수(공개 후보·사람 판단은 승인 전인 것, 동의 필요는 전부). onDone: 판단이 끝나면 목록을 다시 읽게 */
+/** Claude 띠의 한 줄(상자는 page.tsx 가 ScreenRunner 와 함께 그린다). counts: 지금 판단 대상 수(공개 후보·사람 판단은 승인 전인 것, 동의 필요는 전부). onDone: 판단이 끝나면 목록을 다시 읽게 */
 export function AutoJudge({ counts, onDone }: { counts: { candidate: number; human: number; consent: number }; actor?: string | null; onDone: () => void }) {
     const [req, setReq] = useState<Req | null>(null);
     const [run, setRun] = useState<Progress | null>(null);
@@ -106,18 +102,18 @@ ${note}`);
     const s = req?.summary || {};
     const line = run ? `판단 중 ${run.done}/${run.total} · 공개 승인 ${run.publish} · 제외 ${run.reject} · 보류 ${run.hold}${run.skipped ? ` · 건너뜀 ${run.skipped}` : ""}${run.failed ? ` · 실패 ${run.failed}(${run.lastFail})` : ""} — 이 화면을 열어 두세요`
         : !req ? "아직 판단한 적이 없습니다."
-            : open ? `${fmt(req.started_at || req.requested_at)}에 시작한 판단이 끝나지 않았습니다 — «이어서 판단»을 누르면 남은 것부터 판단합니다`
-                : req.status === "done" ? `마지막 자동판단 ${fmt(req.finished_at)} · 공개 승인 ${s.publish ?? 0} · 제외 ${s.reject ?? 0} · 보류 ${s.hold ?? 0}${s.skipped ? ` · 건너뜀 ${s.skipped}` : ""}${s.failed ? ` · 실패 ${s.failed}` : ""}${s.remaining ? ` · 남은 대상 ${s.remaining}건 — 다시 누르면 이어서 판단` : ""}`
-                    : `자동판단 실패 ${fmt(req.finished_at)} — ${req.error || "이유 없음"}`;
+            : open ? `${dayTime(req.started_at || req.requested_at)}에 시작한 판단이 끝나지 않았습니다 — «이어서 판단»을 누르면 남은 것부터 판단합니다`
+                : req.status === "done" ? `마지막 자동판단 ${dayTime(req.finished_at)} · 공개 승인 ${s.publish ?? 0} · 제외 ${s.reject ?? 0} · 보류 ${s.hold ?? 0}${s.skipped ? ` · 건너뜀 ${s.skipped}` : ""}${s.failed ? ` · 실패 ${s.failed}` : ""}${s.remaining ? ` · 남은 대상 ${s.remaining}건 — 다시 누르면 이어서 판단` : ""}`
+                    : `자동판단 실패 ${dayTime(req.finished_at)} — ${req.error || "이유 없음"}`;
 
     return (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl bg-card px-3 py-2.5 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-            <button type="button" onClick={go} disabled={!!run || (!open && total === 0)}
+        <div className="flex items-center gap-x-3">
+            <Button variant="light" size="xs" className="shrink-0" onClick={go} disabled={!!run || (!open && total === 0)}
                 title={run ? "판단 중입니다" : !open && total === 0 ? "판단할 글이 없습니다" : "공개 후보·사람 판단·동의 필요 글을 Claude가 지금 판단합니다"}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13.5px] font-semibold text-on-accent disabled:opacity-50">
-                <Sparkles size={15} aria-hidden className={run ? "animate-pulse" : ""} />{run ? "판단 중…" : open ? "이어서 판단" : "자동판단"}
-            </button>
-            <p className={`min-w-0 flex-1 text-[13px] ${req?.status === "failed" || err || run?.failed ? "font-semibold text-[#8f2218]" : "text-ink-soft"}`} role="status">{err || line}</p>
+                leftSection={<Sparkles size={14} aria-hidden className={run ? "animate-pulse" : ""} />}>
+                {run ? "판단 중…" : open ? "이어서 판단" : "자동판단"}
+            </Button>
+            <p className={`min-w-0 flex-1 text-[13px] leading-snug ${req?.status === "failed" || err || run?.failed ? "font-semibold text-bad" : "text-ink-soft"}`} role="status">{err || line}</p>
         </div>
     );
 }

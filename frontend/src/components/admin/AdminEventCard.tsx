@@ -44,14 +44,14 @@ export type AdminEventCardProps = {
  *  왼쪽 «원문 열기»(+ 카드에서는 «자세히»), 오른쪽 처리 단추. 카드와 창이 같은 단추(actions)를 넣는다 */
 export function ActionBar({ originalUrl, extra, actions }: { originalUrl?: string | null; extra?: ReactNode; actions?: ReactNode }) {
     return (
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5" aria-label="처리 단추">
+        <div className="pica-actions flex flex-wrap items-center gap-x-1.5 gap-y-2 border-t border-line pt-2.5 sm:gap-2" aria-label="처리 단추">
             {originalUrl && (
                 <Button component="a" href={originalUrl} target="_blank" rel="noopener noreferrer" variant="subtle" size="xs" color="gray" px="xs" rightSection={<ExternalLink size={12} />}>
                     원문 열기
                 </Button>
             )}
             {extra}
-            {actions && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
+            {actions && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">{actions}</div>}
         </div>
     );
 }

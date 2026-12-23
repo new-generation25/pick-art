@@ -10,20 +10,23 @@
 
 import { useState } from "react";
 import { Button } from "@mantine/core";
+import { Check } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { publishNow, publishSummary } from "./publishNow";
 import { askFarPublish, isFar } from "@/lib/publishRules";
 import { todayKST } from "@/lib/autoJudge";
+import { kstDay, md } from "@/lib/adminTime";
+import { Pill, useNotice } from "@/components/admin/ui";
 
 type Pick = { at?: string; by?: string } | null | undefined;
 const OPEN = ["REVIEW", "COLLECTED", "PENDING", "PUBLISHED"];
 const UNPUBLISHED = ["REVIEW", "COLLECTED", "PENDING"];
-const md = (iso?: string) => { if (!iso) return ""; const k = new Date(Date.parse(iso) + 9 * 3600e3); return `${k.getUTCMonth() + 1}/${k.getUTCDate()}`; };
 
 export function InstaPickButton({ postId, status, content }: { postId: string; status?: string; content: Record<string, unknown> | null | undefined }) {
     const { email } = useAdmin();
+    const notice = useNotice();
     const [pick, setPick] = useState<Pick>(() => (content?.insta_pick as Pick) || null);
     const [busy, setBusy] = useState(false);
     if (status && !OPEN.includes(status)) return null;
@@ -36,7 +39,7 @@ export function InstaPickButton({ postId, status, content }: { postId: string; s
             : "이 행사를 인스타 업로드 대기열로 넘길까요?\n\nPC 다음 인스타 회차(10:00·16:00)가 카드를 만들어 «올라갈 것»에 바로 넣습니다(넘긴 것이 곧 승인). 올리지 않으려면 거기서 «승인 취소».")) return;
         setBusy(true);
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", postId).maybeSingle();
-        if (readErr || !cur) { setBusy(false); alert(`넘기지 못했습니다: ${readErr?.message || "글이 없습니다"}`); return; }
+        if (readErr || !cur) { setBusy(false); notice.bad(`넘기지 못했습니다: ${readErr?.message || "글이 없습니다"}`); return; }
         const c = { ...((cur.content || {}) as Record<string, unknown>) };
         const now = new Date().toISOString();
         const next: Pick = pick ? null : { at: now, by: email || undefined };
@@ -50,24 +53,25 @@ export function InstaPickButton({ postId, status, content }: { postId: string; s
             if (askFarPublish(isFar(a.date_start, todayKST()) ? [String(c.title || "제목 없음")] : [])) c.window_ok_by_admin = { at: now, by: email || undefined };
         }
         const { data, error } = await supabase.from("raw_posts").update({ content: c }).eq("id", postId).eq("status", cur.status).select("id");
-        if (error || !data?.length) { setBusy(false); alert(`넘기지 못했습니다: ${error?.message || "그사이 상태가 바뀌었습니다"}`); return; }
+        if (error || !data?.length) { setBusy(false); notice.bad(`넘기지 못했습니다: ${error?.message || "그사이 상태가 바뀌었습니다"}`); return; }
         setPick(next);
         if (publish) {
             let note = "";
             try { note = publishSummary(await publishNow([postId])); }
             catch (e) { note = `대기열로 넘기고 공개 승인도 적었지만 바로 공개하지 못했습니다(${e instanceof Error ? e.message : e}). 다음 정기 실행이 확인한 뒤 공개합니다.`; }
             setBusy(false);
-            alert(`인스타 대기열로 넘겼습니다.\n앱 공개: ${note}\n\n목록은 새로 읽으면 바뀝니다.`);
+            alert(`인스타 대기열로 넘겼습니다.\n앱 공개: ${note}\n\n목록은 머리 줄 «새로고침»을 누르면 바뀝니다.`);
             return;
         }
         setBusy(false);
     };
 
-    if (yes && !pick) return <Button variant="light" color="pink" size="xs" radius="xl" disabled leftSection={<InstagramIcon size={14} />} title="허락받은 글은 PC 인스타 회차가 알아서 대기열에 넣습니다">인스타 자동 넘김(허락받음)</Button>;
+    // 허락받은 글은 누를 것이 없다 — 단추가 아니라 상태 배지로 보인다
+    if (yes && !pick) return <Pill tone="ok" title="허락받은 글은 PC 인스타 회차가 알아서 대기열에 넣습니다"><InstagramIcon size={13} />인스타 자동 넘김(허락받음)</Pill>;
     return (
-        <Button variant={pick ? "filled" : "light"} color="pink" size="xs" radius="xl" disabled={busy} onClick={toggle} leftSection={<InstagramIcon size={14} />}
+        <Button variant="light" size="xs" disabled={busy} onClick={toggle} leftSection={pick ? <Check size={14} aria-hidden /> : <InstagramIcon size={14} />}
             title={pick ? "다시 누르면 넘김을 취소합니다" : undefined}>
-            {pick ? `인스타 대기열로 넘김 ${md(pick.at)} · 취소` : "인스타 대기열로"}
+            {pick ? `인스타 대기열로 넘김 ${md(kstDay(pick.at))} · 취소` : "인스타 대기열로"}
         </Button>
     );
 }

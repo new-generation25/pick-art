@@ -1,4 +1,4 @@
-// 관리자 «현황 › 인스타그램»의 «그날 활동»·«최근 7일 vs 그 전 7일» (운영자 2026-11-29 «활동리포트도 피카앱으로»,
+// 관리자 «현황 › 인스타 활동»의 «그날 활동»·«최근 7일과 그 전 7일» (운영자 2026-11-29 «활동리포트도 피카앱으로»,
 // 설계 docs/plan/admin_activity_design_2026-11-29). 따로 있던 «피카 활동 리포트» 아티팩트의 그날 화면을 옮긴 것.
 // 자료: ops_snapshots 의 insta_activity(활동 한 줄씩, 최근 30일) · insta_daily(날짜별 합계) · insta_stats(계정 숫자) · insta_runs(회차).
 // 순수 함수만 둔다(node 시험: src/lib/__tests__/instaActivity.test.mjs).
@@ -10,15 +10,21 @@ export type DailyRow = { date: string; posts?: number | null; posts_small?: numb
 export type StatRow = { date: string; followers?: number | null; views_7d?: number | null };
 export type RunRow = { date: string; round?: string; start?: string; end?: string; minutes?: number | null; status?: string; cache_read_m?: number | null };
 
-/** 운영 규칙의 하루 한도(docs/INSTA_ENGAGE.md): 피드 8 · 팔로우 12 · 일반 댓글 0 · 허락 DM 40.
+/** 회차 기록의 상태 값 → 화면 글 */
+export const RUN_STATUS: Record<string, string> = { done: "끝남", running: "기록 때 진행 중", failed: "실패", stopped: "멈춤" };
+
+/** 운영 규칙의 하루 한도(docs/INSTA_ENGAGE.md): 피드 8 · 팔로우 12 · 일반 댓글 20 · 허락 DM 40.
  *  피드는 2026-12-02부터 8(그 전 11/27~12/1은 5) — 지난 날짜는 5로 본다.
- *  일반 댓글은 2026-11-29부터 0(대상 게시물은 좋아요 → 허락 DM). 그 전 날짜는 20이었다 — 지난 기록을 볼 때 «한도 넘음»이 잘못 뜨지 않게 날짜로 고른다 */
-export const LIMITS = { posts: 8, follows: 12, comments: 0, dms: 40 } as const;
+ *  일반 댓글은 2026-12-08부터 다시 20. 11/29~12/7에는 0(대상 게시물은 좋아요 → 허락 DM)이었고 그 전은 20이었다
+ *  — 지난 기록을 볼 때 «한도 넘음»이 잘못 뜨지 않게 날짜로 고른다 */
+export const LIMITS = { posts: 8, follows: 12, comments: 20, dms: 40 } as const;
 export const COMMENTS_ZERO_FROM = "2026-11-29";
+export const COMMENTS_BACK_FROM = "2026-12-08";
 export const POSTS_EIGHT_FROM = "2026-12-02";
 export function limitsOn(date: string): { posts: number; follows: number; comments: number; dms: number } {
     const posts = date < POSTS_EIGHT_FROM ? 5 : LIMITS.posts;
-    return date < COMMENTS_ZERO_FROM ? { ...LIMITS, posts, comments: 20 } : { ...LIMITS, posts };
+    const comments = date >= COMMENTS_ZERO_FROM && date < COMMENTS_BACK_FROM ? 0 : LIMITS.comments;
+    return { ...LIMITS, posts, comments };
 }
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);

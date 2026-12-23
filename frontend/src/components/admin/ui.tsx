@@ -32,7 +32,7 @@ export function PageHead({ title, desc, help, helpLabel = "쓰는 법", right }:
                 </div>
                 {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
             </div>
-            {help && <Fold title={helpLabel}><div className="max-w-3xl text-[13px] leading-relaxed text-ink-soft">{help}</div></Fold>}
+            {help && <Fold title={helpLabel} className="mt-0.5"><div className="max-w-3xl text-[13px] leading-relaxed text-ink-soft">{help}</div></Fold>}
         </div>
     );
 }
@@ -56,8 +56,14 @@ export type TabItem<K extends string = string> = { key: K; label: string; n?: nu
 export function Tabs<K extends string>({ items, value, onChange, label }: { items: TabItem<K>[]; value: K; onChange?: (k: K) => void; label: string }) {
     const cls = (on: boolean) => `flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold no-underline ${FOCUS} ${on ? "bg-accent text-on-accent" : `bg-card text-ink hover:bg-soft ${SHADOW}`}`;
     const inner = (t: TabItem<K>, on: boolean) => <>{t.label}{t.n != null && <span className={`pica-num text-[12.5px] ${on ? "text-on-accent" : "text-accent"}`}>{typeof t.n === "number" ? t.n.toLocaleString("ko-KR") : t.n}</span>}</>;
+    // 휴대폰에서 옆으로 넘치면 고른 탭이 보이는 자리로 민다
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const el = box.current, on = el?.querySelector<HTMLElement>("[aria-pressed=true],[aria-current=page]");
+        if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+    }, [value]);
     return (
-        <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1.5 pt-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={label}>
+        <div ref={box} className="relative -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1.5 pt-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={label}>
             {items.map(t => t.href
                 ? <Link key={t.key} href={t.href} aria-current={t.key === value ? "page" : undefined} className={cls(t.key === value)}>{inner(t, t.key === value)}</Link>
                 : <button key={t.key} type="button" aria-pressed={t.key === value} onClick={() => onChange?.(t.key)} className={cls(t.key === value)}>{inner(t, t.key === value)}</button>)}
@@ -155,7 +161,9 @@ export function List({ children, className = "" }: { children: ReactNode; classN
 }
 
 /** 목록의 줄. onOpen 을 주면 줄(빈 곳)과 제목이 눌린다. 줄 안의 링크·단추를 누른 것은 빼고 연다 */
-export function Row({ left, title, titleLabel, badges, meta, body, right, onOpen, children }: {
+export function Row({ left, title, titleLabel, expanded, badges, meta, body, right, onOpen, children }: {
+    /** 줄을 눌러 그 자리에서 펼치는 쓰임이면 지금 펼쳐졌는지(aria-expanded) */
+    expanded?: boolean;
     left?: ReactNode; title: ReactNode; titleLabel?: string; badges?: ReactNode; meta?: ReactNode; body?: ReactNode; right?: ReactNode; onOpen?: () => void; children?: ReactNode;
 }) {
     return (
@@ -165,7 +173,7 @@ export function Row({ left, title, titleLabel, badges, meta, body, right, onOpen
                 <div className="min-w-0 flex-1 basis-[180px]">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="min-w-0 text-[15px] font-bold leading-snug text-ink [overflow-wrap:anywhere]">
-                            {onOpen ? <button type="button" onClick={onOpen} aria-label={titleLabel} className={`cursor-pointer text-left ${FOCUS}`}>{title}</button> : title}
+                            {onOpen ? <button type="button" onClick={onOpen} aria-label={titleLabel} aria-expanded={expanded} className={`cursor-pointer text-left ${FOCUS}`}>{title}</button> : title}
                         </h3>
                         {badges}
                     </div>
@@ -223,7 +231,7 @@ export function StatBand({ items }: { items: Stat[] }) {
     return (
         <div className={`grid grid-cols-2 overflow-hidden rounded-[14px] bg-card md:flex ${SHADOW}`}>
             {items.map((s, i) => {
-                const cls = `block min-w-0 border-line px-3.5 py-2.5 no-underline md:flex-1 md:py-3 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""} md:border-t-0 ${i ? "md:border-l" : "md:border-l-0"}`;
+                const cls = `block min-w-0 border-line px-3.5 py-2.5 no-underline md:flex-1 md:py-3 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""} ${i % 2 === 0 && i === items.length - 1 ? "col-span-2" : ""} md:border-t-0 ${i ? "md:border-l" : "md:border-l-0"}`;
                 return s.href
                     ? <Link key={i} href={s.href} title={s.title} className={`${cls} hover:bg-soft ${FOCUS}`}><StatBody s={s} size="text-[19px]" /></Link>
                     : <div key={i} title={s.title} className={cls}><StatBody s={s} size="text-[19px]" /></div>;
@@ -308,7 +316,7 @@ type Notify = { ok: (text: string) => void; bad: (text: string) => void };
 const NoticeContext = createContext<Notify>({ ok: () => { }, bad: () => { } });
 
 /** 저장·처리 결과 한 줄: const notice = useNotice(); notice.ok("저장했습니다") / notice.bad("저장하지 못했습니다: …").
- *  성공은 4초 뒤 사라지고, 실패는 닫을 때까지 남는다. 답을 받아야 하는 확인 창(confirm)은 이것으로 바꾸지 않는다 */
+ *  성공은 4초(긴 글은 더 오래) 뒤 사라지고, 실패는 닫을 때까지 남는다. 답을 받아야 하는 확인 창(confirm)은 이것으로 바꾸지 않는다 */
 export const useNotice = () => useContext(NoticeContext);
 
 export function NoticeProvider({ children }: { children: ReactNode }) {
@@ -318,7 +326,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
     const api = useMemo<Notify>(() => ({ ok: t => show(t, false), bad: t => show(t, true) }), [show]);
     useEffect(() => {
         if (!n || n.bad) return;
-        const t = setTimeout(() => setN(cur => cur?.id === n.id ? null : cur), 4000);
+        const t = setTimeout(() => setN(cur => cur?.id === n.id ? null : cur), Math.max(4000, n.text.length * 90));   // 긴 글은 읽을 시간만큼 더
         return () => clearTimeout(t);
     }, [n]);
     return (
@@ -327,7 +335,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
             <div className="pointer-events-none fixed inset-x-4 bottom-[76px] z-[500] flex justify-center md:bottom-6" aria-live="polite">
                 {n && (
                     <div role={n.bad ? "alert" : "status"} className={`${n.bad ? "pica-err" : "pica-info"} pointer-events-auto flex items-start gap-2 shadow-[0_4px_18px_rgba(30,26,21,.18)]`} style={{ display: "flex", maxWidth: 560 }}>
-                        <span className="min-w-0">{n.text}</span>
+                        <span className="min-w-0 whitespace-pre-line">{n.text}</span>
                         <button type="button" onClick={() => setN(null)} aria-label="알림 닫기" className="shrink-0 rounded-full p-0.5"><X size={15} aria-hidden /></button>
                     </div>
                 )}

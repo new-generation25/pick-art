@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Container, Title, Text, Paper, Group, Badge, Button, SegmentedControl, Stack, Textarea, TextInput, Radio, Anchor, Loader, Modal } from "@mantine/core";
-import { opensDetail } from "@/app/admin/inbox/notes";
+import { Button, Radio, Textarea, TextInput } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
 import { appendOrgNote } from "@/lib/orgNotes";
 import { todayKST } from "@/lib/utils";
 import { APPLICANT_LABEL, STATUS_LABEL, groupByAgreementDay, orgNormName, statusCounts } from "@/lib/partnerAgreement";
 import { agreementHandle, instaHandle, setSourceConsent } from "@/lib/siteConsent";
+import { dayTime, mdw } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { AdminModal, Empty, ErrorNote, FilterBar, Fold, InfoNote, Inset, List, Loading, MoreButton, PageHead, Pill, Row, SearchBox, SectionHead, Table, Tabs, type Tone } from "@/components/admin/ui";
 
 // 정식 협약 신청 검토 (specs/016). 관리자 RLS 로 읽고 고친다.
 // «협약 확인»을 눌러야만 단체(orgs)에 partner_since 가 생긴다 — 신청만으로는 협약 표시를 하지 않는다(헌장 I).
 // 운영자 2026-11-27 «협약신청 확인되면 상시동의로 전환»: 확인하면 그 인스타 계정의 출처 동의 단계를 상시로, 철회 처리하면 철회로 바꾼다.
+// 2026-12-24 관리자 화면 통일: 리플렛·신고와 같은 짜임(탭 → 줄 목록 → 누르면 창). 모양과 자리만 바꿨고 확인·반려·철회·단체 연결 처리는 그대로다.
 
 /** 출처 동의 단계를 바꾼 결과를 운영자에게 보일 한 줄 */
 async function switchConsent(a: { id: string; insta_handle: string | null; official_url: string; terms_version: string }, tier: "standing" | "withdrawn"): Promise<string> {
@@ -41,96 +43,105 @@ type Agreement = {
 type Org = { id: string; name: string; kind: string; insta_handle: string | null; partner_since: string | null };
 
 // 인스타 댓글·DM 으로 받은 허락 (운영자 2026-11-28 «협약신청에 실제 협약 신청 외에, 댓글동의자 목록도 넣어»).
-// 근거는 출처(whitelist)의 동의 단계·근거 문구다. 사이트 협약 신청으로 상시 동의가 된 계정은 위 신청 목록에 있으므로 뺀다.
+// 근거는 출처(whitelist)의 동의 단계·근거 문구다. 사이트 협약 신청으로 상시 동의가 된 계정은 신청 목록(«전체»)에 있으므로 뺀다.
 // 운영자 기준(2026-11-28): «확정은 협약을 맺은 곳만 상시동의고, 댓글은 모두 임시동의» — 댓글·DM 허락은 늘 임시(그 행사 한 건).
 type CommentConsent = { id: string; value: string; name: string | null; role: string | null; consent: "standing" | "temporary"; consent_at: string | null; consent_evidence: string | null };
+const CONSENT_PAGE = 50;
+const DAYS_PAGE = 20;   // 한 번에 보이는 날짜 묶음
+const LINK = "font-semibold text-accent";
 const fromSiteAgreement = (ev: string | null) => /^사이트 협약/.test(ev || "");
 
-function CommentConsents() {
-    const [rows, setRows] = useState<CommentConsent[] | null>(null);
+/** «댓글·DM 허락» 탭. 탭을 처음 열 때 읽고, 읽은 값은 화면이 갖고 있어 다시 열어도 새로 읽지 않는다 */
+function CommentConsents({ rows, setRows }: { rows: CommentConsent[] | null; setRows: (r: CommentConsent[]) => void }) {
     const [error, setError] = useState<string | null>(null);
+    const [shown, setShown] = useState(CONSENT_PAGE);
     useEffect(() => {
+        if (rows) return;
         supabase.from("whitelist").select("id,value,name,role,consent,consent_at,consent_evidence")
             .in("consent", ["standing", "temporary"]).order("consent").order("consent_at", { ascending: false }).limit(500)
             .then(({ data, error }) => {
-                if (error) { setError(error.message); setRows([]); return; }
+                if (error) { setError(error.message); return; }
                 setRows(((data || []) as CommentConsent[]).filter(r => !fromSiteAgreement(r.consent_evidence)));
             });
-    }, []);
+    }, [rows, setRows]);
     const standing = rows?.filter(r => r.consent === "standing").length ?? 0;
     return (
-        <section aria-labelledby="comment-consents" className="mt-12">
-            <Title order={2} size="h3" id="comment-consents">댓글로 받은 허락 {rows && <span className="pica-num text-accent">{rows.length}</span>}</Title>
-            <Text c="dimmed" size="sm" mt={4} mb="md">
-                정식 협약 신청이 아니라, 피카 인스타 계정이 단 허락 댓글·DM에 답한 계정입니다. 댓글·DM 허락은 모두 «임시»(그 행사 한 건만)이고, 앞으로의 소식까지 싣는 «상시»는 위의 협약 신청을 확인한 곳만입니다.
-                단계를 바꾸려면 <Anchor component={Link} href="/admin/sources" size="sm">출처</Anchor>에서 그 계정의 동의 단계를 고릅니다.
-            </Text>
-            {error && <Text className="pica-err" mb="md">{error}</Text>}
-            {rows === null ? <Loader size="sm" /> : rows.length === 0 ? <p className="pica-empty">댓글로 받은 허락이 없습니다.</p> : (
-                <div className="overflow-x-auto rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                    <table className="w-full min-w-[640px] border-collapse text-left text-[13.5px]">
-                        <thead>
-                            <tr className="border-b border-line text-[12.5px] text-ink-soft">
-                                <th className="px-4 py-2.5 font-semibold">계정</th>
-                                <th className="px-3 py-2.5 font-semibold">동의 단계</th>
-                                <th className="px-3 py-2.5 font-semibold">날짜</th>
-                                <th className="px-4 py-2.5 font-semibold">근거</th>
+        <section aria-label="댓글·DM으로 받은 허락" className="mt-4">
+            <p className="px-1 text-[13px] leading-relaxed text-ink-soft">정식 협약 신청이 아니라, 피카 인스타 계정이 단 허락 댓글·DM에 답한 계정입니다.</p>
+            <Fold title="임시와 상시" className="mb-3 mt-1 px-1">
+                <p className="max-w-3xl text-[13px] leading-relaxed text-ink-soft">
+                    댓글·DM 허락은 모두 «임시»(그 행사 한 건만)이고, 앞으로의 소식까지 싣는 «상시»는 협약 신청을 확인한 곳만입니다.
+                    단계를 바꾸려면 <Link href="/admin/sources" className={LINK}>출처</Link>에서 그 계정의 동의 단계를 고릅니다.
+                    답글 원문과 게시물 주소는 아직 저장하지 않아 여기 보이지 않습니다.
+                </p>
+            </Fold>
+            {error ? <ErrorNote>허락 목록을 읽지 못했습니다: {error}</ErrorNote> : rows === null ? <Loading /> : rows.length === 0 ? <Empty>댓글·DM으로 받은 허락이 없습니다.</Empty> : <>
+                <p className="mb-2 px-1 text-[13px] text-ink-soft">임시 {rows.length - standing}곳{standing > 0 ? ` · 기준과 다른 상시 ${standing}곳(댓글 허락은 임시, 상시는 협약만)` : ""}</p>
+                <Table caption="댓글·DM으로 받은 허락" minWidth={520} head={[{ label: "계정" }, { label: "동의 단계" }, { label: "날짜" }, { label: "근거" }]}>
+                    {rows.slice(0, shown).map(r => {
+                        const h = instaHandle(r.value);
+                        const off = r.consent === "standing";
+                        return (
+                            <tr key={r.id}>
+                                <td>
+                                    <a href={`https://www.instagram.com/${h}/`} target="_blank" rel="noopener noreferrer" className="pica-ig">@{h}</a>
+                                    {r.name && <span className="block text-[12.5px] text-ink-soft">{r.name}{r.role === "artist" ? " · 작가" : r.role === "group" ? " · 단체" : ""}</span>}
+                                </td>
+                                <td className="whitespace-nowrap">
+                                    <Pill tone={off ? "warn" : "plain"}>{off ? "상시 · 기준과 다름" : "임시 · 그 행사 한 건"}</Pill>
+                                </td>
+                                <td className="pica-num whitespace-nowrap">{r.consent_at || "—"}</td>
+                                <td className="text-ink-soft [overflow-wrap:anywhere]">{r.consent_evidence || "—"}</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((r, i) => {
-                                const h = instaHandle(r.value);
-                                const off = r.consent === "standing";
-                                return (
-                                    <tr key={r.id} className={i < rows.length - 1 ? "border-b border-line" : ""}>
-                                        <td className="px-4 py-2.5 align-top">
-                                            <a href={`https://www.instagram.com/${h}/`} target="_blank" rel="noopener noreferrer" className="pica-ig">@{h}</a>
-                                            {r.name && <span className="block text-[12.5px] text-ink-soft">{r.name}{r.role === "artist" ? " · 작가" : r.role === "group" ? " · 단체" : ""}</span>}
-                                        </td>
-                                        <td className="px-3 py-2.5 align-top whitespace-nowrap" style={{ minWidth: 150 }}>
-                                            <Badge variant="light" color={r.consent === "standing" ? "teal" : "gray"} style={{ maxWidth: "none", overflow: "visible" }}>{r.consent === "standing" ? "상시" : "임시 · 그 행사 한 건"}</Badge>
-                                            {off && <span className="mt-1 block text-[12px] font-semibold text-[#9a4b12]">기준과 다름 — 댓글 허락은 임시, 상시는 협약만</span>}
-                                        </td>
-                                        <td className="px-3 py-2.5 align-top whitespace-nowrap pica-num">{r.consent_at || "—"}</td>
-                                        <td className="px-4 py-2.5 align-top text-ink-soft" style={{ overflowWrap: "anywhere" }}>{r.consent_evidence || "—"}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-            {rows && rows.length > 0 && <Text size="xs" c="dimmed" mt="xs">임시 {rows.length - standing}곳{standing > 0 ? ` · 기준과 다른 상시 ${standing}곳` : ""}. 답글 원문과 게시물 주소는 아직 DB에 없어 여기 보이지 않습니다.</Text>}
+                        );
+                    })}
+                </Table>
+                <MoreButton left={rows.length - shown} unit="곳" onClick={() => setShown(shown + CONSENT_PAGE)} />
+            </>}
         </section>
     );
 }
 
-const COLOR: Record<string, string> = { new: "red", confirmed: "teal", rejected: "gray", withdrawn: "dark" };
+// 색의 뜻: 운영자가 정할 것 = warn, 정상·결정 = ok, 끝난 것 = plain
+const TONE: Record<string, Tone> = { new: "warn", confirmed: "ok", rejected: "plain", withdrawn: "plain" };
 const NEW_ORG = "__new__";
 
-function when(iso: string) {
-    const d = new Date(iso);
-    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-const WEEK = "일월화수목금토";
-/** 묶음 제목 «12/5 (금)» */
-function dayLabel(d: string) {
-    const t = new Date(`${d}T00:00:00Z`);
-    return `${t.getUTCMonth() + 1}/${t.getUTCDate()} (${WEEK[t.getUTCDay()]})`;
-}
 const safeUrl = (u?: string | null) => (u && /^https?:\/\//.test(u) ? u : null);
 
-/** 신청 상태·구분 배지 묶음 — 목록 카드와 자세히 보기 창이 같이 쓴다 */
-function StatusBadges({ a }: { a: Agreement }) {
+const isInstaUrl = (u?: string | null) => /instagram\.com\//i.test(u || "");
+/** «2026-11-28-draft» → «2026-11-28 (초안)» */
+const termsLabel = (v: string) => v.replace(/-draft$/, " (초안)");
+
+/** 신청 상태와 철회 요청 — 목록 줄과 자세히 보기 창이 같이 쓴다. 개인/단체·이미지 동의·약관·회원 여부는 글로 적는다 */
+function StatusPills({ a }: { a: Agreement }) {
+    return <>
+        <Pill tone={TONE[a.status] || "plain"}>{STATUS_LABEL[a.status]}</Pill>
+        {a.withdraw_requested_at && a.status !== "withdrawn" && <Pill tone="bad">철회 요청 {dayTime(a.withdraw_requested_at)}</Pill>}
+    </>;
+}
+
+/** 목록의 신청 한 줄. 누르면 자세히 보기 창에서 신청 내용 전부를 보고 처리한다 */
+function AgreementRow({ a, onOpen }: { a: Agreement; onOpen: () => void }) {
+    const h = agreementHandle(a);
+    const url = safeUrl(a.official_url);
+    const insta = h && <a href={`https://www.instagram.com/${h}/`} target="_blank" rel="noopener noreferrer" className="pica-ig">@{h}</a>;
     return (
-        <Group gap="xs" wrap="wrap">
-            <Badge color={COLOR[a.status]} variant={a.status === "new" ? "filled" : "light"}>{STATUS_LABEL[a.status]}</Badge>
-            {a.withdraw_requested_at && a.status !== "withdrawn" && <Badge color="orange" variant="filled">철회 요청 {when(a.withdraw_requested_at)}</Badge>}
-            {a.applicant_type && <Badge variant="light" color={a.applicant_type === "person" ? "grape" : "blue"}>{APPLICANT_LABEL[a.applicant_type]}</Badge>}
-            <Badge variant="outline" color="gray">{a.image_use === "yes" ? "이미지 사용 동의" : "이미지 비동의(글만)"}</Badge>
-            <Badge variant="outline" color="gray" style={{ textTransform: "none" }}>{a.terms_version}</Badge>
-            <Badge variant="outline" color="gray">{a.user_id ? "회원" : "로그인 없이"}</Badge>
-        </Group>
+        <Row onOpen={onOpen} titleLabel={`${a.org_name} 협약 신청 자세히 보기`}
+            title={<>{a.org_name}{a.region && <span className="text-[13px] font-normal text-ink-soft"> · {a.region}{a.district ? ` ${a.district}` : ""}</span>}</>}
+            badges={<StatusPills a={a} />}
+            meta={<>
+                <span className="block">
+                    공식 {insta && isInstaUrl(a.official_url) ? insta : <>{url ? <a href={url} target="_blank" rel="noopener noreferrer" className={LINK}>{a.official_url}</a> : a.official_url}{insta && <> · {insta}</>}</>}
+                    {a.applicant_type ? ` · ${APPLICANT_LABEL[a.applicant_type]}` : ""} · {a.image_use === "yes" ? "이미지 사용 동의" : "이미지 비동의(글만)"}
+                </span>
+                <span className="block">담당 {a.contact_name || "—"} · {a.contact_private}{a.contact_email && a.contact_email !== a.contact_private ? ` · ${a.contact_email}` : ""}</span>
+                {(a.venue_name || a.space_address) && <span className="block">{a.venue_name ? `주로 쓰는 곳 ${a.venue_name}` : ""}{a.venue_name && a.space_address ? " · " : ""}{a.space_address ? `운영 공간 ${a.space_address}` : ""}</span>}
+                {a.admin_note && <span className="line-clamp-1">메모: {a.admin_note}</span>}
+            </>}
+            right={<>
+                <span className="pica-num text-[12.5px] text-ink-soft">{dayTime(a.created_at)}{a.handled_at ? ` · 처리 ${dayTime(a.handled_at)}` : ""}</span>
+                <Button size="xs" radius="xl" variant="default" className="ml-auto sm:ml-0" onClick={onOpen}>{a.status === "new" ? "자세히 보고 처리하기" : "자세히 보기"}</Button>
+            </>} />
     );
 }
 
@@ -197,26 +208,26 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
     };
 
     return (
-        <Paper withBorder p="sm" mt="sm" radius="md" bg="gray.0">
-            <Group gap="xs" align="flex-end">
+        <Inset className="py-3">
+            <div className="flex items-end gap-2">
                 <TextInput size="xs" label="연결할 단체 찾기" value={q} onChange={e => setQ(e.currentTarget.value)} style={{ flex: 1 }} />
                 <Button size="xs" variant="default" onClick={() => search(q)}>찾기</Button>
-            </Group>
-            {found === null ? <Loader size="xs" mt="xs" /> : (
+            </div>
+            {found === null ? <Loading>단체를 찾는 중…</Loading> : (
                 <Radio.Group value={pick} onChange={setPick} mt="xs">
-                    <Stack gap={4}>
+                    <div className="grid gap-1.5">
                         {found.map(o => (
                             <Radio key={o.id} value={o.id} label={
-                                <span>{o.name} <Text span size="xs" c="dimmed">({o.kind}{o.insta_handle ? ` · @${o.insta_handle}` : ""}{o.partner_since ? ` · ${o.partner_since}부터 협약` : ""})</Text>
-                                    {" "}<Anchor component={Link} href={`/orgs/${o.id}`} target="_blank" size="xs">페이지</Anchor></span>
+                                <span>{o.name} <span className="text-[12px] text-ink-soft">({o.kind}{o.insta_handle ? ` · @${o.insta_handle}` : ""}{o.partner_since ? ` · ${o.partner_since}부터 협약` : ""})</span>
+                                    {" "}<Link href={`/orgs/${o.id}`} target="_blank" className={`text-[12px] ${LINK}`}>페이지</Link></span>
                             } />
                         ))}
                         <Radio value={NEW_ORG} label={`새로 만들기(${a.applicant_type === "person" ? "개인" : "단체"}): «${a.org_name}»${ih ? ` · @${ih}` : ""}`} />
-                    </Stack>
+                    </div>
                 </Radio.Group>
             )}
-            <Button size="xs" color="teal" mt="sm" loading={busy} disabled={!pick} onClick={confirm}>협약 확인 (단체에 오늘부터 협약 표시 · 출처는 상시 동의로)</Button>
-        </Paper>
+            <Button size="xs" mt="sm" loading={busy} disabled={!pick} onClick={confirm} h="auto" py={7} styles={{ label: { whiteSpace: "normal" } }}>협약 확인 (단체에 오늘부터 협약 표시 · 출처는 상시 동의로)</Button>
+        </Inset>
     );
 }
 
@@ -227,27 +238,38 @@ function agreementSearchTerm(raw: string): string {
 
 export default function AdminPartnersPage() {
     const [filter, setFilter] = useState<"todo" | "all">("todo");
+    const [consentTab, setConsentTab] = useState(false);   // 셋째 탭(댓글·DM 허락)을 보는 중
+    const [consents, setConsents] = useState<CommentConsent[] | null>(null);
     // 찾기(운영자 2026-12-16 «넣어» — 확정된 정은정 신청이 «할 것» 보기에 없어 못 찾음): 글자가 있으면 보기와 상관없이 모든 상태에서 찾는다
     const [typed, setTyped] = useState("");
     const [query, setQuery] = useState("");
     useEffect(() => { const t = setTimeout(() => setQuery(agreementSearchTerm(typed)), 250); return () => clearTimeout(t); }, [typed]);
     const [rows, setRows] = useState<Agreement[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);   // 처리하다 난 오류(창이 열려 있으면 창 안에)
+    const [readError, setReadError] = useState<string | null>(null);
     const [notes, setNotes] = useState<Record<string, string>>({});
     const [open, setOpen] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);   // 방금 한 처리의 결과(출처 동의 단계 포함)
     const [detailId, setDetailId] = useState<string | null>(null);   // 자세히 보기 창에 띄운 신청
     const [counts, setCounts] = useState<ReturnType<typeof statusCounts> | null>(null);   // 보기와 상관없이 전체 상태별 건수
+    const [todoN, setTodoN] = useState(0);   // «할 것» 목록·메뉴 숫자와 같은 기준: 새 신청 + 처리하지 않은 철회 요청
+    const [countsFailed, setCountsFailed] = useState(false);
+    const [days, setDays] = useState(DAYS_PAGE);
     const detail = rows?.find(r => r.id === detailId) || null;
 
     const load = useCallback(async () => {
         let q = supabase.from("partner_agreements").select("*, orgs(name)").order("created_at", { ascending: false }).limit(200);
         if (query) q = q.or(["org_name", "official_url", "insta_handle", "contact_name"].map(c => `${c}.ilike.%${query}%`).join(","));
         else if (filter === "todo") q = q.or("status.eq.new,and(withdraw_requested_at.not.is.null,status.neq.withdrawn)");
-        const [{ data, error }, all] = await Promise.all([q, supabase.from("partner_agreements").select("status").limit(2000)]);
-        if (error) setError(error.message);
+        const [{ data, error }, all] = await Promise.all([q, supabase.from("partner_agreements").select("status,withdraw_requested_at").limit(2000)]);
+        setReadError(error ? error.message : null);
+        if (!error) setError(null);
         setRows((data || []) as Agreement[]);
-        if (!all.error) setCounts(statusCounts(all.data || []));
+        setCountsFailed(!!all.error);
+        if (!all.error) {
+            setCounts(statusCounts(all.data || []));
+            setTodoN((all.data || []).filter(r => r.status === "new" || (r.withdraw_requested_at && r.status !== "withdrawn")).length);
+        }
     }, [filter, query]);
 
     useEffect(() => { load(); }, [load]);
@@ -282,83 +304,55 @@ export default function AdminPartnersPage() {
         refresh();
     };
 
+    const groups = rows ? groupByAgreementDay(rows) : [];
+    const openDetail = (id: string) => { setError(null); setDetailId(id); };
+    const closeDetail = () => { setDetailId(null); setOpen(null); setError(null); };
+
     return (
-        <Container fluid px={0} pt={32} pb={80}>
-            <Group justify="space-between" align="flex-end" mb="lg">
-                <div>
-                    <Title order={1} fw={900}>협약 신청</Title>
-                    <Text c="dimmed" size="sm">
-                        /partners 맨 아래 «동의하고 파트너십 맺기»에서 단체가 보낸 정보 제공 협약 신청. 공식 누리집·SNS로 단체를 확인한 뒤 단체(orgs)에 연결해 «협약 확인»합니다.
-                        확인하면 그 인스타 계정의 출처 동의 단계가 «상시 동의»로 바뀌어, 다음 정기 실행부터 그 계정 게시물이 동의 받은 것으로 처리됩니다.
-                        철회 요청은 7일 안에 «철회 처리»하고 단체 행사 정보를 내립니다(출처 동의 단계는 «철회»로 바뀝니다).
-                        목록은 날짜별로 묶습니다 — 처리한 신청은 처리한 날, 아직 처리 전이면 신청한 날.
-                    </Text>
-                </div>
-                <SegmentedControl value={filter} onChange={v => setFilter(v as "todo" | "all")} data={[
-                    { label: counts ? `할 것 ${counts.new}` : "할 것", value: "todo" },
-                    { label: counts ? `전체 ${counts.new + counts.confirmed + counts.rejected + counts.withdrawn}` : "전체", value: "all" },
+        <div>
+            <PageHead title="협약 신청" desc="공식 누리집·SNS로 확인한 뒤 «협약 확인»을 누르면 그 계정이 상시 동의로 바뀝니다."
+                help={<ul className="m-0 list-disc space-y-1 pl-4">
+                    <li>파트너 안내 화면 맨 아래 «동의하고 파트너십 맺기»에서 단체가 보낸 정보 제공 협약 신청입니다. 공식 누리집·SNS로 단체를 확인한 뒤 단체에 연결해 «협약 확인»합니다.</li>
+                    <li>확인하면 그 인스타 계정의 출처 동의 단계가 «상시 동의»로 바뀌어, 다음 정기 실행부터 그 계정 게시물이 동의 받은 것으로 처리됩니다.</li>
+                    <li>철회 요청은 7일 안에 «철회 처리»하고 단체 행사 정보를 내립니다(출처 동의 단계는 «철회»로 바뀝니다).</li>
+                    <li>목록은 날짜별로 묶습니다 — 처리한 신청은 처리한 날, 아직 처리 전이면 신청한 날.</li>
+                </ul>} />
+            <Tabs label="보기" value={consentTab ? "consents" : filter}
+                onChange={k => { setConsentTab(k === "consents"); if (k !== "consents") { setFilter(k); setDays(DAYS_PAGE); } }}
+                items={[
+                    { key: "todo", label: "할 것", n: counts && todoN },
+                    { key: "all", label: "전체", n: counts && counts.new + counts.confirmed + counts.rejected + counts.withdrawn },
+                    { key: "consents", label: "댓글·DM 허락", n: consents?.length },
                 ]} />
-            </Group>
-            {/* 운영자 2026-12-06 «협약완료된 전체에도 완료 건수를 표시해줘» — 보기(할 것·전체)와 상관없이 늘 보인다 */}
-            {counts && (
-                <p className="mb-4 text-[14px] text-ink" role="status">
-                    <b>협약 완료 <span className="pica-num text-accent">{counts.confirmed}</span>곳</b>
-                    <span className="text-ink-soft"> · 확인 대기 {counts.new} · 반려 {counts.rejected} · 철회 {counts.withdrawn}</span>
+            {/* 운영자 2026-12-06 «협약완료된 전체에도 완료 건수를 표시해줘» — 보기와 상관없이 늘 보인다 */}
+            <FilterBar>
+                <p className="min-w-0 flex-1 basis-[300px] px-1 text-[14px] text-ink" role="status">
+                    {countsFailed ? <span className="font-semibold text-bad">협약 완료 건수를 읽지 못했습니다.</span> : <>
+                        <b>협약 완료 <span className="pica-num text-accent">{counts ? counts.confirmed : "…"}</span>곳</b>
+                        {counts && <span className="text-ink-soft"> · 확인 대기 {counts.new} · 반려 {counts.rejected} · 철회 {counts.withdrawn}</span>}
+                    </>}
                 </p>
-            )}
-            <TextInput mb="md" maw={420} label="신청 찾기" placeholder="이름·인스타 아이디·주소·담당자 (확정·반려 포함 전체에서)"
-                value={typed} onChange={e => setTyped(e.currentTarget.value)} />
-            {query && rows && <Text size="sm" c="dimmed" mb="sm" role="status">«{query}» 찾은 신청 {rows.length}건 — 할 것·전체 보기와 상관없이 모든 상태에서 찾았습니다.</Text>}
-            {error && <Text className="pica-err" mb="md">{error}</Text>}
-            {notice && <p className="pica-info mb-4" role="status">{notice}</p>}
-            {rows === null ? <Loader size="sm" /> : rows.length === 0 ? (
-                <Text c="dimmed">{query ? "찾는 신청이 없습니다." : filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Text>
-            ) : (
-                <Stack gap="xl">
-                    {/* 날짜별 묶음(운영자 2026-12-06 «협약 날짜 별로 묶어서 보여줘»): 처리한 신청은 처리한 날, 처리 전은 신청한 날 */}
-                    {groupByAgreementDay(rows).map(g => (
-                    <section key={g.day} aria-label={`${dayLabel(g.day)} 협약 신청`}>
-                    <h2 className="mb-2 text-[14px] font-bold text-ink">
-                        {dayLabel(g.day)} <span className="font-normal text-ink-soft">· {g.rows.length}건{g.confirmed ? ` · 협약 완료 ${g.confirmed}` : ""}</span>
-                    </h2>
-                    <Stack gap="md">
-                    {/* 목록은 요약 카드: 누르면 자세히 보기 창에서 신청 내용 전부를 보고 처리한다 (운영자 2026-11-28 «클릭하면 카드형태로 자세히 볼수 있어야 하는데. 클릭이 안됨») */}
-                    {g.rows.map(a => (
-                        <Paper key={a.id} withBorder p="md" radius="md" style={{ cursor: "pointer" }}
-                            onClick={e => { if (opensDetail(e)) setDetailId(a.id); }}>
-                            <Group justify="space-between" mb={6} wrap="wrap">
-                                <StatusBadges a={a} />
-                                <Text size="xs" c="dimmed">{when(a.created_at)}{a.handled_at ? ` · 처리 ${when(a.handled_at)}` : ""}</Text>
-                            </Group>
-                            <Text fw={800} size="lg">
-                                <button type="button" onClick={() => setDetailId(a.id)} style={{ all: "unset", cursor: "pointer" }} aria-label={`${a.org_name} 협약 신청 자세히 보기`}>{a.org_name}</button>
-                                {a.region ? <Text span size="sm" c="dimmed"> · {a.region}{a.district ? ` ${a.district}` : ""}</Text> : null}
-                            </Text>
-                            <Text size="sm" mt={4} style={{ overflowWrap: "anywhere" }}>
-                                공식: {safeUrl(a.official_url) ? <Anchor href={safeUrl(a.official_url)!} target="_blank" size="sm">{a.official_url}</Anchor> : a.official_url}
-                                {agreementHandle(a) && <> · <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor></>}
-                            </Text>
-                            <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>담당: {a.contact_name || "—"} · {a.contact_private}{a.contact_email && a.contact_email !== a.contact_private ? ` · ${a.contact_email}` : ""}</Text>
-                            {(a.venue_name || a.space_address) && (
-                                <Text size="sm" mt={2} style={{ overflowWrap: "anywhere" }}>
-                                    {a.venue_name ? `주로 쓰는 곳: ${a.venue_name}` : ""}{a.venue_name && a.space_address ? " · " : ""}{a.space_address ? `운영 공간: ${a.space_address}` : ""}
-                                </Text>
-                            )}
-                            <Group gap="xs" mt="sm">
-                                <Button size="xs" radius="xl" color="teal" variant={a.status === "new" || a.withdraw_requested_at ? "filled" : "light"} onClick={() => setDetailId(a.id)}>
-                                    {a.status === "new" ? "자세히 보고 처리하기" : "자세히 보기"}
-                                </Button>
-                                {a.admin_note && <Text size="xs" c="dimmed" lineClamp={1} style={{ flex: 1, minWidth: 0 }}>메모: {a.admin_note}</Text>}
-                            </Group>
-                        </Paper>
+                {!consentTab && <SearchBox value={typed} onChange={setTyped} placeholder="신청 찾기: 이름·인스타·주소·담당자" />}
+            </FilterBar>
+            {error && !detail && <ErrorNote>처리하지 못했습니다: {error}</ErrorNote>}
+            {notice && <div role="status"><InfoNote>{notice}</InfoNote></div>}
+            {consentTab ? <CommentConsents rows={consents} setRows={setConsents} /> : <>
+                {query && rows && !readError && <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">«{query}» 찾은 신청 {rows.length}건 — 할 것·전체 보기와 상관없이 모든 상태에서 찾았습니다.</p>}
+                {readError ? <ErrorNote>협약 신청을 읽지 못했습니다: {readError}</ErrorNote> : rows === null ? <Loading /> : rows.length === 0 ? (
+                    <Empty>{query ? "찾는 신청이 없습니다." : filter === "todo" ? "확인할 협약 신청이 없습니다." : "아직 협약 신청이 없습니다."}</Empty>
+                ) : <>
+                    {/* 날짜별 묶음(운영자 2026-12-06 «협약 날짜 별로 묶어서 보여줘»): 처리한 신청은 처리한 날, 처리 전은 신청한 날.
+                        줄을 누르면 자세히 보기 창에서 신청 내용 전부를 보고 처리한다 (운영자 2026-11-28 «클릭하면 카드형태로 자세히 볼수 있어야 하는데. 클릭이 안됨») */}
+                    {groups.slice(0, days).map(g => (
+                        <section key={g.day} aria-label={`${mdw(g.day)} 협약 신청`}>
+                            <SectionHead title={mdw(g.day)} sub={`${g.rows.length}건${g.confirmed ? ` · 협약 완료 ${g.confirmed}` : ""}`} />
+                            <List>{g.rows.map(a => <AgreementRow key={a.id} a={a} onOpen={() => openDetail(a.id)} />)}</List>
+                        </section>
                     ))}
-                    </Stack>
-                    </section>
-                    ))}
-                </Stack>
-            )}
-            <Modal opened={!!detail} onClose={() => { setDetailId(null); setOpen(null); }} size="lg" centered
-                title={<span className="text-[13px] font-semibold text-ink-soft">협약 신청 자세히 보기</span>} classNames={{ content: "pica-portal" }}>
+                    <MoreButton left={groups.slice(days).reduce((n, g) => n + g.rows.length, 0)} onClick={() => setDays(days + DAYS_PAGE)} />
+                </>}
+            </>}
+            <AdminModal opened={!!detail} onClose={closeDetail} title="협약 신청 자세히 보기">
                 {detail && (() => {
                     const a = detail;
                     const rowsOf: [string, React.ReactNode][] = [
@@ -368,27 +362,27 @@ export default function AdminPartnersPage() {
                         ["활동 분야", a.fields?.length ? a.fields.join(" · ") : "고르지 않음"],
                         ["대표자", a.representative || "—"],
                         ["고유번호", a.reg_no || "—"],
-                        ["공식 누리집·SNS", safeUrl(a.official_url) ? <Anchor href={safeUrl(a.official_url)!} target="_blank" size="sm" style={{ overflowWrap: "anywhere" }}>{a.official_url}</Anchor> : a.official_url],
-                        ["인스타그램", agreementHandle(a) ? <Anchor href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" size="sm">@{agreementHandle(a)}</Anchor> : "—"],
+                        ["공식 누리집·SNS", safeUrl(a.official_url) ? <a key="u" href={safeUrl(a.official_url)!} target="_blank" rel="noopener noreferrer" className={LINK}>{a.official_url}</a> : a.official_url],
+                        ["인스타그램", agreementHandle(a) ? <a key="i" href={`https://www.instagram.com/${agreementHandle(a)}/`} target="_blank" rel="noopener noreferrer" className="pica-ig">@{agreementHandle(a)}</a> : "—"],
                         // 담당자 이름은 2026-12-01부터 받는다(운영자 «협약하는 사람 이름도»). 그 전 신청은 «—»
                         ["담당자(비공개)", <b key="c">{a.contact_name || "—"} · {a.contact_private}</b>],
                         ["연락처", a.contact_public || "—"],
                         ["이미지 사용", a.image_use === "yes" ? "포스터·사진 사용 동의" : "이미지 비동의(글만)"],
                         ["선택 항목", [a.extras?.monthly_report && "월간 정리 메일", a.extras?.grant_alerts && `지원사업 알림${a.extras.grant_profile ? `(${a.extras.grant_profile})` : ""}`].filter(Boolean).join(" · ") || "—"],
-                        ["약관", a.terms_version],
-                        ["신청", `${when(a.created_at)} · 번호 ${a.id.slice(0, 8)}`],
-                        ["처리", a.handled_at ? `${STATUS_LABEL[a.status]} ${when(a.handled_at)}` : "아직 처리 전"],
-                        ...(a.withdraw_requested_at ? [["철회 요청", when(a.withdraw_requested_at)] as [string, React.ReactNode]] : []),
-                        ["연결한 단체", a.org_id ? <Anchor key="o" component={Link} href={`/orgs/${a.org_id}`} target="_blank" size="sm">{a.orgs?.name || "단체 페이지"}</Anchor> : "—"],
+                        ["약관", termsLabel(a.terms_version)],
+                        ["신청", `${dayTime(a.created_at)} · 번호 ${a.id.slice(0, 8)}`],
+                        ["처리", a.handled_at ? `${STATUS_LABEL[a.status]} ${dayTime(a.handled_at)}` : "아직 처리 전"],
+                        ...(a.withdraw_requested_at ? [["철회 요청", dayTime(a.withdraw_requested_at)] as [string, React.ReactNode]] : []),
+                        ["연결한 단체", a.org_id ? <Link key="o" href={`/orgs/${a.org_id}`} target="_blank" className={LINK}>{a.orgs?.name || "단체 페이지"}</Link> : "—"],
                     ];
                     return (
-                        <Stack gap="sm">
-                            <StatusBadges a={a} />
-                            <dl className="m-0 grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[14px]">
+                        <div className="grid gap-3">
+                            <div className="flex flex-wrap items-center gap-1.5"><StatusPills a={a} /></div>
+                            <dl className="m-0 grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[14px]">
                                 {rowsOf.map(([k, v]) => (
                                     <div key={k} className="contents">
                                         <dt className="text-[12.5px] font-semibold text-ink-soft">{k}</dt>
-                                        <dd className="m-0 text-ink" style={{ overflowWrap: "anywhere" }}>{v}</dd>
+                                        <dd className="m-0 text-ink [overflow-wrap:anywhere]">{v}</dd>
                                     </div>
                                 ))}
                             </dl>
@@ -397,22 +391,23 @@ export default function AdminPartnersPage() {
                                 value={notes[a.id] ?? a.admin_note ?? ""}
                                 onChange={e => { const v = e.currentTarget.value; setNotes(n => ({ ...n, [a.id]: v })); }}
                             />
-                            <Group gap="xs">
-                                {a.status === "new" && <Button size="xs" radius="xl" color="teal" variant={open === a.id ? "light" : "filled"} onClick={() => setOpen(open === a.id ? null : a.id)}>협약 확인…</Button>}
-                                {a.status === "new" && <Button size="xs" radius="xl" variant="default" onClick={() => setStatus(a, "rejected")}>반려</Button>}
-                                {a.status === "rejected" && <Button size="xs" radius="xl" variant="subtle" onClick={() => setStatus(a, "new")}>다시 열기</Button>}
+                            <div className="flex flex-wrap items-center gap-2">
+                                {a.status === "new" && <Button size="xs" radius="xl" variant={open === a.id ? "default" : "filled"} onClick={() => setOpen(open === a.id ? null : a.id)}>협약 확인…</Button>}
+                                {a.status === "new" && <Button size="xs" radius="xl" color="red" variant="light" onClick={() => setStatus(a, "rejected")}>반려</Button>}
+                                {a.status === "rejected" && <Button size="xs" radius="xl" color="gray" variant="subtle" onClick={() => setStatus(a, "new")}>다시 열기</Button>}
                                 {(a.status === "confirmed" || (a.status === "new" && a.withdraw_requested_at)) && (
-                                    <Button size="xs" radius="xl" color="orange" variant={a.withdraw_requested_at ? "filled" : "subtle"} onClick={() => withdraw(a)}>철회 처리</Button>
+                                    <Button size="xs" radius="xl" color="red" variant={a.withdraw_requested_at ? "light" : "subtle"} onClick={() => withdraw(a)}>철회 처리</Button>
                                 )}
-                            </Group>
+                            </div>
+                            {/* 누른 단추 바로 아래에 적는다(창이 길어 맨 위에 적으면 보이지 않는다) */}
+                            {error && <ErrorNote className="">처리하지 못했습니다: {error}</ErrorNote>}
                             {open === a.id && a.status === "new" && (
                                 <ConfirmBox a={a} note={notes[a.id] ?? ""} onError={setError} onDone={(m) => { setOpen(null); setDetailId(null); setNotice(m); refresh(); }} />
                             )}
-                        </Stack>
+                        </div>
                     );
                 })()}
-            </Modal>
-            <CommentConsents />
-        </Container>
+            </AdminModal>
+        </div>
     );
 }

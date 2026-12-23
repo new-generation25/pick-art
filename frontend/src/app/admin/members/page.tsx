@@ -10,11 +10,15 @@
 //   인스타 팔로어·카톡 채널 친구는 목록을 받을 수 없다: 인스타그램은 팔로어 명단을 내주는 길이 없어 예약 작업이 프로필 화면의 숫자만 읽고,
 //   카카오는 채널 친구 명단·통계 API 가 없어(collector/tools/kakao_friends.py) 파트너센터 인사이트의 숫자만 옮겨 적는다.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Button } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
-import { TrendChart, type TrendPoint } from "@/components/admin/TrendCharts";
+import { PeriodPicker, TrendChart, type TrendPoint } from "@/components/admin/TrendCharts";
+import { dayAxis, onAxis } from "@/components/admin/InstaTrends";
+import { Empty, ErrorNote, FilterBar, Fold, List, Loading, MoreButton, PageHead, Pill, ResultLine, Row, SearchBox, SelectPill, Tabs } from "@/components/admin/ui";
+import { dayTime, kstDay, md } from "@/lib/adminTime";
+import { todayKST } from "@/lib/utils";
 import { APPLICANT_LABEL } from "@/lib/partnerAgreement";
 
 type Member = {
@@ -30,14 +34,20 @@ const providerText = (list: string[] | undefined) =>
     list?.length ? `${list.map(p => PROVIDER_LABEL[p] || p).join("·")} 로그인` : "";
 type Role = "" | "admin" | "user";
 
-const day = (iso: string) => {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", timeZone: "Asia/Seoul" });
-};
-
+const LINK = "font-semibold text-accent";
 type Tab = "signups" | "partners" | "insta" | "kakao";
-const TABS: { key: Tab; label: string }[] = [
-    { key: "signups", label: "가입자" }, { key: "partners", label: "파트너" }, { key: "insta", label: "인스타 팔로어" }, { key: "kakao", label: "카톡 채널" },
+const TABS: { key: Tab; label: string; desc: ReactNode; help?: ReactNode }[] = [
+    {
+        key: "signups", label: "가입자", desc: "가입한 회원을 최근 가입한 순서로 봅니다.",
+        help: <div className="grid gap-1.5">
+            <p>이메일·전화번호와 찜한 행사·장소는 이 화면에 나오지 않습니다.</p>
+            <p>별명 옆 «구글»·«카카오»는 가입한 로그인 방식이고, 숫자는 활동 포인트(제보가 실리면 100P)입니다.</p>
+            <p>알림 설정은 회원이 고른 값입니다. 실제로 알림을 받는 기기 수는 <Link href="/admin/status#users" className={LINK}>운영 현황 › 이용자</Link>의 «휴대폰 알림»에 있습니다.</p>
+        </div>,
+    },
+    { key: "partners", label: "파트너", desc: <>협약을 확인한 예술가·단체입니다(상시 동의). 신청 확인·반려와 연락처는 <Link href="/admin/partners" className={LINK}>받은 것 › 협약 신청</Link>에 있습니다.</> },
+    { key: "insta", label: "인스타 팔로어", desc: "@picka.news 팔로어 수입니다. 예약 작업이 저녁에 인스타그램 프로필 화면에서 읽어 적습니다." },
+    { key: "kakao", label: "카톡 채널", desc: "카카오채널 «피카» 친구 수입니다. 예약 작업이 카카오 파트너센터에서 읽어 적고, 그날 숫자는 다음 날 나옵니다." },
 ];
 
 export default function AdminMembersPage() {
@@ -52,18 +62,14 @@ export default function AdminMembersPage() {
         setTab(t);
         try { history.replaceState(null, "", t === "signups" ? window.location.pathname : `#${t}`); } catch { /* 주소만 못 바꿈 */ }
     };
+    const cur = TABS.find(t => t.key === tab)!;
     return (
-        <div className="pt-4">
-            <h1 className="pica-display text-[25px] leading-tight text-ink">회원</h1>
-            <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="회원 갈래">
-                {TABS.map(t => (
-                    <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)}
-                        className={`h-9 shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold ${tab === t.key ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>{t.label}</button>
-                ))}
-            </div>
+        <div>
+            <PageHead title="회원" desc={cur.desc} help={cur.help} />
+            <Tabs label="회원 갈래" items={TABS.map(({ key, label }) => ({ key, label }))} value={tab} onChange={go} />
             {tab === "signups" && <Signups />}
             {tab === "partners" && <Partners />}
-            {(tab === "insta" || tab === "kakao") && <Followers kind={tab} />}
+            {(tab === "insta" || tab === "kakao") && <Followers key={tab} kind={tab} />}
         </div>
     );
 }
@@ -80,76 +86,67 @@ function Partners() {
             const { data, error: err } = await supabase.from("partner_agreements").select("id,org_name,applicant_type,fields,insta_handle,created_at,handled_at,org_id,orgs(partner_since)")
                 .eq("status", "confirmed").order("handled_at", { ascending: false, nullsFirst: false });
             if (off) return;
-            setError(err ? `읽지 못했습니다: ${err.message}` : "");
+            if (err) { setError(`파트너를 읽지 못했습니다: ${err.message}`); return; }
             setRows((data || []) as unknown as Partner[]);
         })();
         return () => { off = true; };
     }, []);
-    if (!rows) return <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">읽는 중…</p>;
+    if (error) return <ErrorNote>{error}</ErrorNote>;
+    if (!rows) return <Loading />;
+    if (rows.length === 0) return <Empty>확인한 협약이 아직 없습니다.</Empty>;
     return (
         <>
-            <p className="mt-3 text-[13px] text-ink-soft">협약을 확인한 예술가·단체입니다(상시 동의). 신청을 확인·반려하거나 연락처를 보려면 <Link href="/admin/partners" className="font-semibold text-accent">받은 것 › 협약 신청</Link>으로 가세요.</p>
-            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
-            <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status"><b className="pica-num text-ink">{rows.length}</b>곳</p>
-            {rows.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">확인한 협약이 아직 없습니다.</p> : (
-                <div className="mt-2 overflow-hidden rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                    {rows.map((r, i) => (
-                        <div key={r.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
-                            <span className="min-w-0 flex-1 basis-[200px]">
-                                <span className="text-[15px] font-semibold text-ink">{r.org_name}</span>
-                                {r.applicant_type && <span className="ml-2 rounded-md bg-[var(--pk-accent-soft)] px-1.5 py-0.5 text-[11.5px] font-bold text-accent">{APPLICANT_LABEL[r.applicant_type] || r.applicant_type}</span>}
-                                <span className="mt-0.5 block text-[12.5px] text-ink-soft">
-                                    분야 {r.fields?.length ? r.fields.join(" · ") : "적지 않음"}{r.insta_handle ? ` · @${r.insta_handle}` : ""}
-                                </span>
-                            </span>
-                            <span className="pica-num shrink-0 text-[12.5px] text-ink-soft">
-                                맺은 날 {r.orgs?.partner_since || (r.handled_at ? day(r.handled_at) : "—")} · 신청 {day(r.created_at)}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            )}
+            <ResultLine total={rows.length} unit="곳" />
+            <List>
+                {rows.map(r => (
+                    <Row key={r.id} title={r.org_name}
+                        badges={r.applicant_type && <Pill>{APPLICANT_LABEL[r.applicant_type] || r.applicant_type}</Pill>}
+                        meta={<>분야 {r.fields?.length ? r.fields.join(" · ") : "적지 않음"}{r.insta_handle ? ` · @${r.insta_handle}` : ""}</>}
+                        right={<span className="pica-num text-[12.5px] text-ink-soft">맺은 날 {r.orgs?.partner_since || kstDay(r.handled_at) || "—"} · 신청 {kstDay(r.created_at)}</span>} />
+                ))}
+            </List>
         </>
     );
 }
 
 /** 인스타 팔로어·카톡 채널 친구: 목록은 받을 수 없어 숫자와 추이만 */
 function Followers({ kind }: { kind: "insta" | "kakao" }) {
-    const [pts, setPts] = useState<TrendPoint[] | null>(null);
+    const [rows, setRows] = useState<{ date: string; v: number | null }[] | null>(null);
     const [at, setAt] = useState("");
+    const [error, setError] = useState("");
+    const [period, setPeriod] = useState(30);
     useEffect(() => {
         let off = false;
         (async () => {
             const name = kind === "insta" ? "insta_stats" : "app_daily";
-            const { data } = await supabase.from("ops_snapshots").select("data,updated_at").eq("name", name).maybeSingle();
+            const { data, error: err } = await supabase.from("ops_snapshots").select("data,updated_at").eq("name", name).maybeSingle();
             if (off) return;
-            const rows = (((data?.data as { rows?: Record<string, unknown>[] } | null)?.rows) || []).filter(r => typeof r.date === "string").sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            if (err) { setError(`숫자를 읽지 못했습니다: ${err.message}`); return; }
+            const list = (((data?.data as { rows?: Record<string, unknown>[] } | null)?.rows) || []).filter(r => typeof r.date === "string").sort((a, b) => String(a.date).localeCompare(String(b.date)));
             const key = kind === "insta" ? "followers" : "kakao_friends";
-            setPts(rows.map(r => ({ day: String(r.date), v: typeof r[key] === "number" ? (r[key] as number) : null })));
+            setRows(list.map(r => ({ date: String(r.date), v: typeof r[key] === "number" ? (r[key] as number) : null })));
             setAt((data?.updated_at as string) || "");
         })();
         return () => { off = true; };
     }, [kind]);
-    const last = [...(pts || [])].reverse().find(p => p.v != null);
+    if (error) return <ErrorNote>{error}</ErrorNote>;
+    if (!rows) return <Loading />;
+    const last = [...rows].reverse().find(p => p.v != null);
+    const points: TrendPoint[] = onAxis(dayAxis(todayKST(), period), rows, r => r.v);
     return (
         <>
-            <p className="mt-3 text-[13px] text-ink-soft">
-                {kind === "insta"
-                    ? "@picka.news 팔로어 수입니다. 예약 작업이 저녁에 인스타그램 프로필 화면에서 읽어 적습니다."
-                    : "카카오채널 «피카» 친구 수입니다. 예약 작업이 카카오 파트너센터 인사이트에서 읽어 적고, 그날 숫자는 다음 날 나옵니다."}
-                {at ? ` 수집기가 ${new Date(at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" })}에 올린 값.` : ""}
-            </p>
-            <div className="mt-3 rounded-[14px] bg-card px-4 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                <p className="text-[12.5px] font-semibold text-ink-soft">{kind === "insta" ? "팔로어" : "채널 친구"}</p>
-                <p className="pica-num text-[24px] font-bold leading-tight text-ink">{last?.v != null ? `${last.v.toLocaleString("ko-KR")}명` : "—"}</p>
-                {last && <p className="text-[12px] text-ink-soft">{last.day} 숫자</p>}
-            </div>
-            <div className="mt-2.5">{pts && <TrendChart title={kind === "insta" ? "팔로어" : "카카오채널 친구"} unit="명" points={pts} />}</div>
-            <p className="mt-3 rounded-[12px] bg-[var(--pk-accent-soft)] px-3 py-2 text-[13px] text-ink">
-                <b>목록은 받을 수 없음</b> — {kind === "insta"
-                    ? "인스타그램은 팔로어 명단을 다른 프로그램에 내주지 않아 숫자만 읽습니다. 누가 팔로우했는지는 인스타그램 앱의 팔로워 화면에서 보세요."
-                    : "카카오는 채널 친구 명단·통계를 내주는 API 가 없어 숫자만 옮겨 적습니다. 친구 명단은 카카오 파트너센터에서도 보이지 않습니다(친구 수·추가 수만)."}
-            </p>
+            {last?.v == null ? <Empty>아직 읽어 온 숫자가 없습니다.</Empty> : <>
+                <ResultLine total={last.v} unit="명" right={<PeriodPicker value={period} onChange={setPeriod} />} />
+                <div className="max-w-2xl"><TrendChart basis="level" title={kind === "insta" ? "팔로어" : "카카오채널 친구"} unit="명" points={points}
+                    sub={`마지막 숫자 ${md(last.date)}${at ? ` · 수집기가 ${dayTime(at)}에 올린 값` : ""}`} /></div>
+            </>}
+            <Fold title="목록은 볼 수 없는 이유" className="mt-3">
+                <p className="max-w-3xl text-[13px] leading-relaxed text-ink-soft">
+                    {kind === "insta"
+                        ? "인스타그램은 팔로어 명단을 다른 프로그램에 내주지 않아 숫자만 읽습니다. 누가 팔로우했는지는 인스타그램 앱의 팔로워 화면에서 보세요."
+                        : "카카오는 채널 친구 명단·통계를 다른 프로그램에 내주지 않아 숫자만 옮겨 적습니다. 친구 명단은 카카오 파트너센터에서도 보이지 않습니다(친구 수·추가 수만)."}
+                </p>
+            </Fold>
         </>
     );
 }
@@ -163,18 +160,21 @@ function Signups() {
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+    const [sideErr, setSideErr] = useState("");   // 포인트·가입 방식을 못 읽음(목록은 그대로 보인다)
     // 활동 포인트 (specs/021): 회원 id → 합계. 포인트가 있는 회원만 들어 있다
     const [points, setPoints] = useState<Record<string, number>>({});
     // 가입 방식: 회원 id → 로그인 방식 이름 목록(처음 연결한 순서)
     const [providers, setProviders] = useState<Record<string, string[]>>({});
 
     useEffect(() => {
-        supabase.rpc("admin_member_points").then(({ data }) => {
+        supabase.rpc("admin_member_points").then(({ data, error: err }) => {
+            if (err) setSideErr(err.message);
             const map: Record<string, number> = {};
             for (const r of (data || []) as { user_id: string; points: number }[]) map[r.user_id] = Number(r.points);
             setPoints(map);
         });
-        supabase.rpc("admin_member_providers").then(({ data }) => {
+        supabase.rpc("admin_member_providers").then(({ data, error: err }) => {
+            if (err) setSideErr(err.message);
             const map: Record<string, string[]> = {};
             for (const r of (data || []) as { user_id: string; providers: string[] }[]) map[r.user_id] = r.providers || [];
             setProviders(map);
@@ -194,69 +194,58 @@ function Signups() {
         (async () => {
             const { data, count, error: err } = await fetchRows(0);
             if (cancelled) return;
-            setError(err ? `읽지 못했습니다: ${err.message}` : "");
+            setError(err ? `회원을 읽지 못했습니다: ${err.message}` : "");
             setRows((data || []) as Member[]); setTotal(count || 0); setLoading(false);
         })();
         return () => { cancelled = true; };
     }, [fetchRows]);
 
     const more = async () => {
+        if (busy) return;
         setBusy(true);
-        const { data } = await fetchRows(rows.length);
+        const { data, error: err } = await fetchRows(rows.length);
         setBusy(false);
+        setError(err ? `더 읽지 못했습니다: ${err.message}` : "");
         setRows(prev => [...prev, ...((data || []) as Member[])]);
     };
+    // 찾는 말이 그대로면 다시 읽지 않으므로 «불러오는 중»으로 바꾸지 않는다
+    const search = () => { if (typed === q) return; setLoading(true); setQ(typed); };
 
-    const sel = "h-9 max-w-full rounded-full border-0 bg-card px-3 text-[13.5px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]";
     return (
-        <div>
-            <p className="mt-3 text-[13px] text-ink-soft">가입한 회원입니다. 최근 가입한 순서로 보입니다. 이메일·전화번호와 찜한 행사·장소는 이 화면에 나오지 않습니다. 별명 옆 숫자는 활동 포인트(제보가 실리면 100P)입니다. 별명 옆 «구글»·«카카오»는 가입한 로그인 방식입니다.</p>
+        <>
+            <FilterBar>
+                <SearchBox value={typed} onChange={setTyped} placeholder="별명으로 찾기" onSubmit={search} />
+                <SelectPill<Role> label="역할" value={role} onChange={v => { setLoading(true); setRole(v); }}
+                    options={[{ value: "", label: "역할 전체" }, { value: "user", label: "일반 회원" }, { value: "admin", label: "관리자" }]} />
+                <Button size="xs" onClick={search}>찾기</Button>
+            </FilterBar>
 
-            <form className="mt-3 flex flex-wrap items-center gap-1.5" onSubmit={e => { e.preventDefault(); setLoading(true); setQ(typed); }}>
-                <label className="flex h-9 min-w-0 flex-1 basis-[220px] items-center gap-2 rounded-full bg-card px-3 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
-                    <Search size={15} className="shrink-0 text-ink-soft" aria-hidden />
-                    <input className="min-w-0 flex-1 bg-transparent text-[14px] text-ink !outline-none" placeholder="별명으로 찾기" value={typed} onChange={e => setTyped(e.currentTarget.value)} aria-label="회원 찾기" />
-                </label>
-                <select className={sel} value={role} onChange={e => { setLoading(true); setRole(e.currentTarget.value as Role); }} aria-label="역할">
-                    <option value="">역할 전체</option><option value="user">일반 회원</option><option value="admin">관리자</option>
-                </select>
-                <button type="submit" className="h-9 rounded-full bg-ink px-3.5 text-[13.5px] font-bold text-paper">찾기</button>
-            </form>
-
-            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
-            <p className="mt-3 px-1 text-[13px] text-ink-soft" role="status">
-                {loading ? "찾는 중…" : <><b className="pica-num text-ink">{total.toLocaleString("ko-KR")}</b>명{rows.length < total ? ` 중 ${rows.length}명 보는 중` : ""}</>}
-            </p>
-            {!loading && rows.length === 0 && <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">조건에 맞는 회원이 없습니다.</p>}
-
-            <div className="mt-2 overflow-hidden rounded-[14px] bg-card shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                {rows.map((m, i) => {
-                    const push = [m.push_favorites && "찜한 행사 전날", m.push_venues && "찜한 장소 새 행사", m.push_weekend && "주말 요약"].filter(Boolean) as string[];
-                    return (
-                        <div key={m.id} className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 ${i < rows.length - 1 ? "border-b border-line" : ""}`}>
-                            <span className="min-w-0 flex-1 basis-[200px]">
-                                <span className="text-[15px] font-semibold text-ink" style={{ wordBreak: "break-word" }}>{m.nickname?.trim() || "별명 없음"}</span>
-                                {m.role === "admin" && <span className="ml-2 rounded-md bg-[var(--pk-accent-soft)] px-1.5 py-0.5 text-[11.5px] font-bold text-accent">관리자</span>}
-                                {providerText(providers[m.id]) && <span className="ml-2 rounded-md border border-line px-1.5 py-0.5 text-[11.5px] font-semibold text-ink-soft">{providerText(providers[m.id])}</span>}
-                                {points[m.id] ? <span className="pica-num ml-2 text-[13px] font-bold text-accent">{points[m.id].toLocaleString("ko-KR")}P</span> : null}
-                                <span className="mt-0.5 block text-[12.5px] text-ink-soft">
-                                    가입 {day(m.created_at)} · 내 지역 {m.region || "정하지 않음"}{m.region && m.auto_region ? " (먼저 보기 켬)" : ""}
-                                </span>
-                            </span>
-                            <span className="min-w-0 basis-[260px] text-[12.5px] text-ink-soft">
-                                <span className="block">관심 분야: <span className="text-ink">{m.interests?.length ? m.interests.join(" · ") : "고르지 않음"}</span></span>
-                                <span className="block">휴대폰 알림 설정: <span className="text-ink">{push.length ? push.join(" · ") : "모두 끔"}</span></span>
-                            </span>
-                        </div>
-                    );
-                })}
-            </div>
-            {rows.length < total && !loading && (
-                <div className="mt-3 text-center">
-                    <button type="button" disabled={busy} onClick={more} className="h-9 rounded-full border border-line bg-card px-4 text-[13.5px] font-semibold text-ink disabled:opacity-50">더 보기 ({rows.length}/{total})</button>
-                </div>
+            {error && <ErrorNote>{error}</ErrorNote>}
+            {sideErr && !error && <ErrorNote>포인트·가입 방식을 읽지 못해 비어 보일 수 있습니다: {sideErr}</ErrorNote>}
+            {loading ? <Loading /> : rows.length === 0 ? (!error && <Empty>조건에 맞는 회원이 없습니다.</Empty>) : (
+                <>
+                    <ResultLine total={total} shown={rows.length} unit="명" right={role === "" && !q.trim() ? "운영자 포함" : undefined} />
+                    <List>
+                        {rows.map(m => {
+                            const push = [m.push_favorites && "찜한 행사 전날", m.push_venues && "찜한 장소 새 행사", m.push_weekend && "주말 요약"].filter(Boolean) as string[];
+                            return (
+                                <Row key={m.id} title={m.nickname?.trim() || "별명 없음"}
+                                    badges={<>
+                                        {m.role === "admin" && <Pill tone="ok">관리자</Pill>}
+                                        {providerText(providers[m.id]) && <Pill>{providerText(providers[m.id])}</Pill>}
+                                        {points[m.id] ? <span className="pica-num text-[13px] font-bold text-accent">{points[m.id].toLocaleString("ko-KR")}P</span> : null}
+                                    </>}
+                                    meta={<>가입 {kstDay(m.created_at)} · 내 지역 {m.region || "정하지 않음"}{m.region && m.auto_region ? " (먼저 보기 켬)" : ""}</>}
+                                    right={<div className="w-full text-[12.5px] leading-relaxed text-ink-soft sm:w-[320px]">
+                                        <p>관심 분야: <span className="text-ink">{m.interests?.length ? m.interests.join(" · ") : "고르지 않음"}</span></p>
+                                        <p>휴대폰 알림 설정: <span className="text-ink">{push.length ? push.join(" · ") : "모두 끔"}</span></p>
+                                    </div>} />
+                            );
+                        })}
+                    </List>
+                    <MoreButton left={total - rows.length} onClick={more} unit="명" />
+                </>
             )}
-            <p className="mt-4 px-1 text-[12.5px] text-ink-soft">알림 설정은 회원이 고른 값입니다. 실제로 알림을 받는 기기 수는 «운영 현황»의 «휴대폰 알림»에 있습니다.</p>
-        </div>
+        </>
     );
 }

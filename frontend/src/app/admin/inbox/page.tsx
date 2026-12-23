@@ -3,20 +3,24 @@
 // 대기함 › 공개 판단 (specs/019 A3). 자동화가 공개하지 못하고 사람에게 넘긴 것:
 //   공개 후보·사람 판단·동의 필요 = 인스타 후보(raw_posts REVIEW)의 무더기, 자동 공개 대기 = 웹·블로그·KOPIS 수집분 중 검증에서 빠진 것.
 //   최근 결과 = 승인한 것이 다음 정기 실행에서 어떻게 됐는지. 반영 안 한 것 = 되돌릴 수 있는 거절 목록.
-// 이 화면은 행사를 바로 공개하지 않는다. 승인·고친 것은 다음 정기 실행(매일 10:00·16:00, 승인 공개는 두 회차 모두)이 날짜·링크·중복을 확인한 뒤 공개한다.
+// 승인하면 서버가 그 자리에서 날짜·중복·포스터·링크를 확인해 공개한다(specs/031). 고치기만 한 것은 다음 정기 실행(매일 10:00·16:00)이 확인한다.
+// 첫 카드 앞은 네 덩어리뿐이다(2026-12-24): 제목(오른쪽 «판단 기준») → Claude 띠(판별·자동판단) → 갈래 탭 → 한 줄 안내·거르기.
+// 갈래의 자세한 뜻은 «판단 기준» 창(Criteria.tsx)에만 둔다. 다시 읽기는 머리 줄 «새로고침» 하나.
 // (예전 «발행하기»·«예약 발행»·«현재 노출 삭제»는 없앴다. 공개된 행사는 «행사» 메뉴에서 찾고 고치고 숨긴다.)
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Info, RefreshCw, Undo2 } from "lucide-react";
+import { Info, Undo2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
+import { dayTime } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
+import { Card, Chips, Empty, ErrorNote, Loading, PageHead, Pill, ResultLine, Tabs, useNotice, type Tone } from "@/components/admin/ui";
 import { waited } from "@/components/admin/RoutineCard";
 import { ReviewQueue, approvalState, type ReviewChange, type ReviewContent, type ReviewPost, NOT_COVERED } from "./ReviewQueue";
 import { ConsentGroups } from "./ConsentGroups";
-import { CollectedCard, CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
+import { CardList, CollectedCard, CollectedQueue, kindOf, needsHuman, type CollectedPost } from "./CollectedQueue";
 import { PostDetailModal } from "./PostDetail";
 import { CriteriaModal } from "./Criteria";
 import { JudgeCard } from "./JudgeCard";
@@ -24,7 +28,7 @@ import { AutoJudge } from "./AutoJudge";
 import { ScreenRunner } from "./ScreenRunner";
 import { withEdits } from "./rejectReason";
 import { NoteSavedContext } from "./CardNote";
-import { Badge, Button, Group, Text } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { groupSameEvent } from "@/lib/sameEvent";
 import { SameEventContext, type SameEventCtx } from "./sameEventContext";
 
@@ -37,6 +41,13 @@ const TABS: { key: Tab; label: string }[] = [
     { key: "results", label: "최근 결과" },
     { key: "rejected", label: "반영 안 한 것" },
 ];
+
+// 탭 아래 한 줄. 동의 필요는 목록 첫 줄이 설명하고, 최근 결과·반영 안 한 것은 목록 앞에 따로 적는다
+const TAB_HINT: Partial<Record<Tab, string>> = {
+    candidate: "기관·상시 동의 계정의 인스타 글 — 피카 앱에 허락 없이 공개할 수 있습니다",
+    human: "자동으로 정하지 못해 원문을 보고 정할 글",
+    pending: "검사를 통과하고 공개일만 기다리는 글 — 할 일 없음",
+};
 
 type Row = ReviewPost;
 type ResultRow = Row & { event_id?: string | null };
@@ -51,11 +62,7 @@ async function readAll(apply: (from: number) => PromiseLike<{ data: unknown[] | 
     }
 }
 
-const fmt = (iso?: string) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
+const plus = (n: number | null, d: number) => n == null ? null : Math.max(0, n + d);   // 건수를 못 읽었으면(null) 그대로 모름
 
 export default function AdminInboxPage() {
     return <Suspense fallback={null}><AdminInbox /></Suspense>;   // 주소의 ?tab= 을 읽는다
@@ -66,18 +73,21 @@ function AdminInbox() {
     const wanted = useSearchParams().get("tab") as Tab | null;
     const tab: Tab = wanted && TABS.some(t => t.key === wanted) ? wanted : "candidate";
     const { email, reload: reloadCounts, counts: adminCounts } = useAdmin();
+    const notice = useNotice();
 
     const [review, setReview] = useState<Row[]>([]);
     const [collected, setCollected] = useState<Row[]>([]);
     const [rejected, setRejected] = useState<Row[]>([]);
-    const [rejectedTotal, setRejectedTotal] = useState(0);
+    const [rejectedTotal, setRejectedTotal] = useState<number | null>(null);
     // «수집 단계에서 거름»(판별·규칙·정기 실행이 뺀 것)은 운영자가 뺀 것과 따로 센다(운영자 2026-12-05 «수집 단계에서 충분히 검증하고 …»)
     const [autoRejected, setAutoRejected] = useState<Row[]>([]);
-    const [autoRejectedTotal, setAutoRejectedTotal] = useState(0);
+    const [autoRejectedTotal, setAutoRejectedTotal] = useState<number | null>(null);
     const [rejKind, setRejKind] = useState<"op" | "auto">("op");
     const [results, setResults] = useState<ResultRow[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    // 읽기 오류는 목록마다 따로 둔다 — 읽지 못한 목록을 «0건»이나 끝없는 «불러오는 중»으로 보이지 않게
+    const [loaded, setLoaded] = useState(false);
+    const [errors, setErrors] = useState<{ list?: string; results?: string; rejected?: string }>({});
     const [detailId, setDetailId] = useState<string | null>(null);   // 자세히 보기 창에 띄운 글
     const [criteria, setCriteria] = useState(false);
 
@@ -89,7 +99,7 @@ function AdminInbox() {
     const loadResults = useCallback(async () => {
         const res = await supabase.from("raw_posts").select("*").not("content->>publish_approved_at", "is", null)
             .order("content->>publish_approved_at", { ascending: false }).limit(40);
-        if (res.error) { setError(`읽지 못했습니다: ${res.error.message}`); return; }
+        if (res.error) { setErrors(x => ({ ...x, results: `읽지 못했습니다: ${res.error.message}` })); return; }
         const approved = ((res.data || []) as ResultRow[])
             .sort((a, b) => String(b.content?.publish_approved_at || "").localeCompare(String(a.content?.publish_approved_at || "")));
         // 공개된 것은 행사 주소를 붙인다
@@ -100,6 +110,7 @@ function AdminInbox() {
             for (const r of approved) r.event_id = byRaw.get(r.id) || null;
         }
         setResults(approved);
+        setErrors(x => ({ ...x, results: undefined }));
         setExtra(x => ({ ...x, results: true }));
     }, []);
 
@@ -111,9 +122,10 @@ function AdminInbox() {
             supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*").order("collected_at", { ascending: false }).limit(60),
         ]);
         const err = rej.error || auto.error;
-        if (err) { setError(`읽지 못했습니다: ${err.message}`); return; }
+        if (err) { setErrors(x => ({ ...x, rejected: `읽지 못했습니다: ${err.message}` })); return; }
         setRejected((rej.data || []) as Row[]); setRejectedTotal(rej.count || 0);
         setAutoRejected((auto.data || []) as Row[]); setAutoRejectedTotal(auto.count || 0);
+        setErrors(x => ({ ...x, rejected: undefined }));
         setExtra(x => ({ ...x, rejected: true }));
     }, []);
 
@@ -126,10 +138,10 @@ function AdminInbox() {
                 supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*"),
             ]);
             setReview(rv); setCollected(col);
-            setRejectedTotal(rejN.count || 0); setAutoRejectedTotal(autoN.count || 0);
-            setError("");
+            setRejectedTotal(rejN.error ? null : rejN.count || 0); setAutoRejectedTotal(autoN.error ? null : autoN.count || 0);
+            setLoaded(true); setErrors(x => ({ ...x, list: undefined }));
         } catch (e) {
-            setError(`읽지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
+            setErrors(x => ({ ...x, list: `읽지 못했습니다: ${e instanceof Error ? e.message : String(e)}` }));
         }
         setLoading(false);
     }, []);
@@ -157,7 +169,7 @@ function AdminInbox() {
         const published = left.filter(p => p.status === "PUBLISHED");
         const gone = left.filter(p => p.status !== "PUBLISHED");
         setReview(prev => prev.filter(p => !by.has(p.id) || by.get(p.id)!.status === "REVIEW").map(p => by.has(p.id) ? { ...p, content: by.get(p.id)!.content } : p));
-        if (gone.length) { setRejected(prev => [...gone, ...prev]); setRejectedTotal(n => n + gone.length); }
+        if (gone.length) { setRejected(prev => [...gone, ...prev]); setRejectedTotal(n => plus(n, gone.length)); }
         if (published.length) setResults(prev => [...published, ...prev.filter(r => !published.some(x => x.id === r.id))]);
         // 공개 승인한 글은 «최근 결과» 맨 위로 (갈래 목록에서는 아래 bucket() 이 뺀다)
         const approved = review.filter(p => by.has(p.id) && by.get(p.id)!.status === "REVIEW" && approvalState(by.get(p.id)!.content) === "waiting" && approvalState(p.content) !== "waiting")
@@ -171,18 +183,18 @@ function AdminInbox() {
             // 바로 공개·중복·만료로 바뀐 수집분(specs/031): 목록에서 빼고, 공개된 것은 «최근 결과»로
             setCollected(prev => prev.filter(p => p.id !== id));
             if (next.status === "PUBLISHED") setResults(prev => [next as unknown as ResultRow, ...prev.filter(r => r.id !== id)]);
-            else { setRejected(prev => [next as unknown as Row, ...prev]); setRejectedTotal(n => n + 1); }
+            else { setRejected(prev => [next as unknown as Row, ...prev]); setRejectedTotal(n => plus(n, 1)); }
         } else if (next) setCollected(prev => prev.map(p => p.id === id ? (next as Row) : p));
         else {
             const moved = collected.find(p => p.id === id);
             setCollected(prev => prev.filter(p => p.id !== id));
-            if (moved) { setRejected(prev => [{ ...moved, status: "REJECTED" }, ...prev]); setRejectedTotal(n => n + 1); }
+            if (moved) { setRejected(prev => [{ ...moved, status: "REJECTED" }, ...prev]); setRejectedTotal(n => plus(n, 1)); }
         }
         reloadCounts();
     };
 
     // 되돌리기: 인스타 후보였던 것(무더기가 있음)은 REVIEW 로, 그 밖은 COLLECTED 로(다음 정기 실행이 다시 검증한다)
-    const restore = async (p: Row) => {
+    const restore = async (p: Row): Promise<boolean> => {
         const back = p.content?.review_bucket ? "REVIEW" : "COLLECTED";
         // 누가 언제 되돌렸는지와 그때의 반려 이유를 admin_edits 에 남긴다(운영자 2026-11-29 반려·수정 기록)
         const { data: cur } = await supabase.from("raw_posts").select("content").eq("id", p.id).eq("status", "REJECTED").maybeSingle();
@@ -190,11 +202,12 @@ function AdminInbox() {
         const content = { ...withEdits(prev, email || undefined, [{ field: "status", before: { status: "REJECTED", reason_code: prev.rejected_reason_code ?? null, reason: prev.rejected_reason ?? null, by: prev.rejected_by ?? null }, after: back }]),
             restored_at: new Date().toISOString(), restored_by: email || null };
         const { data, error: err } = await supabase.from("raw_posts").update({ status: back, content }).eq("id", p.id).eq("status", "REJECTED").select("id");
-        if (err || !data?.length) { setError(`되돌리지 못했습니다: ${err?.message || "상태가 바뀜"}`); return; }
-        if (autoRejected.some(x => x.id === p.id)) { setAutoRejected(prev => prev.filter(x => x.id !== p.id)); setAutoRejectedTotal(n => Math.max(0, n - 1)); }
-        else { setRejected(prev => prev.filter(x => x.id !== p.id)); setRejectedTotal(n => Math.max(0, n - 1)); }
+        if (err || !data?.length) { notice.bad(`되돌리지 못했습니다: ${err?.message || "상태가 바뀜"}`); return false; }
+        if (autoRejected.some(x => x.id === p.id)) { setAutoRejected(prev => prev.filter(x => x.id !== p.id)); setAutoRejectedTotal(n => plus(n, -1)); }
+        else { setRejected(prev => prev.filter(x => x.id !== p.id)); setRejectedTotal(n => plus(n, -1)); }
         if (back === "REVIEW") setReview(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]); else setCollected(prev => [{ ...p, status: back, content: content as Row["content"] }, ...prev]);
         reloadCounts();
+        return true;
     };
 
     // 자세히 보기: 어느 목록에 있든 id 로 찾는다(코멘트를 쓰면 목록의 content 가 바뀌므로 창도 함께 바뀐다)
@@ -239,136 +252,107 @@ function AdminInbox() {
 
     const go = (t: Tab) => router.replace(`/admin/inbox?tab=${t}`, { scroll: false });
 
+    // 가장 오래 기다린 것(관리자 첫 화면이 이 화면이 되며 «오늘 할 일»의 «N일째»를 여기로 — 운영자 2026-11-29). 건수는 탭에 있다
+    const oldest = tab === "candidate" || tab === "human" || tab === "consent" ? !loading && counts[tab] ? adminCounts?.items.find(i => i.key === tab)?.oldest : null : null;
+    const failed = !loading && !loaded;   // 처음부터 읽지 못함 — 목록·건수를 그리지 않는다
+    const tabError = errors.list || (tab === "results" ? errors.results : tab === "rejected" ? errors.rejected : undefined);
+
     return (
-        <div className="pt-4">
-            <div className="flex items-end justify-between gap-3">
-                <div>
-                    <h1 className="pica-display text-[25px] leading-tight text-ink">공개 판단</h1>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">승인하면 그 자리에서 날짜·중복·포스터·링크를 확인해 공개합니다. 고치기만 한 것은 다음 정기 실행이 확인합니다.</p>
-                </div>
-                <button type="button" onClick={refresh} disabled={loading}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink shadow-[0_1px_4px_rgba(30,26,21,.12)] disabled:opacity-60">
-                    <RefreshCw size={14} aria-hidden className={loading ? "animate-spin" : ""} />다시 읽기
-                </button>
-            </div>
+        <div>
+            <PageHead title="공개 판단" desc="승인하면 검사한 뒤 바로 공개합니다."
+                right={<Button variant="default" size="xs" leftSection={<Info size={14} aria-hidden />} onClick={() => setCriteria(true)}>판단 기준</Button>} />
 
-            {/* 판별(specs/031 B): 새로 수집한 «판별 대기» 글을 서버 Claude API 가 읽고 갈래에 넣는다. 화면을 열면 바로 돈다 */}
-            <ScreenRunner waiting={review.filter(p => p.content?.review_bucket === "screen").length} loading={loading} onDone={refresh} />
+            {/* Claude 띠. 판별(specs/031 B): 새로 수집한 «판별 대기» 글을 서버 Claude API 가 읽고 갈래에 넣는다. 화면을 열면 바로 돈다(대기가 있을 때만 보임).
+                자동판단(specs/025): 제목 아래·갈래 탭 위. 판단 대상 수는 갈래 목록과 같은 기준(승인 대기 뺌) */}
+            <Card className="mt-3 grid gap-2 px-3 py-2.5" label="Claude 판별·자동판단">
+                <ScreenRunner waiting={review.filter(p => p.content?.review_bucket === "screen").length} loading={loading} onDone={refresh} />
+                <AutoJudge counts={{ candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length }}
+                    actor={email} onDone={refresh} />
+            </Card>
 
-            {/* 자동판단(specs/025): 제목 아래·갈래 탭 위. 판단 대상 수는 갈래 목록과 같은 기준(승인 대기 뺌) */}
-            <AutoJudge counts={{ candidate: bucket("candidate").length, human: bucket("human").length, consent: bucket("consent").length }}
-                actor={email} onDone={refresh} />
+            <Tabs label="공개 판단 갈래" value={tab} onChange={go}
+                items={TABS.map(t => ({ ...t, n: counts[t.key] == null || failed ? null : loading ? "…" : counts[t.key] }))} />
 
-            <div className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="tablist" aria-label="공개 판단 갈래">
-                {TABS.map(t => (
-                    <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)}
-                        className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold ${tab === t.key ? "bg-accent text-on-accent" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                        {t.label}
-                        {counts[t.key] != null && <span className={`pica-num text-[12.5px] ${tab === t.key ? "text-on-accent" : "text-accent"}`}>{loading ? "…" : counts[t.key]}</span>}
-                    </button>
-                ))}
-            </div>
+            {(TAB_HINT[tab] || oldest) && (
+                <p className="mt-1 px-1 text-[13px] leading-relaxed text-ink-soft">
+                    {TAB_HINT[tab]}{TAB_HINT[tab] && oldest ? " · " : ""}{oldest && <>가장 오래 기다린 것 <b className="text-ink">{waited(oldest)}</b></>}
+                </p>
+            )}
 
-            {/* 갈래마다 가장 오래 기다린 것(관리자 첫 화면이 이 화면이 되며 «오늘 할 일»의 «N일째»를 여기로 — 운영자 2026-11-29) */}
-            {(() => {
-                const key = tab === "pending" ? "collected" : tab;
-                const it = adminCounts?.items.find(i => i.key === key);
-                if (!it) return null;
-                return <p className="mt-1.5 px-1 text-[13px] text-ink-soft" role="status">
-                    {/* 숫자는 탭과 같은 값(이 화면이 읽은 목록)으로 — 메뉴 숫자와 다른 때 탭과 본문이 어긋나지 않게(디자인 세션 11/29) */}
-                    {it.hint}{(() => {
-                        const n = counts[tab] ?? it.count;
-                        if (loading) return "";
-                        if (n === 0) return " · 지금 기다리는 것 없음";
-                        return <> · 지금 {tab === "pending" ? "공개일을 기다리는" : "기다리는"} 것 <b className="text-ink">{n}건</b>{tab !== "pending" && it.oldest ? <> · 가장 오래 기다린 것 <b className="text-ink">{waited(it.oldest)}</b></> : null}</>;
-                    })()}
-                </p>;
-            })()}
-
-            <button type="button" onClick={() => setCriteria(true)} className="mt-2 flex items-center gap-1 px-1 text-[13px] font-semibold text-accent underline underline-offset-4">
-                <Info size={14} aria-hidden />판단 기준 한눈에 보기 — 어떤 글이 어느 갈래로 오는지
-            </button>
-
-            {error && <p className="pica-err mt-3" role="alert">{error}</p>}
+            {tabError && <ErrorNote>{tabError}</ErrorNote>}
 
             <NoteSavedContext.Provider value={(id, content) => onNoteSaved(id, content as ReviewContent)}>
             <SameEventContext.Provider value={sameEvent}>
-            <div className="mt-4">
+            {!failed && <div className="mt-3">
                 {tab === "candidate" && <ReviewQueue bucket="candidate" posts={bucket("candidate")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
                 {tab === "human" && <>
                     <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />
                     <CollectedQueue mode="human" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />
                 </>}
-                {tab === "consent" && <ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
+                {/* 동의 필요 화면(ConsentGroups)은 운영자 승인 없이 고치지 않는다 — 감싸서 색만 맞춘다(globals.css .pica-consent) */}
+                {tab === "consent" && (bucket("consent").length === 0 ? (loading ? <Loading /> : <Empty>동의를 기다리는 글이 없습니다.</Empty>) : (
+                    <div className="pica-consent"><ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} /></div>
+                ))}
                 {tab === "pending" && <CollectedQueue mode="ready" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
 
                 {tab === "results" && (
-                    loading || !extra.results ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
-                        : results.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">아직 승인한 후보가 없습니다. «공개 후보»에서 골라 승인하면 여기에 결과가 보입니다.</p>
-                            : (
-                                <div className="grid gap-4">
-                                    {results.map(r => {
+                    !extra.results ? (errors.results ? null : <Loading />)
+                        : loading ? <Loading />
+                            : results.length === 0 ? <Empty>아직 승인한 후보가 없습니다. «공개 후보»에서 골라 승인하면 여기에 결과가 보입니다.</Empty>
+                                : (
+                                    <CardList items={results} render={r => {
                                         const c = r.content || {};
                                         const failed = c.publish_failed_at && String(c.publish_failed_at) >= String(c.publish_approved_at);
-                                        const state = r.status === "PUBLISHED" ? { text: "공개됨", color: "teal" }
-                                            : r.status === "REVIEW" && failed ? { text: `검증에 걸림 — ${String(c.review_reason || "").replace("publish_failed: ", "")}`, color: "red" }
-                                                : r.status === "REVIEW" ? { text: "다음 정기 실행 대기", color: "gray" }
-                                                    : { text: r.status === "DUPLICATE" ? "이미 공개된 행사와 같음" : r.status === "EXPIRED" ? "기간이 지나 만료" : r.status === "REJECTED" ? "반영 안 함" : r.status, color: "gray" };
+                                        const state: { text: string; tone: Tone } = r.status === "PUBLISHED" ? { text: "공개됨", tone: "ok" }
+                                            : r.status === "REVIEW" && failed ? { text: `검증에 걸림 — ${String(c.review_reason || "").replace("publish_failed: ", "")}`, tone: "bad" }
+                                                : r.status === "REVIEW" ? { text: "다음 정기 실행 대기", tone: "plain" }
+                                                    : { text: r.status === "DUPLICATE" ? "이미 공개된 행사와 같음" : r.status === "EXPIRED" ? "기간이 지나 만료" : r.status === "REJECTED" ? "반영 안 함" : "그 밖의 상태", tone: "plain" };
                                         // 아직 공개 안 된 승인 글은 갈래 카드와 같은 단추로(운영자 2026-12-07 «밖이나 안이나 똑같은 버튼»)
                                         const b = String(c.review_bucket || "");
                                         if (r.status === "REVIEW" && (b === "candidate" || b === "human" || b === "consent"))
                                             return <ReviewQueue key={r.id} compact bucket={b} posts={[r]} loading={false} onChanged={onReviewChanged} actor={email} onOpen={open} />;
                                         if (r.status === "COLLECTED" || r.status === "PENDING")
-                                            return <CollectedCard key={r.id} p={r as unknown as CollectedPost} kind={kindOf(r as unknown as CollectedPost, todayKST())} today={todayKST()} onDone={onCollectedChanged} onOpen={open} />;
+                                            return <CollectedCard key={r.id} p={r as unknown as CollectedPost} kind={kindOf(r as unknown as CollectedPost, todayKST())} today={todayKST()} showTodo onDone={onCollectedChanged} onOpen={open} />;
                                         return (
                                             <JudgeCard key={r.id} post={r} onOpen={() => open(r)}
-                                                status={<Group gap="xs" wrap="wrap">
-                                                    <Badge color={state.color} variant="light" size="lg" radius="md" style={{ textTransform: "none" }}>{state.text}</Badge>
-                                                    <Text size="xs" c="dimmed">승인 {fmt(c.publish_approved_at)}{c.publish_approved_by ? ` · ${String(c.publish_approved_by).split("@")[0]}` : ""}</Text>
-                                                </Group>}
-                                                actions={r.event_id ? <Button component={Link} href={`/events/${r.event_id}`} color="teal" size="xs" radius="xl">행사 보기</Button> : undefined}
+                                                status={<p className="flex flex-wrap items-center gap-2">
+                                                    <Pill tone={state.tone}>{state.text}</Pill>
+                                                    <span className="text-[12.5px] text-ink-soft">승인 {dayTime(c.publish_approved_at)}{c.publish_approved_by ? ` · ${String(c.publish_approved_by).split("@")[0]}` : ""}</span>
+                                                </p>}
+                                                actions={r.event_id ? <Button component={Link} href={`/events/${r.event_id}`} variant="default" size="xs">행사 보기</Button> : undefined}
                                             />
                                         );
-                                    })}
-                                </div>
-                            )
+                                    }} />
+                                )
                 )}
 
                 {tab === "rejected" && (<>
                     {/* 운영자가 뺀 것 / 수집 단계에서 거름(판별·규칙) — 섞지 않는다 */}
-                    <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="반영 안 한 것 갈래">
-                        {([["op", "운영자가 뺀 것", rejectedTotal], ["auto", "수집 단계에서 거름", autoRejectedTotal]] as const).map(([k, label, n]) => (
-                            <button key={k} type="button" role="tab" aria-selected={rejKind === k} onClick={() => setRejKind(k)}
-                                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${rejKind === k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                                {label}<span className="pica-num text-[12px]">{loading ? "…" : n}</span>
-                            </button>
-                        ))}
-                    </div>
+                    <Chips label="반영 안 한 것 갈래" value={rejKind} onChange={setRejKind}
+                        items={[{ key: "op", label: "운영자가 뺀 것", n: loading ? null : rejectedTotal }, { key: "auto", label: "수집 단계에서 거름", n: loading ? null : autoRejectedTotal }]} />
                     {(() => { const list = rejKind === "op" ? rejected : autoRejected; const total = rejKind === "op" ? rejectedTotal : autoRejectedTotal; return (
-                    loading || !extra.rejected ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
-                        : list.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">반영하지 않은 것이 없습니다.</p>
-                            : (
-                                <>
-                                    <p className="px-1 text-[13px] text-ink-soft">
-                                        {rejKind === "op"
-                                            ? <>운영자가 «반영 안 함»으로 뺀 수집분입니다({total}건 중 최근 {list.length}건).</>
-                                            : <>운영자가 보기 전에 수집 단계에서 걸러진 글입니다 — Claude 판별·다루지 않는 글 규칙·정기 실행({total}건 중 최근 {list.length}건).</>}
-                                        {" "}지우지 않고 남겨 두어 같은 글이 다시 수집되지 않습니다. 잘못 뺐으면 되돌리세요.
-                                    </p>
-                                    <div className="mt-3 grid gap-4">
-                                        {list.map(p => (
+                    !extra.rejected ? (errors.rejected ? null : <Loading />)
+                        : loading ? <Loading />
+                            : list.length === 0 ? <Empty>반영하지 않은 것이 없습니다.</Empty>
+                                : (
+                                    <>
+                                        <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink-soft">
+                                            {rejKind === "op" ? "운영자가 «반영 안 함»으로 뺀 글입니다." : "운영자가 보기 전에 Claude 판별·다루지 않는 글 규칙·정기 실행이 거른 글입니다."}
+                                            {" "}지우지 않고 남겨 두어 다시 수집되지 않습니다. 잘못 뺐으면 되돌리세요.
+                                        </p>
+                                        <ResultLine total={total ?? list.length} shown={list.length} right="최근 순" />
+                                        <CardList key={rejKind} items={list} render={p => (
                                             <JudgeCard key={p.id} post={p} onOpen={() => open(p)}
                                                 reason={NOT_COVERED[String(p.content?.review_reason || "")]
                                                     ? { text: `다루지 않음: ${NOT_COVERED[String(p.content?.review_reason)]} — 정기 실행이 자동으로 뺌${p.content?.review_note ? ` (${String(p.content.review_note)})` : ""}`, label: "뺀 이유" }
-                                                    : p.content?.rejected_reason ? { text: `반영 안 함 — ${String(p.content.rejected_reason)}` } : undefined}
-                                                actions={<Button variant="default" size="xs" radius="xl" onClick={() => restore(p)} leftSection={<Undo2 size={14} />}>되돌리기</Button>}
+                                                    : p.content?.rejected_reason ? { text: String(p.content.rejected_reason), label: "뺀 이유" } : undefined}
+                                                actions={<Button variant="default" size="xs" onClick={() => restore(p)} leftSection={<Undo2 size={14} />}>되돌리기</Button>}
                                             />
-                                        ))}
-                                    </div>
-                                </>
-                            )); })()}
+                                        )} />
+                                    </>
+                                )); })()}
                 </>)}
-            </div>
+            </div>}
 
             {/* 자세히 창도 같은 행사 묶음을 안다(대표 승인 → 나머지 중복 정리, specs/029) */}
             <PostDetailModal post={detail} actor={email} onClose={() => setDetailId(null)} onSaved={onNoteSaved}

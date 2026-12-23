@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox, Group, Select, Stack, TextInput, Textarea, Anchor } from "@mantine/core";
+import { Checkbox, Select, TextInput, Textarea, Anchor } from "@mantine/core";
 import { GN_REGIONS } from "@/lib/regions";
 import { CATEGORIES, SUBCATEGORIES } from "@/lib/categories";
 
@@ -68,30 +68,31 @@ export function EventFields({ value, onChange, urlNote, descriptionLabel = "상�
 }) {
     const set = <K extends keyof EventDraft>(k: K, v: EventDraft[K]) => onChange({ ...value, [k]: v });
     const subs = SUBCATEGORIES[value.category] || [];
+    const pair = "grid grid-cols-2 items-start gap-3";
     return (
-        <Stack gap={8}>
+        <div className="flex flex-col gap-2">
             <TextInput label="제목" value={value.title} onChange={e => set("title", e.currentTarget.value)} required />
-            <Group grow align="flex-start">
+            <div className={pair}>
                 <Select label="분야" data={CATEGORIES} value={value.category || null} allowDeselect={false} required
                     onChange={x => onChange({ ...value, category: x ?? "", subcategory: "" })} />
                 <Select label="세부 갈래" data={subs} value={value.subcategory || null} onChange={x => set("subcategory", x ?? "")} disabled={!subs.length} clearable placeholder={subs.length ? "고르기(없어도 됨)" : "분야를 먼저"} />
-            </Group>
-            <Group grow align="flex-start">
+            </div>
+            <div className={pair}>
                 <Select label="지역" data={[...GN_REGIONS]} value={value.region || null} onChange={x => set("region", x ?? "")} searchable required />
                 <TextInput label="장소" value={value.venue} onChange={e => set("venue", e.currentTarget.value)} />
-            </Group>
-            <Group grow align="flex-start">
+            </div>
+            <div className={pair}>
                 <TextInput label="시작일" type="date" value={value.date_start} onChange={e => set("date_start", e.currentTarget.value)} required />
-                <TextInput label="끝나는 날" type="date" value={value.date_end} min={value.date_start || undefined} onChange={e => set("date_end", e.currentTarget.value)} description="비우면 시작일과 같게" />
-            </Group>
-            <Group align="flex-end" wrap="wrap">
+                <TextInput label="끝나는 날" type="date" value={value.date_end} min={value.date_start || undefined} onChange={e => set("date_end", e.currentTarget.value)} description="비우면 시작일과 같게" inputWrapperOrder={["label", "input", "description", "error"]} />
+            </div>
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
                 <TextInput label="관람료" value={value.price_info} onChange={e => set("price_info", e.currentTarget.value)} style={{ flex: "1 1 200px" }} placeholder="예: 전석 20,000원" />
                 <Checkbox label="무료" checked={value.is_free} onChange={e => set("is_free", e.currentTarget.checked)} mb={8} />
-            </Group>
+            </div>
             <TextInput label="원본 안내 주소" value={value.original_url} onChange={e => set("original_url", e.currentTarget.value)} placeholder="https://"
                 description={urlNote}
                 rightSection={/^https?:\/\//.test(value.original_url) ? <Anchor href={value.original_url} target="_blank" rel="noopener noreferrer" size="xs">열기</Anchor> : null} rightSectionWidth={44} />
             <Textarea label={descriptionLabel} value={value.description} autosize minRows={2} maxRows={10} onChange={e => set("description", e.currentTarget.value)} />
-        </Stack>
+        </div>
     );
 }

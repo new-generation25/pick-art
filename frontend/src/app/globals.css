@@ -436,7 +436,7 @@ body {
   --mantine-color-indigo-0: #eef5f1; --mantine-color-indigo-1: #dce9e2; --mantine-color-indigo-2: #b9d3c5; --mantine-color-indigo-3: #93bca7; --mantine-color-indigo-4: #73a88d;
   --mantine-color-indigo-5: #4f8f6f; --mantine-color-indigo-6: #2e6b4e; --mantine-color-indigo-7: #285f45; --mantine-color-indigo-8: #21503a; --mantine-color-indigo-9: #193e2d;
   --mantine-color-indigo-filled: #2e6b4e; --mantine-color-indigo-filled-hover: #285f45;
-  --mantine-color-indigo-light: rgba(46, 107, 78, 0.1); --mantine-color-indigo-light-hover: rgba(46, 107, 78, 0.16); --mantine-color-indigo-light-color: #2e6b4e;
+  --mantine-color-indigo-light: #d9e8df; --mantine-color-indigo-light-hover: #cbdfd3; --mantine-color-indigo-light-color: #2e6b4e;
   --mantine-color-indigo-outline: #2e6b4e; --mantine-color-indigo-outline-hover: rgba(46, 107, 78, 0.06); --mantine-color-indigo-text: #2e6b4e;
   --mantine-color-blue-0: #eef5f1; --mantine-color-blue-1: #dce9e2; --mantine-color-blue-2: #b9d3c5; --mantine-color-blue-3: #93bca7; --mantine-color-blue-4: #73a88d;
   --mantine-color-blue-5: #4f8f6f; --mantine-color-blue-6: #2e6b4e; --mantine-color-blue-7: #285f45; --mantine-color-blue-8: #21503a; --mantine-color-blue-9: #193e2d;
@@ -444,7 +444,7 @@ body {
   --mantine-color-blue-light: rgba(46, 107, 78, 0.1); --mantine-color-blue-light-hover: rgba(46, 107, 78, 0.16); --mantine-color-blue-light-color: #2e6b4e;
   --mantine-color-blue-outline: #2e6b4e; --mantine-color-blue-outline-hover: rgba(46, 107, 78, 0.06); --mantine-color-blue-text: #2e6b4e;
   --mantine-primary-color-filled: #2e6b4e; --mantine-primary-color-filled-hover: #285f45;
-  --mantine-primary-color-light: rgba(46, 107, 78, 0.1); --mantine-primary-color-light-hover: rgba(46, 107, 78, 0.16); --mantine-primary-color-light-color: #2e6b4e;
+  --mantine-primary-color-light: #d9e8df; --mantine-primary-color-light-hover: #cbdfd3; --mantine-primary-color-light-color: #2e6b4e;
   --mantine-color-anchor: #2e6b4e;
   /* 본문 정리 (운영자 2026-11-28 «본문도 정리»): 청록(teal)·초록(green)도 짙은 초록 하나로, 회색은 종이 색 계열로, 빨강은 진한 빨강 글자 + 옅은 빨강 면으로.
      Mantine 기본 파랑·회색이 관리자 화면에 남지 않게 한다 */
@@ -495,6 +495,8 @@ body {
 /* 주소 #묶음 으로 갈 때 제목이 고정된 머리 줄에 가리지 않게 */
 .pica-admin main [id] { scroll-margin-top: 112px; }
 @media (min-width: 768px) { .pica-admin main [id] { scroll-margin-top: 160px; } }
+/* 휴대폰: 카드 단추 줄(AdminEventCard 의 ActionBar)이 세 줄로 갈라지지 않게 단추 안 여백을 줄인다 */
+@media (max-width: 639px) { .pica-actions .mantine-Button-root { --button-padding-x: 9px !important; padding-inline: 9px; } .pica-actions .mantine-Button-section[data-position="left"] { margin-inline-end: 5px; } }
 /* 동의 필요 탭: ConsentGroups.tsx 는 운영자 승인 없이 고치지 않는다. 바깥(inbox/page.tsx)에서 감싸 켜진 정렬 단추의 먹색만 다른 화면과 맞춘다 */
 .pica-admin .pica-consent button.bg-ink { background: var(--pk-accent-soft); color: var(--pk-accent); }
 .pica-admin a { text-underline-offset: 3px; }

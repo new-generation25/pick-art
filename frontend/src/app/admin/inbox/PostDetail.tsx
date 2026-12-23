@@ -8,38 +8,36 @@
 // content 는 jsonb 라 통째로 바뀐다 → 쓰기 직전에 최신 값을 다시 읽어 admin_notes 만 고친다.
 //   · 이 창 안에서도 처리한다(운영자 2026-11-28 «개별 카드에서도 반영, 반영안함 할수 있어야지»): 공개 승인 · 동의 필요로 옮기기 ·
 //     반영 안 함 · 되돌리기. 쓰는 방식은 목록(ReviewQueue·CollectedQueue)과 같고, 결과는 페이지의 목록에 바로 반영된다.
-//   · Mantine 창은 화면 맨 바깥에 그려져 종이 테마의 색 값(--pk-…)이 닿지 않는다. 그래서 버튼 바탕색이 빠져 글자만 보였다.
-//     창 내용에 pica-portal 을 붙여 색 값을 준다.
+//   · 창은 AdminModal(종이 테마 색을 붙인 창). 원문은 단추 줄의 «원문 열기» 하나로 연다(왼쪽 큰 단추는 겹쳐서 뺐다, 2026-12-24).
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Modal } from "@mantine/core";
-import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
+import { Button } from "@mantine/core";
+import { ArrowRight, CheckCircle, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
-import { InstagramIcon } from "@/components/ui/InstagramLink";
+import { dayTime } from "@/lib/adminTime";
 import { BUCKET_LABEL, NOT_COVERED, approvalState, dupChoice, reasonText, rejectMany, type ReviewBucket, type ReviewChange, type ReviewContent, type ReviewPost } from "./ReviewQueue";
 import { useSameEvent } from "./sameEventContext";
 import { AFTER_APPROVE_NOW, publishNow, publishSummary } from "./publishNow";
 import { approveCollected, canApproveCollected, holdOf, holdText, kindOf, type CollectedPost } from "./CollectedQueue";
 import { notesOf, type AdminNote } from "./notes";
-import { consentAskLabel } from "./JudgeCard";
+import { consentAskLabel, DateFields, roleKo } from "./JudgeCard";
 import { rejectLabel, rejectedContent, useRejectDialog, withEdits } from "./rejectReason";
 import { IgHandle, withIgLinks } from "./igLinks";
 import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { venueHintText, venueNoteText } from "@/lib/venueCheck";
 import { ActionBar } from "@/components/admin/AdminEventCard";
+import { AdminModal, Inset } from "@/components/admin/ui";
 import { InstaPickButton } from "./InstaPick";
 import { askFarPublish, isFar } from "@/lib/publishRules";
 
 const MAX_NOTES = 20;
 const MAX_LEN = 500;
 
-const fmt = (iso?: string) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
-};
+// 갈래가 없던 때의 상태 이름(코멘트의 «그때 갈래»·분류 기록)
+const STATUS_KO: Record<string, string> = { screen: "판별 대기", REVIEW: "인스타 글", COLLECTED: "수집분", PENDING: "수집분", REJECTED: "반영 안 한 것", PUBLISHED: "공개됨", DUPLICATE: "중복", EXPIRED: "만료" };
+const placeKo = (k: string) => BUCKET_LABEL[k as ReviewBucket] || STATUS_KO[k] || "그 밖의 상태";
 
 // 정기 실행이 붙인 분류 이유(collector/tools/triage_review.py 의 rule)를 운영자 말로 푼 것
 const REASON_DETAIL: Record<string, string> = {
@@ -65,11 +63,11 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
             return { head: "승인했지만 공개 검증에 걸림", lines: [reasonText(reason) || "검증 실패", "승인은 그대로 남아 있어 다음 정기 실행(10:00·16:00)이 다시 확인합니다. 날짜·원문 링크를 확인해 주세요."] };
         }
         if (!Number.isNaN(approved)) {
-            return { head: "승인됨 — 아직 공개 안 됨", lines: [`${fmt(c.publish_approved_at)}에 승인했지만 아직 공개되지 않았습니다. 다음 정기 실행(10:00·16:00)이 다시 확인합니다.`] };
+            return { head: "승인됨 — 아직 공개 안 됨", lines: [`${dayTime(c.publish_approved_at)}에 승인했지만 아직 공개되지 않았습니다. 다음 정기 실행(10:00·16:00)이 다시 확인합니다.`] };
         }
         const b = c.review_bucket as ReviewBucket | undefined;
         const detail = reason.startsWith("admin_moved") ? (b === "consent" ? "운영자가 사람 판단에서 동의 필요로 옮겼습니다." : "운영자가 직접 공개 후보로 옮겼습니다.") : REASON_DETAIL[reason] || (reason ? reasonText(reason) : "");
-        if (b === "candidate") return { head: "공개 후보", lines: [detail, "운영자가 승인하면 다음 정기 실행이 날짜·원문 링크·중복을 확인한 뒤 공개합니다. 승인 전에는 공개되지 않습니다."].filter(Boolean) };
+        if (b === "candidate") return { head: "공개 후보", lines: [detail, "승인하면 바로 날짜·중복·포스터·원문 링크를 확인해 공개합니다. 승인 전에는 공개되지 않습니다."].filter(Boolean) };
         if (b === "consent") return { head: "동의 필요", lines: [detail, "소개 허락(댓글·DM)을 받았으면 «공개 승인»을 누릅니다. 계정을 «상시 동의»로 바꿔 두면 날짜가 있는 글은 다음 정기 실행이 공개 후보로 옮깁니다."].filter(Boolean) };
         if (b === "human") return { head: "사람 판단", lines: [detail, "원문을 열어 보고 공개할 만하면 «공개 승인», 작가·단체 글이라 허락이 필요하면 «동의 필요로 옮기기», 아니면 «반영 안 함»을 누릅니다. 날짜가 없는 글은 시작일·끝나는 날을 넣어야 승인됩니다."].filter(Boolean) };
         return { head: "아직 나누기 전", lines: ["다음 정기 실행이 공개 후보·동의 필요·사람 판단 가운데 하나로 나눕니다."] };
@@ -77,21 +75,21 @@ export function waitingReason(p: ReviewPost, today: string): { head: string; lin
     if (p.status === "COLLECTED" || p.status === "PENDING") {
         const r = kindOf(p as unknown as CollectedPost, today);
         if (r === "ready") return { head: "자동 공개 대기 — 공개일만 기다림", lines: [holdText(holdOf(p)), "링크·중복·포스터 검사를 통과했습니다. 시작 60일 전이 되면 정기 실행이 그대로 공개합니다. 할 일이 없습니다."] };
-        if (r === "nodate") return { head: "사람 판단 — 날짜 없음", lines: ["시작일·끝나는 날을 읽지 못해 자동으로 공개되지 않습니다.", "원문에서 날짜를 확인해 적으면 다음 정기 실행이 날짜·원문 링크·중복·포스터를 다시 검사합니다."] };
+        if (r === "nodate") return { head: "사람 판단 — 날짜 없음", lines: ["시작일·끝나는 날을 읽지 못해 자동으로 공개되지 않습니다.", "원문에서 날짜를 확인해 넣고 «공개 승인»을 누르면 바로 날짜·중복·포스터를 확인해 공개합니다."] };
         if (r === "unchecked") return { head: "아직 검사 전(사람 판단에서 뺌)", lines: ["60일 뒤 행사인데 아직 링크·중복·포스터 검사 기록이 없습니다.", "다음 정기 실행이 미리 검사합니다. 통과하면 «자동 공개 대기»로 갑니다."] };
         if (r === "ended") return { head: "이미 끝난 행사", lines: ["다음 정기 실행이 «만료»로 정리합니다."] };
         if (r === "poster") return { head: "사람 판단 — 포스터 없음", lines: [holdText(holdOf(p)), "포스터 없는 행사는 공개하지 않습니다(운영자 11/27). 공식 포스터 주소를 넣거나 «반영 안 함»을 누르세요. 원문에 포스터가 올라오면 다음 정기 실행이 다시 검사합니다."] };
         // 이유는 정기 실행이 남긴 content.publish_hold 를 그대로 보인다(없으면 «기록 없음» — 짐작한 이유를 쓰지 않는다)
-        return { head: "사람 판단 — 검증에서 멈춤", lines: [holdText(holdOf(p)), "원문을 확인해 주세요. 다음 정기 실행이 다시 검사합니다."] };
+        return { head: "사람 판단 — 검증에서 멈춤", lines: [holdText(holdOf(p)), "원문을 열어 날짜·장소·포스터를 확인하고 «공개 승인»이나 «반영 안 함»을 누르세요."] };
     }
     if (p.status === "REJECTED" && NOT_COVERED[String(c.review_reason || "")]) return { head: `다루지 않음: ${NOT_COVERED[String(c.review_reason)]}`, lines: [
         "피카가 다루지 않는 글이라 정기 실행이 자동으로 뺐습니다(행사 모음·모집·공모·홍보·기념 이벤트·도서관 책·독서 이벤트, 제목과 본문 첫 3줄로 판정).",
-        c.review_note ? `근거: ${String(c.review_note)}` : "", "잘못 뺐으면 «되돌리기»로 판단 대기로 돌립니다."].filter(Boolean) };
-    if (p.status === "REJECTED") return { head: c.rejected_reason_code ? `반영 안 함: ${rejectLabel(c.rejected_reason_code)}` : "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}${c.rejected_by ? ` · ${String(c.rejected_by).split("@")[0]}` : ""}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 판단 대기로 돌아갑니다."] };
-    if (p.status === "PUBLISHED") return { head: "공개됨", lines: ["정기 실행의 검증을 통과해 공개된 글입니다."] };
+        c.review_note ? `근거: ${String(c.review_note)}` : "", "잘못 뺐으면 «되돌리기»를 누르세요. 공개 판단으로 돌아갑니다."].filter(Boolean) };
+    if (p.status === "REJECTED") return { head: c.rejected_reason_code ? `반영 안 함: ${rejectLabel(c.rejected_reason_code)}` : "반영 안 함", lines: [c.rejected_reason ? `이유: ${String(c.rejected_reason)}${c.rejected_by ? ` · ${String(c.rejected_by).split("@")[0]}` : ""}` : "운영자가 반영하지 않기로 한 글입니다.", "같은 글이 다시 수집되지 않도록 지우지 않고 남겨 둡니다. 되돌리면 공개 판단으로 돌아갑니다."] };
+    if (p.status === "PUBLISHED") return { head: "공개됨", lines: ["날짜·중복·포스터·링크 확인을 통과해 공개된 글입니다."] };
     if (p.status === "DUPLICATE") return { head: "이미 공개된 행사와 같음", lines: ["같은 행사가 이미 공개돼 있어 따로 올리지 않았습니다."] };
     if (p.status === "EXPIRED") return { head: "기간이 지나 만료", lines: ["끝나는 날이 지나 공개하지 않았습니다."] };
-    return { head: p.status, lines: [] };
+    return { head: placeKo(p.status), lines: [] };
 }
 
 interface Props {
@@ -104,16 +102,15 @@ interface Props {
     onReview: (changes: ReviewChange[]) => void;
     /** 수집분(COLLECTED·PENDING)을 반영 안 함(null)·공개 승인(바뀐 글) 한 뒤 */
     onCollected: (id: string, next: CollectedPost | null) => void;
-    /** 반영 안 한 것을 되돌린다 */
-    onRestore: (post: ReviewPost) => Promise<void>;
+    /** 반영 안 한 것을 되돌린다. 되돌렸으면 true(실패는 페이지가 알린다) */
+    onRestore: (post: ReviewPost) => Promise<boolean>;
 }
 
 export function PostDetailModal({ post, actor, onClose, ...handlers }: Props) {
     return (
-        <Modal opened={!!post} onClose={onClose} size="xl" centered title={<span className="text-[13px] font-semibold text-ink-soft">판단 대기 글 자세히 보기</span>}
-            classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
+        <AdminModal opened={!!post} onClose={onClose} size="xl" title="수집한 글 자세히">
             {post && <Detail key={post.id} post={post} actor={actor} onClose={onClose} {...handlers} />}
-        </Modal>
+        </AdminModal>
     );
 }
 
@@ -142,7 +139,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         const content: ReviewContent = { ...curContent, admin_notes: change(notesOf(curContent), curContent, cur.status).slice(-MAX_NOTES) };
         const { data, error } = await supabase.from("raw_posts").update({ content }).eq("id", post.id).eq("status", cur.status).select("id");
         setBusy(false);
-        if (error || !data?.length) { setMsg(`저장하지 못했습니다: ${error?.message || "그사이 상태가 바뀌었습니다. 창을 닫고 다시 읽어 주세요"}`); return false; }
+        if (error || !data?.length) { setMsg(`저장하지 못했습니다: ${error?.message || "그사이 상태가 바뀌었습니다. 창을 닫고 머리 줄 «새로고침»을 눌러 주세요"}`); return false; }
         onSaved(post.id, content);
         return true;
     };
@@ -198,7 +195,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         const farOk = kind === "approve" && askFarPublish(isFar(needDates ? typed.start : a.date_start, today) ? [String(c.title || "제목 없음")] : []);
         setBusy(true); setActMsg("");
         const { data: cur, error: readErr } = await supabase.from("raw_posts").select("status,content").eq("id", post.id).maybeSingle();
-        if (readErr || !cur || cur.status !== "REVIEW") { setBusy(false); setActMsg(`처리하지 못했습니다: ${readErr?.message || "이미 처리된 글입니다. 창을 닫고 다시 읽어 주세요"}`); return; }
+        if (readErr || !cur || cur.status !== "REVIEW") { setBusy(false); setActMsg(`처리하지 못했습니다: ${readErr?.message || "이미 처리된 글입니다. 창을 닫고 머리 줄 «새로고침»을 눌러 주세요"}`); return; }
         const now = new Date().toISOString();
         const next: ReviewContent = { ...((cur.content || {}) as ReviewContent) };
         let status = "REVIEW";
@@ -279,33 +276,33 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
         onCollected(post.id, r.next);
         onClose();
     };
-    const restore = async () => { setBusy(true); setActMsg(""); await onRestore(post); setBusy(false); setActMsg("판단 대기로 되돌렸습니다."); };
+    const restore = async () => { setBusy(true); setActMsg(""); const ok = await onRestore(post); setBusy(false); if (ok) setActMsg("공개 판단으로 되돌렸습니다."); };
 
     // 단추는 목록 카드(ReviewQueue)와 같은 순서·모양·오른쪽 정렬: 반영 안 함 · 동의 필요로 옮기기 → · ✓ 공개 승인(맨 오른쪽)
     // (운영자 2026-11-29, 문화정보 수집 세션이 전달)
     const actions = post.status === "REVIEW" ? (
         <>
-            <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => reviewAct("reject")} leftSection={<XCircle size={14} />}>반영 안 함</Button>
+            <Button variant="default" size="xs" disabled={busy} onClick={() => reviewAct("reject")} leftSection={<XCircle size={14} />}>반영 안 함</Button>
             {bucket === "human" && !approved && (
-                <Button color="teal" variant="light" size="xs" radius="xl" disabled={busy} onClick={() => reviewAct("consent")} rightSection={<ArrowRight size={14} />}>동의 필요로 옮기기</Button>
+                <Button variant="default" size="xs" disabled={busy} onClick={() => reviewAct("consent")} rightSection={<ArrowRight size={14} />}>동의 필요로 옮기기</Button>
             )}
             {(bucket === "candidate" || bucket === "human" || bucket === "consent") && !approved && (
-                <Button color="teal" size="xs" radius="xl" disabled={busy || (needDates && !typedOk)}
+                <Button color="teal" size="xs" disabled={busy || (needDates && !typedOk)}
                     title={needDates && !typedOk ? "시작일·끝나는 날을 넣어야 승인할 수 있습니다" : undefined}
                     onClick={() => reviewAct("approve")} leftSection={<CheckCircle size={14} />}>공개 승인</Button>
             )}
         </>
     ) : collectedKind ? (
         <>
-            <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={collectedReject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
+            <Button variant="default" size="xs" disabled={busy} onClick={collectedReject} leftSection={<XCircle size={14} />}>반영 안 함</Button>
             {canApproveCollected(collectedKind) && (
-                <Button color="teal" size="xs" radius="xl" disabled={busy || !!c.publish_approved_at} onClick={collectedApprove} leftSection={<CheckCircle size={14} />}>{c.publish_approved_at ? "승인됨" : "공개 승인"}</Button>
+                <Button color="teal" size="xs" disabled={busy || !!c.publish_approved_at} onClick={collectedApprove} leftSection={<CheckCircle size={14} />}>{c.publish_approved_at ? "승인됨" : "공개 승인"}</Button>
             )}
         </>
     ) : post.status === "REJECTED" ? (
-        <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>되돌리기</Button>
+        <Button variant="default" size="xs" disabled={busy} onClick={restore} leftSection={<RotateCcw size={14} />}>되돌리기</Button>
     ) : post.status === "PUBLISHED" && (post as ReviewPost & { event_id?: string | null }).event_id ? (
-        <Button component={Link} href={`/events/${(post as ReviewPost & { event_id?: string | null }).event_id}`} color="teal" size="xs" radius="xl">행사 보기</Button>
+        <Button component={Link} href={`/events/${(post as ReviewPost & { event_id?: string | null }).event_id}`} variant="default" size="xs">행사 보기</Button>
     ) : null;
 
     const label = "text-[12px] font-semibold text-ink-soft";
@@ -317,30 +314,25 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     // eslint-disable-next-line @next/next/no-img-element -- 인스타·기관 누리집의 그림 주소를 그대로 보여 준다(관리자만 보는 창)
                     ? <img src={poster} alt="" referrerPolicy="no-referrer" onError={() => setImgOk(false)} className="max-h-[420px] w-full rounded-[12px] bg-soft object-contain" />
                     : <div className="flex h-[180px] items-center justify-center rounded-[12px] bg-soft px-4 text-center text-[13px] leading-[1.5] text-ink-soft">{poster ? "포스터를 불러오지 못했습니다. 원문에서 확인해 주세요." : "포스터 없음"}</div>}
-                <a href={post.source_url} target="_blank" rel="noopener noreferrer"
-                    className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 text-[14.5px] font-bold text-white no-underline">
-                    {isInsta ? <InstagramIcon size={18} /> : <ExternalLink size={16} aria-hidden />}
-                    {isInsta ? "인스타그램에서 원문 열기" : "원문 페이지 열기"}
-                </a>
-                <p className="mt-2 break-all text-[11.5px] leading-[1.5] text-ink-soft">{post.source_url}</p>
-                {isInsta && <p className="mt-1 text-[11.5px] leading-[1.5] text-ink-soft">정기 실행의 링크 확인은 인스타그램 글이 지워졌는지는 가려내지 못합니다. 승인 전에 원문이 열리는지 봐 주세요.</p>}
+                <p className="mt-2 break-all text-[12px] leading-[1.5] text-ink-soft">{post.source_url}</p>
+                {isInsta && <p className="mt-1 text-[12px] leading-[1.5] text-ink-soft">정기 실행의 링크 확인은 인스타그램 글이 지워졌는지는 가려내지 못합니다. 승인 전에 원문이 열리는지 봐 주세요.</p>}
             </div>
 
             <div className="min-w-0">
                 <p className="text-[12.5px] font-semibold text-ink-soft">
-                    {post.source}{a.account ? <> · <IgHandle handle={a.account} /></> : ""}{a.author && a.author !== a.account ? ` · ${a.author}` : ""}{a.role ? ` · ${a.role}` : ""}
+                    {post.source}{a.account ? <> · <IgHandle handle={a.account} /></> : ""}{a.author && a.author !== a.account ? ` · ${a.author}` : ""}{a.role ? ` · ${roleKo(a.role)}` : ""}
                 </p>
                 <h2 className="mt-0.5 text-[19px] font-bold leading-snug text-ink" style={{ wordBreak: "break-word" }}>{c.title || "제목 없음"}</h2>
                 <p className="mt-1 text-[14px] text-ink">
                     {a.date_start || "시작일 없음"} ~ {a.date_end || "끝나는 날 없음"} · {[a.region, a.venue].filter(Boolean).join(" · ") || "장소 없음"}
                 </p>
-                <p className="mt-0.5 text-[12px] text-ink-soft">수집 {fmt(post.collected_at)}{c.review_bucket_at ? ` · 나눈 때 ${fmt(String(c.review_bucket_at))}` : ""}</p>
+                <p className="mt-0.5 text-[12px] text-ink-soft">수집 {dayTime(post.collected_at)}{c.review_bucket_at ? ` · 나눈 때 ${dayTime(String(c.review_bucket_at))}` : ""}</p>
 
-                <section className="mt-3 rounded-[14px] bg-[var(--pk-accent-soft)] px-4 py-3" aria-label="대기 이유">
-                    <p className={label}>왜 판단 대기에 있나</p>
+                <section className="mt-3" aria-label="여기 있는 이유"><Inset>
+                    <p className={label}>왜 여기 있나</p>
                     <p className="text-[15px] font-bold text-ink">{why.head}</p>
-                    {why.lines.map((l, i) => <p key={i} className="mt-1 text-[13.5px] leading-relaxed text-ink">{l}</p>)}
-                    {(() => { const ask = consentAskLabel(c); return ask ? <p className="mt-1 text-[13.5px] font-bold text-ink">허락 DM: {ask.text}</p> : null; })()}
+                    {why.lines.map((l, i) => <p key={i} className="mt-1">{l}</p>)}
+                    {(() => { const ask = consentAskLabel(c); return ask ? <p className="mt-1 font-bold">허락 DM: {ask.text}</p> : null; })()}
                     {/* 장소 검색 결과(collector/tools/venue_region.py → content.venue_check) — 운영자가 주소를 보고 지역을 고른다 */}
                     {(() => {
                         // hint 는 객체({in, out, gn_word, account_region})라 그대로 그리면 React 오류로 화면 전체가 멈춘다 → venueHintText 로 한 줄로
@@ -359,28 +351,17 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                             </div>
                         );
                     })()}
-                    {c.review_reason && <p className="mt-1 text-[11.5px] text-ink-soft">분류 기록: {String(c.review_bucket ? BUCKET_LABEL[c.review_bucket as ReviewBucket] || c.review_bucket : post.status)} · {String(c.review_reason)}</p>}
-                </section>
+                    {c.review_reason && <p className="mt-1 text-[12px] text-ink-soft">분류 기록: {placeKo(String(c.review_bucket || post.status))} · {String(c.review_reason)}</p>}
+                </Inset></section>
 
                 {/* 단추 줄은 목록 카드의 아래 줄과 같다(ActionBar) — 운영자 2026-12-07 «밖이나 안이나 똑같은 버튼» */}
                 <div className="mt-3 flex flex-col gap-2" aria-label="이 글 처리하기">
                     {post.status === "REVIEW" && needDates && !approved && (
-                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
-                            <span className="font-semibold text-[#9a4b12]">날짜가 없습니다. 원문에서 확인해 넣으면 승인할 수 있습니다:</span>
-                            <input type="date" className="pica-date" aria-label="시작일" value={typed.start}
-                                onChange={(e) => setTyped((t) => ({ ...t, start: e.target.value }))} />
-                            <span>~</span>
-                            <input type="date" className="pica-date" aria-label="끝나는 날" value={typed.end} min={typed.start || undefined}
-                                onChange={(e) => setTyped((t) => ({ ...t, end: e.target.value }))} />
-                        </div>
+                        <DateFields label="날짜가 없습니다. 원문에서 확인해 넣으면 승인할 수 있습니다:" start={typed.start} end={typed.end}
+                            onStart={(v) => setTyped((t) => ({ ...t, start: v }))} onEnd={(v) => setTyped((t) => ({ ...t, end: v }))} />
                     )}
                     {collectedKind && canApproveCollected(collectedKind) && !c.publish_approved_at && (
-                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
-                            <span className="font-semibold text-[#9a4b12]">원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:</span>
-                            <input type="date" className="pica-date" aria-label="시작일" value={cStart} onChange={(e) => setCStart(e.target.value)} />
-                            <span>~</span>
-                            <input type="date" className="pica-date" aria-label="끝나는 날" value={cEnd} min={cStart || undefined} onChange={(e) => setCEnd(e.target.value)} />
-                        </div>
+                        <DateFields label="원문에서 날짜를 확인해 넣으면 승인할 수 있습니다:" start={cStart} end={cEnd} onStart={setCStart} onEnd={setCEnd} />
                     )}
                     <ActionBar originalUrl={post.source_url} actions={<><InstaPickButton key={`${post.id}-${post.status}`} postId={post.id} status={post.status} content={c} />{actions}</>} />
                     {actMsg && <span className="text-[13px] font-semibold text-ink" role="status">{actMsg}</span>}
@@ -391,14 +372,14 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     {notes.length === 0 && <p className="mt-1 text-[13px] text-ink-soft">아직 남긴 코멘트가 없습니다.</p>}
                     <ul className="mt-1 list-none space-y-1.5 p-0">
                         {notes.map(n => (
-                            <li key={n.at} className="rounded-[10px] bg-soft px-3 py-2">
+                            <li key={n.at}><Inset>
                                 <p className="text-[14px] leading-relaxed text-ink" style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{n.text}</p>
-                                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px] text-ink-soft">
-                                    <span>{fmt(n.at)}{n.by ? ` · ${n.by.split("@")[0]}` : ""}</span>
-                                    {n.bucket && <span>그때 갈래: {BUCKET_LABEL[n.bucket as ReviewBucket] || n.bucket}{n.reason ? ` (${n.reason})` : ""}</span>}
+                                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-ink-soft">
+                                    <span>{dayTime(n.at)}{n.by ? ` · ${n.by.split("@")[0]}` : ""}</span>
+                                    {n.bucket && <span>그때 갈래: {placeKo(n.bucket)}{n.reason ? ` (${reasonText(n.reason)})` : ""}</span>}
                                     <button type="button" disabled={busy} onClick={() => remove(n.at)} className="underline underline-offset-2 disabled:opacity-50">지우기</button>
                                 </p>
-                            </li>
+                            </Inset></li>
                         ))}
                     </ul>
                     {/* Enter = 저장, Shift+Enter = 줄바꿈 (운영자 2026-11-28 «코맨트박스에서 엔터를 누르면 저장되도록»).
@@ -410,9 +391,9 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                             if (!busy && draft.trim()) add();
                         }}
                         placeholder="예: 기관 계정인데 날짜를 못 읽음 — 포스터 그림에만 날짜가 있음 / 이 계정은 공연 후기만 올림 (Enter 저장 · Shift+Enter 줄바꿈)"
-                        className="mt-2 w-full rounded-[10px] border border-line bg-paper px-3 py-2 text-[14px] text-ink" />
+                        className="mt-2 w-full rounded-[10px] border border-line bg-paper px-3 py-2 text-[16px] text-ink sm:text-[14px]" />
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <button type="button" disabled={busy || !draft.trim()} onClick={add} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-card px-4 text-[14px] font-bold text-ink shadow-[inset_0_0_0_1.5px_var(--pk-ink)] disabled:opacity-50"><MessageSquarePlus size={15} aria-hidden />코멘트 남기기</button>
+                        <Button variant="default" size="xs" disabled={busy || !draft.trim()} onClick={add} leftSection={<MessageSquarePlus size={14} aria-hidden />}>코멘트 남기기</Button>
                         <span className="text-[12.5px] text-ink-soft" role="status">{msg}</span>
                     </div>
                 </section>
@@ -420,7 +401,7 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                 <section className="mt-4" aria-label="수집한 글">
                     <p className={label}>수집한 글</p>
                     {body
-                        ? <p className="mt-1 max-h-[320px] overflow-y-auto rounded-[10px] bg-soft px-3 py-2 text-[13.5px] leading-relaxed text-ink" style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{withIgLinks(body)}</p>
+                        ? <Inset className="mt-1 max-h-[320px] overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]">{withIgLinks(body)}</Inset>
                         : <p className="mt-1 text-[13px] text-ink-soft">수집한 본문이 없습니다. 원문을 열어 확인해 주세요.</p>}
                 </section>
             </div>

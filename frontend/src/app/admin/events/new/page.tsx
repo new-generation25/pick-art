@@ -11,9 +11,12 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Button, Checkbox, TextInput } from "@mantine/core";
 import { Play, RotateCcw, Send, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { clearAdminReadCache } from "@/lib/adminReadCache";
+import { dayTime } from "@/lib/adminTime";
+import { Card, Empty, ErrorNote, InfoNote, Inset, List, Loading, PageHead, Pill, Row, SectionHead, type Tone } from "@/components/admin/ui";
 
 type Req = {
     id: string; url: string; note: string | null; report_id: string | null; created_at: string; due_at: string;
@@ -21,24 +24,21 @@ type Req = {
     result: { title?: string; event_id?: string; already?: boolean; reason?: string } | null; error: string | null;
 };
 
-const fmt = (iso?: string | null) => iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }) : "";
 const URL_OK = /^https?:\/\/\S+\.\S+/;
 
 export default function NewEventPage() {
     return <Suspense fallback={null}><NewEvent /></Suspense>;
 }
 
-/** 요청 한 줄의 상태 문구 */
-function stateOf(r: Req, now: number): { tone: "wait" | "ok" | "hold" | "bad"; text: string } {
-    if (r.status === "queued") return Date.parse(r.due_at) > now
-        ? { tone: "wait", text: `대기 — 다음 처리 ${fmt(r.due_at)}` }
-        : { tone: "wait", text: "대기 — «바로 실행»을 누르면 지금 처리합니다" };
-    if (r.status === "running") return { tone: "wait", text: `처리 중 — ${fmt(r.started_at)}에 시작` };
+/** 요청 한 줄의 상태: 배지 + 풀이 */
+function stateOf(r: Req, now: number): { tone: Tone; label: string; text: string } {
+    if (r.status === "queued") return { tone: "plain", label: "대기", text: Date.parse(r.due_at) > now ? `다음 처리 ${dayTime(r.due_at)}` : "«바로 실행»을 누르면 지금 처리합니다" };
+    if (r.status === "running") return { tone: "plain", label: "처리 중", text: `${dayTime(r.started_at)}에 시작` };
     if (r.status === "done") return r.result?.event_id
-        ? { tone: "ok", text: r.result.already ? "이미 공개된 행사가 있음" : "공개됨" }
-        : { tone: "ok", text: r.result?.reason || "끝남" };
-    if (r.status === "held") return { tone: "hold", text: `보류 — ${r.result?.reason || "이유 없음"}` };
-    return { tone: "bad", text: `실패 — ${r.error || "이유 없음"}` };
+        ? { tone: "ok", label: "공개됨", text: r.result.already ? "이미 공개된 행사가 있음" : "" }
+        : { tone: "ok", label: "끝남", text: r.result?.reason || "" };
+    if (r.status === "held") return { tone: "warn", label: "보류", text: r.result?.reason || "이유 없음" };
+    return { tone: "bad", label: "실패", text: r.error || "이유 없음" };
 }
 
 function NewEvent() {
@@ -52,6 +52,7 @@ function NewEvent() {
     const [showCredit, setShowCredit] = useState(true);
     const [email, setEmail] = useState<string | null>(null);
     const [rows, setRows] = useState<Req[] | null>(null);
+    const [readError, setReadError] = useState("");
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
     const [now, setNow] = useState(() => Date.now());
@@ -66,8 +67,8 @@ function NewEvent() {
     const load = useCallback(async () => {
         const { data, error } = await supabase.from("event_url_requests").select("id,url,note,report_id,created_at,due_at,status,started_at,finished_at,result,error")
             .order("created_at", { ascending: false }).limit(30);
-        if (error) { setMsg({ ok: false, text: `맡긴 주소를 읽지 못했습니다: ${error.message}` }); return; }
-        setRows((data || []) as Req[]); setNow(Date.now());
+        if (error) { setReadError(`맡긴 주소를 읽지 못했습니다: ${error.message}`); return; }
+        setReadError(""); setRows((data || []) as Req[]); setNow(Date.now());
     }, []);
     useEffect(() => { (async () => { await load(); })(); }, [load]);
     const open = (rows || []).some(r => r.status === "queued" || r.status === "running");
@@ -124,71 +125,62 @@ function NewEvent() {
     };
 
     const waiting = (rows || []).filter(r => r.status === "queued").length;
-    const pill = "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold disabled:opacity-50";
-    const small = "flex h-8 items-center gap-1 rounded-full border border-line bg-card px-2.5 text-[12.5px] font-semibold text-ink disabled:opacity-50";
-    const tone = { wait: "text-ink-soft", ok: "text-accent", hold: "text-[#9a4b12]", bad: "text-[#8f2218]" } as const;
 
     return (
-        <div className="max-w-2xl pt-4">
-            <h1 className="pica-display text-[25px] leading-tight text-ink">새 행사</h1>
-            <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">
-                원본 안내 주소(누리집·예매 페이지)만 붙여 넣으세요. «바로 실행»을 누르면 그 자리에서, 누르지 않으면 다음 정기 처리(매일 10:00·16:00) 때 Claude가 원문을 읽어 제목·기간·장소·포스터를 채우고,
-                날짜·링크·중복·포스터를 확인한 뒤 공개합니다. 확인하지 못하면 공개하지 않고 이유를 남깁니다.
-            </p>
+        <div>
+            <PageHead title="새 행사" desc="원본 안내 주소(누리집·예매 페이지)만 붙여 넣으면 Claude가 원문을 읽어 확인한 뒤 공개합니다."
+                help={<ul className="m-0 list-disc space-y-1 pl-5">
+                    <li>«바로 실행»을 누르면 그 자리에서, 누르지 않으면 다음 정기 처리(매일 10:00·16:00) 때 읽습니다.</li>
+                    <li>Claude가 제목·기간·장소·포스터를 채우고, 날짜·링크·중복·포스터를 확인한 뒤 공개합니다. 확인하지 못하면 공개하지 않고 이유를 남깁니다.</li>
+                    <li>인스타그램·스레드 주소는 이 길로 읽지 않습니다(인스타 게시물은 계정을 출처에 넣으면 정기 수집이 가져옵니다).</li>
+                </ul>} />
 
-            <div className="mt-4 rounded-[14px] bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                <label htmlFor="new-event-url" className="mb-1 block text-[15px] font-bold text-ink">원본 안내 주소</label>
-                <input id="new-event-url" value={url} onChange={e => setUrl(e.currentTarget.value)} inputMode="url" autoCapitalize="none" autoCorrect="off"
-                    onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) submit(); } }}
-                    placeholder="https://" className="h-11 w-full rounded-[10px] border border-line bg-card px-3 text-[16px] text-ink" />
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">인스타그램·스레드 주소는 이 길로 읽지 않습니다(인스타 게시물은 계정을 출처에 넣으면 정기 수집이 가져옵니다).</p>
-                {reportId && (
-                    <div className="mt-3 rounded-[10px] bg-paper px-3 py-2 text-[13px] leading-relaxed text-ink">
-                        <b>제보에서 넘어왔습니다.</b> {hint ? `참고: ${hint}. ` : ""}행사가 공개되면 이 제보가 «반영함»으로 닫힙니다.
-                        {!url && " 제보에 주소가 없으면 원문을 찾아 넣어 주세요."}
-                        {credit && (
-                            <label className="mt-1.5 flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" checked={showCredit} onChange={e => setShowCredit(e.currentTarget.checked)} className="h-4 w-4 accent-[var(--pk-accent)]" />
-                                행사 화면에 «제보: {credit}» 보이기
-                            </label>
-                        )}
-                    </div>
-                )}
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={submit} disabled={busy} className={`${pill} bg-accent text-on-accent`}><Send size={15} aria-hidden />맡기기</button>
-                    <button type="button" onClick={() => runNow()} disabled={busy || waiting === 0} className={`${pill} bg-card text-ink shadow-[inset_0_0_0_1.5px_#CFC5B4]`}
-                        title={waiting === 0 ? "대기 중인 주소가 없습니다" : "다음 정기 처리를 기다리지 않고 지금 처리합니다"}>
-                        <Play size={15} aria-hidden />바로 실행{waiting ? ` (${waiting})` : ""}
-                    </button>
-                    <Link href="/admin/events" className="ml-auto text-[13px] font-semibold text-ink-soft">행사 목록으로</Link>
+            <Card className="mt-3">
+                <div className="max-w-2xl">
+                    <TextInput id="new-event-url" label="원본 안내 주소" size="md" value={url} onChange={e => setUrl(e.currentTarget.value)} inputMode="url" autoCapitalize="none" autoCorrect="off"
+                        onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) submit(); } }}
+                        placeholder="https://" />
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">인스타그램·스레드 주소는 읽지 않습니다.</p>
+                    {reportId && (
+                        <Inset className="mt-3">
+                            <b>제보에서 넘어왔습니다.</b> {hint ? `참고: ${hint}. ` : ""}행사가 공개되면 이 제보가 «반영함»으로 닫힙니다.
+                            {!url && " 제보에 주소가 없으면 원문을 찾아 넣어 주세요."}
+                            {credit && <Checkbox mt={8} size="xs" label={`행사 화면에 «제보: ${credit}» 보이기`} checked={showCredit} onChange={e => setShowCredit(e.currentTarget.checked)} />}
+                        </Inset>
+                    )}
+                    <Button className="mt-3" size="xs" onClick={submit} disabled={busy} leftSection={<Send size={14} aria-hidden />}>맡기기</Button>
+                    {msg && (msg.ok ? <InfoNote>{msg.text}</InfoNote> : <ErrorNote>{msg.text}</ErrorNote>)}
                 </div>
-                {msg && <p className={`mt-2 text-[13.5px] font-semibold ${msg.ok ? "text-accent" : "pica-err"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-            </div>
+            </Card>
 
-            <h2 className="mb-2 mt-6 px-1 text-[15px] font-bold text-ink">맡긴 주소 <span className="text-[12.5px] font-medium text-ink-soft">최근 30개</span></h2>
-            {rows === null ? <p className="px-1 text-[13px] text-ink-soft">불러오는 중…</p>
-                : rows.length === 0 ? <p className="px-1 text-[13px] text-ink-soft">아직 맡긴 주소가 없습니다.</p> : (
-                    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            <SectionHead title="맡긴 주소" n={rows ? rows.length : null} sub="최근 30개까지" right={
+                <Button size="xs" variant="default" onClick={() => runNow()} disabled={busy || waiting === 0} leftSection={<Play size={14} aria-hidden />}
+                    title={waiting === 0 ? "대기 중인 주소가 없습니다" : "대기 중인 주소를 모두, 다음 정기 처리를 기다리지 않고 지금 처리합니다"}>
+                    바로 실행{waiting ? ` (${waiting})` : ""}
+                </Button>} />
+            {readError && <ErrorNote className="mb-2">{readError}</ErrorNote>}
+            {rows === null ? !readError && <Loading />
+                : rows.length === 0 ? <Empty>아직 맡긴 주소가 없습니다.</Empty> : (
+                    <List>
                         {rows.map(r => {
-                            const st = stateOf(r, now);
+                            const st = stateOf(r, now), title = r.result?.title;
+                            const link = <a href={r.url} target="_blank" rel="noopener noreferrer" className="break-all text-ink-soft">{r.url}</a>;
                             return (
-                                <li key={r.id} className="rounded-[12px] bg-card px-3.5 py-3 shadow-[0_1px_4px_rgba(30,26,21,.08)]">
-                                    {r.result?.title && (r.result.event_id
-                                        ? <Link href={`/events/${r.result.event_id}`} className="block text-[15px] font-bold text-ink">{r.result.title}</Link>
-                                        : <p className="text-[15px] font-bold text-ink">{r.result.title}</p>)}
-                                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="block break-all text-[12.5px] text-ink-soft">{r.url}</a>
-                                    <p className={`mt-1 text-[13.5px] font-semibold leading-relaxed ${tone[st.tone]}`}>{st.text}</p>
-                                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-soft">
-                                        <span>맡김 {fmt(r.created_at)}{r.finished_at ? ` · 처리 ${fmt(r.finished_at)}` : ""}{r.report_id ? " · 제보에서" : ""}</span>
-                                        <span className="ml-auto flex gap-1.5">
-                                            {(r.status === "held" || r.status === "failed") && <button type="button" disabled={busy} onClick={() => runNow(r.id)} className={small}><RotateCcw size={13} aria-hidden />다시 시도</button>}
-                                            {(r.status === "queued" || r.status === "held" || r.status === "failed") && <button type="button" disabled={busy} onClick={() => cancel(r.id)} className={small}><X size={13} aria-hidden />{r.status === "queued" ? "취소" : "지우기"}</button>}
-                                        </span>
-                                    </div>
-                                </li>
+                                <Row key={r.id}
+                                    title={title ? (r.result?.event_id ? <Link href={`/events/${r.result.event_id}`} className="text-ink">{title}</Link> : title) : <span className="text-[13.5px] font-semibold">{link}</span>}
+                                    badges={<Pill tone={st.tone}>{st.label}</Pill>}
+                                    meta={<>
+                                        {st.text && <p className="text-ink">{st.text}</p>}
+                                        {title && <p>{link}</p>}
+                                        <p>맡김 {dayTime(r.created_at)}{r.finished_at ? ` · 처리 ${dayTime(r.finished_at)}` : ""}{r.report_id ? " · 제보에서" : ""}</p>
+                                    </>}
+                                    right={r.status === "queued" || r.status === "held" || r.status === "failed" ? <>
+                                        {r.status !== "queued" && <Button size="xs" variant="default" disabled={busy} onClick={() => runNow(r.id)} leftSection={<RotateCcw size={13} aria-hidden />}>다시 시도</Button>}
+                                        <Button size="xs" {...(r.status === "queued" ? { variant: "default" } : { variant: "light", color: "red" })} disabled={busy} onClick={() => cancel(r.id)} leftSection={<X size={13} aria-hidden />}>{r.status === "queued" ? "취소" : "지우기"}</Button>
+                                    </> : undefined} />
                             );
                         })}
-                    </ul>
+                    </List>
                 )}
         </div>
     );
