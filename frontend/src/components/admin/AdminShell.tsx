@@ -83,6 +83,8 @@ export const ADMIN_SECTIONS: Section[] = [
             { href: "/admin/counts", label: "노출·클릭" },
             { href: "/admin/members", label: "회원" },
             { href: "/admin/storage", label: "저장공간" },
+            // Supabase 전송량(무료 한도·유예) — 운영자 2026-12-23 «이 내용을 '현황' 아래에 메뉴로 추가해 넣어»
+            { href: "/admin/usage", label: "전송량" },
         ],
     },
 ];
