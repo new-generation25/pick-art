@@ -38,6 +38,16 @@ function Tile({ label, value, sub }: { label: string; value: React.ReactNode; su
 export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
     const [a, setA] = useState<Activity | null>(null);
     const [err, setErr] = useState("");
+    // 이름표(utm)로 센 창: 공유 버튼(share/link)·DM 짧은 주소(instagram/dm), 30일 (12/23)
+    const [tagged, setTagged] = useState<{ share: number; dm: number } | null>(null);
+    useEffect(() => {
+        const since = new Date(Date.now() - 29 * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
+        supabase.from("utm_visits_daily").select("source,medium,n").gte("day", since).in("source", ["share", "instagram"]).limit(1000).then(({ data }) => {
+            const rows = (data || []) as { source: string; medium: string; n: number }[];
+            setTagged({ share: rows.filter(r => r.source === "share" && r.medium === "link").reduce((t, r) => t + r.n, 0),
+                dm: rows.filter(r => r.source === "instagram" && r.medium === "dm").reduce((t, r) => t + r.n, 0) });
+        });
+    }, []);
     useEffect(() => {
         let alive = true;
         supabase.rpc("admin_member_activity").then(({ data, error }) => {
@@ -126,6 +136,7 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
                                         ))}
                                     </Stack>
                                 )}
+                                {tagged && <Text size="sm" mt={8}>이름표로 센 창(30일) · 공유 링크 <b>{tagged.share}</b> · 인스타 DM <b>{tagged.dm}</b></Text>}
                                 <Text size="xs" c="dimmed" mt={6}>«출처 표시 없음»: 카톡·문자로 받은 링크, 주소 직접 입력처럼 브라우저가 어디서 왔는지 보내지 않은 방문{visits?.summary.abroad_d30 ? ` · 해외 접속 ${visits.summary.abroad_d30.visitors}명은 뺐습니다(메타 링크 검사 등 자동 접속)` : ""}</Text>
                             </Paper>
                         </Stack>

@@ -3,12 +3,14 @@
 import { Share2, Check } from "lucide-react";
 import { useState } from "react";
 import { countEvent } from "@/lib/countEvent";
+import { shareUrl } from "@/lib/shareUrl";
 
 export function ShareButton({ title, eventId }: { title: string; eventId?: string }) {
     const [copied, setCopied] = useState(false);
 
     const handleShare = async () => {
-        const url = window.location.href;
+        // 공유·복사·예전 방식 세 갈래 모두 같은 주소 — 출처 이름표 share/link(lib/shareUrl, 12/23)
+        const url = shareUrl(window.location.href);
         if (eventId) countEvent(eventId, "share"); // 공유 수 (specs/011)
 
         // 1. Web Share API (Mobile)

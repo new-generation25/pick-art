@@ -29,7 +29,8 @@ export function UtmVisitsPanel() {
     // source·medium 별 30일 합계
     const totals = new Map<string, number>();
     for (const r of rows || []) {
-        const k = `${r.source} / ${r.medium || "—"}`;
+        // 12/23~ 공유 버튼(share/link)·DM 짧은 주소 /partner(instagram/dm)는 우리말 이름으로
+        const k = r.source === "share" && r.medium === "link" ? "공유 링크" : r.source === "instagram" && r.medium === "dm" ? "인스타 DM" : `${r.source} / ${r.medium || "—"}`;
         totals.set(k, (totals.get(k) || 0) + r.n);
     }
     const top = [...totals.entries()].sort((a, b) => b[1] - a[1]);
