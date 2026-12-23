@@ -5,7 +5,9 @@ import { Paper, Text, SimpleGrid, Group, Anchor, Table } from "@mantine/core";
 // 사이트 방문 (specs/011 FR-001). 수집기 tools/publish_site_visits.py 가 Vercel Web Analytics 합계를 하루 두 번 올린다(쿠키 없음, 사람 단위 기록 없음)
 type Count = { visitors: number; pageviews: number };
 export type SiteVisits = {
-    summary: { d7: Count; d30: Count; month: Count };
+    summary: { d7: Count; d30: Count; month: Count; abroad_d30?: Count };
+    /** 들어온 곳 묶음(2026-12-23~): 인스타그램(인스타 앱 포함)·구글 검색·Threads·페이스북·네이버·카카오·출처 표시 없음 */
+    channels?: ({ key: string } & Count)[];
     daily: ({ date: string } & Count)[];
     monthly: ({ month: string } & Count)[];
     pages: ({ key: string } & Count)[];
@@ -59,6 +61,8 @@ export function SiteVisitsPanel({ data, updatedAt }: { data?: SiteVisits; update
                 <div>
                     <Text fw={700}>사이트 방문</Text>
                     <Text size="xs" c="dimmed">Vercel Web Analytics 합계(쿠키 없음) · 날짜는 UTC 기준{updatedAt ? ` · ${new Date(updatedAt).toLocaleString("ko-KR")} 기준` : ""}</Text>
+                    {/* 2026-12-23 부터 국내 접속만 — 해외 자동 접속(메타 서버의 DM 링크 검사 등)이 섞여 있었다. 지난 날짜도 국내 기준으로 다시 셌다 */}
+                    {data.summary.abroad_d30 && <Text size="xs" c="dimmed">국내 접속만 셉니다(12/23부터 바뀐 기준, 지난 날짜도 다시 셈) · 뺀 해외 접속 30일 {data.summary.abroad_d30.visitors.toLocaleString()}명</Text>}
                 </div>
                 <Anchor size="xs" href={VERCEL_ANALYTICS} target="_blank" rel="noopener noreferrer">Vercel에서 자세히</Anchor>
             </Group>

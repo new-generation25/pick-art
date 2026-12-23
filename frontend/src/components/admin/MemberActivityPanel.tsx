@@ -52,7 +52,10 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
     const refs = visits?.referrers || [];
     const grouped = REF_GROUPS.map(g => ({ label: g.label, n: refs.filter(r => g.keys.test(r.key)).reduce((t, r) => t + r.visitors, 0) }));
     const others = refs.filter(r => r.key !== "Others" && !LOGIN_TRIP.test(r.key) && !REF_GROUPS.some(g => g.keys.test(r.key))).reduce((t, r) => t + r.visitors, 0);
-    const refRows = [...grouped, { label: "그 밖", n: others }].filter(r => r.n > 0);
+    // 12/23~ PC 가 국내 접속만으로 묶어 올린 channels 를 먼저 쓴다(인스타 = 인스타 앱 안 브라우저 포함). 없으면 예전처럼 referrer 로 묶는다
+    const refRows = visits?.channels?.length
+        ? visits.channels.map(c => ({ label: c.key, n: c.visitors })).filter(r => r.n > 0).sort((x, y) => y.n - x.n)
+        : [...grouped, { label: "그 밖", n: others }].filter(r => r.n > 0);
     const refMax = Math.max(1, ...refRows.map(r => r.n));
     const weekMax = Math.max(1, ...(a?.weekly || []).map(w => Math.max(w.joined, w.active)));
 
@@ -95,7 +98,7 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
 
                         <Stack gap="md">
                             <Paper withBorder p="md" radius="md">
-                                <Text size="sm" fw={700}>로그인 흐름 <Text span size="xs" c="dimmed">(30일 방문자)</Text></Text>
+                                <Text size="sm" fw={700}>로그인 흐름 <Text span size="xs" c="dimmed">(30일 국내 방문자)</Text></Text>
                                 <Group gap={6} mt={8} wrap="wrap">
                                     {flow.map(([l, n], i) => (
                                         <Group key={l} gap={6} wrap="nowrap">
@@ -111,7 +114,7 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
                                     <Text span size="sm" c="dimmed" fw={600}> ({a.views7 ? Math.round(a.outbound7 / a.views7 * 100) : 0}%)</Text></Text>
                             </Paper>
                             <Paper withBorder p="md" radius="md">
-                                <Text size="sm" fw={700} mb={6}>들어온 곳 <Text span size="xs" c="dimmed">(30일 방문자, 로그인 왕복 뺌)</Text></Text>
+                                <Text size="sm" fw={700} mb={6}>들어온 곳 <Text span size="xs" c="dimmed">(30일 국내 방문자, 로그인 왕복 뺌)</Text></Text>
                                 {refRows.length === 0 ? <Text size="xs" c="dimmed">방문 자료가 아직 없습니다</Text> : (
                                     <Stack gap={4}>
                                         {refRows.map(r => (
@@ -123,6 +126,7 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
                                         ))}
                                     </Stack>
                                 )}
+                                <Text size="xs" c="dimmed" mt={6}>«출처 표시 없음»: 카톡·문자로 받은 링크, 주소 직접 입력처럼 브라우저가 어디서 왔는지 보내지 않은 방문{visits?.summary.abroad_d30 ? ` · 해외 접속 ${visits.summary.abroad_d30.visitors}명은 뺐습니다(메타 링크 검사 등 자동 접속)` : ""}</Text>
                             </Paper>
                         </Stack>
                     </SimpleGrid>
