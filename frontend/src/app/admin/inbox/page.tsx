@@ -81,30 +81,52 @@ function AdminInbox() {
     const [detailId, setDetailId] = useState<string | null>(null);   // 자세히 보기 창에 띄운 글
     const [criteria, setCriteria] = useState(false);
 
+    // «최근 결과»·«반영 안 한 것» 목록은 그 탭을 열 때만 읽는다(2026-12-23 Supabase 전송량, 운영자 «고쳐»):
+    // 화면을 열 때마다 다섯 목록을 모든 열로 읽어 한 번에 약 1.2MB, 하루 15번쯤이었다 — 그중 최근 결과(200건 읽어 40건만 씀)가 약 530KB,
+    // 반영 안 한 것 두 목록이 약 360KB. 탭 옆 건수는 행 없이 건수만 읽는다
+    const [extra, setExtra] = useState<{ results: boolean; rejected: boolean }>({ results: false, rejected: false });
+
+    const loadResults = useCallback(async () => {
+        const res = await supabase.from("raw_posts").select("*").not("content->>publish_approved_at", "is", null)
+            .order("content->>publish_approved_at", { ascending: false }).limit(40);
+        if (res.error) { setError(`읽지 못했습니다: ${res.error.message}`); return; }
+        const approved = ((res.data || []) as ResultRow[])
+            .sort((a, b) => String(b.content?.publish_approved_at || "").localeCompare(String(a.content?.publish_approved_at || "")));
+        // 공개된 것은 행사 주소를 붙인다
+        const pubIds = approved.filter(r => r.status === "PUBLISHED").map(r => r.id);
+        if (pubIds.length) {
+            const { data: evs } = await supabase.from("events").select("id,raw_post_id").in("raw_post_id", pubIds);
+            const byRaw = new Map((evs || []).map(e => [e.raw_post_id as string, e.id as string]));
+            for (const r of approved) r.event_id = byRaw.get(r.id) || null;
+        }
+        setResults(approved);
+        setExtra(x => ({ ...x, results: true }));
+    }, []);
+
+    const loadRejected = useCallback(async () => {
+        const [rej, auto] = await Promise.all([
+            // 운영자가 뺀 것: rejected_by 가 관리자 이메일
+            supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").like("content->>rejected_by", "%@%").order("collected_at", { ascending: false }).limit(60),
+            // 수집 단계에서 거름: Claude 판별(claude:*)·정기 실행 규칙(collector:*, 기록 없음)
+            supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*").order("collected_at", { ascending: false }).limit(60),
+        ]);
+        const err = rej.error || auto.error;
+        if (err) { setError(`읽지 못했습니다: ${err.message}`); return; }
+        setRejected((rej.data || []) as Row[]); setRejectedTotal(rej.count || 0);
+        setAutoRejected((auto.data || []) as Row[]); setAutoRejectedTotal(auto.count || 0);
+        setExtra(x => ({ ...x, rejected: true }));
+    }, []);
+
     const load = useCallback(async () => {
         try {
-            const [rv, col, rej, res, auto] = await Promise.all([
+            const [rv, col, rejN, autoN] = await Promise.all([
                 readAll(from => supabase.from("raw_posts").select("*").eq("status", "REVIEW").order("collected_at", { ascending: false }).range(from, from + 999)),
                 readAll(from => supabase.from("raw_posts").select("*").in("status", ["COLLECTED", "PENDING"]).order("collected_at", { ascending: false }).range(from, from + 999)),
-                // 운영자가 뺀 것: rejected_by 가 관리자 이메일
-                supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").like("content->>rejected_by", "%@%").order("collected_at", { ascending: false }).limit(60),
-                supabase.from("raw_posts").select("*").not("content->>publish_approved_at", "is", null).order("collected_at", { ascending: false }).limit(200),
-                // 수집 단계에서 거름: Claude 판별(claude:*)·정기 실행 규칙(collector:*, 기록 없음)
-                supabase.from("raw_posts").select("*", { count: "exact" }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*").order("collected_at", { ascending: false }).limit(60),
+                supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REJECTED").like("content->>rejected_by", "%@%"),
+                supabase.from("raw_posts").select("id", { count: "exact", head: true }).eq("status", "REJECTED").or("content->>rejected_by.is.null,content->>rejected_by.not.like.*@*"),
             ]);
-            setAutoRejected((auto.data || []) as Row[]); setAutoRejectedTotal(auto.count || 0);
             setReview(rv); setCollected(col);
-            setRejected((rej.data || []) as Row[]); setRejectedTotal(rej.count || 0);
-            const approved = ((res.data || []) as ResultRow[])
-                .sort((a, b) => String(b.content?.publish_approved_at || "").localeCompare(String(a.content?.publish_approved_at || ""))).slice(0, 40);
-            // 공개된 것은 행사 주소를 붙인다
-            const pubIds = approved.filter(r => r.status === "PUBLISHED").map(r => r.id);
-            if (pubIds.length) {
-                const { data: evs } = await supabase.from("events").select("id,raw_post_id").in("raw_post_id", pubIds);
-                const byRaw = new Map((evs || []).map(e => [e.raw_post_id as string, e.id as string]));
-                for (const r of approved) r.event_id = byRaw.get(r.id) || null;
-            }
-            setResults(approved);
+            setRejectedTotal(rejN.count || 0); setAutoRejectedTotal(autoN.count || 0);
             setError("");
         } catch (e) {
             setError(`읽지 못했습니다: ${e instanceof Error ? e.message : String(e)}`);
@@ -113,8 +135,18 @@ function AdminInbox() {
     }, []);
 
     useEffect(() => { (async () => { await load(); })(); }, [load]);
+    useEffect(() => {
+        (async () => {
+            if (tab === "results" && !extra.results) await loadResults();
+            if (tab === "rejected" && !extra.rejected) await loadRejected();
+        })();
+    }, [tab, extra, loadResults, loadRejected]);
 
-    const refresh = async () => { setLoading(true); await load(); await reloadCounts(); };
+    const refresh = async () => {
+        setLoading(true);
+        await Promise.all([load(), extra.results ? loadResults() : null, extra.rejected ? loadRejected() : null]);
+        await reloadCounts();
+    };
 
     // 인스타 후보에서 바뀐 줄 반영: REVIEW 면 내용만 바꾸고, 아니면(반영 안 함) 목록에서 빼 «반영 안 한 것»에 넣는다
     const onReviewChanged = (changes: ReviewChange[]) => {
@@ -271,7 +303,7 @@ function AdminInbox() {
                 {tab === "pending" && <CollectedQueue mode="ready" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
 
                 {tab === "results" && (
-                    loading ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
+                    loading || !extra.results ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
                         : results.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">아직 승인한 후보가 없습니다. «공개 후보»에서 골라 승인하면 여기에 결과가 보입니다.</p>
                             : (
                                 <div className="grid gap-4">
@@ -313,7 +345,7 @@ function AdminInbox() {
                         ))}
                     </div>
                     {(() => { const list = rejKind === "op" ? rejected : autoRejected; const total = rejKind === "op" ? rejectedTotal : autoRejectedTotal; return (
-                    loading ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
+                    loading || !extra.rejected ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">불러오는 중…</p>
                         : list.length === 0 ? <p className="py-10 text-center text-[15px] font-semibold text-ink-soft">반영하지 않은 것이 없습니다.</p>
                             : (
                                 <>
