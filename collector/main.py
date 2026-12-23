@@ -319,6 +319,10 @@ async def run_crawlers(specific_target=None):
             inow = await run_tool("indexnow_ping.py", timeout_min=3, args=["--apply"])
             backup_line += f"\n• IndexNow: {inow['summary']}"
 
+            # 이용 기록 보관 기한 정리(처리방침 2026-12-24 판: 검색어 90일, 회원 방문 13개월). 실패해도 루틴은 계속한다
+            ulc = await run_tool("usage_log_cleanup.py", timeout_min=2)
+            backup_line += f"\n• 이용 기록 정리: {ulc['summary']}"
+
             # 피카 인스타에 소개한 행사 → events.insta_post_url·insta_posted_at (posted.json 을 읽기만 한다)
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
