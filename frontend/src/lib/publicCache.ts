@@ -9,6 +9,8 @@
 import { unstable_cache } from "next/cache";
 import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo } from "./supabase";
 import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
+import { filterPublished, type PublicListFilters } from "./publicListFilter";
+import { todayKST } from "./utils";
 
 /** 공개 행사 캐시의 표시 — /api/revalidate-public 이 이것으로 비운다 */
 export const PUBLIC_TAG = "public-events";
@@ -19,7 +21,16 @@ export const PUBLIC_TTL = 300;
 // «부산 진행 중 행사 전체»를 하루 247번(한도 288번) 다시 읽었다. 관리자가 고치면 /api/revalidate-public 이 바로 비운다.
 // 수집기·공개 판단으로 새로 공개된 행사는 목록에 최대 1시간 뒤 보인다
 const listOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
-export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["published-events-list"], listOpts);
+// 2026-12-23 전송량: 지역·분야·기간마다 따로 캐시하던 것을 «공개 중 행사 전체» 하나(하루·종료 포함 여부로만 나눔)로 캐시하고
+// 조건은 메모리에서 건다(lib/publicListFilter). 예전에는 열쇠 20가지 넘게 따로 DB 를 읽어 11시간에 192번(약 28MB)이었다.
+// 열쇠에 오늘 날짜를 넣어 자정이 지나면 새로 읽는다(예전에는 자정 뒤 최대 1시간 어제 기준 목록)
+const publishedAll = unstable_cache(
+    async (_today: string, ended: "0" | "1") => getPublishedEvents(ended === "1" ? { ended: "1" } : undefined),
+    ["published-events-all"], listOpts);
+export async function cachedPublishedEvents(filters?: PublicListFilters) {
+    const today = todayKST();
+    return filterPublished(await publishedAll(today, filters?.ended === "1" ? "1" : "0"), filters, today);
+}
 // 행사 상세(행사 한 건·장소 정보·단체)도 1시간(2026-12-23 전송량, 운영자 «고쳐»): 12/23 04~10시 KST 로봇이 상세 526곳을
 // 6시간에 걸쳐 평균 9번씩 돌아, 5분 캐시가 매번 지나 있어 행사 단건 4,741번·단체 4,643번·장소 4,018번을 다시 읽었다.
 // 관리자가 고치면 /api/revalidate-public 이 바로 비운다. 관리자 화면을 거치지 않은 변경은 상세에 최대 1시간 뒤 보인다
