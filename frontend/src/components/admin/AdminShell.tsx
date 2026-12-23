@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Building2, CalendarDays, Inbox, ListChecks, type LucideIcon } from "lucide-react";
+import { Activity, Building2, CalendarDays, Inbox, ListChecks, Megaphone, type LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
@@ -11,18 +11,19 @@ import { fetchAdminCounts, menuBadges, type AdminCounts, type MenuBadges } from 
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
 
 /**
- * 관리자 틀 (specs/019 A1). 메뉴 다섯: 공개 판단 · 받은 것 · 행사 · 출처·단체 · 현황
+ * 관리자 틀 (specs/019 A1). 메뉴 여섯: 공개 판단 · SNS 관리 · 받은 것 · 행사 · 출처·단체 · 현황
+ * («SNS 관리»는 2026-12-23 운영자 «공개판단 옆에 sns관리를 만들고 / 그 안에 인스타그램(<인스타그램 대기열), 쓰레드, 유튜브»)
  * (운영자 2026-11-29 «5개 메뉴로 하고» «할일이 없어도 되지 않아?» — 비교 페이지 docs/design/admin_menu_2026-11-28 의 B안에서 «할 일»을 뺀 것).
  *   «오늘 할 일» 요약 화면은 없앴다. 건수는 각 메뉴 숫자로, 정기 실행 한 줄과 경고는 «현황 › 운영 현황» 맨 위로 옮겼다. /admin 은 공개 판단으로 연다.
  * 맨 위 줄은 공개 화면 머리 줄과 같은 짜임이다(운영자 2026-11-28 «상단은 메인페이지 디자인을 따라가야»):
  *   왼쪽 까치 그림 + pica. + «관리» 꼬리표(누르면 사이트 홈), 오른쪽 관리자 원 하나(누르면 /me — 로그아웃은 거기 있다).
- * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭 5칸. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
+ * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭 6칸. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
  * 관리자 확인이 끝나기 전에는 화면(children)을 그리지 않는다 — 화면이 그려지지 않으면 그 화면의 조회도 나가지 않는다.
  * 데이터 보호 자체는 DB 정책(profiles.role='admin')이 맡는다.
  */
 // count: 둘째 줄 칩에 붙이는 숫자 = 그 화면이 처리하는 건수(lib/adminCounts 의 항목 key), alerts = 켜진 경고
 type Page = { href: string; label: string; count?: string[] | "alerts" };
-type SectionKey = keyof MenuBadges | "sources";
+type SectionKey = keyof MenuBadges | "sources" | "sns";
 type Section = { key: SectionKey; label: string; short: string; icon: LucideIcon; pages: Page[] };
 
 export const ADMIN_SECTIONS: Section[] = [
@@ -31,7 +32,16 @@ export const ADMIN_SECTIONS: Section[] = [
     {
         key: "publish", label: "공개 판단", short: "공개 판단", icon: ListChecks, pages: [
             { href: "/admin/inbox", label: "공개 판단" },
-            { href: "/admin/insta/queue", label: "인스타 업로드 대기열" },
+        ],
+    },
+    // SNS 관리(2026-12-23 운영자 «피카앱에서 예정된 쓰레드 글을 볼 수 있도록 공개판단 옆에 sns관리를 만들고 / 그 안에 인스타그램(<인스타그램 대기열),
+    // 쓰레드, 유튜브»): 인스타그램 = 공개 판단에 있던 업로드 대기열(주소 그대로). 쓰레드·유튜브는 보기 전용(자료 ops_snapshots sns_threads·sns_youtube).
+    // /admin/insta/queue 가 «현황 › 인스타그램»(/admin/insta)보다 먼저 잡히도록 이 칸이 현황보다 앞에 있어야 한다(sectionOf 는 앞에서부터 찾는다)
+    {
+        key: "sns", label: "SNS 관리", short: "SNS", icon: Megaphone, pages: [
+            { href: "/admin/insta/queue", label: "인스타그램" },
+            { href: "/admin/sns/threads", label: "쓰레드" },
+            { href: "/admin/sns/youtube", label: "유튜브" },
         ],
     },
     {
@@ -123,7 +133,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     const current = sectionOf(pathname);
     const badges = menuBadges(counts);
-    const badgeOf = (key: SectionKey) => key === "sources" ? 0 : badges[key];
+    const badgeOf = (key: SectionKey) => key === "sources" || key === "sns" ? 0 : badges[key];
     // 메뉴 숫자에 붙는 글자와 풀이: 건수, 현황은 «경고 n»(숫자만 있으면 뜻을 알 수 없다 — 운영자 11/27)
     const badgeText = (key: SectionKey, n: number) => key === "status" ? `경고 ${n}` : String(n);
     const firstAlert = counts?.routine.openAlerts[0]?.text || (counts?.routine.missed.state === "missed" ? "정기 실행이 제때 돌지 않았습니다" : "");
@@ -194,7 +204,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
                     </main>
 
-                    <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">
+                    <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-6 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">
                         {ADMIN_SECTIONS.map(s => {
                             const on = s.key === current.key;
                             const n = badgeOf(s.key);
