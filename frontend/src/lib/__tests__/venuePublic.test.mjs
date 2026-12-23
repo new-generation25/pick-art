@@ -146,3 +146,16 @@ test("은/는", () => {
     assert.equal(topic("촬영"), "은");
     assert.equal(topic("자리"), "는");
 });
+
+test("DB 함수 public_venue_profile 의 공개 문항 목록이 문항 파일과 같다(문항이 바뀌면 함수도 다시 만든다)", () => {
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224000000_public_venue_profile.sql", import.meta.url), "utf8");
+    const arrays = [...sql.matchAll(/ARRAY\[([^\]]*)\]::text\[\]/g)].map(m => m[1].split(",").map(x => x.trim().replace(/^'|'$/g, "")).sort());
+    const open = [], story = [];
+    for (const s of def.sections) for (const it of s.items) {
+        if (it.publish !== "public" || it.kind === "photo") continue;
+        (it.kind === "text" && (s.id === "intro" || s.id === "story" || s.part === 2) ? story : open).push(it.id);
+    }
+    const o = [...new Set(open)].sort(), st = [...new Set(story)].filter(x => !o.includes(x)).sort();
+    assert.deepEqual(arrays[0], o, "공개 문항");
+    assert.deepEqual(arrays[1], st, "동의가 있어야 싣는 글 문항");
+});
