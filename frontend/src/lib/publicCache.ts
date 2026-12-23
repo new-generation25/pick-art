@@ -15,16 +15,18 @@ export const PUBLIC_TAG = "public-events";
 /** 재사용 시간(초) */
 export const PUBLIC_TTL = 300;
 
-const opts = { revalidate: PUBLIC_TTL, tags: [PUBLIC_TAG] };
-
 // 공개 목록(홈·지역·상세의 같은 지역 행사)은 1시간(2026-12-22 전송량, 운영자 «고쳐»): 로봇이 쉬지 않고 들어와 5분 캐시로는
 // «부산 진행 중 행사 전체»를 하루 247번(한도 288번) 다시 읽었다. 관리자가 고치면 /api/revalidate-public 이 바로 비운다.
 // 수집기·공개 판단으로 새로 공개된 행사는 목록에 최대 1시간 뒤 보인다
 const listOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
 export const cachedPublishedEvents = unstable_cache(getPublishedEvents, ["published-events-list"], listOpts);
-export const cachedEventById = unstable_cache(getEventById, ["event-by-id"], opts);
-export const cachedVenueInfo = unstable_cache(getVenueInfo, ["venue-info"], opts);
-export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], opts);
+// 행사 상세(행사 한 건·장소 정보·단체)도 1시간(2026-12-23 전송량, 운영자 «고쳐»): 12/23 04~10시 KST 로봇이 상세 526곳을
+// 6시간에 걸쳐 평균 9번씩 돌아, 5분 캐시가 매번 지나 있어 행사 단건 4,741번·단체 4,643번·장소 4,018번을 다시 읽었다.
+// 관리자가 고치면 /api/revalidate-public 이 바로 비운다. 관리자 화면을 거치지 않은 변경은 상세에 최대 1시간 뒤 보인다
+const detailOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
+export const cachedEventById = unstable_cache(getEventById, ["event-by-id"], detailOpts);
+export const cachedVenueInfo = unstable_cache(getVenueInfo, ["venue-info"], detailOpts);
+export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], detailOpts);
 // 장소·단체 페이지는 1시간(2026-12-19 전송량): 로봇이 장소 176곳을 하루 수십 번씩 돌아 5분 캐시로도 하루 4천 번 넘게 DB 를 읽었다.
 // 관리자가 고치면 /api/revalidate-public 이 바로 비운다. 수집기가 새로 공개한 행사는 장소·단체 페이지에 최대 1시간 뒤 보인다
 const placeOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
