@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { kstNow, readThreads, readYoutube, splitByTime, whenLabel } from "../snsPlan.ts";
 
 test("빈 자료나 모양이 다른 자료도 빈 값으로 읽는다", () => {
-    assert.deepEqual(readThreads(null), { profile: "", manage: "", posts: [], drafts: [], account: [], results: [] });
+    assert.deepEqual(readThreads(null), { profile: "", manage: "", posts: [], drafts: [], account: [], results: [], history: [] });
     assert.deepEqual(readYoutube({ posts: "x" }).posts, []);
     assert.equal(readThreads({ account: { items: [{ label: "30일 조회", value: "1" }] } }).account.length, 1);
 });
@@ -73,4 +73,32 @@ test("업로드 표시: 기록이 있으면 업로드됨, 시각이 지났는데
     assert.deepEqual(uploadState({ date: "2026-12-23", time: "19:00", posted: null }, "2026-12-23 23:00"), { kind: "unconfirmed" });
     assert.equal(uploadState({ date: "2026-12-24", time: "18:00" }, "2026-12-23 23:00"), null);
     assert.equal(editTitle({ date: "2026-12-25", time: "19:00" }), "Threads 12/25 19:00");
+});
+
+// ── 탭: 올라갈 것·게시함 (2026-12-24 운영자 «인스타그램 처럼 … 탭으로 구분해야지. 지난 자료도 넣고») ──
+import { groupByDay, postedItems, reactions, toPost } from "../snsPlan.ts";
+
+test("올라갈 것: 시각 지났는데 기록 없는 글이 맨 위, 올라간 글은 빠짐, 나머지는 가까운 것부터", () => {
+    const ps = [
+        { date: "2026-12-25", time: "19:00" },
+        { date: "2026-12-23", time: "19:00", posted: { at: "2026-12-23 19:00", url: "u" } },
+        { date: "2026-12-24", time: "18:00" },
+        { date: "2026-12-22", time: "19:00", posted: null },
+        { date: "2026-12-21", time: "19:00" },
+    ];
+    assert.deepEqual(toPost(ps, "2026-12-24 00:10").map(p => p.date), ["2026-12-21", "2026-12-22", "2026-12-24", "2026-12-25"]);
+});
+
+test("게시함: history 가 없으면 posted 있는 글로, 날짜별로 최근 날·늦은 시각부터, 거르기", () => {
+    const fallback = postedItems({ history: [], posts: [{ date: "2026-12-23", time: "19:00", tag: "전시회", body: "b", posted: { at: "2026-12-23 19:00", url: "u" } }, { date: "2026-12-24", time: "18:00" }] });
+    assert.deepEqual(fallback.map(h => [h.at, h.source, h.url]), [["2026-12-23 19:00", "text", "u"]]);
+    const hist = [
+        { at: "2026-12-22 19:00", source: "text" }, { at: "2026-12-23 11:00", source: "insta" },
+        { at: "2026-12-23 19:00", source: "text" }, { at: "2026-12-22 21:30", source: "text" },
+    ];
+    assert.deepEqual(groupByDay(hist).map(g => [g.date, g.items.map(h => h.at.slice(11))]),
+        [["2026-12-23", ["19:00", "11:00"]], ["2026-12-22", ["21:30", "19:00"]]]);
+    assert.deepEqual(groupByDay(hist, "insta").map(g => g.items.length), [1]);
+    assert.equal(groupByDay(hist, "text").flatMap(g => g.items).length, 3);
+    assert.deepEqual(reactions({ views: 120, likes: 0, replies: null }), [["조회", 120], ["좋아요", 0]]);
 });

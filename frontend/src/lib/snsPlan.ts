@@ -13,7 +13,12 @@ export type ThreadPost = {
 };
 export type ThreadResult = { date?: string; kind?: string; name?: string; views?: number; profile?: number; follows?: number; checked?: string };
 export type AccountItem = { label?: string; value?: string; sub?: string };
-export type ThreadsPlan = { profile: string; manage: string; posts: ThreadPost[]; drafts: ThreadPost[]; account: AccountItem[]; results: ThreadResult[] };
+/** 실제로 올라간 글(게시함). PC 가 Threads 에서 읽어 올린다(12/24~). 숫자 칸은 null 이면 모르는 것 — 0 으로 쓰지 않는다 */
+export type ThreadHistory = {
+    at?: string | null; url?: string | null; source?: "text" | "insta" | string | null; tag?: string | null; body?: string | null; more?: string[] | null;
+    likes?: number | null; replies?: number | null; views?: number | null; profile?: number | null; follows?: number | null; checked?: string | null;
+};
+export type ThreadsPlan = { profile: string; manage: string; posts: ThreadPost[]; drafts: ThreadPost[]; account: AccountItem[]; results: ThreadResult[]; history: ThreadHistory[] };
 
 export type YoutubePost = { date?: string | null; time?: string | null; status?: string | null; title?: string | null; url?: string | null; seconds?: number | null; note?: string | null; file?: string | null };
 export type YoutubePlan = { profile: string; manage: string; posts: YoutubePost[] };
@@ -26,7 +31,7 @@ export function readThreads(data: any): ThreadsPlan {
     const d = data && typeof data === "object" ? data : {};
     const acc = d.account && typeof d.account === "object" ? d.account : {};
     return { profile: str(d.profile), manage: str(d.manage), posts: arr(d.posts), drafts: arr(d.drafts),
-        account: arr(Array.isArray(acc) ? acc : acc.items), results: arr(d.results) };
+        account: arr(Array.isArray(acc) ? acc : acc.items), results: arr(d.results), history: arr(d.history) };
 }
 
 export function readYoutube(data: any): YoutubePlan {
@@ -123,4 +128,43 @@ export function uploadState(p: ThreadPost, now: string): { kind: "posted"; at: s
 export function editTitle(f: { date: string; time: string }): string {
     const [, m, d] = f.date.split("-").map(Number);
     return `Threads ${m}/${d} ${f.time}`;
+}
+
+// ── 탭(운영자 2026-12-24 «인스타그램 처럼 올라갈것 게시함 등 탭으로 구분해야지. 지난 자료도 넣고») ──
+
+/** «올라갈 것»: 예약 시각이 지났는데 올라간 기록이 없는 글(맨 위, 오래된 것부터) + 아직 시각이 안 온 글(가까운 것부터). 올라간 글은 뺀다 */
+export function toPost(posts: ThreadPost[], now: string): ThreadPost[] {
+    const { upcoming, past } = splitByTime(posts, now);
+    const unconfirmed = past.filter(p => uploadState(p, now)?.kind === "unconfirmed").reverse();
+    return [...unconfirmed, ...upcoming];
+}
+
+/** 게시함 자료: history 가 있으면 그것, 없으면 posts 중 올라간 기록(posted)이 있는 글 */
+export function postedItems(plan: Pick<ThreadsPlan, "history" | "posts">): ThreadHistory[] {
+    if (plan.history.length) return plan.history;
+    return plan.posts.filter(p => p.posted && (p.posted.at || p.posted.url)).map(p => ({
+        at: p.posted?.at || `${p.date || ""} ${(p.time || "").slice(0, 5)}`, url: p.posted?.url || null, source: "text", tag: p.tag || null,
+        body: p.body || p.text || "", more: p.more || [],
+    }));
+}
+
+export type HistoryFilter = "" | "text" | "insta";
+
+/** 최근 날부터 날짜별로 묶고, 같은 날은 늦은 시각부터 */
+export function groupByDay(items: ThreadHistory[], filter: HistoryFilter = ""): { date: string; items: ThreadHistory[] }[] {
+    const keep = items.filter(h => !filter || (filter === "insta" ? h.source === "insta" : h.source !== "insta"));
+    const sorted = [...keep].sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+    const out: { date: string; items: ThreadHistory[] }[] = [];
+    for (const h of sorted) {
+        const date = (h.at || "").slice(0, 10) || "날짜 모름";
+        const last = out[out.length - 1];
+        if (last && last.date === date) last.items.push(h); else out.push({ date, items: [h] });
+    }
+    return out;
+}
+
+/** 반응 숫자 중 아는 것만 [이름, 값] */
+export function reactions(h: ThreadHistory): [string, number][] {
+    const pairs: [string, number | null | undefined][] = [["조회", h.views], ["좋아요", h.likes], ["답글", h.replies], ["프로필 방문", h.profile], ["팔로우", h.follows]];
+    return pairs.filter((x): x is [string, number] => typeof x[1] === "number");
 }

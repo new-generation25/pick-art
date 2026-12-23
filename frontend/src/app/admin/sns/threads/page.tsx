@@ -1,6 +1,8 @@
 "use client";
 
 // SNS 관리 › 쓰레드 (2026-12-23 운영자 «피카앱에서 예정된 쓰레드 글을 볼 수 있도록 공개판단 옆에 sns관리를 만들고»).
+// 12/24 운영자 «인스타그램 처럼 올라갈것 게시함 등 탭으로 구분해야지. 지난 자료도 넣고»: 탭 «초안 / 올라갈 것 / 게시함»(처음은 올라갈 것).
+//   게시함 = 실제로 올라간 글(sns_threads.data.history, 없으면 posts 의 posted). 시각이 지났는데 올라간 기록이 없는 글은 «올라갈 것» 맨 위.
 // 오늘부터 예정된 글을 날짜·시각 순으로, 글 전문과 이어지는 글까지. 바꿀 문구(proposal)가 있으면 «지금 예약된 글»과 나눠 보인다.
 // 초안(drafts)은 «예약 안 함». 자료: ops_snapshots sns_threads(lib/snsPlan.ts)
 // 12/23 운영자 «수동버튼 추가해서 저장하면 수정 반영하도록», «업로드 된건 업로드 됐다고. 표시.», «이 기능 앱 내의 쓰레드 페이지에 넣어»:
@@ -11,8 +13,8 @@ import { ExternalLink } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/AdminShell";
 import {
-    charCount, checkEdit, editTitle, kstNow, pickEdit, readThreads, requestFor, splitByTime, uploadState, whenLabel,
-    THREADS_LIMIT, type EditFields, type EditRequest, type ThreadPost,
+    charCount, checkEdit, editTitle, groupByDay, kstNow, pickEdit, postedItems, reactions, readThreads, requestFor, splitByTime, toPost,
+    uploadState, whenLabel, THREADS_LIMIT, type EditFields, type EditRequest, type HistoryFilter, type ThreadHistory, type ThreadPost, type ThreadResult,
 } from "@/lib/snsPlan";
 import { basisLabel, useSnapshot } from "../snapshot";
 
@@ -206,25 +208,93 @@ function PostCard({ p, draft = false, now, edit }: {
     );
 }
 
+function dayLabel(date: string) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+    return whenLabel({ date });
+}
+
+/** 게시함 카드: 시각·태그·출처·본문(길면 접음)·반응 숫자·글 보기 */
+function HistoryCard({ h }: { h: ThreadHistory }) {
+    const [open, setOpen] = useState(false);
+    const text = h.body || "";
+    const long = text.length > 160 || text.split("\n").length > 4 || (h.more?.length || 0) > 0;
+    const nums = reactions(h);
+    return (
+        <article className="rounded-2xl bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px]">
+                <b className="pica-num text-[15px] text-ink">{(h.at || "").slice(11, 16) || "시각 모름"}</b>
+                {h.tag && <span className="rounded-full bg-paper px-2 py-0.5 font-semibold text-ink-soft">#{h.tag}</span>}
+                <span className={`${CHIP} ${h.source === "insta" ? "bg-[#fde8f1] text-[#9b1f5a]" : "bg-[#e3f4e6] text-[#1d6b33]"}`}>{h.source === "insta" ? "인스타 공유" : "Threads 글"}</span>
+                {h.url && <a href={h.url} target="_blank" rel="noreferrer" className="ml-auto flex items-center gap-1 text-[12.5px] font-semibold text-ink">글 보기 <ExternalLink size={12} aria-hidden /></a>}
+            </div>
+            <div className={open ? "" : "line-clamp-4"}><Body text={text} /></div>
+            {open && (h.more || []).map((m, i) => (
+                <div key={i} className="mt-3 border-l-2 border-line pl-3">
+                    <p className="mb-1 text-[12px] font-semibold text-ink-soft">이어지는 글 {i + 1}</p>
+                    <Body text={m} />
+                </div>
+            ))}
+            {long && <button type="button" className="mt-1 text-[12.5px] font-semibold text-accent" onClick={() => setOpen(!open)}>{open ? "접기" : "펼치기"}</button>}
+            {nums.length > 0 && (
+                <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-ink-soft">
+                    {nums.map(([k, v]) => <span key={k}>{k} <b className="pica-num text-ink">{v.toLocaleString("ko-KR")}</b></span>)}
+                    {h.checked && <span>· {h.checked} 확인</span>}
+                </p>
+            )}
+        </article>
+    );
+}
+
+function ResultsTable({ results }: { results: ThreadResult[] }) {
+    if (!results.length) return null;
+    return (
+        <details className="mt-3 rounded-2xl bg-card p-4">
+            <summary className="cursor-pointer text-[14px] font-bold text-ink">글 종류별 반응</summary>
+            <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-[13px]">
+                    <thead><tr className="text-left text-ink-soft"><th className="py-1 pr-2">날짜</th><th className="pr-2">글</th><th className="pr-2 text-right">조회</th><th className="pr-2 text-right">프로필 방문</th><th className="text-right">팔로우</th></tr></thead>
+                    <tbody>{results.map((r, i) => (
+                        <tr key={i} className="border-t border-line"><td className="py-1.5 pr-2">{r.date}</td><td className="pr-2">{r.name}{r.kind ? <span className="text-ink-soft"> · {r.kind}</span> : null}</td>
+                            <td className="pica-num pr-2 text-right">{r.views ?? ""}</td><td className="pica-num pr-2 text-right">{r.profile ?? ""}</td><td className="pica-num text-right">{r.follows ?? ""}</td></tr>
+                    ))}</tbody>
+                </table>
+                {results[0]?.checked && <p className="mt-1 text-[11.5px] text-ink-soft">확인한 때: {results[0].checked}</p>}
+            </div>
+        </details>
+    );
+}
+
+type Tab = "draft" | "next" | "posted";
+
 export default function AdminSnsThreadsPage() {
     const snap = useSnapshot("sns_threads");
     const plan = useMemo(() => readThreads(snap.data), [snap.data]);
     const [now] = useState(() => kstNow());
-    const { upcoming, past } = useMemo(() => splitByTime(plan.posts, now), [plan.posts, now]);
+    const next = useMemo(() => toPost(plan.posts, now), [plan.posts, now]);
     const drafts = useMemo(() => splitByTime(plan.drafts, "0000-00-00 00:00").upcoming, [plan.drafts]);
-    const today = useMemo(() => past.filter(p => p.date === now.slice(0, 10)), [past, now]);
+    const posted = useMemo(() => postedItems(plan), [plan]);
+    const [tab, setTab] = useState<Tab>("next");
+    const [filter, setFilter] = useState<HistoryFilter>("");
+    const days = useMemo(() => groupByDay(posted, filter), [posted, filter]);
     const { reqs, reload: reloadReqs } = useEditRequests();
     // PC 가 반영을 마치면(done) 고쳐진 글을 받으려고 자료를 다시 읽는다
     const doneKey = reqs.filter(r => r.status === "done").map(r => r.id).join(",");
     const { reload: reloadSnap } = snap;
     useEffect(() => { if (doneKey) reloadSnap(); }, [doneKey, reloadSnap]);
 
+    const TABS: { k: Tab; t: string; n: number; d: string }[] = [
+        { k: "draft", t: "초안", n: drafts.length, d: "아직 Threads 에 예약하지 않은 글입니다." },
+        { k: "next", t: "올라갈 것", n: next.length, d: "예약 시각이 가까운 것부터. «수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 예약 시각이 지났는데 올라간 기록이 없는 글은 맨 위에 둡니다." },
+        { k: "posted", t: "게시함", n: posted.length, d: "Threads 에 실제로 올라간 글입니다. 최근 날부터, 같은 날은 늦은 시각부터." },
+    ];
+    const cur = TABS.find(x => x.k === tab) || TABS[1];
+
     return (
         <div className="pt-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="pica-display text-[25px] leading-tight text-ink">쓰레드</h1>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">예정 글의 «수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 새 예약·삭제는 Threads 에서 합니다. {basisLabel(snap.updatedAt)}</p>
+                    <p className="mt-0.5 text-[13px] text-ink-soft">새 예약·삭제는 Threads 에서 합니다. {basisLabel(snap.updatedAt)}</p>
                 </div>
                 <div className="flex gap-2">
                     {plan.manage && <a href={plan.manage} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.12)]">예약 관리 <ExternalLink size={14} aria-hidden /></a>}
@@ -245,40 +315,41 @@ export default function AdminSnsThreadsPage() {
                 </div>
             )}
 
-            {today.length > 0 && (<>
-                <h2 className="pica-display mt-6 text-[19px] text-ink">오늘 예약 시각이 지난 글 <span className="pica-num text-accent">{today.length}</span></h2>
-                <div className="mt-3 grid gap-3">{today.map((p, i) => <PostCard key={`t-${i}`} p={p} now={now} />)}</div>
-            </>)}
+            <nav className="mt-5 grid grid-cols-3 gap-2" aria-label="단계">
+                {TABS.map(x => (
+                    <button key={x.k} type="button" aria-pressed={cur.k === x.k} onClick={() => setTab(x.k)}
+                        className={`flex flex-col items-start rounded-[14px] px-3.5 py-2.5 text-left ${cur.k === x.k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.08)]"}`}>
+                        <span className="text-[13px] font-bold">{x.t}</span>
+                        <span className="pica-num text-[22px] font-bold leading-tight">{snap.loading ? "…" : x.n}<span className="ml-0.5 text-[13px] font-semibold">건</span></span>
+                    </button>
+                ))}
+            </nav>
+            <p className="mt-3 max-w-3xl rounded-[12px] bg-paper px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink">{cur.d}</p>
 
-            <h2 className="pica-display mt-6 text-[19px] text-ink">예정된 글 <span className="pica-num text-accent">{upcoming.length}</span></h2>
-            {snap.loading ? <p className="py-8 text-center text-ink-soft">불러오는 중…</p>
-                : upcoming.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">오늘 이후 예정된 글이 없습니다.</p>
-                    : <div className="mt-3 grid gap-3">{upcoming.map((p, i) => <PostCard key={`${p.date}-${p.time}-${i}`} p={p} now={now}
-                        edit={p.date ? { posts: plan.posts, req: requestFor(reqs, p), onChanged: reloadReqs } : undefined} />)}</div>}
+            {snap.loading ? <p className="py-8 text-center text-ink-soft">불러오는 중…</p> : <>
+                {cur.k === "draft" && (drafts.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">초안이 없습니다.</p>
+                    : <div className="mt-3 grid gap-3">{drafts.map((p, i) => <PostCard key={`d-${i}`} p={p} now={now} draft />)}</div>)}
 
-            {drafts.length > 0 && (<>
-                <h2 className="pica-display mt-6 text-[19px] text-ink">초안 <span className="pica-num text-accent">{drafts.length}</span></h2>
-                <div className="mt-3 grid gap-3">{drafts.map((p, i) => <PostCard key={`d-${i}`} p={p} now={now} draft />)}</div>
-            </>)}
+                {cur.k === "next" && (next.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">올라갈 글이 없습니다.</p>
+                    : <div className="mt-3 grid gap-3">{next.map((p, i) => <PostCard key={`${p.date}-${p.time}-${i}`} p={p} now={now}
+                        edit={p.date ? { posts: plan.posts, req: requestFor(reqs, p), onChanged: reloadReqs } : undefined} />)}</div>)}
 
-            {(past.length > 0 || plan.results.length > 0) && (
-                <details className="mt-6 rounded-2xl bg-card p-4">
-                    <summary className="cursor-pointer text-[15px] font-bold text-ink">지난 글 {past.length} · 반응</summary>
-                    {plan.results.length > 0 && (
-                        <div className="mt-3 overflow-x-auto">
-                            <table className="w-full text-[13px]">
-                                <thead><tr className="text-left text-ink-soft"><th className="py-1 pr-2">날짜</th><th className="pr-2">글</th><th className="pr-2 text-right">조회</th><th className="pr-2 text-right">프로필 방문</th><th className="text-right">팔로우</th></tr></thead>
-                                <tbody>{plan.results.map((r, i) => (
-                                    <tr key={i} className="border-t border-line"><td className="py-1.5 pr-2">{r.date}</td><td className="pr-2">{r.name}{r.kind ? <span className="text-ink-soft"> · {r.kind}</span> : null}</td>
-                                        <td className="pica-num pr-2 text-right">{r.views ?? ""}</td><td className="pica-num pr-2 text-right">{r.profile ?? ""}</td><td className="pica-num text-right">{r.follows ?? ""}</td></tr>
-                                ))}</tbody>
-                            </table>
-                            {plan.results[0]?.checked && <p className="mt-1 text-[11.5px] text-ink-soft">확인한 때: {plan.results[0].checked}</p>}
-                        </div>
-                    )}
-                    <div className="mt-3 grid gap-3">{past.map((p, i) => <PostCard key={`p-${i}`} p={p} now={now} />)}</div>
-                </details>
-            )}
+                {cur.k === "posted" && (<>
+                    <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="거르기">
+                        {([["", "전체"], ["text", "Threads 글"], ["insta", "인스타 공유"]] as [HistoryFilter, string][]).map(([k, t]) => (
+                            <button key={k || "all"} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}
+                                className={`h-8 rounded-full px-3 text-[13px] font-semibold ${filter === k ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.08)]"}`}>{t}</button>
+                        ))}
+                    </div>
+                    {days.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">올라간 글이 없습니다.</p> : days.map(g => (
+                        <section key={g.date} className="mt-4">
+                            <h3 className="pica-num mb-2 text-[14px] font-bold text-ink-soft">{dayLabel(g.date)} · {g.items.length}건</h3>
+                            <div className="grid gap-3">{g.items.map((h, i) => <HistoryCard key={`${h.at}-${i}`} h={h} />)}</div>
+                        </section>
+                    ))}
+                    <ResultsTable results={plan.results} />
+                </>)}
+            </>}
         </div>
     );
 }
