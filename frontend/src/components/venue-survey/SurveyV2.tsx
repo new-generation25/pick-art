@@ -320,16 +320,19 @@ function SummaryRow({ row, def, answers, fixes, prefill, errOf, setA, setFix, on
                     </div>
                     {fx.status === "corrected" && (
                         <div className="mt-3.5 flex flex-col gap-5">
-                            {items.length > 0 ? items.map(it => (
+                            {items.map(it => (
                                 <Question key={it.id} it={it} value={answers[it.id]} error={errOf(it.id)} onChange={v => setA(it.id, v)} pica={picaCount(prefill, it)} photoSlots={[]} photos={[]} setPhotos={() => {}} busy={0} setBusy={() => {}} saved={0} />
-                            )) : (
-                                <div>
-                                    <input
-                                        value={fx.value || ""} maxLength={300} placeholder="바른 값을 적어 주세요" aria-label={`${row.label} 바른 값`}
-                                        onChange={e => onFixValue(row.key, e.currentTarget.value)} className={`${field} ${err ? bad : ""}`}
-                                    />
-                                </div>
-                            )}
+                            ))}
+                            {/* 고르는 칸만으로는 고칠 수 없는 내용이 있어 글칸은 늘 둔다(12/23). 붙여 넣어도 자르지 않고 넘으면 알린다 */}
+                            <div>
+                                {items.length > 0 && <label htmlFor={`fix-${row.key}`} className="mb-1.5 block text-[14px] font-bold text-ink">위에서 고를 수 없는 내용은 여기에 적어 주세요 (선택)</label>}
+                                <textarea
+                                    id={`fix-${row.key}`} value={fx.value || ""} rows={items.length > 0 ? 2 : 1} placeholder={items.length > 0 ? "예: 조조·경로 5,000원, 현장 예매도 돼요" : "바른 값을 적어 주세요"}
+                                    aria-label={items.length > 0 ? undefined : `${row.label} 바른 값`}
+                                    onChange={e => onFixValue(row.key, e.currentTarget.value)} className={`${field} ${err ? bad : ""}`}
+                                />
+                                {(fx.value || "").length > 250 && <p className={`mt-1 text-right text-[12.5px] ${(fx.value || "").trim().length > 300 ? "font-bold text-[#b3261e]" : "text-ink-soft"}`}>{(fx.value || "").trim().length}/300</p>}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -463,20 +466,21 @@ function Question({ it, value, error, onChange, pica, photoSlots, photos, setPho
             <label htmlFor={`f-${it.id}`} className="block">{head}</label>
             {pica != null && <p className="mt-0.5 text-[13.5px] text-ink-soft">피카에 실린 지난 1년 기록: {pica.toLocaleString("ko-KR")}{it.unit || ""} — 다르면 아는 만큼 고쳐 주세요</p>}
             {long ? (
-                <textarea {...errAttrs} id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? bad : ""}`} />
+                <textarea {...errAttrs} id={`f-${it.id}`} value={str} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? bad : ""}`} />
             ) : (
                 <div className="mt-2.5 flex items-center gap-2">
                     <input {...errAttrs}
                         id={`f-${it.id}`} value={str} placeholder={placeholder}
                         onChange={e => onChange(it.kind === "number" ? e.currentTarget.value.replace(/[^0-9]/g, "") : e.currentTarget.value)}
-                        maxLength={it.kind === "text" ? it.max_len : it.kind === "url" ? 500 : 9}
+                        maxLength={it.kind === "text" ? undefined : it.kind === "url" ? 500 : 9}
                         type={it.kind === "url" ? "url" : "text"} inputMode={it.kind === "number" ? "numeric" : it.kind === "url" ? "url" : undefined}
                         className={`${field} ${it.kind === "number" ? "max-w-[12rem]" : ""} ${error ? bad : ""}`}
                     />
                     {it.unit && <span className="text-[15px] text-ink-soft">{it.unit}</span>}
                 </div>
             )}
-            {it.kind === "text" && it.max_len && <p className="mt-1 text-right text-[12.5px] text-ink-soft">{str.length}/{it.max_len}</p>}
+            {/* 글자 수 제한을 넘어도 말없이 자르지 않는다(12/23: 붙여 넣은 소개가 60자에서 잘렸다) — 넘으면 빨갛게, 보낼 때 알린다 */}
+            {it.kind === "text" && it.max_len && <p className={`mt-1 text-right text-[12.5px] ${str.trim().length > it.max_len ? "font-bold text-[#b3261e]" : "text-ink-soft"}`}>{str.trim().length}/{it.max_len}{str.trim().length > it.max_len ? ` — ${str.trim().length - it.max_len}자 넘었어요` : ""}</p>}
             {err}
         </div>
     );

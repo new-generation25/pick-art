@@ -128,3 +128,15 @@ test("서버 오류 글: 형식 오류는 그 칸을 가리킨다", () => {
     assert.match(serverErrorV2("bad_photos").error, /사진/);
     assert.match(serverErrorV2("???").error, /보내지 못했어요/);
 });
+
+test("고친 줄은 연결 문항이 있어도 글칸 값을 남기고, 글칸만 적어도 보낼 수 있다(12/23 봄날의책방·모퉁이극장)", () => {
+    const row = { key: "b", label: "관람료", field: { value: "8,000원" }, items: ["t_ticket"], perShow: false };
+    const fx = { b: { status: "corrected", value: "조조·경로 5,000원" } };
+    assert.deepEqual(buildConfirm([row], fx, true).b, { status: "corrected", value: "조조·경로 5,000원" });
+    const a = { c_type: typeOption(def, "theater") };
+    const errs = checkPart(def, 1, "theater", a, { rows: [row], fixes: fx, allOk: true }).map(e => e.id);
+    assert.ok(!errs.includes("t_ticket"), "글칸을 적었으면 연결 문항은 꼭 답하지 않아도 된다");
+    assert.ok(!errs.includes("card-b"));
+    const long = checkPart(def, 1, "theater", a, { rows: [row], fixes: { b: { status: "corrected", value: "가".repeat(301) } }, allOk: true });
+    assert.ok(long.some(e => e.id === "card-b" && /300자/.test(e.msg)), "300자를 넘으면 자르지 않고 알린다");
+});

@@ -154,22 +154,29 @@ export function checkPart(
         if (opts.venue.address.trim().length < 2) errs.push({ id: "v_address", msg: "공간 주소를 적어 주세요." });
     }
     if (part === 1 && rows.length && !opts.allOk) errs.push({ id: "card-summary", msg: "고칠 줄을 고친 뒤 «위 내용이 맞아요»를 눌러 주세요." });
+    // «바르게 적기»를 누른 줄: 글칸(value)이나 연결 문항 답 중 하나면 된다(12/23 — 연결 문항이 고르는 칸뿐이라
+    // 구체적으로 고칠 곳이 없던 공간이 있었다: 봄날의책방 운영 시간, 모퉁이극장 관람료·예매). 글칸은 300자까지(서버와 같음)
     for (const r of rows) {
-        if (fixes[r.key]?.status === "corrected" && !r.items.length && !String(fixes[r.key]?.value || "").trim())
-            errs.push({ id: `card-${r.key}`, msg: "바른 값을 적어 주세요." });
+        if (fixes[r.key]?.status !== "corrected") continue;
+        const val = String(fixes[r.key]?.value || "").trim();
+        if (val.length > 300) errs.push({ id: `card-${r.key}`, msg: `300자까지 적어 주세요. 지금 ${val.length}자예요.` });
+        else if (!r.items.length && !val) errs.push({ id: `card-${r.key}`, msg: "바른 값을 적어 주세요." });
     }
     if (part === 1 && !type) errs.push({ id: "c_type", msg: "공간 유형을 골라 주세요." });
-    const fixedIds = new Set(rows.filter(r => fixes[r.key]?.status === "corrected").flatMap(r => r.items));
+    // 글칸에 바른 값을 적은 줄은 연결 문항을 꼭 답하지 않아도 된다
+    const fixedIds = new Set(rows.filter(r => fixes[r.key]?.status === "corrected" && !String(fixes[r.key]?.value || "").trim()).flatMap(r => r.items));
+    const textFixedIds = new Set(rows.filter(r => fixes[r.key]?.status === "corrected" && String(fixes[r.key]?.value || "").trim()).flatMap(r => r.items));
     for (const it of activeItems(def, part, type, a, rows, fixes)) {
         const v = a[it.id];
         if (it.kind === "photo") continue;
         if (isEmpty(v)) {
             // c_type 은 위에서 «공간 유형을 골라 주세요»로 이미 넣었다 — 두 번 넣으면 «답하지 않은 필수 문항 N개»가 하나 많아진다(12/19)
             if (errs.some(e => e.id === it.id)) continue;
+            if (textFixedIds.has(it.id) && !fixedIds.has(it.id)) continue;
             if (it.required || fixedIds.has(it.id)) errs.push({ id: it.id, msg: it.kind === "check" ? "동의해 주셔야 보낼 수 있어요." : "답해 주세요." });
             continue;
         }
-        if (it.kind === "text" && it.max_len && String(v).trim().length > it.max_len) errs.push({ id: it.id, msg: `${it.max_len}자까지 적어 주세요.` });
+        if (it.kind === "text" && it.max_len && String(v).trim().length > it.max_len) errs.push({ id: it.id, msg: `${it.max_len}자까지 적어 주세요. 지금 ${String(v).trim().length}자예요.` });
         if (it.kind === "url" && !/^https?:\/\/\S+$/i.test(String(v).trim())) errs.push({ id: it.id, msg: "https:// 로 시작하는 주소를 넣어 주세요." });
         if (it.kind === "number") {
             const n = Number(String(v).replace(/[,\s]/g, ""));
@@ -200,7 +207,9 @@ export function buildConfirm(rows: Row[], fixes: Fixes, allOk: boolean): Confirm
     const out: Confirm = {};
     for (const r of rows) {
         const f = fixes[r.key];
-        if (f) out[r.key] = f.status === "corrected" && !r.items.length ? { status: f.status, value: String(f.value || "").trim().slice(0, 300) } : { status: f.status };
+        // 고친 줄은 연결 문항이 있어도 글칸 값을 함께 남긴다(12/23 전에는 연결 문항이 있으면 버렸다)
+        const val = String(f?.value || "").trim();
+        if (f) out[r.key] = f.status === "corrected" && val ? { status: f.status, value: val.slice(0, 300) } : { status: f.status };
         else if (allOk) out[r.key] = { status: "confirmed" };
     }
     return out;
