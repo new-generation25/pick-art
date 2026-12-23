@@ -31,7 +31,8 @@ export async function getNearbyRows(): Promise<NearbyRow[]> {
     const today = todayKST();
     let q = supabase
         .from('events')
-        .select('*')
+        // 쓰는 칸만(2026-12-23 전송량: select=* 는 한 줄 평균 1.75KB, 이 칸들은 약 0.4KB)
+        .select('id,title,category,region,venue,event_date_start,event_date_end,poster_image_url,poster_thumb_url,is_free,poster_placeholder,source,venue_id')
         .eq('status', 'PUBLISHED')
         .gte('event_date_end', today)
         .lte('event_date_start', addDays(today, 13));
