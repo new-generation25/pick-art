@@ -26,7 +26,16 @@ const show = (v: unknown) => (Array.isArray(v) ? v.join(", ") : v === true ? "�
 // 주소 견주기: «부산광역시»·«부산», «경상남도»·«경남»·생략, 띄어쓰기는 같은 것으로 본다. 한쪽이 다른 쪽에 층·호수만 더 붙인 것도 같은 곳
 const squash = (s: string) => s.replace(/\s|[,·()]/g, "").replace(/(광역시|특별시|특별자치시|특별자치도)/g, "")
     .replace(/^(경상남도|경남|부산|서울|대구|울산|경상북도|경북)/, "").toLowerCase();
+// 길 이름 + 건물 번호(도로명), 없으면 동·리 + 번지(지번). 건물 이름·층 설명이 붙어도 같은 곳으로 본다(솔트갤러리 12/23)
+function addrKey(s: string): string | null {
+    const road = s.match(/([가-힣A-Za-z0-9]+(?:로|길))\s*(\d+(?:-\d+)?)/);
+    if (road) return `R:${road[1]}${road[2]}`;
+    const lot = s.match(/([가-힣0-9]+(?:동|리|가))\s*(?:산\s*)?(\d+(?:-\d+)?)/);
+    return lot ? `J:${lot[1]}${lot[2]}` : null;
+}
 export function sameAddress(a: string, b: string): boolean {
+    const ka = addrKey(a), kb = addrKey(b);
+    if (ka && kb) return ka === kb;
     const x = squash(a), y = squash(b);
     return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x));
 }

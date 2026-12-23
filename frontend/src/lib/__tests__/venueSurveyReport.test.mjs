@@ -47,4 +47,6 @@ test("주소 견주기: 광역시·도 이름, 띄어쓰기, 층만 다른 것�
     assert.equal(sameAddress("부산 남구 백운포로 47 3층", "부산광역시 남구 백운포로 47 3층"), true);
     assert.equal(sameAddress("부산 중구 광복중앙로 13 3층", "부산광역시 중구 광복중앙로 13"), true);
     assert.equal(sameAddress("창원시 중앙동 71-12", "경상남도 창원시 성산구 외동반림로130번길 45"), false);
+    assert.equal(sameAddress("부산 금정구 금샘로 538, 카페 셀라스 건물 지하 1층", "부산광역시 금정구 금샘로 538 지하1층"), true, "건물 이름·층 설명이 붙어도 같은 곳");
+    assert.equal(sameAddress("부산 금정구 금샘로 540", "부산광역시 금정구 금샘로 538"), false);
 });
