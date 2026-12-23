@@ -1,3 +1,4 @@
+import { seoDescription, seoTitle } from "@/lib/eventSeo";
 import { formatPeriod, todayKST } from "@/lib/utils";
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
 import { cachedEventById as getEventById, cachedPublishedEvents as getPublishedEvents, cachedVenueInfo as getVenueInfo, cachedEventOrgs as getEventOrgs } from "@/lib/publicCache";
@@ -40,16 +41,15 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
     if (!event) return { title: "찾을 수 없는 페이지 | 피카 pica", robots: { index: false } };
 
-    const where = [event.venue, event.region].filter(Boolean).join(", ");
-    const description = maskPersonalPhones(event.description)?.trim().slice(0, 160)
-        || `${formatPeriod(event.event_date_start, event.event_date_end)}${where ? ` · ${where}` : ""}`;
+    // 검색용 제목·설명(lib/eventSeo, 12/23): 지역·장소·기간을 제목에, 확인된 값(기간·장소·관람료)을 설명 앞에
+    const description = seoDescription(event, s => maskPersonalPhones(s) || "");
     const url = `/events/${event.id}`;
     // 포스터가 없으면 기본 공유 이미지
     // 포스터가 없거나 안내 그림(specs/014)이면 기본 공유 이미지
     const images = event.poster_image_url && !event.poster_placeholder ? [posterSrc(event.poster_image_url)] : [DEFAULT_OG_IMAGE.url];
 
     return {
-        title: `${event.title} | 피카 pica`,
+        title: { absolute: seoTitle(event) },
         description,
         alternates: { canonical: url },
         openGraph: {

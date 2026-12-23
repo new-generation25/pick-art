@@ -315,6 +315,10 @@ async def run_crawlers(specific_target=None):
             vphotos = await run_tool("publish_venue_photos.py", timeout_min=5, args=["--apply"])
             backup_line += f"\n• 공간 사진 공개 사본: {vphotos['summary']}"
 
+            # 검색엔진(빙·네이버 등)에 새로 공개·고친·어제 끝난 행사 주소를 IndexNow 로 알린다(2026-12-23). 실패하면 다음 회차에 같은 범위를 다시 보낸다
+            inow = await run_tool("indexnow_ping.py", timeout_min=3, args=["--apply"])
+            backup_line += f"\n• IndexNow: {inow['summary']}"
+
             # 피카 인스타에 소개한 행사 → events.insta_post_url·insta_posted_at (posted.json 을 읽기만 한다)
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
