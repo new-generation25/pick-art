@@ -9,6 +9,7 @@
 import { unstable_cache } from "next/cache";
 import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo } from "./supabase";
 import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
+import { getVenueProfile } from "./venueProfileServer";
 import { filterPublished, type PublicListFilters } from "./publicListFilter";
 import { todayKST } from "./utils";
 
@@ -43,6 +44,8 @@ export const cachedEventOrgs = unstable_cache(getEventOrgs, ["event-orgs"], deta
 const placeOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
 export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], placeOpts);
 export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts);
+// 공간 페이지의 «공간이 직접 알려 준 정보»(설문 답, 2026-12-23)도 같은 1시간·같은 태그. 사진 주소 라우트(/venues/<id>/photo/<n>)도 이 캐시를 읽는다
+export const cachedVenueProfile = unstable_cache(getVenueProfile, ["venue-profile"], placeOpts);
 
 // Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다
 const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], listOpts);
