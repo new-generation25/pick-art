@@ -332,7 +332,8 @@ async def run_crawlers(specific_target=None):
             lines = [f"{'⚠️' if failed else '✅'} 정기 크롤링 완료 — 출처 {len(results)}곳 처리 (웹사이트 {len(results) - 2 - n_blog} + KOPIS + 공공 API + 블로그 {n_blog}, 실패 {len(failed)})"]
             lines += [f"• {r['name']}: {r['summary']}" for r in results]
             for t, n in skipped.items():
-                lines.append(f"• {t} {n}곳 건너뜀 (미구현)")
+                # 인스타 계정은 이 줄에서 건너뛰고 루틴 맨 끝 «인스타 계정 읽기»에서 읽는다(12/23 점검: «미구현»이라 적혀 오해를 샀다)
+                lines.append(f"• {t} {n}곳 — 여기서는 건너뜀" + (" (루틴 맨 끝 «인스타 계정 읽기»에서 읽음)" if t == "instagram" else " (수집기 없음)"))
             lines.append(publish_line)
             lines.append(review_line)
             lines.append(geo_line)
