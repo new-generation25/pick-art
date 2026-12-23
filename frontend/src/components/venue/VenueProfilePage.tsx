@@ -150,7 +150,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                                         {facts.map(f => (
                                             <div key={f.label} className="grid grid-cols-[86px_minmax(0,1fr)] gap-3 border-b border-line/20 py-[11px]">
                                                 <dt className="text-[14px] text-ink-soft">{f.label}</dt>
-                                                <dd className="font-semibold text-ink"><FactValue f={f} /></dd>
+                                                <dd className="font-semibold text-ink"><FactValue f={f} />{f.note && <span className="mt-0.5 block text-[13px] font-normal text-ink-soft">{f.note}</span>}</dd>
                                             </div>
                                         ))}
                                     </dl>

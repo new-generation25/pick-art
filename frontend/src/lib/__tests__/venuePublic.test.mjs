@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { buildVenueProfile, food, orderPhotos, venuePhotoUrl, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
+import { buildVenueProfile, displayFact, food, orderPhotos, venuePhotoUrl, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
 
 const def = JSON.parse(readFileSync(new URL("../../content/venue_survey_items.json", import.meta.url), "utf8"));
 const table = JSON.parse(readFileSync(new URL("../../content/venue_page_sentences.json", import.meta.url), "utf8"));
@@ -67,7 +67,8 @@ test("고친 값이 미리 찾은 값보다 앞서고, 모르겠어요·확인 �
     const p = buildVenueProfile(def, table, { ...iv, prefill }, sv({ confirm, answers: { c_floor: "2층 이상" } }));
     assert.equal(p.facts[0].label, "주소");
     assert.equal(p.facts[0].value, "부산 중구 광복중앙로 13 3층");
-    assert.ok(p.steps[0].lines.includes("주차: 근처 유료 주차장"), "확인한 주차 값은 «찾아올 때»에, 무엇에 대한 값인지 붙여서");
+    // 12/23: 다듬은 표시값이 없으면 미리 찾은(조사한) 글 값은 «맞아요»를 눌렀어도 싣지 않는다 — 조사 메모 모양이 그대로 나왔다
+    assert.ok(!p.steps.some(st => st.lines.some(l => l.includes("근처 유료 주차장"))), "표시값 없이 미리 찾은 글 값은 싣지 않는다");
 });
 
 test("조사한 사람이 붙인 말(못 찾음·확인 필요)이 든 값은 맞다고 눌렀어도 싣지 않는다", () => {
@@ -76,8 +77,8 @@ test("조사한 사람이 붙인 말(못 찾음·확인 필요)이 든 값은 �
 });
 
 test("입구 글에 층이 있으면 «1층에 있어요»를 겹쳐 싣지 않는다", () => {
-    const p = buildVenueProfile(def, table, { ...iv, prefill: { entrance: { value: "1층" } } }, sv({ type: "gallery", confirm: { entrance: { status: "confirmed" } }, answers: { c_elevator: "1층이라 필요 없음", g_walkin: "네, 누구나" } }));
-    assert.deepEqual(p.steps[0].lines, ["1층"]);
+    const p = buildVenueProfile(def, table, iv, sv({ type: "gallery", answers: { c_entrance: "1층 정문", c_elevator: "1층이라 필요 없음", g_walkin: "네, 누구나" } }));
+    assert.deepEqual(p.steps[0].lines, ["1층 정문"]);
 });
 
 test("공간이 직접 답한 값이 확인한 «찾은 값»보다 앞선다", () => {
@@ -148,7 +149,7 @@ test("은/는", () => {
 });
 
 test("DB 함수 public_venue_profile 의 공개 문항 목록이 문항 파일과 같다(문항이 바뀌면 함수도 다시 만든다)", () => {
-    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224020000_venue_photos_public.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224030000_venue_page_text.sql", import.meta.url), "utf8");
     const arrays = [...sql.matchAll(/ARRAY\[([^\]]*)\]::text\[\]/g)].map(m => m[1].split(",").map(x => x.trim().replace(/^'|'$/g, "")).sort());
     const open = [], story = [];
     for (const s of def.sections) for (const it of s.items) {
@@ -161,11 +162,25 @@ test("DB 함수 public_venue_profile 의 공개 문항 목록이 문항 파일�
 });
 
 test("사진에 설문 링크 토큰이 새지 않는다: 함수는 공개 사본(public_photos)만, 주소는 무작위 이름만(12/23)", () => {
-    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224020000_venue_photos_public.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224030000_venue_page_text.sql", import.meta.url), "utf8");
     const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.public_venue_profile"));
     assert.match(fn, /'photos', CASE WHEN sv\.photo_consent THEN coalesce\(to_jsonb\(sv\.public_photos\)/);
     assert.doesNotMatch(fn, /to_jsonb\(sv\.photos\)/, "원본 경로(<설문 토큰>/<파일>)를 돌려주지 않는다");
     assert.doesNotMatch(fn, /'token', (inv\.)?token\b/, "초대 토큰을 돌려주지 않는다");
     assert.equal(venuePhotoUrl("Zd5OcanVRr-q2VmY.jpg", "https://x.supabase.co"), "https://x.supabase.co/storage/v1/object/public/venue-photos/Zd5OcanVRr-q2VmY.jpg");
     assert.equal(venuePhotoUrl("UUku4t/mxzz9tap0t8qo2.jpg", "https://x"), "", "원본 경로 모양은 쓰지 않는다");
+});
+
+test("다듬은 표시값이 있으면 그것을 싣는다: 전화 tel·인스타·누리집 링크, 메모, 기타는 겹치지 않음(12/23)", () => {
+    const display = { kind: "문화공간", oneline: "한 줄", intro: "소개", facts: [{ label: "관람료", value: "일반 8,000원", note: "상영작 기준" }, { label: "전화", value: "051-256-1895" }, { label: "누리집", value: "brickhall.co.kr" }, { label: "인스타그램", value: "@corner_theater" }, { label: "연락", value: "010-1234-5678" }],
+        steps: [{ title: "찾아올 때", lines: ["남포역 1번 출구에서 10분"] }], varies: ["아이 입장"], words: [{ title: "처음 온 분이 가장 많이 묻는 말: 화장실이 어디에요?", text: "같은 층" }] };
+    const p = buildVenueProfile(def, table, iv, sv({ answers: { s_oneline: "설문 한 줄" }, extra: [{ label: "대관료", value: "별도 문의", public: true }] }), display);
+    assert.equal(p.oneline, "한 줄");
+    assert.deepEqual(p.facts.map(f => f.label), ["관람료", "전화", "누리집", "인스타그램"], "휴대전화 칸은 빼고, 기타 줄은 겹쳐 싣지 않는다");
+    assert.equal(p.facts[0].note, "상영작 기준");
+    assert.equal(p.facts[1].href, "tel:0512561895");
+    assert.equal(p.facts[2].href, "https://brickhall.co.kr");
+    assert.match(p.vary, /^아이 입장은 행사마다 달라요/);
+    assert.equal(p.say[0].text, "같은 층");
+    assert.equal(displayFact({ label: "메일", value: "a@b.com" }), null);
 });

@@ -32,7 +32,7 @@ export type SurveyRow = {
     /** 설문 밖에서 받은 내용. public 이 참인 항목만 싣는다(12/23 운영자가 확정한 DM: 모퉁이극장 «기타» 6건) */
     extra?: { label?: string; value?: string; public?: boolean }[] | null;
 };
-export type PublicFact = { label: string; value: string; href?: string; external?: boolean };
+export type PublicFact = { label: string; value: string; href?: string; external?: boolean; note?: string };
 export type PublicStep = { title: string; lines: string[]; entrance: boolean };
 export type PublicSay = { title: string; text: string };
 export type VenueProfile = {
@@ -331,11 +331,34 @@ export function orderPhotos(survey: Pick<SurveyRow, "photos" | "photo_consent" |
     return { photoPaths: idx.map(i => all[i]), entrance: ent >= 0 ? ent : null };
 }
 
-/** 설문 한 응답 → 공간 페이지에 싣는 내용. 실을 것이 하나도 없으면 null */
-export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: InviteRow | null, survey: SurveyRow): VenueProfile | null {
+/** 다듬은 표시값(venue_page_text.data, 2026-12-23) — 공간 설문 세션이 동의한 답과 공식 안내로 다듬은 값. 운영자가 본 시안과 같다 */
+export type DisplayText = {
+    kind?: string; oneline?: string; intro?: string;
+    facts?: { label?: string; value?: string; note?: string }[];
+    steps?: { title?: string; lines?: string[] }[];
+    varies?: string[]; words?: { title?: string; text?: string }[];
+};
+
+/** 표시값의 기본 정보 한 칸 → 누를 수 있는 칸(전화 tel:, 인스타그램·누리집 새 창). 이메일·휴대전화가 든 값은 싣지 않는다 */
+export function displayFact(f: { label?: string; value?: string; note?: string }): PublicFact | null {
+    const label = String(f?.label || "").trim(), value = String(f?.value || "").trim();
+    if (!label || !value) return null;
+    const note = String(f?.note || "").trim() || undefined;
+    if (/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(value) || /\b01[016789][\s\-.]?\d{3,4}[\s\-.]?\d{4}\b/.test(value)) return null;
+    if (label === "전화" && /^[0-9+()\-\s]+$/.test(value)) return { label, value, note, href: `tel:${value.replace(/[^\d+]/g, "")}` };
+    if (label === "인스타그램") { const h = value.replace(/^@/, ""); if (/^[A-Za-z0-9._]{1,30}$/.test(h)) return { label, value: `@${h}`, note, href: `https://www.instagram.com/${h}/`, external: true }; }
+    if (/^https?:\/\/\S+$/i.test(value)) return { label, value: value.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""), note, href: value, external: true };
+    if (label === "누리집" && /^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(value)) return { label, value, note, href: `https://${value}`, external: true };
+    return { label, value, note };
+}
+
+/** 설문 한 응답 → 공간 페이지에 싣는 내용. 실을 것이 하나도 없으면 null.
+ *  display(다듬은 표시값)가 있으면 글(한 줄 소개·소개·기본 정보·처음 오시는 분께·전하는 말)은 그것을 싣고, 없으면 미리 찾은 글 값은 싣지 않는다(12/23) */
+export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: InviteRow | null, survey: SurveyRow, display?: DisplayText | null): VenueProfile | null {
     const type = (TYPES as string[]).includes(String(survey.type)) ? (survey.type as TypeId) : null;
     const pub = publicAnswers(def, type, survey.answers || {});
-    const rows = rowTexts(def, type, invite?.prefill || null, survey.confirm || null);
+    // 다듬은 표시값이 없으면 미리 찾은(조사한) 글 값은 싣지 않는다 — 조사 메모 모양이 그대로 나왔다(12/23 대조). 공간이 고친 값은 싣는다
+    const rows = rowTexts(def, type, display ? invite?.prefill || null : null, survey.confirm || null);
     const facts = buildFacts(def, pub, rows.text, invite?.handle || survey.self_insta || null);
     const { steps, vary } = buildSteps(def, table, type, pub, rows);
     const say: PublicSay[] = [];
@@ -347,6 +370,20 @@ export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: 
         if (x?.public === true && label && value && !hasContact(value)) facts.push({ label, value });
     }
     if (entrance !== null) { const s = steps.find(x => x.title === "찾아올 때"); if (s) s.entrance = true; else steps.unshift({ title: "찾아올 때", lines: [], entrance: true }); }
+    if (display) {
+        // 다듬은 표시값을 앞에(기타 줄은 표시값에 이미 들어 있어 겹쳐 싣지 않는다). 사진·입구는 설문에서
+        const dFacts = (display.facts || []).map(displayFact).filter((f): f is PublicFact => !!f);
+        const dSteps: PublicStep[] = (display.steps || []).map(st => ({ title: String(st?.title || "").trim(), lines: (st?.lines || []).map(l => String(l).trim()).filter(Boolean), entrance: false })).filter(st => st.title && st.lines.length);
+        if (entrance !== null) { const st = dSteps.find(x => x.title === "찾아올 때"); if (st) st.entrance = true; else dSteps.unshift({ title: "찾아올 때", lines: [], entrance: true }); }
+        const v = (display.varies || []).map(x => String(x).trim()).filter(Boolean);
+        const dSay = (display.words || []).map(w => ({ title: String(w?.title || "").trim(), text: String(w?.text || "").trim() })).filter(w => w.title && w.text);
+        const at0 = [survey.part2_at, survey.part1_at].filter(Boolean).sort().pop() as string;
+        return {
+            kind: String(display.kind || "").trim() || (type ? KIND[type] : null), oneline: String(display.oneline || "").trim() || null, intro: String(display.intro || "").trim() || null,
+            facts: dFacts.length ? dFacts : facts, steps: dSteps, vary: v.length ? `${v.join(", ")}${topic(v[v.length - 1])} 행사마다 달라요. 보러 갈 행사의 안내를 확인해 주세요.` : null,
+            say: dSay, photoPaths, entrance, at: kstDate(at0),
+        };
+    }
     const oneline = typeof pub.s_oneline === "string" ? pub.s_oneline.trim() : null;
     const intro = typeof pub.c_intro === "string" ? pub.c_intro.trim() : null;
     // 주소·인스타그램만 있는 응답은 «공간이 알려 준 정보»라 하기 어렵다 — 문장·소개·사진·다른 칸이 하나라도 있어야 싣는다

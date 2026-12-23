@@ -7,7 +7,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import sentences from "@/content/venue_page_sentences.json";
 import { SURVEY_V2 } from "./venueSurveyDefV2";
 import { sameAddress } from "./venueSurveyReport";
-import { buildVenueProfile, pickSurvey, type InviteRow, type SentenceTable, type SurveyRow, type VenueProfile } from "./venuePublic";
+import { buildVenueProfile, pickSurvey, type DisplayText, type InviteRow, type SentenceTable, type SurveyRow, type VenueProfile } from "./venuePublic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,9 +26,9 @@ export async function getVenueProfile(venueId: string): Promise<VenueProfile | n
     if (!sb) return null;
     const { data, error } = await sb.rpc("public_venue_profile", { p_venue: venueId });
     if (error) { console.error("venue profile", error.message); return null; }
-    const d = (data || {}) as { invites?: InviteRow[]; surveys?: SurveyRow[]; venue_address?: string | null };
+    const d = (data || {}) as { invites?: InviteRow[]; surveys?: SurveyRow[]; venue_address?: string | null; display?: DisplayText | null };
     const pick = pickSurvey(d.invites || [], d.surveys || []);
-    const prof = pick ? buildVenueProfile(SURVEY_V2, sentences as unknown as SentenceTable, pick.invite, pick.survey) : null;
+    const prof = pick ? buildVenueProfile(SURVEY_V2, sentences as unknown as SentenceTable, pick.invite, pick.survey, d.display || null) : null;
     if (!prof) return null;
     // 공간이 적은 주소가 피카 좌표의 주소와 다르면(창원 블레이홀 12/23) 확인될 때까지 길찾기를 숨긴다 — 글 주소와 길찾기가 다른 곳을 가리키지 않게
     const said = prof.facts.find(f => f.label === "주소")?.value;
