@@ -68,6 +68,8 @@ export const ADMIN_SECTIONS: Section[] = [
             { href: "/admin/sources", label: "출처" },
             { href: "/admin/orgs", label: "단체" },
             { href: "/admin/people", label: "개인" },
+            // 지역 확장 후보(운영자 2026-12-23 «'부산경남 외' 라는 것을 만들고»). 보기 전용, 수집·연락하지 않는다
+            { href: "/admin/expansion", label: "부산·경남 외" },
         ],
     },
     {
