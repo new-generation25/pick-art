@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { HeaderSearch } from "./HeaderSearch";
 import { Avatar } from "./Avatar";
 import { AVATAR_EVENT, providerPhoto } from "@/lib/avatar";
 import { markOpsDevice } from "@/lib/opsDevice";
+import { loginHref } from "@/lib/loginFlow";
 
 /**
  * 맨 위 한 줄 (specs/014 시안 f01 → 운영자 11/27 머리 줄 시안 h01-B): 왼쪽 까치 그림 + 글자 로고 pica(끝 점만 초록), 오른쪽 찾기 · 내 정보(흰 원).
  * 내 정보 원은 메뉴 없이 바로 /me 로 간다(운영자 2026-11-28 «이렇게 메뉴가 많을 필요가 있어? 내정보로 들어가면 다 있잖아»).
  * 찜·설정·캘린더·관리자 페이지·로그아웃은 /me 안에 있다. 로그인 전이면 인물 원 대신 «로그인» 글자 버튼.
+ * «로그인»은 지금 주소(검색 값 포함)를 next 로 넘겨 로그인 뒤 보던 화면으로 돌아온다(2026-12-23 «로그인에서 놓치는 다섯 곳» ②).
  */
 export function Header() {
     const [user, setUser] = useState<any>(null);
@@ -20,6 +23,15 @@ export function Header() {
     const [avatarPath, setAvatarPath] = useState<string | null>(null);
     const [adminRole, setAdminRole] = useState(false);
     const [searching, setSearching] = useState(false);
+    const pathname = usePathname() || "/";
+    const router = useRouter();
+    // 누를 때 검색 값(?region= 등)까지 읽는다. 새 탭으로 열면 href(경로만) 그대로
+    const goLogin = (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        if (window.location.pathname === "/login") return;   // 이미 로그인 화면이면 그 주소(next·why)를 그대로 둔다
+        router.push(loginHref(window.location.pathname + window.location.search));
+    };
 
     useEffect(() => {
         const checkUser = async () => {
@@ -74,7 +86,7 @@ export function Header() {
                             <Avatar path={avatarPath} fallbackUrl={providerPhoto(user)} admin={adminRole} size={44} />
                         </Link>
                     ) : (
-                        <Link href="/login" className="ml-1 flex h-[38px] shrink-0 items-center rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4]">
+                        <Link href={loginHref(pathname)} onClick={goLogin} className="ml-1 flex h-[38px] shrink-0 items-center rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4]">
                             로그인
                         </Link>
                     )}

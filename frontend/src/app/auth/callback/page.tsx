@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { nextFromSearch } from "@/lib/loginFlow";
 
 // 구글·카카오 로그인 후 돌아오는 곳.
 // supabase-js가 주소의 토큰으로 세션을 만든다(detectSessionInUrl).
-// 프로필(닉네임)이 없는 첫 방문이면 가입 화면(/welcome: 지역 → 관심 분야 → 닉네임)으로 보낸다 —
+// 프로필(닉네임)이 없는 첫 방문이면 가입 화면(/welcome: 한 화면, 지역만 고르면 끝)으로 보낸다 —
 // 구글·카카오의 실명이 그대로 공개되지 않도록 (봉황메모리즈와 같은 원칙).
 export default function AuthCallbackPage() {
     const router = useRouter();
@@ -33,9 +34,8 @@ export default function AuthCallbackPage() {
                 .eq("id", session.user.id)
                 .maybeSingle();
 
-            // 로그인 전에 있던 곳(?next=, 같은 사이트 경로만)으로 돌려보낸다. 첫 방문은 가입 화면이 먼저
-            const next = new URLSearchParams(window.location.search).get("next");
-            const back = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+            // 로그인 전에 있던 곳(?next=, 같은 사이트 경로만 — lib/loginFlow safeNext)으로 돌려보낸다. 첫 방문은 가입 화면이 먼저
+            const back = nextFromSearch(window.location.search) || "/";
             // 첫 방문이면 가입 화면을 거쳐 원래 자리로 돌아간다(2026-11-28: 협약 신청 중 처음 로그인한 사람이 홈으로 가 버려 신청을 못 했다)
             router.replace(profile?.nickname ? back : back === "/" ? "/welcome" : `/welcome?next=${encodeURIComponent(back)}`);
         };

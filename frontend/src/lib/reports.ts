@@ -87,7 +87,5 @@ export function tipErrorText(message: string): string {
     return "보내지 못했어요. 잠시 뒤 다시 해 주세요.";
 }
 
-/** 로그인 화면으로 보낸 뒤 이 자리로 돌아오는 주소 */
-export function loginHref(path: string): string {
-    return `/login?next=${encodeURIComponent(path)}`;
-}
+/** 로그인 화면으로 보낸 뒤 이 자리로 돌아오는 주소. 규칙(같은 사이트 경로만, 누른 자리 표시)은 lib/loginFlow 에 있다 */
+export { loginHref } from "./loginFlow";

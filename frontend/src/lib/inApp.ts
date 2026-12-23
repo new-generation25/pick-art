@@ -15,6 +15,12 @@ export function inAppBrowser(ua: string): string | null {
 
 export const isAndroid = (ua: string) => /Android/i.test(ua);
 
+/**
+ * 로그인 버튼 순서 (2026-12-23 운영자 «다섯 곳 모두 고쳐» ④): 앱 안 브라우저면 카카오를 맨 위에.
+ * 구글은 앱 안 웹뷰의 로그인을 거절하는 경우가 있다. 보통 브라우저는 지금 순서(구글 → 카카오) 그대로.
+ */
+export const kakaoFirst = (ua: string) => inAppBrowser(ua) !== null;
+
 /** 안드로이드에서 지금 주소를 크롬으로 여는 링크 */
 export function chromeIntent(href: string): string {
     const u = new URL(href);
