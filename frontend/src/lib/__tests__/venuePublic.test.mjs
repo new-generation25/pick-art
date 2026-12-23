@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { buildVenueProfile, food, orderPhotos, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
+import { buildVenueProfile, food, orderPhotos, venuePhotoUrl, hasContact, pickSurvey, publicAnswers, rowTexts, topic } from "../venuePublic.ts";
 
 const def = JSON.parse(readFileSync(new URL("../../content/venue_survey_items.json", import.meta.url), "utf8"));
 const table = JSON.parse(readFileSync(new URL("../../content/venue_page_sentences.json", import.meta.url), "utf8"));
@@ -148,7 +148,7 @@ test("은/는", () => {
 });
 
 test("DB 함수 public_venue_profile 의 공개 문항 목록이 문항 파일과 같다(문항이 바뀌면 함수도 다시 만든다)", () => {
-    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224000000_public_venue_profile.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224020000_venue_photos_public.sql", import.meta.url), "utf8");
     const arrays = [...sql.matchAll(/ARRAY\[([^\]]*)\]::text\[\]/g)].map(m => m[1].split(",").map(x => x.trim().replace(/^'|'$/g, "")).sort());
     const open = [], story = [];
     for (const s of def.sections) for (const it of s.items) {
@@ -158,4 +158,14 @@ test("DB 함수 public_venue_profile 의 공개 문항 목록이 문항 파일�
     const o = [...new Set(open)].sort(), st = [...new Set(story)].filter(x => !o.includes(x)).sort();
     assert.deepEqual(arrays[0], o, "공개 문항");
     assert.deepEqual(arrays[1], st, "동의가 있어야 싣는 글 문항");
+});
+
+test("사진에 설문 링크 토큰이 새지 않는다: 함수는 공개 사본(public_photos)만, 주소는 무작위 이름만(12/23)", () => {
+    const sql = readFileSync(new URL("../../../../supabase/migrations/20261224020000_venue_photos_public.sql", import.meta.url), "utf8");
+    const fn = sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION public.public_venue_profile"));
+    assert.match(fn, /'photos', CASE WHEN sv\.photo_consent THEN coalesce\(to_jsonb\(sv\.public_photos\)/);
+    assert.doesNotMatch(fn, /to_jsonb\(sv\.photos\)/, "원본 경로(<설문 토큰>/<파일>)를 돌려주지 않는다");
+    assert.doesNotMatch(fn, /'token', (inv\.)?token\b/, "초대 토큰을 돌려주지 않는다");
+    assert.equal(venuePhotoUrl("Zd5OcanVRr-q2VmY.jpg", "https://x.supabase.co"), "https://x.supabase.co/storage/v1/object/public/venue-photos/Zd5OcanVRr-q2VmY.jpg");
+    assert.equal(venuePhotoUrl("UUku4t/mxzz9tap0t8qo2.jpg", "https://x"), "", "원본 경로 모양은 쓰지 않는다");
 });

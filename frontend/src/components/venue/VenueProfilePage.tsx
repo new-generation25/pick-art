@@ -11,7 +11,7 @@ import { needsTextPoster, posterSrc, shortPeriod } from "@/lib/posters";
 import { SITE_URL } from "@/lib/site";
 import { formatPeriod } from "@/lib/utils";
 import type { Host, PlaceEvent, Venue } from "@/lib/places";
-import type { PublicFact, VenueProfile } from "@/lib/venuePublic";
+import { venuePhotoUrl, type PublicFact, type VenueProfile } from "@/lib/venuePublic";
 
 /**
  * 공간 페이지 /venues/<id> (2026-12-23 요청서 «공간페이지_제작요청» 1·7절, 시안 docs/partner/venue_page_mock.html).
@@ -44,10 +44,11 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
     const shelf = upcoming.filter(e => !isLong(e)).slice(0, 20);
     const long = upcoming.filter(isLong);
 
-    // 사진: 대표 → 안쪽 → 입구(lib/venuePublic 이 정한 순서). 주소는 서명 주소로 넘겨주는 라우트
-    const photos: ViewItem[] = (profile?.photoPaths || []).map((_, i) => {
+    // 사진: lib/venuePublic 이 정한 순서(고른 순서·대표·입구). 주소는 공개 사본 — 설문 링크 토큰이 든 원본 경로는 쓰지 않는다
+    const photos: ViewItem[] = (profile?.photoPaths || []).map((p, i) => {
         const ent = i === profile?.entrance;
-        return { src: `/venues/${venue.id}/photo/${i}`, alt: `${venue.name} ${ent ? "입구" : "사진"}`, caption: `${ent ? "입구 · " : ""}사진 제공 ${venue.name}` };
+        return { src: venuePhotoUrl(p), // 공개 사본(venue-photos, 토큰 없는 무작위 이름, 1년 캐시)
+            alt: `${venue.name} ${ent ? "입구" : "사진"}`, caption: `${ent ? "입구 · " : ""}사진 제공 ${venue.name}` };
     });
     const posterEvents = shelf.filter(e => !needsTextPoster(e));
     const posters: ViewItem[] = posterEvents.map(e => ({ src: posterSrc(e.poster_image_url), alt: `${e.title} 포스터`, caption: e.title, href: `/events/${e.id}` }));

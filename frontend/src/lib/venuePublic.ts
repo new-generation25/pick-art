@@ -43,7 +43,7 @@ export type VenueProfile = {
     steps: PublicStep[];
     vary: string | null;
     say: PublicSay[];
-    /** 비공개 저장소 안 경로(서버에서만 쓴다. 화면에는 /venues/<id>/photo/<n> 주소로 넘긴다) */
+    /** 공개 사본 이름(venue-photos 버킷, 무작위 이름 — 설문 링크 토큰이 든 원본 경로는 오지 않는다). 주소는 venuePhotoUrl */
     photoPaths: string[];
     /** photoPaths 중 입구 사진의 자리(없으면 null) */
     entrance: number | null;
@@ -354,4 +354,10 @@ export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: 
     if (!substantive) return null;
     const at = [survey.part2_at, survey.part1_at].filter(Boolean).sort().pop() as string;
     return { kind: type ? KIND[type] : null, oneline, intro, facts, steps, vary, say, photoPaths, entrance, at: kstDate(at) };
+}
+
+/** 공개 사본 주소(2026-12-23). 이름에 «/»·«..» 가 있으면(원본 경로 모양) 쓰지 않는다 */
+export function venuePhotoUrl(name: string, base = process.env.NEXT_PUBLIC_SUPABASE_URL || ""): string {
+    if (!/^[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/i.test(name)) return "";
+    return `${base}/storage/v1/object/public/venue-photos/${name}`;
 }

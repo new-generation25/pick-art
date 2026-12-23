@@ -311,6 +311,10 @@ async def run_crawlers(specific_target=None):
             visits = await run_tool("publish_site_visits.py", timeout_min=5)
             backup_line += f"\n• 사이트 방문: {visits['summary']}"
 
+            # 공간 페이지 사진: 사용 동의한 설문 사진을 토큰 없는 이름으로 공개 버킷에 복사(2026-12-23 — 원본 경로에 설문 링크 토큰이 들어 있다)
+            vphotos = await run_tool("publish_venue_photos.py", timeout_min=5, args=["--apply"])
+            backup_line += f"\n• 공간 사진 공개 사본: {vphotos['summary']}"
+
             # 피카 인스타에 소개한 행사 → events.insta_post_url·insta_posted_at (posted.json 을 읽기만 한다)
             synced = await run_tool("sync_insta_posts.py", timeout_min=10)
             backup_line += f"\n• 인스타 게시 반영: {synced['summary']}"
