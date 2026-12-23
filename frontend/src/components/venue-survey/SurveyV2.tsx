@@ -95,6 +95,24 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
         setErrors(es => es.filter(e => e.id !== `card-${key}`));
     };
     const errOf = (id: string) => errors.find(e => e.id === id)?.msg;
+    // 오류 칸으로 화면과 초점을 함께 옮긴다(12/23 점검: 화면만 움직이고 초점은 «보내기» 단추에 남아 화면 읽기 프로그램이 오류를 못 읽었다)
+    const focusField = (id: string) => {
+        const box = document.getElementById(`q-${id}`);
+        box?.scrollIntoView({ behavior: "smooth", block: "center" });
+        box?.querySelector<HTMLElement>("input:not([type=file]), textarea, select, button, [tabindex]")?.focus({ preventScroll: true });
+    };
+    // 답을 쓰다가 저장하지 않고 나가면 브라우저가 한 번 묻는다(12/23 점검: 긴 설문이 경고 없이 사라졌다)
+    const dirty = useRef(false);
+    const firstRender = useRef(true);
+    useEffect(() => {
+        if (firstRender.current) { firstRender.current = false; return; }
+        dirty.current = true;
+    }, [answers, fixes, venue, photos]);
+    useEffect(() => {
+        const onLeave = (e: BeforeUnloadEvent) => { if (dirty.current && view.startsWith("form")) { e.preventDefault(); e.returnValue = ""; } };
+        window.addEventListener("beforeunload", onLeave);
+        return () => window.removeEventListener("beforeunload", onLeave);
+    }, [view]);
 
     if (view === "landing" && renderLanding) return <Shell banner={banner}>{renderLanding(() => go("form1"))}</Shell>;
     if (view === "landing") {
@@ -142,7 +160,7 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
         setErrors(errs);
         setServerErr("");
         if (errs.length) {
-            document.getElementById(`q-${errs[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            focusField(errs[0].id);
             return;
         }
         if (photoBusy) { setServerErr("사진을 올리는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
@@ -158,9 +176,10 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
             setSending(false);
             if (res) {
                 setServerErr(res.error);
-                if (res.field) setErrors([{ id: res.field, msg: "이 칸을 확인해 주세요." }]);
+                if (res.field) { setErrors([{ id: res.field, msg: "이 칸을 확인해 주세요." }]); focusField(res.field); }
                 return;
             }
+            dirty.current = false;
             if (part === 1) {
                 setPart1At(new Date().toISOString());
                 if (answers.c_contact) { setHasContact(true); setAnswers(a => ({ ...a, c_contact: "" })); }
@@ -372,8 +391,9 @@ function TextField({ id, label, value, max, placeholder, error, onChange }: { id
     return (
         <div id={`q-${id}`}>
             <label htmlFor={id} className="mb-2 block text-[15px] font-bold text-ink">{label}</label>
-            <input id={id} value={value} maxLength={max} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} ${error ? bad : ""}`} />
-            {error && <p className={errText}>{error}</p>}
+            <input id={id} value={value} maxLength={max} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} ${error ? bad : ""}`}
+                aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} />
+            {error && <p id={`${id}-err`} className={errText}>{error}</p>}
         </div>
     );
 }
@@ -387,7 +407,8 @@ type QProps = {
 function Question({ it, value, error, onChange, pica, photoSlots, photos, setPhotos, upload, busy, setBusy, saved }: QProps) {
     const star = it.required ? " *" : "";
     const head = <p className="text-[16.5px] font-bold leading-snug text-ink">{it.q}{star}</p>;
-    const err = error && <p className={errText}>{error}</p>;
+    const err = error && <p id={`f-${it.id}-err`} className={errText}>{error}</p>;
+    const errAttrs = error ? { "aria-invalid": true, "aria-describedby": `f-${it.id}-err` } : {};
     const box = `rounded-[16px] ${error ? "p-1.5 shadow-[inset_0_0_0_2px_#b3261e]" : ""}`;
 
     if (it.kind === "photo") return <PhotoGrid it={it} slots={photoSlots} photos={photos} setPhotos={setPhotos} upload={upload} busy={busy} setBusy={setBusy} saved={saved} />;
@@ -442,10 +463,10 @@ function Question({ it, value, error, onChange, pica, photoSlots, photos, setPho
             <label htmlFor={`f-${it.id}`} className="block">{head}</label>
             {pica != null && <p className="mt-0.5 text-[13.5px] text-ink-soft">피카에 실린 지난 1년 기록: {pica.toLocaleString("ko-KR")}{it.unit || ""} — 다르면 아는 만큼 고쳐 주세요</p>}
             {long ? (
-                <textarea id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? bad : ""}`} />
+                <textarea {...errAttrs} id={`f-${it.id}`} value={str} maxLength={it.max_len} rows={4} placeholder={placeholder} onChange={e => onChange(e.currentTarget.value)} className={`${field} mt-2.5 ${error ? bad : ""}`} />
             ) : (
                 <div className="mt-2.5 flex items-center gap-2">
-                    <input
+                    <input {...errAttrs}
                         id={`f-${it.id}`} value={str} placeholder={placeholder}
                         onChange={e => onChange(it.kind === "number" ? e.currentTarget.value.replace(/[^0-9]/g, "") : e.currentTarget.value)}
                         maxLength={it.kind === "text" ? it.max_len : it.kind === "url" ? 500 : 9}
@@ -504,9 +525,10 @@ function PhotoGrid({ it, slots, photos, setPhotos, upload, busy, setBusy, saved 
             cells.push(<div key={i} className={base} role="status">올리는 중…</div>);
         } else if (i === photos.length) {
             cells.push(
-                <label key={i} className={`${base} cursor-pointer`}>
+                <label key={i} className={`${base} cursor-pointer focus-within:shadow-[inset_0_0_0_2px_var(--pk-accent)]`}>
                     <b className="text-[22px] font-normal leading-none text-accent">＋</b>{label || "사진 더"}
-                    <input type="file" accept="image/*" multiple hidden onChange={e => { add(e.currentTarget.files); e.currentTarget.value = ""; }} />
+                    {/* hidden 이면 키보드로 닿지 않는다(12/23 점검) — 눈에만 안 보이게 두고 Tab·Enter 로 고를 수 있게 */}
+                    <input type="file" accept="image/*" multiple className="sr-only" onChange={e => { add(e.currentTarget.files); e.currentTarget.value = ""; }} />
                 </label>,
             );
         } else if (i < 3) {

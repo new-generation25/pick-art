@@ -35,9 +35,12 @@ export default function MapSheet({ events, summary, onClose }: { events: SheetEv
     useEffect(() => {
         history.pushState({ picaMap: true }, "");
         const onPop = () => onClose();
+        // Esc 로도 닫는다(12/23 점검: 키보드로는 닫을 방법이 없었다)
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { if (history.state?.picaMap) history.back(); else onClose(); } };
         window.addEventListener("popstate", onPop);
+        window.addEventListener("keydown", onKey);
         document.body.style.overflow = "hidden";
-        return () => { window.removeEventListener("popstate", onPop); document.body.style.overflow = ""; };
+        return () => { window.removeEventListener("popstate", onPop); window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
     }, [onClose]);
     const close = () => { if (history.state?.picaMap) history.back(); else onClose(); };
 

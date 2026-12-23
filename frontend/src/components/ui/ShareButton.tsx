@@ -59,11 +59,12 @@ export function ShareButton({ title, eventId }: { title: string; eventId?: strin
 
     return (
         <button
+            type="button" aria-label={copied ? "링크를 복사했어요" : "이 행사 공유하기"}
             onClick={handleShare}
             className="w-12 h-12 shrink-0 inline-flex items-center justify-center rounded-full bg-card text-ink border border-line hover:bg-soft transition-colors group relative"
             style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
         >
-            {copied ? <Check className="w-5 h-5 text-accent" /> : <Share2 className="w-5 h-5" />}
+            {copied ? <Check className="w-5 h-5 text-accent" aria-hidden /> : <Share2 className="w-5 h-5" aria-hidden />}
             {copied && (
                 <span role="status" className="absolute -top-11 left-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-bold text-white shadow-[0_4px_12px_rgba(20,23,28,.25)]">
                     링크를 복사했어요
