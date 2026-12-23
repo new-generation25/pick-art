@@ -23,6 +23,7 @@
   python tools/insta_state.py bookmarks-new <코드|주소> ...  책갈피 중 아직 확인 안 한 것(확인 기록·피카 DB 대조)
   python tools/insta_state.py post-done <게시물 주소>       이미 댓글·허락 댓글을 달았거나 소개한 게시물인지(댓글 전에 부른다)
   python tools/insta_state.py ask-mark <게시물 주소> --account @계정 [--status sent|yes|no]  허락 물은 글 표시(관리자 «답장 받는 중»)
+  python tools/insta_state.py publish-contacts            계정별 DM 기록을 관리자 «동의 필요»에 올리기(dm 을 고치면 저절로 올라간다)
   python tools/insta_state.py template permission_dm   인스타 문안 원본(관리자 앱 «인스타 › 문안», DB insta_templates). all 이면 전부
   python tools/insta_state.py standing                    상시 동의(앱 협약 확정) 계정 — DB whitelist.consent='standing'(협약은 앱에서만 받는다)
   python tools/insta_state.py find-ask @계정               알림에 뜬 답글이 어느 허락 댓글 건인지(게시물 다시 안 열기)
@@ -796,7 +797,7 @@ def cmd_add(a):
         if a.file == "stats":
             rows.sort(key=lambda r: r["date"])
         save(a.file, rows)
-    out({"ok": True, "file": a.file, "count": len(rows)})
+    out({"ok": True, "file": a.file, "count": len(rows), **({"contacts": publish_contacts()} if a.file == "dm" else {})})
 
 
 def cmd_add_many(a):
@@ -816,7 +817,8 @@ def cmd_add_many(a):
                 skipped.append({"i": i, "why": err}); continue
             rows.append(rec); added += 1
         save(a.file, rows)
-    out({"ok": True, "file": a.file, "added": added, "skipped": skipped})
+    out({"ok": True, "file": a.file, "added": added, "skipped": skipped,
+         **({"contacts": publish_contacts()} if a.file == "dm" and added else {})})
 
 
 def cmd_withdraw(a):
@@ -837,6 +839,7 @@ def cmd_withdraw(a):
             if r.get("status") in ("sent", "yes"):
                 r["status"] = "no"
         save("dm", rows)
+    publish_contacts()
     posted = load("posted")
     posts = sorted({r.get("post_url") for r in posted if acc in (r.get("source") or "")} |
                    {r.get("posted_url") for r in hit if r.get("posted_url")})
@@ -896,6 +899,8 @@ def cmd_update(a):
     res = {"ok": True, "file": a.file, "row": hit[0]}
     if a.file == "dm" and sets.get("status") in ("yes", "posted"):
         res["source_consent"] = _sync_source_consent(hit[0].get("account"))
+    if a.file == "dm":
+        res["contacts"] = publish_contacts()
     out(res)
 
 
@@ -982,6 +987,89 @@ def cmd_consent_queue(a):
         g["posts"].sort(key=lambda p: p["start"])
     out({"accounts": len(groups), "posts": sum(len(g["posts"]) for g in groups), "skipped": skipped,
          "rows": groups[:a.n]})
+
+
+# ---------- 계정별 DM 기록을 관리자 화면에 ----------
+CONTACTS_SNAPSHOT = "insta_dm_contacts"
+OK_STATUS = ("yes", "posted", "covered")
+
+
+def _survey_rows():
+    """공간 설문 DM 기록(docs/partner/venue_survey_sent.json). 없으면 빈 목록"""
+    p = os.path.join(BASE, "..", "partner", "venue_survey_sent.json")
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        rows = json.load(f)
+    return rows if isinstance(rows, list) else []
+
+
+def dm_contacts(dm, surveys=()):
+    """계정별로 허락 DM 을 어디까지 했는지. 관리자 «동의 필요»가 읽는다.
+    2026-12-23 운영자 «이전에 dm을 보냈는데 왜 보낸걸로 표시가 안돼»: «답장 받는 중»은 물어본 게시물 한 건(raw_posts.content.consent_ask)에만
+    적혀서, 그 글이 만료·중복·반려로 닫히고 같은 계정의 새 글이 오면 처음 보는 계정처럼 보였다.
+    state 는 consent-queue 와 같은 기준이다: ok(한 번이라도 허락) · waiting(DM 으로 물었고 허락 없음) · failed(DM 이 안 감) ·
+    no(거절) · withdrawn(철회) · None(댓글로만 물음). asked 는 그 게시물로 이미 물은 것(게시물 코드 → 상태)."""
+    gone = _withdrawn_accounts(dm)
+    by = {}
+    for r in dm:
+        acc = norm(r.get("account")).lstrip("@").lower()
+        if acc:
+            by.setdefault(acc, []).append(r)
+    res = {}
+    for acc, rows in by.items():
+        c = {"asked": {}}
+        for r in rows:
+            code = _code(r.get("post_url"))
+            if code and code in _asked_codes([r]):
+                c["asked"][code] = r.get("status")
+        asked = sorted((r for r in rows if r.get("channel") != "comment"), key=day_of)
+        last = asked[-1] if asked else None
+        if any(norm(r.get("account")) in gone for r in rows):
+            c["state"] = "withdrawn"
+        elif any(r.get("status") in OK_STATUS for r in rows):
+            c["state"] = "ok"
+        elif last:
+            c["state"] = last["status"] if last.get("status") in ("failed", "no") else "waiting"
+        else:
+            c["state"] = None
+        if last:
+            c["at"] = day_of(last)
+            c["event"] = str(last.get("event") or "")[:80]
+            if str(last.get("reply") or "").strip():
+                c["replied"] = True
+        if any(r.get("no_dm") for r in rows):
+            c["no_dm"] = True
+        res[acc] = c
+    for r in surveys:
+        acc = norm(r.get("account")).lstrip("@").lower()
+        if acc:
+            c = res.setdefault(acc, {"asked": {}, "state": None})
+            c["survey_at"] = max(c.get("survey_at") or "", day_of(r))
+    return res
+
+
+def publish_contacts():
+    """dm.json 을 고친 뒤 계정별 기록을 ops_snapshots 에 올린다(관리자만 읽는 표). 실패해도 기록 자체는 그대로 두고 이유만 돌려준다.
+    INSTA_DIR 로 사본을 쓰는 시험에서는 올리지 않는다."""
+    if os.environ.get("INSTA_DIR"):
+        return None
+    try:
+        dm = load("dm")
+        if not dm:  # dm.json 은 운영 PC 폴더에만 있다(git 제외). 다른 작업 폴더에서 빈 목록으로 덮어쓰지 않는다
+            return {"error": "이 폴더에 DM 기록(dm.json)이 없어 올리지 않음"}
+        contacts = dm_contacts(dm, _survey_rows())
+        now = datetime.now().astimezone().isoformat(timespec="seconds")
+        _sb().table("ops_snapshots").upsert(
+            {"name": CONTACTS_SNAPSHOT, "data": {"accounts": contacts}, "updated_at": now}, on_conflict="name").execute()
+        return {"accounts": len(contacts)}
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"계정별 DM 기록을 못 올림: {e}"}
+
+
+def cmd_publish_contacts(a):
+    r = publish_contacts()
+    out({"ok": bool(r) and "error" not in r, **(r or {})}, 0 if r and "error" not in r else 1)
 
 
 def _dup_check(sb, row, exclude_id=None):
@@ -1229,6 +1317,7 @@ def main():
     p.set_defaults(f=cmd_recent_sources)
     sub.add_parser("threads-today").set_defaults(f=cmd_threads_today)
     sub.add_parser("standing").set_defaults(f=cmd_standing)
+    p = sub.add_parser("publish-contacts"); p.set_defaults(f=cmd_publish_contacts)
     p = sub.add_parser("ask-mark"); p.add_argument("url"); p.add_argument("--status", choices=["sent", "yes", "no"], default="sent")
     p.add_argument("--channel", default="DM"); p.add_argument("--account", default=""); p.set_defaults(f=cmd_ask_mark)
     p = sub.add_parser("template"); p.add_argument("key", help="permission_dm | permission_thanks | partners_followup | all"); p.set_defaults(f=cmd_template)

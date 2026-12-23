@@ -68,6 +68,12 @@ def main():
         sent.append(f"{name} {len(data.get('rows', []))}줄")
         names.append(snap)
 
+    # 계정별 DM 기록(관리자 «동의 필요»). 공간 설문처럼 insta_state.py 를 거치지 않고 적는 기록도 여기서 하루 두 번 맞춘다(2026-12-23)
+    from tools import insta_state
+    c = insta_state.publish_contacts()
+    if c and "error" in c:
+        print(f"⚠️ {c['error']}")
+
     # 올라갔는지 읽어서 확인한다(쓴 것만 센다)
     got = db.supabase.table("ops_snapshots").select("name,updated_at").in_(
         "name", names).execute().data or []
