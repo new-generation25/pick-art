@@ -24,7 +24,9 @@ type Filter = "answered" | "opened" | "unopened" | "confirmed" | "self" | "all";
 const STATUS_KO: Record<string, string> = { new: "확인 대기", confirmed: "확인", rejected: "반려", stale: "오래됨" };
 const FILTER_KO: Record<Filter, string> = { answered: "답 받음", opened: "열기만 함", unopened: "안 열림", confirmed: "확인함", self: "스스로 답함", all: "전체" };
 
-export function VenueSurveyAdmin() {
+// review=false: «출처·단체 › 공간 설문»의 초대 링크 목록으로 쓸 때(2026-12-23 운영자 «내가 확인을 눌러야 한다고?») —
+// 확인·반려 단추와 상태 표시를 숨기고 링크 복사·끊기·답한 사람 연락처만 남긴다
+export function VenueSurveyAdmin({ review = true }: { review?: boolean } = {}) {
     const [rows, setRows] = useState<Row[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -82,7 +84,7 @@ export function VenueSurveyAdmin() {
     return (
         <div>
             <p className="mt-1 text-[13px] text-ink-soft">
-                공간에 보낸 설문 링크와 받은 답입니다. 「확인」한 답만 공개 화면에 씁니다. 연락처는 이 화면에서만 보입니다.
+                공간에 보낸 설문 링크와 받은 답입니다. {review ? "「확인」한 답만 공개 화면에 씁니다. " : ""}연락처는 이 화면에서만 보입니다.
                 랜딩: <a className="font-semibold text-accent underline" href="/venue-survey" target="_blank" rel="noopener noreferrer">/venue-survey</a>
             </p>
             {/* 2026-12-18 운영자 «2부화면 어디 있냐고» — 저장되지 않는 미리보기(유형은 미리보기 화면 위 단추로 바꾼다).
@@ -93,7 +95,7 @@ export function VenueSurveyAdmin() {
                 <a className="rounded-full bg-card px-3 py-1 font-semibold text-accent no-underline shadow-[inset_0_0_0_1px_var(--pk-line)]" href="/venue-survey/preview?type=theater&part=2" target="_blank" rel="noopener noreferrer">2부 미리보기</a>
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-                {(Object.keys(FILTER_KO) as Filter[]).map(f => (
+                {(Object.keys(FILTER_KO) as Filter[]).filter(f => review || f !== "confirmed").map(f => (
                     <button key={f} type="button" onClick={() => setFilter(f)} className={pill(filter === f)}>{FILTER_KO[f]} {count(f)}</button>
                 ))}
             </div>
@@ -109,7 +111,7 @@ export function VenueSurveyAdmin() {
                                     {typeLabel(SURVEY, r.survey?.type || r.type)} · {r.region || r.survey?.self_address || "-"}
                                     {r.handle ? ` · ${r.handle}` : ""}{r.consent_kind ? ` · ${r.consent_kind}` : ""}{r.source === "self" ? " · 스스로 답함" : ""}
                                 </span>
-                                {r.survey && (
+                                {review && r.survey && (
                                     <span className={`rounded px-2 py-0.5 text-xs font-bold ${r.survey.status === "confirmed" ? "bg-[#e6efe9] text-accent" : r.survey.status === "rejected" ? "bg-[#ebe4d7] text-ink-soft" : "bg-amber-100 text-amber-800"}`}>
                                         {STATUS_KO[r.survey.status] || r.survey.status}
                                     </span>
@@ -123,9 +125,9 @@ export function VenueSurveyAdmin() {
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                                 <button type="button" className={small} onClick={() => copy(r)}>{copied === r.token ? "복사함" : "링크 복사"}</button>
                                 {r.survey && <button type="button" className={small} onClick={() => setOpen(open === r.token ? null : r.token)}>{open === r.token ? "답 닫기" : "답 보기"}</button>}
-                                {r.survey && r.survey.status !== "confirmed" && <button type="button" className="h-8 rounded-full bg-accent px-3 text-[12.5px] font-bold text-white" onClick={() => setStatus(r, "confirmed")}>확인</button>}
-                                {r.survey && r.survey.status === "new" && <button type="button" className={small} onClick={() => setStatus(r, "rejected")}>반려</button>}
-                                {r.survey && r.survey.status !== "new" && <button type="button" className={small} onClick={() => setStatus(r, "new")}>확인 대기로</button>}
+                                {review && r.survey && r.survey.status !== "confirmed" && <button type="button" className="h-8 rounded-full bg-accent px-3 text-[12.5px] font-bold text-white" onClick={() => setStatus(r, "confirmed")}>확인</button>}
+                                {review && r.survey && r.survey.status === "new" && <button type="button" className={small} onClick={() => setStatus(r, "rejected")}>반려</button>}
+                                {review && r.survey && r.survey.status !== "new" && <button type="button" className={small} onClick={() => setStatus(r, "new")}>확인 대기로</button>}
                                 <button type="button" className={small} onClick={() => setRevoked(r, !r.revoked)}>{r.revoked ? "링크 살리기" : "링크 끊기"}</button>
                             </div>
                             {open === r.token && r.survey && <Answers s={r.survey} />}

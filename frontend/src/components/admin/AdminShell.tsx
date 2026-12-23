@@ -68,6 +68,8 @@ export const ADMIN_SECTIONS: Section[] = [
             { href: "/admin/sources", label: "출처" },
             { href: "/admin/orgs", label: "단체" },
             { href: "/admin/people", label: "개인" },
+            // 공간 설문 결과(2026-12-23 운영자 «이 항목이 출처 단체에 들어가야 하지 않겠어?») — «행사 › 공간·장소 확인»의 탭에서 옮김
+            { href: "/admin/venue-survey", label: "공간 설문" },
             // 지역 확장 후보(운영자 2026-12-23 «'부산경남 외' 라는 것을 만들고»). 보기 전용, 수집·연락하지 않는다
             { href: "/admin/expansion", label: "부산·경남 외" },
         ],
