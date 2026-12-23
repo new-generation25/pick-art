@@ -76,12 +76,12 @@ function Use({ icon, title, children }: { icon: React.ReactNode; title: string; 
     );
 }
 
-/** «처음 가는 분께» 칸이 공간 페이지에 붙은 모양(예시). 실제 공간 답이 생기면 실제 화면 캡처로 바꾼다 */
+/** «처음 오시는 분께» 칸이 공간 페이지에 붙은 모양(예시). 실제 공간 답이 생기면 실제 화면 캡처로 바꾼다 */
 function FirstVisitSample() {
     return (
-        <div className="mt-4 rounded-[16px] bg-paper p-4 shadow-[inset_0_0_0_1px_var(--pk-line)]" aria-label="공간 페이지 «처음 가는 분께» 예시">
+        <div className="mt-4 rounded-[16px] bg-paper p-4 shadow-[inset_0_0_0_1px_var(--pk-line)]" aria-label="공간 페이지 «처음 오시는 분께» 예시">
             <p className="m-0 flex items-center justify-between text-[12px] font-bold text-ink-soft"><span>공간 페이지</span><span className="rounded-full bg-card px-2 py-0.5">예시예요</span></p>
-            <p className="mt-2 text-[16px] font-bold text-ink">처음 가는 분께</p>
+            <p className="mt-2 text-[16px] font-bold text-ink">처음 오시는 분께</p>
             <ul className="mt-2 grid list-none gap-1.5 p-0 text-[14px] leading-[1.5] text-ink">
                 <li>· 입구: 건물 옆 계단으로 지하 1층</li>
                 <li>· 좌석: 비지정석 · 입장 30분 전</li>
@@ -131,7 +131,7 @@ export function LandingBody({ actions }: { actions?: React.ReactNode }) {
                 <h2 className={h2}>답하신 내용은 이렇게 쓰여요</h2>
                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                        <Use title="공간 페이지 「처음 가는 분께」" icon={<><path d="M4 21V8l8-5 8 5v13" /><path d="M9 21v-6h6v6" /></>}>
+                        <Use title="공간 페이지 「처음 오시는 분께」" icon={<><path d="M4 21V8l8-5 8 5v13" /><path d="M9 21v-6h6v6" /></>}>
                             입구 찾는 법, 좌석, 늦게 오면 어떻게 하는지, 주차·휠체어 같은 안내가 공간 페이지에 붙어요. 「공간 답변 · 날짜」로 표시해요.
                             <FirstVisitSample />
                         </Use>

@@ -8,7 +8,7 @@ import { PUBLISH_LABEL, kstStamp, showValue, typeLabel } from "@/lib/venueSurvey
 
 // 공간 안내 설문 관리 (specs/033). /admin/venues 의 「공간 설문」 탭.
 // 초대 링크(venue_survey_invites)와 받은 답(venue_surveys)을 한 줄로 묶어 본다. 두 표는 RLS 로 관리자만 읽고 고친다.
-// 「확인」을 누른 답(confirmed)만 나중에 공개 화면(공간 페이지 «처음 가는 분께»)에 쓴다.
+// 「확인」을 누른 답(confirmed)만 나중에 공개 화면(공간 페이지 «처음 오시는 분께»)에 쓴다.
 
 type Invite = {
     token: string; venue_id: string | null; target_name: string; handle: string | null; type: string | null; region: string | null;

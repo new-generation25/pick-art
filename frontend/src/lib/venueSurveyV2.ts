@@ -178,6 +178,8 @@ export function checkPart(
         }
         if (it.kind === "text" && it.max_len && String(v).trim().length > it.max_len) errs.push({ id: it.id, msg: `${it.max_len}자까지 적어 주세요. 지금 ${String(v).trim().length}자예요.` });
         if (it.kind === "url" && !/^https?:\/\/\S+$/i.test(String(v).trim())) errs.push({ id: it.id, msg: "https:// 로 시작하는 주소를 넣어 주세요." });
+        // 공개 전화번호(12/23 추가): 숫자·하이픈·괄호·+·띄어쓰기만, 숫자 7자 이상
+        if (it.id === "c_phone_public" && (!/^[0-9+()\-\s]+$/.test(String(v).trim()) || String(v).replace(/\D/g, "").length < 7)) errs.push({ id: it.id, msg: "전화번호는 숫자와 - 로 적어 주세요. 예: 051-256-1895" });
         if (it.kind === "number") {
             const n = Number(String(v).replace(/[,\s]/g, ""));
             const max = it.max_num ?? 1000000;

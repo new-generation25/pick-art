@@ -140,3 +140,11 @@ test("고친 줄은 연결 문항이 있어도 글칸 값을 남기고, 글칸�
     const long = checkPart(def, 1, "theater", a, { rows: [row], fixes: { b: { status: "corrected", value: "가".repeat(301) } }, allOk: true });
     assert.ok(long.some(e => e.id === "card-b" && /300자/.test(e.msg)), "300자를 넘으면 자르지 않고 알린다");
 });
+
+test("공개 전화번호는 숫자·- 로만(12/23)", () => {
+    const a = { c_type: typeOption(def, "theater") };
+    const ids = (v) => checkPart(def, 1, "theater", { ...a, c_phone_public: v }).map(e => e.id);
+    assert.ok(!ids("051-256-1895").includes("c_phone_public"));
+    assert.ok(ids("문의는 DM").includes("c_phone_public"));
+    assert.ok(ids("123").includes("c_phone_public"));
+});
