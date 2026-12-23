@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Play, RotateCcw, Send, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 
 type Req = {
     id: string; url: string; note: string | null; report_id: string | null; created_at: string; due_at: string;
@@ -72,7 +73,7 @@ function NewEvent() {
     const open = (rows || []).some(r => r.status === "queued" || r.status === "running");
     useEffect(() => {   // 대기·처리 중인 것이 있으면 1분마다 다시 읽는다
         if (!open) return;
-        const t = setInterval(load, 60_000);
+        const t = setInterval(() => { clearAdminReadCache(); void load(); }, 60_000);   // PC 가 바꾼 것을 보려고 기억을 비우고 읽는다
         return () => clearInterval(t);
     }, [open, load]);
 
@@ -105,6 +106,7 @@ function NewEvent() {
             try {
                 const r = await fetch("/api/admin/url-requests/run", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ id: rid }) });
                 const j = await r.json().catch(() => ({}));
+                clearAdminReadCache();   // 서버가 DB 를 바꿨다 — 관리자 읽기 기억을 비운다
                 if (j.status === "done") done++; else if (j.status === "held") held++; else failed++;
             } catch { failed++; }
             await load();

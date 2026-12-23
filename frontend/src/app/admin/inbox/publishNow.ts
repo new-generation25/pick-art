@@ -3,6 +3,7 @@
 // 같은 장소·같은 기간에 이름이 다른 공개 행사가 있으면(서버 결과 «ask») 승인한 운영자에게 그 자리에서 «같은 행사입니까?»를 묻고
 // 답을 서버에 다시 보낸다(운영자 2026-12-05 «종복검사를 먼저 하지 않고 사람확인으로 계속 올리지 않나» — 사람 판단으로 돌려보내지 않는다).
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 
 export type AskEvent = { id: string; title: string; start: string | null; end: string | null; venue: string | null };
 export type PublishResult = { id: string; title: string; state: "published" | "duplicate" | "held" | "skipped" | "ask"; reason: string; event_id?: string; ask?: AskEvent };
@@ -19,6 +20,7 @@ async function call(ids: string[], answers: Answers = {}): Promise<PublishResult
             body: JSON.stringify({ ids: ids.slice(i, i + 20), ...answers }),
         });
         const j = await r.json().catch(() => ({}));
+        clearAdminReadCache();   // 서버가 DB 를 바꿨다 — 관리자 읽기 기억을 비운다
         if (!r.ok) throw new Error(j.error || `서버 오류(${r.status})`);
         out.push(...((j.results || []) as PublishResult[]));
     }

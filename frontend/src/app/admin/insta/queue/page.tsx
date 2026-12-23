@@ -13,6 +13,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
 import { CheckCircle, ChevronLeft, ChevronRight, ExternalLink, PauseCircle, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { ActionBar, AdminEventCard } from "@/components/admin/AdminEventCard";
 import { CardNote } from "@/app/admin/inbox/CardNote";
@@ -734,9 +735,9 @@ export default function InstaQueuePage() {
         setMsg(error ? `요청하지 못했습니다: ${error.message}` : `${x.kind === "make" ? "지금 제작" : x.kind === "reschedule" ? "예약 수정" : "예약 등록"}을 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
         await load();
     }, [email, load]);
-    // 요청이 기다리거나 도는 동안은 1분마다 다시 읽어 끝난 것을 보인다
+    // 요청이 기다리거나 도는 동안은 1분마다 다시 읽어 끝난 것을 보인다(PC 가 바꾼 것을 보려고 관리자 읽기 기억을 비우고 읽는다)
     const nowBusy = nowReqs.some(q => q.status === "pending" || q.status === "running");
-    useEffect(() => { if (!nowBusy) return; const t = window.setInterval(() => { void load(); }, 60_000); return () => window.clearInterval(t); }, [nowBusy, load]);
+    useEffect(() => { if (!nowBusy) return; const t = window.setInterval(() => { clearAdminReadCache(); void load(); }, 60_000); return () => window.clearInterval(t); }, [nowBusy, load]);
     const nowCtx = useMemo(() => ({ reqs: nowReqs, ask: askNow }), [nowReqs, askNow]);
     // 운영자 2026-12-18 «각각이 아닌 한번에 할수 있는 버튼도 만들어(상단에)»: 예약할 수 있는 승인 카드(시각이 20분 넘게 남음)
     // 가운데 예약 요청이 아직 없거나(기다림·처리 중이 아닌) 줄을 한 번에 요청한다. PC 는 기다리는 요청을 한 번에 모아 처리한다.

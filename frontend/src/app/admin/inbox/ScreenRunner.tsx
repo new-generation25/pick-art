@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ScanSearch } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 
 type Progress = { done: number; total: number; waiting: number; counts: Record<string, number>; failed: number; lastFail: string };
 const WORKERS = 3;
@@ -19,6 +20,7 @@ async function call(body: Record<string, unknown>) {
     if (!token) throw new Error("로그인이 필요합니다");
     const r = await fetch("/api/admin/screen", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
+    clearAdminReadCache();   // 서버가 DB 를 바꿨다 — 관리자 읽기 기억을 비운다
     if (!r.ok) throw new Error(j.error || `서버 오류(${r.status})`);
     return j;
 }

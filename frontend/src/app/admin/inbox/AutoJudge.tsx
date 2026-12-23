@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 import { publishNow, publishSummary } from "./publishNow";
 
 type Req = {
@@ -33,6 +34,7 @@ async function call(body: Record<string, unknown>) {
     if (!token) throw new Error("로그인이 필요합니다");
     const r = await fetch("/api/admin/auto-judge", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
+    clearAdminReadCache();   // 서버가 DB 를 바꿨다 — 관리자 읽기 기억을 비운다
     if (!r.ok) throw new Error(j.error || `서버 오류(${r.status})`);
     return j;
 }

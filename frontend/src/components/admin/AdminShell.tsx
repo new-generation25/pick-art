@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Building2, CalendarDays, Inbox, ListChecks, Megaphone, type LucideIcon } from "lucide-react";
+import { Activity, Building2, CalendarDays, Inbox, ListChecks, Megaphone, RotateCw, type LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { clearAdminReadCache } from "@/lib/adminReadCache";
 import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
 import { fetchAdminCounts, menuBadges, type AdminCounts, type MenuBadges } from "@/lib/adminCounts";
@@ -20,6 +21,8 @@ import { SHOW_SUBCATEGORY } from "@/lib/categories";
  * 메뉴는 공개 홈의 칩 줄과 같은 흰 알약. PC는 머리 줄 아래 한 줄, 휴대폰은 아래 탭 6칸. 한 메뉴에 화면이 여럿이면 그 아래 줄에 칩으로 보인다.
  * 관리자 확인이 끝나기 전에는 화면(children)을 그리지 않는다 — 화면이 그려지지 않으면 그 화면의 조회도 나가지 않는다.
  * 데이터 보호 자체는 DB 정책(profiles.role='admin')이 맡는다.
+ * 메뉴를 옮겨도 DB 를 다시 읽지 않는다(lib/adminReadCache — 운영자 2026-12-23 «새로고침 할때만 읽도록»).
+ *   머리 줄 «새로고침»을 누르면 기억을 비우고 지금 화면과 메뉴 숫자를 새로 읽는다. 저장·승인 뒤에는 저절로 새로 읽는다.
  */
 // count: 둘째 줄 칩에 붙이는 숫자 = 그 화면이 처리하는 건수(lib/adminCounts 의 항목 key), alerts = 켜진 경고
 type Page = { href: string; label: string; count?: string[] | "alerts" };
@@ -97,6 +100,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     const [counts, setCounts] = useState<AdminCounts | null>(null);
 
     const reload = useCallback(async () => { setCounts(await fetchAdminCounts()); }, []);
+    const [fresh, setFresh] = useState(0);   // 올리면 지금 화면(children)을 처음부터 다시 그린다
+    const refreshAll = useCallback(() => { clearAdminReadCache(); setFresh(n => n + 1); void reload(); }, [reload]);
 
     useEffect(() => {
         let cancelled = false;
@@ -164,9 +169,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                                 <span className="pica-num text-[24px] font-bold leading-none tracking-[-0.6px] text-ink">pica<span className="text-accent">.</span></span>
                                 <span className="rounded-full bg-[var(--pk-accent-soft)] px-2.5 py-[3px] text-[12.5px] font-bold leading-none text-accent">관리</span>
                             </Link>
-                            <Link href="/me" aria-label="내 정보" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
-                                <Avatar admin size={44} />
-                            </Link>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                                <button type="button" onClick={refreshAll} title="DB 에서 새로 읽기 — 메뉴를 옮길 때는 처음 읽은 내용을 그대로 씁니다"
+                                    className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-bold text-ink shadow-[0_1px_5px_rgba(30,26,21,.13)] hover:bg-paper">
+                                    <RotateCw size={14} aria-hidden />새로고침
+                                </button>
+                                <Link href="/me" aria-label="내 정보" className="grid h-11 w-11 shrink-0 place-items-center rounded-full">
+                                    <Avatar admin size={44} />
+                                </Link>
+                            </div>
                         </div>
                         {/* 메뉴 줄(PC): 공개 홈의 칩 줄과 같은 흰 알약. 고른 메뉴만 짙은 초록 */}
                         <nav className="mx-auto hidden h-12 max-w-6xl items-center gap-1.5 px-6 md:flex" aria-label="관리자 메뉴">
@@ -201,7 +212,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
                     <main className={`${current.pages.length > 1 ? "pt-[104px] md:pt-[152px]" : "pt-[60px] md:pt-[108px]"} pb-[84px] md:pb-10`}>
                         {/* 본문 틀 하나 (운영자 2026-11-28 «너비 맞춰»): 머리 줄과 같은 폭(max-w-6xl)·좌우 여백. 화면마다 폭을 따로 주지 않는다 */}
-                        <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
+                        <div key={fresh} className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
                     </main>
 
                     <nav className="fixed inset-x-0 bottom-0 z-[100] grid grid-cols-6 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] md:hidden" aria-label="관리자 메뉴">

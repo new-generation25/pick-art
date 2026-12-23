@@ -2,11 +2,15 @@ import { createClient } from '@supabase/supabase-js';
 import { todayKST, monthsAgoKST } from './utils';
 import { addDays } from './feedOrder';
 import { HIDDEN_CATEGORIES } from './categories';
+import { makeAdminCachingFetch } from './adminReadCache';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// 관리자 화면(/admin…)의 읽기는 메뉴를 옮겨도 다시 받지 않는다 — 새로고침·저장 뒤에만(lib/adminReadCache, 2026-12-23 전송량)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: makeAdminCachingFetch((...a: Parameters<typeof fetch>) => fetch(...a)) },
+});
 
 /**
  * 공개 목록이 쓰는 열만 (2026-12-22 Supabase 전송량: 지역 목록을 select=* 로 읽어 부산 목록 한 번에 약 420KB였다).
