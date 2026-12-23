@@ -27,7 +27,8 @@ const SORT_NOTE: Record<SectionKey, string> = {
  * «상시·장기»는 접힌 한 줄로 두고 누르면 펼친다. 묶음마다 앞 12장만 그리고 나머지는 «모두 보기»(?section=)로 보낸다.
  */
 export function FeedSections({ sections, moreBase, folded = [], foldedMoreBase }: {
-    sections: { key: SectionKey; cards: FeedCard[] }[]; moreBase: string;
+    /** total: 묶음 전체 건수. 서버는 묶음마다 앞쪽 카드만 넘긴다(2026-12-23 홈 무게: 그리지 않는 카드까지 실어 HTML 533KB 중 약 80%) */
+    sections: { key: SectionKey; cards: FeedCard[]; total?: number }[]; moreBase: string;
     /** 기간 필터 밖이라 접힌 한 줄로 보이는 묶음(11/27: «오늘»을 골라도 이번 주·다음 주를 한 줄로) */
     folded?: SectionKey[]; foldedMoreBase?: string;
 }) {
@@ -66,7 +67,7 @@ export function FeedSections({ sections, moreBase, folded = [], foldedMoreBase }
                     <summary className="flex h-[54px] cursor-pointer list-none items-center justify-between border-b border-line [&::-webkit-details-marker]:hidden">
                         <span className="flex items-baseline gap-[7px]">
                             <span className="pica-display text-[18px] text-ink">{SECTION_LABELS[s.key].title}</span>
-                            <span className="pica-num text-[16px] font-semibold text-accent">{s.cards.length}</span>
+                            <span className="pica-num text-[16px] font-semibold text-accent">{s.total ?? s.cards.length}</span>
                             <small className="text-[12.5px] font-medium text-ink-soft">{s.key === "long" ? "곧 끝나는 것부터" : SECTION_LABELS[s.key].note}</small>
                         </span>
                         <ChevronDown size={20} className="text-ink-soft transition-transform group-open:rotate-180" aria-hidden />
@@ -75,7 +76,7 @@ export function FeedSections({ sections, moreBase, folded = [], foldedMoreBase }
                         <div className="pica-shelf-row">
                             {s.cards.slice(0, 12).map(c => <ShelfTile key={c.id} c={c} wide />)}
                         </div>
-                        <Link href={more(s.key)} className="mx-4 mt-3 inline-block text-[13px] font-semibold text-ink-soft hover:text-ink">{SECTION_LABELS[s.key].title} 모두 보기 ({s.cards.length}건)</Link>
+                        <Link href={more(s.key)} className="mx-4 mt-3 inline-block text-[13px] font-semibold text-ink-soft hover:text-ink">{SECTION_LABELS[s.key].title} 모두 보기 ({s.total ?? s.cards.length}건)</Link>
                     </div>
                 </details>
             ) : (
@@ -83,7 +84,7 @@ export function FeedSections({ sections, moreBase, folded = [], foldedMoreBase }
                     key={s.key}
                     id={s.key}
                     title={SECTION_LABELS[s.key].title}
-                    count={s.cards.length}
+                    count={s.total ?? s.cards.length}
                     sub={SORT_NOTE[s.key]}
                     moreHref={more(s.key)}
                     cards={s.cards}

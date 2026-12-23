@@ -21,6 +21,7 @@ import { ageLabel, fitsAge, kidsInfo, readKidsParam } from "@/lib/kids";
 import { isEndingSoon } from "@/lib/eventDetails";
 import { CATEGORIES, SUBCATEGORIES, SHOW_SUBCATEGORY, normalizeCategory } from "@/lib/categories";
 import { homeDate } from "@/lib/homeDate";
+import { toShelfCard } from "@/lib/shelfCard";
 
 const DATE_LABEL: Record<string, string> = { today: "오늘", week: "이번 주", month: "이번 달", ending: "곧 끝남" };
 
@@ -96,25 +97,9 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
     isEnded: !!event.event_date_end && event.event_date_end < today,
   });
 
-  // 선반 칸 (specs/014): 날짜·장소·짧은 관람료·피카가 본 이유(사람이 쓴 값만)
-  const shortPrice = (e: any) => e.is_free ? "무료" : (typeof e.price_info === "string" && e.price_info.trim().length <= 18 ? e.price_info.trim() : null);
+  // 선반 칸 (specs/014): lib/shelfCard.ts
   const toShelf = (e: any) => ({
-    id: e.id,
-    title: e.title,
-    category: e.category,
-    subcategory: e.subcategory,
-    start: e.event_date_start,
-    end: e.event_date_end,
-    venue: e.venue || e.region,
-    imageUrl: e.poster_image_url,
-    thumbUrl: e.poster_thumb_url,
-    posterPlaceholder: e.poster_placeholder,
-    source: e.source,
-    price: shortPrice(e),
-    note: typeof e.pica_note === "string" && e.pica_note.trim() ? e.pica_note.trim() : null,
-    kidMark: kidsOf.get(e.id)?.group === "target",
-    endingSoon: isEndingSoon(e, today),
-    isEnded: !!e.event_date_end && e.event_date_end < today,
+    ...toShelfCard(e, today, kidsOf.get(e.id)?.group === "target"),
     kidRank: kids.on ? (kidsOf.get(e.id)?.group === "target" ? 0 : 1) : 0,
   });
 
@@ -146,11 +131,14 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
   }
   // 순서: 기간 안 묶음 → 접힌 다음 기간 → 상시·장기 → 최근 끝난 행사
   const tailKeys: SectionKey[] = ["long", "ended"];
+  // 묶음마다 앞 24장만 넘긴다(그리는 것은 12장, 관심 분야로 다시 줄 세울 여유). 건수는 total 로 따로
+  // (2026-12-23 홈 무게: 638장을 다 실어 홈 HTML 533KB 중 약 429KB 가 카드 자료였다. «모두 보기»는 ?section= 으로 다 보여 준다)
+  const SECTION_CARDS = 24;
   const shown = [
     ...sections.filter(s => !tailKeys.includes(s.key)),
     ...extraSections,
     ...sections.filter(s => tailKeys.includes(s.key)),
-  ];
+  ].map(s => ({ ...s, total: s.cards.length, cards: s.cards.slice(0, SECTION_CARDS) }));
 
   // «모두 보기»(?section=…): 그 묶음만 세로 목록. 다른 조건은 그대로 둔다
   const base = region ? regionPath(region, district) : "/";
@@ -228,7 +216,8 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
         <MapButton
           showTip
           summary={[DATE_LABEL[filters.date || ""] || "", place || "", cats.length ? (sub ? `${cats[0]} · ${sub}` : cats.join("·")) : "", kids.on ? "아이와" : ""].filter(Boolean).join(" · ")}
-          events={dbEvents.map((e: any) => ({ ...toShelf(e), venueId: e.venue_id ?? null, today: (e.event_date_start || e.event_date_end || today) <= today }))}
+          points={dbEvents.map((e: any) => ({ id: e.id, venueId: e.venue_id ?? null, today: (e.event_date_start || e.event_date_end || today) <= today }))}
+          filters={filters}
         />
       )}
 
