@@ -11,6 +11,7 @@ import { NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { HELD_HOSTS, isHeld, isPrivateUrl, titleSimilarity } from "@/lib/urlIntake";
+import { readAll } from "@/lib/readAll";
 import { LIMIT, applyOne, loose, operatorNotes, similar, targets, todayKST, validateDecision, type Decision, type Row } from "@/lib/autoJudge";
 
 export const runtime = "nodejs";
@@ -87,9 +88,11 @@ async function reviewRows(sb: SupabaseClient): Promise<Row[]> {
 
 /** 운영자가 다른 글에 남긴 코멘트(최근 40개) — 같은 종류 글의 판단 기준이 된다 */
 async function recentOperatorComments(sb: SupabaseClient): Promise<{ title: string; text: string; at: string }[]> {
-    const { data } = await sb.from("raw_posts").select("id,content->title,content->admin_notes").not("content->admin_notes", "is", null).limit(2000);
+    // 코멘트 달린 글이 779건(12/23)이라 1,000행 한도에 가깝다 — 나눠 끝까지 받는다
+    const { data } = await readAll<{ title?: unknown; admin_notes?: unknown }>((from, to) =>
+        sb.from("raw_posts").select("id,content->title,content->admin_notes").not("content->admin_notes", "is", null).order("id").range(from, to));
     const all: { title: string; text: string; at: string }[] = [];
-    for (const r of (data || []) as { title?: unknown; admin_notes?: unknown }[]) {
+    for (const r of data) {
         for (const n of operatorNotes({ admin_notes: r.admin_notes })) all.push({ title: String(r.title || "").slice(0, 60), text: n.text.slice(0, 200), at: n.at });
     }
     return all.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);

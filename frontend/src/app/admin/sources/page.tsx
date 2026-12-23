@@ -77,7 +77,9 @@ function healthBySource(runs: CollectorRun[], alerts: CollectorAlert[]): Map<str
         list.sort((a, b) => Date.parse(b.run_at) - Date.parse(a.run_at));
         let zero = 0;
         for (const r of list) { if (runStatusTone(r.status) === "ok" && (r.found ?? 0) === 0 && !(r.note || "").includes("일시 중지")) zero++; else break; }
-        out.set(name, { last: list[0], zeroStreak: zero, alert: open.find(a => a.target === name)?.text });
+        // collector_runs_by_source 는 출처마다 마지막 줄 하나에 연속 횟수(zero_streak)를 담아 온다(collector/ops_log.by_source_rows, 같은 계산)
+        const pre = (list[0] as CollectorRun & { zero_streak?: number }).zero_streak;
+        out.set(name, { last: list[0], zeroStreak: typeof pre === "number" ? pre : zero, alert: open.find(a => a.target === name)?.text });
     }
     return out;
 }
@@ -132,13 +134,19 @@ export default function SourcesPage() {
     const fetchItems = useCallback(async () => {
         const [w, snap, vn] = await Promise.all([
             supabase.from("whitelist").select("id,name,value,type,created_at,role,score,score_detail,consent,consent_at,consent_evidence,paused_reason,field,region,district,schedule").order("created_at", { ascending: false }).limit(3000),
-            supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs", "collector_alerts"]),
+            // 출처별 마지막 실행만 담은 작은 묶음(약 55KB)을 읽는다 — collector_runs 전체(약 1.5MB)를 열 때마다 읽었다(2026-12-23 전송량)
+            supabase.from("ops_snapshots").select("name,data").in("name", ["collector_runs_by_source", "collector_alerts"]),
             supabase.from("venues").select("name,aliases").limit(3000),
         ]);
         setError(w.error ? `출처를 읽지 못했습니다: ${w.error.message}` : "");
         setItems((w.data || []) as SourceItem[]);
         const rowsOf = (name: string) => ((snap.data || []).find(r => r.name === name)?.data as { rows?: unknown[] } | undefined)?.rows || [];
-        setHealth(healthBySource(rowsOf("collector_runs") as CollectorRun[], rowsOf("collector_alerts") as CollectorAlert[]));
+        let runs = rowsOf("collector_runs_by_source");
+        if (!(snap.data || []).some(r => r.name === "collector_runs_by_source")) {   // PC 가 아직 작은 묶음을 쓰기 전이면 예전처럼 전체를 읽는다
+            const full = await supabase.from("ops_snapshots").select("data").eq("name", "collector_runs").maybeSingle();
+            runs = ((full.data?.data as { rows?: unknown[] } | undefined)?.rows) || [];
+        }
+        setHealth(healthBySource(runs as CollectorRun[], rowsOf("collector_alerts") as CollectorAlert[]));
         setVenueNames(new Set(((vn.data || []) as { name: string; aliases: string[] | null }[]).flatMap(v => [v.name, ...(v.aliases || [])]).filter(Boolean).map(normName)));
         setIsLoading(false);
     }, []);

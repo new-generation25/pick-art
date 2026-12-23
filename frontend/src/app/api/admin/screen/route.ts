@@ -78,7 +78,8 @@ async function findEvents(sb: SupabaseClient, query: string) {
 }
 
 async function standing(sb: SupabaseClient): Promise<Set<string>> {
-    const { data } = await sb.from("whitelist").select("value,score_detail,consent").limit(3000);
+    // 상시 동의 계정만 받는다(12/23: 전체를 .limit(3000) 으로 읽어 1,000행에서 끊겼다 — 1,390곳)
+    const { data } = await sb.from("whitelist").select("value,score_detail,consent").or("consent.eq.standing,score_detail.ilike.%상시동의:%").limit(1000);
     const out = new Set<string>();
     for (const w of (data || []) as C[]) {
         const consent = s(w.consent) || "none";

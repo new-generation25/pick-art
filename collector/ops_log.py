@@ -235,6 +235,7 @@ def record(db, new_rows, quiet=None, suffix="", now=None):
     # 마지막 회차 줄만 따로(2026-12-23 Supabase 전송량, 운영자 «이번 주 묶음 1~4번 고쳐»): 관리자 메뉴 숫자는 마지막 회차만 쓰는데
     # collector_runs 전체(약 1.5MB, 최근 KEEP_RUNS회)를 관리자 화면을 열 때·승인할 때마다 읽었다
     write_last(db, rows, suffix, now)
+    write_by_source(db, rows, suffix, now)
     open_alerts = [a for a in alerts if not a.get("resolved_at")]
     return {"ok": ok_runs and ok_alerts, "rows": rows, "opened": opened, "resolved": resolved,
             "open": open_alerts, "runs": len({r["run_at"] for r in rows})}
@@ -254,6 +255,39 @@ def write_last(db, rows, suffix="", now=None):
     now = now or datetime.now(timezone.utc).isoformat()
     return _write(db, f"collector_runs_last{suffix}", {"rows": last_run_rows(rows), "meta": [
         {"label": "원본", "value": f"collector_runs{suffix} 의 마지막 회차"}]}, now)
+
+
+def _tone_ok(status):
+    """frontend lib/opsStats.runStatusTone 이 «ok» 로 보는 상태"""
+    return (status or "").upper() in ("SUCCESS", "OK")
+
+
+def by_source_rows(rows):
+    """출처마다 마지막 실행 줄 하나 + zero_streak(최근부터 이어진 «성공인데 발견 0건» 횟수, 일시 중지 줄은 끊음).
+    관리자 › 출처 화면(healthBySource)이 쓰는 것과 같은 계산"""
+    by = {}
+    for r in rows:
+        if r.get("source") and r.get("run_at"):
+            by.setdefault(r["source"], []).append(r)
+    out = []
+    for name in sorted(by):
+        lst = sorted(by[name], key=lambda r: r["run_at"], reverse=True)
+        zero = 0
+        for r in lst:
+            if _tone_ok(r.get("status")) and (r.get("found") or 0) == 0 and "일시 중지" not in (r.get("note") or ""):
+                zero += 1
+            else:
+                break
+        out.append({**lst[0], "zero_streak": zero})
+    return out
+
+
+def write_by_source(db, rows, suffix="", now=None):
+    """collector_runs_by_source: 출처별 마지막 실행 + 발견 0건 연속 횟수(2026-12-23 전송량: 관리자 › 출처 화면이
+    collector_runs 전체 약 1.5MB 를 열 때마다 읽었다 → 약 55KB)"""
+    now = now or datetime.now(timezone.utc).isoformat()
+    return _write(db, f"collector_runs_by_source{suffix}", {"rows": by_source_rows(rows), "meta": [
+        {"label": "원본", "value": f"collector_runs{suffix} 의 출처별 마지막 실행"}]}, now)
 
 
 def record_steps(db, run_at, step_lines, head="", keep=14, now=None):
