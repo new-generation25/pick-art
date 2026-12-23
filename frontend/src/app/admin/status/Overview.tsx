@@ -15,7 +15,7 @@ import { collectorAlerts, loadOverview, stateAlerts, supplyOf, useRead, visitsOf
 const MEMBER_GOAL = 10000; // 유료 전환 기준: 가입 회원 1만 명 (docs/PLAN_community_2026-11.md 11절, profiles 행 수)
 const LEVEL = { bad: ["bad", "이상"], warn: ["warn", "주의"], info: ["plain", "대기"] } as const;
 /** 경고에서 갈 곳의 이름 */
-const PLACE: Record<string, string> = { "/admin/sources": "출처", "/admin/insta#trend": "인스타 활동", "#collect": "수집", "#spread": "행사 분포" };
+const PLACE: Record<string, string> = { "/admin/sources": "출처", "/admin/insta#metrics": "인스타 지표", "#collect": "수집", "#spread": "행사 분포" };
 
 const go = "whitespace-nowrap text-[13px] font-semibold text-accent";
 
@@ -138,7 +138,7 @@ function Body({ data, period, setPeriod }: { data: Data; period: number; setPeri
                 {v.active ? <TrendChart basis="level" title="활성 행사" unit="건" points={v.active}
                     sub="그날 볼 수 있던 공개 행사 수. 그사이 숨긴 행사는 빠져 있습니다" /> : unread("행사를")}
                 {v.added ? <TrendChart basis="daily" kind="bar" headline="sum" title="새로 공개된 행사" unit="건" points={v.added}
-                    sub="새로 공개된 날 기준. 출처 종류별은 «행사» 보기에 있습니다" /> : unread("행사를")}
+                    sub="새로 공개된 날 기준. 출처 종류별은 «행사·출처» 보기에 있습니다" /> : unread("행사를")}
                 {data.snaps ? <TrendChart basis="daily" kind="bar" headline="sum" title="사이트 방문자" unit="명" points={(visits?.daily || []).slice(-period).map(d => ({ day: d.date, v: d.visitors }))}
                     sub="국내 접속만. 최근 30일까지만 올라옵니다" /> : unread("방문 숫자를")}
                 {v.members ? <TrendChart basis="cumulative" title="가입 회원" unit="명" points={v.members}

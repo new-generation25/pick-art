@@ -302,7 +302,7 @@ export function Fold({ title, n, defaultOpen = false, lazy = false, onOpen, chil
 /** 관리자 화면의 창. Mantine 창은 화면 맨 바깥에 그려지므로 종이 테마 색(pica-portal)을 늘 붙인다. error 는 창 안 맨 위에 */
 export function AdminModal({ error, children, size = "lg", ...p }: Omit<ModalProps, "title"> & { title: string; error?: string }) {
     return (
-        <Modal centered size={size} {...p} title={<span className="text-[15px] font-bold text-ink">{p.title}</span>} classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
+        <Modal centered size={size} closeButtonProps={{ "aria-label": "창 닫기" }} {...p} title={<span className="text-[15px] font-bold text-ink">{p.title}</span>} classNames={{ content: "pica-portal" }} styles={{ body: { paddingTop: 0 } }}>
             {error && <ErrorNote className="mb-3">{error}</ErrorNote>}
             {children}
         </Modal>

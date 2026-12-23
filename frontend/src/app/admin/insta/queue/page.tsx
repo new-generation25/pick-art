@@ -247,7 +247,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const rejectBox = rejecting ? (
         <div className="flex flex-wrap items-center gap-1.5">
             <input value={reason} onChange={e => setReason(e.currentTarget.value)} placeholder="반려 사유" aria-label="반려 사유"
-                className="h-9 min-w-0 flex-1 basis-[200px] rounded-[8px] border border-line bg-card px-2 text-[13.5px] text-ink" />
+                className="h-9 min-w-0 flex-1 basis-[200px] rounded-[8px] border border-line bg-card px-2 text-[16px] text-ink sm:text-[13.5px]" />
             <Button color="red" variant="light" size="xs" radius="xl" disabled={busy || !reason.trim()}
                 onClick={async () => { if (await run([{ id: r.id, patch: { status: "rejected", planned_date: null, slot: null, note: `반려: ${reason.trim()}${r.note ? `\n${r.note}` : ""}` } }], "반려했습니다")) setRejecting(false); }}>반려하기</Button>
         </div>
@@ -281,7 +281,7 @@ function MemoBox({ r, run, busy }: { r: QRow; run: (ids: { id: string; patch: Pa
     return (
         <div className="flex items-center gap-1.5">
             <input value={note} onChange={e => setNote(e.currentTarget.value)} placeholder="메모" aria-label="운영자 메모"
-                className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[13px] text-ink" />
+                className="h-8 min-w-0 flex-1 rounded-[8px] border border-line bg-card px-2 text-[16px] text-ink sm:text-[13px]" />
             {note !== (r.note || "") && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { note: note.trim() || null } }], "메모를 저장했습니다")}>저장</Button>}
             {note === (r.note || "") && !!r.note?.trim() && <MemoNowButton queueId={r.id} eventId={r.event_id} title={r.title} disabled={busy} />}
         </div>

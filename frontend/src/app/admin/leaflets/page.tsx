@@ -142,7 +142,7 @@ function LeafletRow({ s, url, onOpen }: { s: Sub; url?: string; onOpen: () => vo
     return (
         <Row onOpen={onOpen} title={nameOf(s)} titleLabel={`${nameOf(s)} 리플렛 자세히 보기`}
             left={url
-                ? <img src={url} alt="" loading="lazy" className="h-20 w-16 rounded-lg bg-soft object-cover" />
+                ? <img src={url} alt="" className="h-20 w-16 rounded-lg bg-soft object-cover" />
                 : <span className="flex h-20 w-16 items-center justify-center rounded-lg bg-soft px-1 text-center text-[11.5px] leading-tight text-ink-soft">{s.image_path ? "이미지 못 읽음" : "이미지 없음"}</span>}
             badges={<StatusPill s={s} />}
             meta={<>
@@ -215,7 +215,7 @@ export default function AdminLeafletsPage() {
         const signed: Record<string, string> = {};
         for (const s of list) {
             if (!s.image_path) continue;
-            const { data: u } = await supabase.storage.from("leaflets").createSignedUrl(s.image_path, 600);
+            const { data: u } = await supabase.storage.from("leaflets").createSignedUrl(s.image_path, 3600);
             if (u?.signedUrl) signed[s.id] = u.signedUrl;
         }
         setUrls(signed);
@@ -256,19 +256,19 @@ export default function AdminLeafletsPage() {
             setMsg(m => ({ ...m, [s.id]: text }));
             notice.bad(`${nameOf(s)} — ${text}`);
         } else notice.ok(`등록했습니다: ${d.title}`);
-        setOpenId(null);
+        setOpenId(cur => cur === s.id ? null : cur);   // 그사이 연 다른 제출의 창은 닫지 않는다
         refresh();
     };
     const publish = async (s: Sub) => {
         setBusy(s.id);
-        try { await register(s); } finally { setBusy(null); }
+        try { await register(s); } finally { setBusy(cur => cur === s.id ? null : cur); }
     };
 
     const reject = async (s: Sub) => {
         const { error } = await supabase.from("leaflet_submissions").update({ status: "rejected", admin_note: notes[s.id] || null, handled_at: new Date().toISOString() }).eq("id", s.id);
         if (error) { setMsg(m => ({ ...m, [s.id]: `반영 안 함으로 저장하지 못했습니다: ${error.message}` })); return; }
         notice.ok(`«반영 안 함»으로 저장했습니다: ${nameOf(s)}`);
-        setOpenId(null);
+        setOpenId(cur => cur === s.id ? null : cur);   // 그사이 연 다른 제출의 창은 닫지 않는다
         refresh();
     };
 

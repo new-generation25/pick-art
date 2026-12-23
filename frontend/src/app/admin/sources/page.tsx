@@ -98,6 +98,9 @@ export default function SourcesPage() {
     const [regionFilter, setRegionFilter] = useState("");
     const [fieldFilter, setFieldFilter] = useState("");
     const [kindView, setKindView] = useState<KindView>("");
+    // 공연장·전시장·분야별로 볼 때만 구분(기관·단체·작가·제보)을 한 번 더 거를 수 있다(구분 자체는 «보기»에서 고른다)
+    const [roleFilter, setRoleFilter] = useState("");
+    const crossRole = kindView === "공연장" || kindView === "전시장" || kindView === "field";
     const [openFields, setOpenFields] = useState<Set<string>>(new Set());   // 분야별 보기에서 모두 편 분야
     const [venueNames, setVenueNames] = useState<Set<string>>(new Set());
     useEffect(() => {
@@ -224,12 +227,13 @@ export default function SourcesPage() {
             .filter(i => filter === "all" || (filter === "watch" ? needsLook(healthOf(health, i), !!i.paused_reason) : i.type === filter))
             .filter(i => !consentFilter || (i.type === "instagram" && i.consent === consentFilter))
             .filter(i => matchRegion(i, regionFilter) && matchField(i, fieldFilter) && matchKind(i))
+            .filter(i => !crossRole || !roleFilter || kindOf.get(i.id)?.role === roleFilter)
             .filter(i => !s || i.name?.toLowerCase().includes(s) || i.value?.toLowerCase().includes(s));
         if (!consentFirst) return out;
         // 동의 받은 계정 먼저: 확정 동의 → 상시 → 임시 → 사이트 신청 → 없음 → 철회 (인스타가 아닌 출처는 그 뒤, 원래 순서 유지)
         const rank = (i: typeof out[number]) => i.type === "instagram" ? consentRank(i.consent, site[instaHandle(i.value)]) : 9;
         return out.map((i, n) => ({ i, n })).sort((a, b) => rank(a.i) - rank(b.i) || a.n - b.n).map(x => x.i);
-    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site, regionFilter, fieldFilter, matchKind]);
+    }, [items, filter, consentFilter, searchTerm, health, consentFirst, site, regionFilter, fieldFilter, matchKind, crossRole, roleFilter, kindOf]);
 
     /** 분야별 보기: 출처 분야(lib/sourceStats FIELDS 순서) → 복합 → 분야 미기록 */
     const byField = useMemo(() => {
@@ -322,8 +326,10 @@ export default function SourcesPage() {
                 <FilterBar>
                     <SearchBox value={searchTerm} onChange={v => { setSearchTerm(v); reset(); }} placeholder="이름·주소로 찾기" />
                     {/* 운영자 11/29 «공연장, 전시장, 단체, 개인 그리고 분야별로»: 한 칸에서 고른다 */}
-                    <SelectPill<KindView> label="보기" value={kindView} onChange={k => { setKindView(k); reset(); if (k) setFilter("all"); }}
+                    <SelectPill<KindView> label="보기" value={kindView} onChange={k => { setKindView(k); setRoleFilter(""); reset(); if (k) setFilter("all"); }}
                         options={[{ value: "", label: "보기: 전체" }, ...KIND_ORDER.map(k => ({ value: k, label: `${KIND_LABEL[k] || k} ${kindCounts[k] || 0}` })), { value: "field", label: "분야별" }]} />
+                    {crossRole && <SelectPill<string> label="구분으로 거르기" value={roleFilter} onChange={v => { setRoleFilter(v); reset(); }}
+                        options={[{ value: "", label: "구분 전체" }, ...["기관", "단체", "작가", "제보"].map(k => ({ value: k, label: KIND_LABEL[k as KindView] || k }))]} />}
                     <Select aria-label="지역으로 거르기" placeholder="지역 전체" clearable searchable radius="xl" w={140} className={searchPill(!!regionFilter)} data={regionOptions}
                         value={regionFilter || null} onChange={v => { setRegionFilter(v || ""); reset(); }} />
                     <Select aria-label="분야로 거르기" placeholder="분야 전체" clearable searchable radius="xl" w={140} className={searchPill(!!fieldFilter)} data={fieldOptions}

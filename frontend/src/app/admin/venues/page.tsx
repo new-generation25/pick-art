@@ -86,13 +86,16 @@ type RowProps = {
     onPasted: (text: string) => void;
     onStatus: (s: "failed" | "pending") => void;
     onMerge: (targetId: string) => void;
+    /** 붙여 넣던 좌표와 고른 «합칠 곳». 탭·찾기를 바꿔 줄이 사라졌다 돌아와도 남게 화면이 갖고 있는다 */
+    input: RowInput;
+    onInput: (p: RowInput) => void;
 };
+type RowInput = { paste?: string; mergeTo?: string };
 
-function VenueRow({ v, events, showStatus, busy, targets, onInfo, onCandidate, onPasted, onStatus, onMerge }: RowProps) {
+function VenueRow({ v, events, showStatus, busy, targets, onInfo, onCandidate, onPasted, onStatus, onMerge, input, onInput }: RowProps) {
     const folds = v.geo_status === "confirmed";   // 확인 대기·찾을 수 없음은 할 일이라 늘 펼친다
     const [open, setOpen] = useState<boolean | null>(null);   // null = 아직 연 적 없음(안을 그리지 않는다). 접어도 쓰던 값은 남는다
-    const [paste, setPaste] = useState("");
-    const [mergeTo, setMergeTo] = useState("");
+    const paste = input.paste ?? "", mergeTo = input.mergeTo ?? "";
     const hasCandidates = !!v.candidates?.length;
     const mapLink = (
         <Button component="a" href={naverSearch(v)} target="_blank" rel="noopener noreferrer" variant="subtle" color="gray" size="xs" px="xs" rightSection={<ExternalLink size={12} aria-hidden />}>네이버지도에서 찾기</Button>
@@ -136,14 +139,14 @@ function VenueRow({ v, events, showStatus, busy, targets, onInfo, onCandidate, o
 
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <TextInput size="xs" className="basis-full sm:basis-[230px]" placeholder="위도,경도 (예: 35.1532,129.1186)" aria-label={`${v.name} 위도,경도`} value={paste} onChange={e => setPaste(e.currentTarget.value)} />
+                                    <TextInput size="xs" className="basis-full sm:basis-[230px]" placeholder="위도,경도 (예: 35.1532,129.1186)" aria-label={`${v.name} 위도,경도`} value={paste} onChange={e => onInput({ paste: e.currentTarget.value })} />
                                     <Button size="xs" loading={busy} onClick={() => onPasted(paste)}>좌표로 확정</Button>
                                     {v.geo_status !== "failed" && <Button size="xs" variant="default" disabled={busy} onClick={() => onStatus("failed")}>찾을 수 없음</Button>}
                                     {v.geo_status === "confirmed" && <Button size="xs" variant="default" disabled={busy} onClick={() => onStatus("pending")}>다시 확인</Button>}
                                 </div>
-                                <Fold title="같은 장소로 합치기" lazy className="mt-1.5">
+                                <Fold title="같은 장소로 합치기" lazy defaultOpen={!!mergeTo} className="mt-1.5">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <SelectPill label="합칠 장소" value={mergeTo} onChange={setMergeTo}
+                                        <SelectPill label="합칠 장소" value={mergeTo} onChange={t => onInput({ mergeTo: t })}
                                             options={[{ value: "", label: "같은 지역의 확정된 장소에서 고르기…" }, ...targets().map(x => ({ value: x.id, label: x.name }))]} />
                                         {mergeTo && <Button size="xs" color="red" variant="light" disabled={busy || events === null} title={events === null ? "행사 수를 읽지 못해 합칠 수 없습니다. 새로고침해 주세요" : undefined} onClick={() => onMerge(mergeTo)}>합치기</Button>}
                                     </div>
@@ -167,6 +170,7 @@ export default function AdminVenuesPage() {
     const [limit, setLimit] = useState(PAGE);
     const [email, setEmail] = useState<string>("admin");
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [inputs, setInputs] = useState<Record<string, RowInput>>({});
     const notice = useNotice();
     // 「공간 설문」은 «출처·단체 › 공간 설문»(/admin/venue-survey)으로 옮겼다(2026-12-23). 옛 주소 #survey 는 새 자리로 보낸다
     const router = useRouter();
@@ -277,7 +281,8 @@ export default function AdminVenuesPage() {
                                 targets={() => venues.filter(x => x.id !== v.id && x.region === v.region && x.geo_status === "confirmed")}
                                 onInfo={patch => setVenues(all => (all || []).map(x => x.id === v.id ? { ...x, ...patch } : x))}
                                 onCandidate={c => confirmCandidate(v, c)} onPasted={text => confirmPasted(v, text)}
-                                onStatus={s => update(v, { geo_status: s })} onMerge={id => merge(v, id)} />
+                                onStatus={s => update(v, { geo_status: s })} onMerge={id => merge(v, id)}
+                                input={inputs[v.id] ?? {}} onInput={p => setInputs(x => ({ ...x, [v.id]: { ...x[v.id], ...p } }))} />
                         ))}
                     </List>
                 )}

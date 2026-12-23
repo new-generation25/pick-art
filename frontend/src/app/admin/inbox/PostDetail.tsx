@@ -8,12 +8,12 @@
 // content 는 jsonb 라 통째로 바뀐다 → 쓰기 직전에 최신 값을 다시 읽어 admin_notes 만 고친다.
 //   · 이 창 안에서도 처리한다(운영자 2026-11-28 «개별 카드에서도 반영, 반영안함 할수 있어야지»): 공개 승인 · 동의 필요로 옮기기 ·
 //     반영 안 함 · 되돌리기. 쓰는 방식은 목록(ReviewQueue·CollectedQueue)과 같고, 결과는 페이지의 목록에 바로 반영된다.
-//   · 창은 AdminModal(종이 테마 색을 붙인 창). 원문은 단추 줄의 «원문 열기» 하나로 연다(왼쪽 큰 단추는 겹쳐서 뺐다, 2026-12-24).
+//   · 창은 AdminModal(종이 테마 색을 붙인 창). 원문은 포스터 아래 큰 단추(운영자 2026-11-28 «인스타 원문열기는 인스타 아이콘 표시하고, 버튼색상»)와 단추 줄의 «원문 열기»로 연다.
 
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@mantine/core";
-import { ArrowRight, CheckCircle, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle, ExternalLink, MessageSquarePlus, RotateCcw, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { todayKST } from "@/lib/utils";
 import { dayTime } from "@/lib/adminTime";
@@ -29,6 +29,7 @@ import { dupLine, findPublishedDuplicates, type DupEvent } from "./dupCheck";
 import { venueHintText, venueNoteText } from "@/lib/venueCheck";
 import { ActionBar } from "@/components/admin/AdminEventCard";
 import { AdminModal, Inset } from "@/components/admin/ui";
+import { InstagramIcon } from "@/components/ui/InstagramLink";
 import { InstaPickButton } from "./InstaPick";
 import { askFarPublish, isFar } from "@/lib/publishRules";
 
@@ -314,6 +315,11 @@ function Detail({ post, actor, onClose, onSaved, onReview, onCollected, onRestor
                     // eslint-disable-next-line @next/next/no-img-element -- 인스타·기관 누리집의 그림 주소를 그대로 보여 준다(관리자만 보는 창)
                     ? <img src={poster} alt="" referrerPolicy="no-referrer" onError={() => setImgOk(false)} className="max-h-[420px] w-full rounded-[12px] bg-soft object-contain" />
                     : <div className="flex h-[180px] items-center justify-center rounded-[12px] bg-soft px-4 text-center text-[13px] leading-[1.5] text-ink-soft">{poster ? "포스터를 불러오지 못했습니다. 원문에서 확인해 주세요." : "포스터 없음"}</div>}
+                {post.source_url && (
+                    <Button component="a" href={post.source_url} target="_blank" rel="noopener noreferrer" variant="light" size="md" fullWidth mt="sm" leftSection={isInsta ? <InstagramIcon size={18} /> : <ExternalLink size={16} aria-hidden />}>
+                        {isInsta ? "인스타그램에서 원문 열기" : "원문 페이지 열기"}
+                    </Button>
+                )}
                 <p className="mt-2 break-all text-[12px] leading-[1.5] text-ink-soft">{post.source_url}</p>
                 {isInsta && <p className="mt-1 text-[12px] leading-[1.5] text-ink-soft">정기 실행의 링크 확인은 인스타그램 글이 지워졌는지는 가려내지 못합니다. 승인 전에 원문이 열리는지 봐 주세요.</p>}
             </div>

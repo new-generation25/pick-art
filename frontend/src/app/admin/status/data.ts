@@ -130,7 +130,7 @@ export async function loadCollect() {
     const { errors, safe } = reader();
     // 수집 단계에서 거름(운영자 2026-12-05 «수집 단계에서 충분히 검증하고 피카데이터로 가져와야지»): 운영자가 보기 전에
     // 판별 대기에 있거나, 판별(Claude)·규칙·정기 실행이 뺀(REJECTED, 반려자가 관리자 이메일이 아님)·중복으로 닫은 글. 최근 7일 수집분
-    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const since = new Date(Math.floor(Date.now() / 36e5) * 36e5 - 7 * 864e5).toISOString();   // 시간 단위로 잘라 같은 주소가 되게(관리자 읽기 기억에 걸린다)
     const cnt = async (q: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
         const { count, error } = await q;
         if (error) throw new Error(`수집 단계에서 거름: ${error.message || "읽지 못함"}`);
@@ -203,11 +203,11 @@ export function stateAlerts(o: Overview, supply: ReturnType<typeof computeSupply
         if (!snap) {
             a.push({ level: "warn", text: "인스타 운영 숫자가 아직 올라오지 않았습니다 (정기 실행의 «인스타 숫자 올리기»)" });
         } else if (hoursSince(snap.updated_at) > ALERT_RULES.snapshotStaleHours) {
-            a.push({ level: "warn", href: "/admin/insta#trend", text: `인스타 운영 숫자가 ${Math.round(hoursSince(snap.updated_at))}시간 전 것입니다` });
+            a.push({ level: "warn", href: "/admin/insta#metrics", text: `인스타 운영 숫자가 ${Math.round(hoursSince(snap.updated_at))}시간 전 것입니다` });
         }
     }
     for (const m of summaryOf(o.snaps).filter(m => m.status === "warn")) {
-        a.push({ level: "warn", href: "/admin/insta#trend", text: `인스타 ${m.name}: ${m.value}${m.unit || ""} (${m.target})` });
+        a.push({ level: "warn", href: "/admin/insta#metrics", text: `인스타 ${m.name}: ${m.value}${m.unit || ""} (${m.target})` });
     }
     for (const e of o.errors) a.push({ level: "bad", text: `읽기 실패 — ${e}` });
     return a;

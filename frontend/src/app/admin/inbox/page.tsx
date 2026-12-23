@@ -283,7 +283,8 @@ function AdminInbox() {
 
             <NoteSavedContext.Provider value={(id, content) => onNoteSaved(id, content as ReviewContent)}>
             <SameEventContext.Provider value={sameEvent}>
-            {!failed && <div className="mt-3">
+            {/* «최근 결과»·«반영 안 한 것»은 따로 읽으므로 갈래 목록을 못 읽어도 보인다 */}
+            {(!failed || tab === "results" || tab === "rejected") && <div className="mt-3">
                 {tab === "candidate" && <ReviewQueue bucket="candidate" posts={bucket("candidate")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />}
                 {tab === "human" && <>
                     <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />
