@@ -58,9 +58,10 @@ export function askState(post: Post, contacts: Record<string, DmContact> | null,
     if (who?.state === "waiting") {
         return { text: `전에 DM 보냄 · ${md(who.at)} · ${who.replied ? "답장 있음(허락 아님)" : "답 없음"}`, tone: "wait", hint: who.event ? `그때 물은 행사: ${who.event}` : undefined };
     }
-    if (!ISO.test(start)) return { text: "날짜 없음", tone: "off", hint: "날짜를 채우면 DM 보낼 차례에 들어갑니다" };
+    if (!ISO.test(start)) return { text: "날짜 찾는 중", tone: "off", hint: "날짜를 다시 찾고, 그래도 없으면 DM·댓글로 날짜도 함께 묻습니다" };
     if (end < today) return { text: "끝난 행사", tone: "off" };
-    if (end < plusDays(today, 3)) return { text: "곧 끝남", tone: "off", hint: "3일 안에 끝나는 행사는 새로 묻지 않습니다" };
+    // 끝나 가는 행사는 먼저 묻는다(2026-12-23 운영자 «끝나가는 행사면 급하니까 우선적으로 dm을 보내야지», consent-queue urgent 와 같은 3일)
+    if (end <= plusDays(today, 3)) return { text: `DM 먼저 보낼 차례 · ${md(end)} 끝남`, tone: "todo", hint: "3일 안에 끝나는 행사라 가장 먼저 묻습니다" };
     return { text: "DM 보낼 차례", tone: "todo" };
 }
 

@@ -19,10 +19,13 @@ test("보낼 차례: 연락한 적 없음·전에 허락한 계정의 새 행사
 test("보내지 않는 까닭", () => {
     assert.equal(text(post("N"), { "a.b": { state: "failed" } }), "DM 못 받는 계정");
     assert.equal(text(post("N"), { "a.b": { state: "withdrawn" } }), "허락 철회");
-    assert.equal(text(post("N", { date_start: "" }), {}), "날짜 없음");
+    assert.equal(text(post("N", { date_start: "" }), {}), "날짜 찾는 중");
     assert.equal(text(post("N", { date_start: "2026-12-12" }), {}), "끝난 행사");
-    assert.equal(text(post("N", { date_start: "2026-12-25" }), {}), "곧 끝남");
-    assert.equal(text(post("N", { date_start: "2026-12-26" }), {}), "DM 보낼 차례");
+});
+test("3일 안에 끝나는 행사는 먼저 보낼 차례", () => {
+    assert.equal(text(post("N", { date_start: "2026-12-23" }), {}), "DM 먼저 보낼 차례 · 12/23 끝남");
+    assert.equal(text(post("N", { date_start: "2026-12-01", date_end: "2026-12-26" }), {}), "DM 먼저 보낼 차례 · 12/26 끝남");
+    assert.equal(text(post("N", { date_start: "2026-12-27" }), {}), "DM 보낼 차례");
 });
 test("제보 계정 글은 공연하는 쪽 기록을 본다", () => {
     assert.equal(text(post("N", { performer: "@team" }), { team: { state: "waiting", at: "2026-12-01" } }), "전에 DM 보냄 · 12/1 · 답 없음");
