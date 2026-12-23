@@ -23,3 +23,54 @@ test("한국 시각과 날짜 표시", () => {
     assert.equal(whenLabel({ date: "2026-12-25", time: "19:00" }), "12/25(금) 19:00");
     assert.equal(whenLabel({ date: null }), "날짜 미정");
 });
+
+// ── 예약 글 고치기·업로드 표시 (2026-12-23 운영자 «저장하면 수정 반영하도록» · «업로드 된건 업로드 됐다고 표시») ──
+import { charCount, checkEdit, editTitle, pickEdit, requestFor, uploadState } from "../snsPlan.ts";
+
+const NOW = Date.UTC(2026, 11, 23, 14, 0); // 한국 23:00
+const posts = [
+    { date: "2026-12-24", time: "18:00", tag: "공연", body: " 본문 ", more: ["이어서"] },
+    { date: "2026-12-25", time: "19:00:00", tag: "공연", body: "크리스마스" },
+    { date: "2026-12-23", time: "23:03", tag: "부산", body: "곧 올라감" },
+];
+const before = pickEdit(posts[0]);
+
+test("pickEdit 은 PC 의 pick 과 같은 모양(시각 HH:MM, 앞뒤 공백 없음, more 없으면 [])", () => {
+    assert.deepEqual(before, { date: "2026-12-24", time: "18:00", tag: "공연", body: "본문", more: ["이어서"] });
+    assert.deepEqual(pickEdit(posts[1]).more, []);
+    assert.equal(pickEdit(posts[1]).time, "19:00");
+});
+
+test("고칠 수 있는 경우와 막는 이유", () => {
+    assert.deepEqual(checkEdit(posts, before, { ...before, body: "새 본문" }, NOW), { ok: true });
+    assert.equal(checkEdit(posts, before, before, NOW).why, "바꾼 내용이 없음");
+    assert.equal(checkEdit(posts, before, { ...before, body: "  " }, NOW).why, "빈 칸이 있음");
+    assert.equal(checkEdit(posts, before, { ...before, more: [""] }, NOW).why, "빈 칸이 있음");
+    assert.equal(checkEdit(posts, before, { ...before, more: ["a", "b"] }, NOW).why, "이어지는 글의 수는 여기서 바꿀 수 없음");
+    assert.equal(checkEdit(posts, before, { ...before, body: "가".repeat(501) }, NOW).why, "한 글이 500자를 넘음");
+    assert.deepEqual(checkEdit(posts, before, { ...before, body: "😀".repeat(500) }, NOW), { ok: true }); // 이모지 하나 = 1자
+    assert.equal(checkEdit(posts, before, { ...before, date: "2026-12-25", time: "19:00" }, NOW).why, "같은 시각에 다른 예약 글이 있음");
+    assert.equal(checkEdit(posts, before, { ...before, date: "2026-12-23", time: "23:04" }, NOW).why, "바꿀 시각이 이미 지났거나 5분 안임");
+    assert.equal(checkEdit(posts, pickEdit(posts[2]), { ...pickEdit(posts[2]), body: "x" }, NOW).why, "지금 예약된 시각이 이미 지났거나 5분 안이라 고칠 수 없음");
+    assert.equal(checkEdit(posts, before, { ...before, time: "25:00" }, NOW).why, "날짜·시각을 읽을 수 없음");
+    assert.equal(charCount("😀a"), 2);
+});
+
+test("요청 짝짓기: 반영 전은 before, 반영된 것은 after 의 날짜·시각, 취소는 뺀다", () => {
+    const reqs = [
+        { id: "1", status: "cancelled", requested_at: "2026-12-23T13:00:00Z", payload: { before: { date: "2026-12-24", time: "18:00" } } },
+        { id: "2", status: "pending", requested_at: "2026-12-23T12:00:00Z", payload: { before: { date: "2026-12-24", time: "18:00" } } },
+        { id: "3", status: "done", requested_at: "2026-12-23T11:00:00Z", payload: { before: { date: "2026-12-26", time: "19:00" }, after: { date: "2026-12-26", time: "20:00" } } },
+    ];
+    assert.equal(requestFor(reqs, { date: "2026-12-24", time: "18:00:00" })?.id, "2");
+    assert.equal(requestFor(reqs, { date: "2026-12-26", time: "20:00" })?.id, "3");
+    assert.equal(requestFor(reqs, { date: "2026-12-26", time: "19:00" }), null);
+});
+
+test("업로드 표시: 기록이 있으면 업로드됨, 시각이 지났는데 기록이 없으면 확인 전, 아직이면 없음", () => {
+    assert.deepEqual(uploadState({ date: "2026-12-23", time: "19:00", posted: { at: "2026-12-23 19:00", url: "https://www.threads.com/@picka.news/post/x" } }, "2026-12-23 23:00"),
+        { kind: "posted", at: "2026-12-23 19:00", url: "https://www.threads.com/@picka.news/post/x" });
+    assert.deepEqual(uploadState({ date: "2026-12-23", time: "19:00", posted: null }, "2026-12-23 23:00"), { kind: "unconfirmed" });
+    assert.equal(uploadState({ date: "2026-12-24", time: "18:00" }, "2026-12-23 23:00"), null);
+    assert.equal(editTitle({ date: "2026-12-25", time: "19:00" }), "Threads 12/25 19:00");
+});

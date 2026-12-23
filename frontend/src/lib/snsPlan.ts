@@ -1,13 +1,15 @@
 // 관리자 «SNS 관리 › 쓰레드·유튜브» 보기 화면의 자료 읽기 (2026-12-23 운영자 «피카앱에서 예정된 쓰레드 글을 볼 수 있도록 …»).
 // 자료는 PC 가 ops_snapshots 에 올린다(collector/tools/publish_sns_plan.py — Threads 회차가 9~23시 매시간):
 //   sns_threads.data = { profile, manage, posts[], drafts[], account, results[] }, sns_youtube.data = { profile, manage, posts[] }
-// 어느 키든 없을 수 있어 빈 값으로 읽는다. 글이 실제로 올라갔는지는 이 자료에 없다 — 예정/지난 것은 날짜·시각을 한국 시각과 견줘 나눈다.
+// 어느 키든 없을 수 있어 빈 값으로 읽는다. 예정/지난 것은 날짜·시각을 한국 시각과 견줘 나눈다. 올라갔는지는 posts[].posted(PC 가 확인한 기록, 12/23부터)로만 말한다.
 
 export type ThreadPost = {
     date?: string | null; time?: string | null; tag?: string | null; text?: string | null; body?: string | null;
     more?: string[] | null; use?: string | null; hold?: string | null;
     proposal?: { tag?: string | null; body?: string | null } | null;
     poll?: string[] | null; more_poll?: string[] | null;
+    /** 올라간 것을 PC 가 확인한 기록(collector/tools/threads_edit.py posted). 없으면 null */
+    posted?: { at?: string | null; url?: string | null } | null;
 };
 export type ThreadResult = { date?: string; kind?: string; name?: string; views?: number; profile?: number; follows?: number; checked?: string };
 export type AccountItem = { label?: string; value?: string; sub?: string };
@@ -55,4 +57,70 @@ export function whenLabel(p: { date?: string | null; time?: string | null }): st
     const [y, m, d] = p.date.split("-").map(Number);
     const wd = "일월화수목금토"[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
     return `${m}/${d}(${wd})${p.time ? ` ${p.time.slice(0, 5)}` : ""}`;
+}
+
+// ── 예약 글 고치기(운영자 2026-12-23 «수동버튼 추가해서 저장하면 수정 반영하도록») ──
+// 화면은 insta_now_requests(kind=threads_edit, payload={before,after})에 줄을 적고, PC(now_requests.py → threads_edit.py)가 Threads 예약 글을 고친다.
+// 아래 검사는 collector/tools/threads_edit.py check_edit 와 같은 규칙이다(PC 도 한 번 더 검사한다).
+
+export type EditFields = { date: string; time: string; tag: string; body: string; more: string[] };
+export const THREADS_LIMIT = 500;   // Threads 한 글 글자 수
+export const EDIT_MIN_AHEAD = 5;    // 지금부터 이만큼(분)은 남아 있어야 고친다
+
+/** 글자 수 — PC(파이썬 len)와 같게 코드 포인트로 센다(이모지 하나 = 1) */
+export const charCount = (s: string) => [...s].length;
+
+/** PC 의 pick() 과 같은 모양: 시각은 HH:MM, 본문·이어지는 글은 앞뒤 공백 없이 */
+export function pickEdit(p: ThreadPost): EditFields {
+    return { date: p.date || "", time: (p.time || "").slice(0, 5), tag: p.tag || "",
+        body: (p.body || "").trim(), more: (p.more || []).map(m => (m || "").trim()) };
+}
+
+const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const same = (a: EditFields, b: EditFields) =>
+    a.date === b.date && a.time === b.time && a.tag === b.tag && a.body === b.body && a.more.length === b.more.length && a.more.every((m, i) => m === b.more[i]);
+
+/** 저장해도 되는지. 안 되면 이유를 글로 */
+export function checkEdit(posts: ThreadPost[], before: EditFields, afterRaw: EditFields, nowMs = Date.now()): { ok: true } | { ok: false; why: string } {
+    const no = (why: string) => ({ ok: false as const, why });
+    const after = pickEdit(afterRaw);
+    if (!DATE.test(after.date) || !TIME.test(after.time)) return no("날짜·시각을 읽을 수 없음");
+    const soon = kstNow(nowMs + EDIT_MIN_AHEAD * 60000);
+    if (`${before.date} ${before.time}` < soon) return no("지금 예약된 시각이 이미 지났거나 5분 안이라 고칠 수 없음");
+    if (`${after.date} ${after.time}` < soon) return no("바꿀 시각이 이미 지났거나 5분 안임");
+    if (!after.body || !after.tag || after.more.some(m => !m)) return no("빈 칸이 있음");
+    if (after.more.length !== before.more.length) return no("이어지는 글의 수는 여기서 바꿀 수 없음");
+    if ([after.body, ...after.more].some(t => charCount(t) > THREADS_LIMIT)) return no(`한 글이 ${THREADS_LIMIT}자를 넘음`);
+    const row = posts.find(p => same(pickEdit(p), before));
+    if (posts.some(p => p !== row && p.date === after.date && (p.time || "").slice(0, 5) === after.time)) return no("같은 시각에 다른 예약 글이 있음");
+    if (same(after, before)) return no("바꾼 내용이 없음");
+    return { ok: true };
+}
+
+export type EditRequest = {
+    id: string; status: string; requested_at?: string | null; done_at?: string | null; result?: string | null;
+    payload?: { before?: Partial<EditFields>; after?: Partial<EditFields> } | null;
+};
+
+/** 이 글에 해당하는 가장 최근 요청. 반영 전 요청은 before 의 날짜·시각으로, 반영된(done) 요청은 바뀐 after 의 날짜·시각으로 짝짓는다. 취소한 것은 뺀다 */
+export function requestFor(reqs: EditRequest[], p: { date?: string | null; time?: string | null }): EditRequest | null {
+    const key = `${p.date || ""} ${(p.time || "").slice(0, 5)}`;
+    const k = (f?: Partial<EditFields>) => `${f?.date || ""} ${(f?.time || "").slice(0, 5)}`;
+    const hit = reqs.filter(r => r.status !== "cancelled" && k(r.status === "done" ? r.payload?.after : r.payload?.before) === key);
+    hit.sort((a, b) => (b.requested_at || "").localeCompare(a.requested_at || ""));
+    return hit[0] || null;
+}
+
+/** 올라갔는지: posted 기록이 있으면 «업로드됨», 예약 시각이 지났는데 기록이 없으면 «확인 전», 아직이면 null */
+export function uploadState(p: ThreadPost, now: string): { kind: "posted"; at: string; url: string } | { kind: "unconfirmed" } | null {
+    if (p.posted && (p.posted.at || p.posted.url)) return { kind: "posted", at: p.posted.at || "", url: p.posted.url || "" };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(p.date || "") && p.time && `${p.date} ${p.time.slice(0, 5)}` <= now) return { kind: "unconfirmed" };
+    return null;
+}
+
+/** «Threads 12/25 19:00» — 요청 줄 제목 */
+export function editTitle(f: { date: string; time: string }): string {
+    const [, m, d] = f.date.split("-").map(Number);
+    return `Threads ${m}/${d} ${f.time}`;
 }

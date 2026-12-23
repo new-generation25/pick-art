@@ -1,12 +1,147 @@
 "use client";
 
 // SNS 관리 › 쓰레드 (2026-12-23 운영자 «피카앱에서 예정된 쓰레드 글을 볼 수 있도록 공개판단 옆에 sns관리를 만들고»).
-// 보기 전용: 오늘부터 예정된 글을 날짜·시각 순으로, 글 전문과 이어지는 글까지. 바꿀 문구(proposal)가 있으면 «지금 예약된 글»과 나눠 보인다.
-// 초안(drafts)은 «예약 안 함». 실제 예약·수정은 Threads 의 예약 관리(manage 주소)에서 한다. 자료: ops_snapshots sns_threads(lib/snsPlan.ts)
-import { useMemo, useState } from "react";
+// 오늘부터 예정된 글을 날짜·시각 순으로, 글 전문과 이어지는 글까지. 바꿀 문구(proposal)가 있으면 «지금 예약된 글»과 나눠 보인다.
+// 초안(drafts)은 «예약 안 함». 자료: ops_snapshots sns_threads(lib/snsPlan.ts)
+// 12/23 운영자 «수동버튼 추가해서 저장하면 수정 반영하도록», «업로드 된건 업로드 됐다고. 표시.», «이 기능 앱 내의 쓰레드 페이지에 넣어»:
+//   예정 글 «수정» → «저장하고 Threads에 반영» = insta_now_requests(kind=threads_edit, payload={before,after}) 한 줄.
+//   PC(now_requests.py 10분마다 → threads_edit.py)가 Threads 예약 글을 고치고 자료를 다시 올린다. 올라간 글은 posts[].posted 로 «업로드됨».
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { kstNow, readThreads, splitByTime, whenLabel, type ThreadPost } from "@/lib/snsPlan";
+import { supabase } from "@/lib/supabase";
+import { useAdmin } from "@/components/admin/AdminShell";
+import {
+    charCount, checkEdit, editTitle, kstNow, pickEdit, readThreads, requestFor, splitByTime, uploadState, whenLabel,
+    THREADS_LIMIT, type EditFields, type EditRequest, type ThreadPost,
+} from "@/lib/snsPlan";
 import { basisLabel, useSnapshot } from "../snapshot";
+
+const CHIP = "rounded-full px-2 py-0.5 text-[12.5px] font-semibold";
+const BTN = "h-8 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50";
+
+/** 쓰레드 수정 요청 줄들. 반영을 기다리는 줄이 있으면 1분마다 다시 읽는다 */
+function useEditRequests() {
+    const [reqs, setReqs] = useState<EditRequest[]>([]);
+    const [tick, setTick] = useState(0);
+    const reload = useCallback(() => setTick(t => t + 1), []);
+    useEffect(() => {
+        let cancelled = false;
+        void supabase.from("insta_now_requests").select("id,status,requested_at,done_at,result,payload")
+            .eq("kind", "threads_edit").order("requested_at", { ascending: false }).limit(60)
+            .then(({ data }) => { if (!cancelled && data) setReqs(data as EditRequest[]); });
+        return () => { cancelled = true; };
+    }, [tick]);
+    const waiting = reqs.some(r => r.status === "pending" || r.status === "running");
+    useEffect(() => {
+        if (!waiting) return;
+        const t = setInterval(reload, 60_000);
+        return () => clearInterval(t);
+    }, [waiting, reload]);
+    return { reqs, reload };
+}
+
+const hm = (iso?: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" });
+};
+const shortAt = (at: string) => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(at); return m ? `${+m[1]}/${+m[2]} ${m[3]}` : at; };
+
+function UploadBadge({ p, now }: { p: ThreadPost; now: string }) {
+    const u = uploadState(p, now);
+    if (!u) return null;
+    if (u.kind === "unconfirmed") return <span className={`${CHIP} bg-[#fff1e0] text-[#8a4b00]`}>예약 시각 지남 · 업로드 확인 전</span>;
+    return (
+        <span className="flex items-center gap-1.5">
+            <span className={`${CHIP} bg-[#e3f4e6] text-[#1d6b33]`}>업로드됨{u.at ? ` · ${shortAt(u.at)}` : ""}</span>
+            {u.url && <a href={u.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[12.5px] font-semibold text-[#1d6b33]">글 보기 <ExternalLink size={12} aria-hidden /></a>}
+        </span>
+    );
+}
+
+function Count({ text }: { text: string }) {
+    const n = charCount(text.trim());
+    return <span className={`pica-num text-[11.5px] ${n > THREADS_LIMIT ? "font-bold text-red-700" : "text-ink-soft"}`}>{n}/{THREADS_LIMIT}</span>;
+}
+
+const FIELD = "w-full rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[14px] text-ink";
+
+/** 카드 안 편집 칸. 이어지는 글의 개수는 바꿀 수 없다 */
+function EditForm({ p, posts, onDone, onCancel }: { p: ThreadPost; posts: ThreadPost[]; onDone: () => void; onCancel: () => void }) {
+    const { email } = useAdmin();
+    const before = useMemo(() => pickEdit(p), [p]);
+    const [f, setF] = useState<EditFields>(before);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState("");
+    const check = checkEdit(posts, before, f);
+    const save = async () => {
+        const c = checkEdit(posts, before, f);   // 누르는 순간의 시각으로 다시 본다
+        if (!c.ok) { setErr(c.why); return; }
+        setBusy(true); setErr("");
+        const after = pickEdit(f);
+        const { error } = await supabase.from("insta_now_requests").insert({
+            kind: "threads_edit", title: editTitle(before), requested_by: email || "운영자", payload: { before, after },
+        });
+        setBusy(false);
+        if (error) setErr(`요청하지 못했습니다: ${error.message}`); else onDone();
+    };
+    return (
+        <div className="grid gap-2.5">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <label className="grid gap-1 text-[12px] font-semibold text-ink-soft">날짜
+                    <input type="date" className={FIELD} value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+                <label className="grid gap-1 text-[12px] font-semibold text-ink-soft">시각(한국)
+                    <input type="time" className={FIELD} value={f.time} onChange={e => setF({ ...f, time: e.target.value.slice(0, 5) })} /></label>
+                <label className="col-span-2 grid gap-1 text-[12px] font-semibold text-ink-soft sm:col-span-1">태그
+                    <input type="text" className={FIELD} value={f.tag} onChange={e => setF({ ...f, tag: e.target.value })} /></label>
+            </div>
+            <label className="grid gap-1 text-[12px] font-semibold text-ink-soft">
+                <span className="flex justify-between">본문 <Count text={f.body} /></span>
+                <textarea rows={6} className={`${FIELD} leading-[1.55]`} value={f.body} onChange={e => setF({ ...f, body: e.target.value })} />
+            </label>
+            {f.more.map((m, i) => (
+                <label key={i} className="grid gap-1 border-l-2 border-line pl-3 text-[12px] font-semibold text-ink-soft">
+                    <span className="flex justify-between">이어지는 글 {i + 1} <Count text={m} /></span>
+                    <textarea rows={4} className={`${FIELD} leading-[1.55]`} value={m}
+                        onChange={e => setF({ ...f, more: f.more.map((x, j) => (j === i ? e.target.value : x)) })} />
+                </label>
+            ))}
+            <div className="flex flex-wrap items-center gap-2">
+                <button type="button" className={`${BTN} bg-accent text-white`} disabled={busy || !check.ok} onClick={save}>
+                    {busy ? "요청하는 중…" : "저장하고 Threads에 반영"}</button>
+                <button type="button" className={`${BTN} bg-paper text-ink`} disabled={busy} onClick={onCancel}>닫기</button>
+                {!check.ok && <span className="text-[12.5px] font-semibold text-[#8a4b00]">{check.why}</span>}
+                {err && <span className="text-[12.5px] font-semibold text-red-700">{err}</span>}
+            </div>
+            <p className="text-[11.5px] text-ink-soft">저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 이어지는 글의 개수는 Threads에서 바꿉니다.</p>
+        </div>
+    );
+}
+
+/** 수정 요청 상태 줄 */
+function RequestLine({ r, onChanged }: { r: EditRequest; onChanged: () => void }) {
+    const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState("");
+    const cancel = async () => {
+        setBusy(true);
+        const { data, error } = await supabase.from("insta_now_requests").update({ status: "cancelled" })
+            .eq("id", r.id).eq("status", "pending").select("id");
+        setBusy(false);
+        if (error) setMsg(`취소하지 못했습니다: ${error.message}`);
+        else if (!data?.length) setMsg("PC가 이미 시작해 취소하지 못했습니다");
+        onChanged();
+    };
+    const box = "mt-3 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold";
+    if (r.status === "pending") return (
+        <div className={`${box} bg-[#efeaff] text-[#4b2a99]`}>반영 요청함 · 10분 안에 PC가 시작
+            <button type="button" className={`${BTN} h-7 bg-card text-ink`} disabled={busy} onClick={cancel}>요청 취소</button>
+            {msg && <span className="text-red-700">{msg}</span>}
+        </div>);
+    if (r.status === "running") return <div className={`${box} bg-[#efeaff] text-[#4b2a99]`}>Threads에 반영 중</div>;
+    if (r.status === "done") return <div className={`${box} bg-[#e3f4e6] text-[#1d6b33]`}>반영됨{r.done_at ? ` · ${hm(r.done_at)}` : ""}{r.result ? <span className="font-normal"> — {r.result}</span> : null}</div>;
+    if (r.status === "failed") return <div className={`${box} bg-[#fdeaea] text-red-800`}>반영하지 못함: <span className="font-normal">{r.result || "이유가 적히지 않음"} — «수정»을 눌러 다시 저장할 수 있습니다</span></div>;
+    return null;
+}
 
 function Body({ text }: { text?: string | null }) {
     return <p className="whitespace-pre-wrap break-words text-[14.5px] leading-[1.6] text-ink">{text || "(글 없음)"}</p>;
@@ -21,7 +156,13 @@ function Poll({ items }: { items?: string[] | null }) {
     );
 }
 
-function PostCard({ p, draft = false }: { p: ThreadPost; draft?: boolean }) {
+function PostCard({ p, draft = false, now, edit }: {
+    p: ThreadPost; draft?: boolean; now: string;
+    /** 예정 글만: 고치기에 필요한 것 */
+    edit?: { posts: ThreadPost[]; req: EditRequest | null; onChanged: () => void };
+}) {
+    const [editing, setEditing] = useState(false);
+    const locked = edit?.req?.status === "pending" || edit?.req?.status === "running";
     return (
         <article className="rounded-2xl bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.1)]">
             <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px]">
@@ -29,7 +170,15 @@ function PostCard({ p, draft = false }: { p: ThreadPost; draft?: boolean }) {
                 {p.tag && <span className="rounded-full bg-paper px-2 py-0.5 font-semibold text-ink-soft">#{p.tag}</span>}
                 {draft && <span className="rounded-full bg-[#fff1e0] px-2 py-0.5 font-bold text-[#8a4b00]">예약 안 함</span>}
                 {p.hold && !draft && <span className="rounded-full bg-[#fff1e0] px-2 py-0.5 font-semibold text-[#8a4b00]">{p.hold}</span>}
+                {!draft && <UploadBadge p={p} now={now} />}
+                {edit && !editing && !uploadState(p, now) && (
+                    <button type="button" className={`${BTN} ml-auto h-7 bg-paper text-ink`} disabled={locked} onClick={() => setEditing(true)}
+                        title={locked ? "반영을 기다리는 요청이 있어 잠겼습니다" : "이 예약 글을 고칩니다"}>수정</button>
+                )}
             </div>
+            {editing && edit ? (
+                <EditForm p={p} posts={edit.posts} onCancel={() => setEditing(false)} onDone={() => { setEditing(false); edit.onChanged(); }} />
+            ) : <>
             {p.proposal ? (
                 <div className="grid gap-3 md:grid-cols-2">
                     <div>
@@ -51,6 +200,8 @@ function PostCard({ p, draft = false }: { p: ThreadPost; draft?: boolean }) {
                 </div>
             ))}
             {p.use && <p className="mt-3 text-[12.5px] text-ink-soft">답을 쓸 곳: {p.use}</p>}
+            </>}
+            {edit?.req && <RequestLine r={edit.req} onChanged={edit.onChanged} />}
         </article>
     );
 }
@@ -61,13 +212,19 @@ export default function AdminSnsThreadsPage() {
     const [now] = useState(() => kstNow());
     const { upcoming, past } = useMemo(() => splitByTime(plan.posts, now), [plan.posts, now]);
     const drafts = useMemo(() => splitByTime(plan.drafts, "0000-00-00 00:00").upcoming, [plan.drafts]);
+    const today = useMemo(() => past.filter(p => p.date === now.slice(0, 10)), [past, now]);
+    const { reqs, reload: reloadReqs } = useEditRequests();
+    // PC 가 반영을 마치면(done) 고쳐진 글을 받으려고 자료를 다시 읽는다
+    const doneKey = reqs.filter(r => r.status === "done").map(r => r.id).join(",");
+    const { reload: reloadSnap } = snap;
+    useEffect(() => { if (doneKey) reloadSnap(); }, [doneKey, reloadSnap]);
 
     return (
         <div className="pt-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="pica-display text-[25px] leading-tight text-ink">쓰레드</h1>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">예정된 글을 보기만 합니다. 예약·수정은 Threads 에서 합니다. {basisLabel(snap.updatedAt)}</p>
+                    <p className="mt-0.5 text-[13px] text-ink-soft">예정 글의 «수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 새 예약·삭제는 Threads 에서 합니다. {basisLabel(snap.updatedAt)}</p>
                 </div>
                 <div className="flex gap-2">
                     {plan.manage && <a href={plan.manage} target="_blank" rel="noreferrer" className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-semibold text-ink no-underline shadow-[0_1px_4px_rgba(30,26,21,.12)]">예약 관리 <ExternalLink size={14} aria-hidden /></a>}
@@ -88,14 +245,20 @@ export default function AdminSnsThreadsPage() {
                 </div>
             )}
 
+            {today.length > 0 && (<>
+                <h2 className="pica-display mt-6 text-[19px] text-ink">오늘 예약 시각이 지난 글 <span className="pica-num text-accent">{today.length}</span></h2>
+                <div className="mt-3 grid gap-3">{today.map((p, i) => <PostCard key={`t-${i}`} p={p} now={now} />)}</div>
+            </>)}
+
             <h2 className="pica-display mt-6 text-[19px] text-ink">예정된 글 <span className="pica-num text-accent">{upcoming.length}</span></h2>
             {snap.loading ? <p className="py-8 text-center text-ink-soft">불러오는 중…</p>
                 : upcoming.length === 0 ? <p className="py-6 text-[14px] text-ink-soft">오늘 이후 예정된 글이 없습니다.</p>
-                    : <div className="mt-3 grid gap-3">{upcoming.map((p, i) => <PostCard key={`${p.date}-${p.time}-${i}`} p={p} />)}</div>}
+                    : <div className="mt-3 grid gap-3">{upcoming.map((p, i) => <PostCard key={`${p.date}-${p.time}-${i}`} p={p} now={now}
+                        edit={p.date ? { posts: plan.posts, req: requestFor(reqs, p), onChanged: reloadReqs } : undefined} />)}</div>}
 
             {drafts.length > 0 && (<>
                 <h2 className="pica-display mt-6 text-[19px] text-ink">초안 <span className="pica-num text-accent">{drafts.length}</span></h2>
-                <div className="mt-3 grid gap-3">{drafts.map((p, i) => <PostCard key={`d-${i}`} p={p} draft />)}</div>
+                <div className="mt-3 grid gap-3">{drafts.map((p, i) => <PostCard key={`d-${i}`} p={p} now={now} draft />)}</div>
             </>)}
 
             {(past.length > 0 || plan.results.length > 0) && (
@@ -113,7 +276,7 @@ export default function AdminSnsThreadsPage() {
                             {plan.results[0]?.checked && <p className="mt-1 text-[11.5px] text-ink-soft">확인한 때: {plan.results[0].checked}</p>}
                         </div>
                     )}
-                    <div className="mt-3 grid gap-3">{past.map((p, i) => <PostCard key={`p-${i}`} p={p} />)}</div>
+                    <div className="mt-3 grid gap-3">{past.map((p, i) => <PostCard key={`p-${i}`} p={p} now={now} />)}</div>
                 </details>
             )}
         </div>
