@@ -7,6 +7,7 @@
 
   kind=make      카드 만들기 — 그 행사 카드·캡션을 만들어 업로드 대기열 «올라갈 것»(승인함)에 넣는다(1회차 SKILL «웹 「카드」»와 같은 방법)
   kind=schedule  Business Suite 예약 — 그 대기열 줄을 예약 게시로 건다(docs/INSTA_DAILY.md 4-0)
+  kind=reschedule  예약 수정 — 예약 완료 줄의 Business Suite 예약 시각을 target_at 으로 바꾼다(운영자 2026-12-23 «예약 수정버튼도 만들어»)
   kind=memo      메모 바로 처리 — 그 카드(대기함 글 raw_post_id 또는 대기열 줄 queue_id)의 운영자 메모를 회차를 기다리지 않고 처리한다
                  (운영자 2026-12-18 «메모 옆에 '바로처리' 버튼 만들어». 1회차 SKILL «웹 「코멘트」» 기준과 같다)
 
@@ -54,6 +55,7 @@ def build_prompt(rows):
     make = [r for r in rows if r["kind"] == "make"]
     sched = [r for r in rows if r["kind"] == "schedule"]
     memo = [r for r in rows if r["kind"] == "memo"]
+    resched = [r for r in rows if r["kind"] == "reschedule"]
     lines = [
         "피카(pick-art) 관리자 화면에서 운영자가 «지금» 해 달라고 누른 일이다. 한국어로 일하고, 끝나면 짧게 보고한다.",
         "작업 폴더 F:\\projects\\pick-art\\collector (명령은 여기서 PYTHONIOENCODING=utf-8 python tools/...).",
@@ -83,6 +85,22 @@ def build_prompt(rows):
         ]
         for r in sched:
             lines.append(f"- 요청 {r['id']} · 대기열 {r.get('queue_id') or '?'} · {r.get('title') or ''}")
+        lines.append("")
+    if resched:
+        lines += [
+            "## Business Suite 예약 수정 (kind=reschedule)",
+            "운영자가 «올라갈 것»의 예약 완료 카드에서 «예약 수정»을 눌렀다 — 이미 걸어 둔 Business Suite 예약의 시각만 새 시각으로 바꾼다(2026-12-23 운영자 «예약 수정버튼도 만들어»)."
+            " 새로 예약을 하나 더 걸지 않는다(같은 게시물이 두 번 올라간다). 지우고 다시 만들지도 않는다.",
+            " 1. 줄마다 `insta_queue.py reschedule-info <대기열 id> <새 시각>` 으로 시작한다. `ok:false` 면 바꾸지 말고 fail 에 그 이유를 적는다.",
+            " 2. 브라우저는 Claude in Chrome 의 pica 브라우저(deviceId 03e1d81e-a112-4388-8679-3b38082b7a95)만 쓰고, 새 탭에서 일한 뒤 연 탭만 닫는다.",
+            " 3. `https://business.facebook.com/latest/content_calendar` 또는 «콘텐츠 › 예약됨» 목록에서 `old_at` 시각에 예약된 게시물을 `caption_head`·`first_card` 로 찾는다."
+            " Instagram 과 Facebook 페이지에 각각 예약이 있으면 둘 다 바꾼다. 못 찾거나 둘 이상이 헷갈리면 바꾸지 말고 fail.",
+            " 4. 그 게시물의 «…»(더 보기) → «다시 예약»/«일정 변경»(화면 글자 그대로) → 날짜·시각 칸에 `new_at` 의 날짜·시각을 넣고 실제 클릭으로 저장한다."
+            " 저장 뒤 목록에서 새 시각으로 바뀐 것을 화면으로 확인한다.",
+            " 5. 확인되면 `insta_queue.py rescheduled <대기열 id> <새 시각>` 을 적고 done(결과에 «옛 시각 → 새 시각»). 「작업이 차단됨」·로그인 화면이 나오면 멈추고 fail.",
+        ]
+        for r in resched:
+            lines.append(f"- 요청 {r['id']} · 대기열 {r.get('queue_id') or '?'} · 새 시각 {r.get('target_at') or '?'} · {r.get('title') or ''}")
         lines.append("")
     if memo:
         lines += [

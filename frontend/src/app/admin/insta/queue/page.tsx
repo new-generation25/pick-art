@@ -52,6 +52,8 @@ const nowHM = (plusMin = 0) => new Date(Date.now() + 9 * 3600e3 + plusMin * 60e3
 const SCHEDULE_LEAD_MIN = 20;
 /** −/+ 단추로 고를 수 있는 시각(한 시간 단위) */
 const HOUR_MIN = 7, HOUR_MAX = 23;
+/** «예약 수정»으로 바꿀 수 있는 시각 — 10시 이후(운영자 2026-12-15), 피드 10~21시(PC insta_queue.reschedule_check 와 같은 값) */
+const RS_HOUR_MIN = 10, RS_HOUR_MAX = 21;
 /** 시각 글자 — 오전·오후 없이 24시간제(운영자 2026-12-09 «오전 오후 구분없이 24시간제로 해»): 14:30 → 14:30 */
 const hmText = (t: string) => t.slice(0, 5);
 /** 그 시각이 이미 지났거나 예약하기엔 너무 가까운가(그러면 새 시각을 정해야 예약할 수 있다 — 바로 올리지 않는다, 운영자 2026-12-21). 시각이 없으면 기본 11시로 본다 */
@@ -72,7 +74,7 @@ function stageLine(r: QRow, today: string): string {
         case "approved": return d ? (d < today ? `승인함 · ${md(d)}에 올라가지 못했습니다` : isLate ? `승인함 · 예약 전${late}` : `승인함 · 예약 전 · «예약 등록하기»를 누르면 ${when}에 올라가게 예약합니다`) : "승인함 · 날짜를 정해 주세요";
         case "posted":
             // 예약을 걸어 둔 줄: posted_at = 예약 시각, 주소는 올라간 뒤에 채운다
-            if (isScheduled(r)) return `예약 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 바꾸려면 Business Suite «콘텐츠 › 예약됨»에서`;
+            if (isScheduled(r)) return `예약 완료 · ${fmtAt(r.posted_at)}에 Business Suite가 올립니다 (예약 건 때 ${fmtAt(r.scheduled_at)}) — 시각을 바꾸려면 «예약 수정»`;
             if (r.scheduled_at && !r.posted_url) return `게시함(예약) · ${fmtAt(r.posted_at)} — 게시물 주소는 다음 회차가 채웁니다`;
             return `게시함 · ${fmtAt(r.posted_at) || (d ? md(d) : "")}`;
         case "hold": return "보류 · 승인하면 «올라갈 것»으로 갑니다";
@@ -143,6 +145,41 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const resetTime = () => setTimeQuiet(defH);
     /** 화면에 보이는 지금 시각(저장 전이어도) — 단계 줄·승인 단추가 이것을 쓴다 */
     const timeNow = `${String(hour).padStart(2, "0")}:00`;
+    // «예약 수정»(운영자 2026-12-23 «인스타/ 올라갈것 에서 예약 수정버튼도 만들어»): 예약 완료 카드의 Business Suite 예약 시각을 바꾼다.
+    // 화면은 바꿀 시각을 insta_now_requests(kind=reschedule, target_at)에 적고, PC(now_requests.py)가 Business Suite 에서 그 예약의 시각을 고친다.
+    // 승인 취소로 되돌려 다시 예약하면 Business Suite 의 옛 예약이 남아 두 번 올라가므로, 예약을 새로 걸지 않고 시각만 바꾼다.
+    const { reqs: nowReqs } = useContext(NowCtx);
+    const scheduled = isScheduled(r);
+    const curAt = r.posted_at ? new Date(Date.parse(r.posted_at) + 9 * 3600e3).toISOString() : "";   // 한국 시각 글자
+    const [rsOpen, setRsOpen] = useState(false);
+    const [rsDate, setRsDate] = useState(curAt.slice(0, 10) || today);
+    const [rsHour, setRsHour] = useState(Math.min(RS_HOUR_MAX, Math.max(RS_HOUR_MIN, Number(curAt.slice(11, 13)) || defH)));
+    const rsTarget = `${rsDate}T${String(rsHour).padStart(2, "0")}:00:00+09:00`;
+    const rsLead = Date.now() + SCHEDULE_LEAD_MIN * 60e3;
+    const rsLocked = !!r.posted_at && Date.parse(r.posted_at) < rsLead;   // 지금 예약 시각이 20분 안 — 바꿀 수 없다
+    const rsWhy = rsLocked ? "지금 예약 시각이 20분 안이라 바꿀 수 없습니다"
+        : Date.parse(rsTarget) < rsLead ? "바꿀 시각이 20분 안이거나 지났습니다"
+        : r.posted_at && Math.abs(Date.parse(rsTarget) - Date.parse(r.posted_at)) < 60e3 ? "지금 예약 시각과 같습니다" : "";
+    const rsLast = nowReqs.find(q => q.kind === "reschedule" && q.queue_id === r.id);
+    const rsBusy = !!rsLast && (rsLast.status === "pending" || rsLast.status === "running");
+    const rescheduleBox = scheduled && rsOpen && !rsBusy ? (
+        <Group gap="xs" wrap="wrap" align="center">
+            <label className="flex items-center gap-1 text-[13px] text-ink-soft">
+                바꿀 날
+                <input type="date" min={today} value={rsDate} onChange={e => e.currentTarget.value && setRsDate(e.currentTarget.value)} className="pica-date" aria-label="바꿀 날" />
+            </label>
+            <span className="flex items-center gap-1 text-[13px] text-ink-soft" role="group" aria-label="바꿀 시각">
+                시각
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={rsHour <= RS_HOUR_MIN} onClick={() => setRsHour(h => Math.max(RS_HOUR_MIN, h - 1))} aria-label="한 시간 앞으로">−</Button>
+                <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{`${String(rsHour).padStart(2, "0")}:00`}</span>
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={rsHour >= RS_HOUR_MAX} onClick={() => setRsHour(h => Math.min(RS_HOUR_MAX, h + 1))} aria-label="한 시간 뒤로">+</Button>
+            </span>
+            <NowButton ask={{ kind: "reschedule", queue_id: r.id, event_id: r.event_id, title: r.title, target_at: rsTarget }} label="이 시각으로 예약 수정" disabled={!!rsWhy}
+                why={rsWhy || `10분 안에 PC가 Business Suite 예약을 ${fmtAt(r.posted_at)} → ${md(rsDate)} ${String(rsHour).padStart(2, "0")}:00으로 바꿉니다`} />
+            <Button variant="subtle" color="gray" size="xs" radius="xl" onClick={() => setRsOpen(false)}>닫기</Button>
+            {rsWhy && <span className="text-[12px] text-ink-soft">{rsWhy}</span>}
+        </Group>
+    ) : null;
     // 날짜·시각 칸은 승인한 카드에만(«올라갈 것»)
     const dateBox = r.status === "approved" ? (
         <Group gap="xs" wrap="wrap" align="center">
@@ -183,10 +220,16 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
                 : <NowButton ask={{ kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title }} label="예약 등록하기" disabled={busy}
                     why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르기 전에는 예약하지 않습니다)`} />
         )}
-    </>) : isScheduled(r) ? (
+    </>) : scheduled ? (<>
         <Button component="span" variant="light" color="teal" size="xs" radius="xl" style={{ cursor: "default" }} leftSection={<CheckCircle size={14} />}
-            title="Business Suite에 예약을 걸었습니다 — 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서">예약 완료 · {fmtAt(r.posted_at)}</Button>
-    ) : r.posted_url ? (
+            title="Business Suite에 예약을 걸었습니다 — 시각은 «예약 수정»으로 바꾸고, 취소는 Business Suite «콘텐츠 › 예약됨»에서">예약 완료 · {fmtAt(r.posted_at)}</Button>
+        {rsBusy
+            ? <Button component="span" variant="light" color="violet" size="xs" radius="xl" style={{ cursor: "default" }}
+                title={`요청 ${fmtAt(rsLast!.requested_at)}${rsLast!.started_at ? ` · 시작 ${fmtAt(rsLast!.started_at)}` : ""}`}>{rsLast!.status === "pending" ? "예약 수정 요청함 · 10분 안에 PC가 시작" : "예약 수정 처리 중"}</Button>
+            : <Button variant="default" size="xs" radius="xl" disabled={rsLocked} onClick={() => setRsOpen(v => !v)}
+                title={rsLocked ? "지금 예약 시각이 20분 안이라 바꿀 수 없습니다" : rsLast?.status === "failed" ? `지난 예약 수정이 끝나지 못했습니다: ${rsLast.result || ""}` : "Business Suite에 걸린 예약 시각을 바꿉니다"}>
+                {rsLast?.status === "failed" ? "다시 예약 수정" : "예약 수정"}</Button>}
+    </>) : r.posted_url ? (
         <Button component="a" href={r.posted_url} target="_blank" rel="noopener noreferrer" color="teal" size="xs" radius="xl" rightSection={<ExternalLink size={12} />}>게시물 보기</Button>
     ) : null;
     const rejectBox = rejecting ? (
@@ -197,13 +240,13 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
                 onClick={async () => { if (await run([{ id: r.id, patch: { status: "rejected", planned_date: null, slot: null, note: `반려: ${reason.trim()}${r.note ? `\n${r.note}` : ""}` } }], "반려했습니다")) setRejecting(false); }}>반려하기</Button>
         </div>
     ) : null;
-    return { busy, run, dateBox, buttons, rejectBox, timeNow };
+    return { busy, run, dateBox: dateBox || rescheduleBox, buttons, rejectBox, timeNow };
 }
 
 /** «지금 제작»·«예약 등록하기» 요청(운영자 2026-12-16 «'지금제작'도 넣어서 누르면 클로드로 연결», «예약 등록하기 버튼은 없어?» → «10분으로»).
  *  화면은 DB insta_now_requests 에 줄을 적고, PC 작업 «pick-art 지금 요청»(10분마다 collector/tools/now_requests.py check)이 Claude 로 처리한다. */
-type NowReq = { id: string; kind: "make" | "schedule"; raw_post_id: string | null; event_id: string | null; queue_id: string | null; status: string; requested_at: string; started_at: string | null; done_at: string | null; result: string | null };
-type NowAsk = { kind: "make" | "schedule"; raw_post_id?: string | null; event_id?: string | null; queue_id?: string | null; title?: string | null };
+type NowReq = { id: string; kind: "make" | "schedule" | "reschedule" | "memo"; raw_post_id: string | null; event_id: string | null; queue_id: string | null; status: string; requested_at: string; started_at: string | null; done_at: string | null; result: string | null };
+type NowAsk = { kind: "make" | "schedule" | "reschedule"; raw_post_id?: string | null; event_id?: string | null; queue_id?: string | null; title?: string | null; target_at?: string | null };
 const NowCtx = createContext<{ reqs: NowReq[]; ask: (x: NowAsk) => Promise<void> }>({ reqs: [], ask: async () => {} });
 function NowButton({ ask: payload, label, disabled, why }: { ask: NowAsk; label: string; disabled?: boolean; why?: string }) {
     const { reqs, ask } = useContext(NowCtx);
@@ -679,7 +722,7 @@ export default function InstaQueuePage() {
     // 고를 것 = 승인 기다림(카드 있음 → «승인») + 허락 받음·카드 아직(→ «카드뉴스 제작»), 올라갈 것 = 승인함(예약 전) + 예약 완료
     const STEPS = [
         { k: "pick", n: groups.wait.length + noCard.length, t: "고를 것", d: "인스타에 올릴지 정하는 곳입니다. 날짜·시각은 여기서 정하지 않고 «올라갈 것»에서 정합니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인 — 만들어지면 바로 «올라갈 것»으로). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다." },
-        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르기 전에는 예약하지도 올리지도 않습니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각을 바꾸거나 취소하려면 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
+        { k: "ok", n: groups.ok.length + groups.sched.length, t: "올라갈 것", d: "승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고(누르기 전에는 예약하지도 올리지도 않습니다), 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각은 «예약 수정»으로 바꿉니다(10분 안에 PC가 Business Suite 예약 시각을 바꿉니다). 예약 취소는 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다(피드 하루 8 · 스토리 5 · 같은 출처 피드 7일에 1건)." },
         { k: "posted", n: groups.postedN, t: "게시함", d: "인스타에 올라간 것. 최근 날부터, 같은 날은 올린 순서. «게시물 보기»를 누르면 실제 게시물이 열립니다." },
         { k: "stuck", n: groups.stuck.length, t: "보류 · 건너뜀", d: "운영자가 보류했거나 게시 단계가 올리지 못한 카드. 카드마다 건너뛴 이유와 언제부터 올릴 수 있는지 적혀 있습니다. 승인하면 «올라갈 것»으로 가고, 거기서 날짜·시각을 정합니다." },
     ] as const;
@@ -688,7 +731,7 @@ export default function InstaQueuePage() {
 
     const askNow = useCallback(async (x: NowAsk) => {
         const { error } = await supabase.from("insta_now_requests").insert({ ...x, requested_by: email || "운영자" });
-        setMsg(error ? `요청하지 못했습니다: ${error.message}` : `${x.kind === "make" ? "지금 제작" : "예약 등록"}을 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
+        setMsg(error ? `요청하지 못했습니다: ${error.message}` : `${x.kind === "make" ? "지금 제작" : x.kind === "reschedule" ? "예약 수정" : "예약 등록"}을 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
         await load();
     }, [email, load]);
     // 요청이 기다리거나 도는 동안은 1분마다 다시 읽어 끝난 것을 보인다

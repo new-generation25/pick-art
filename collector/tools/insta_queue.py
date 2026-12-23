@@ -24,6 +24,11 @@
                                                                   mode: 늘 schedule(schedule_at 으로 Business Suite 예약). 바로 올리지 않는다
   python tools/insta_queue.py mark <id> --posted <게시 주소> | --skipped <사유> | --scheduled
                                                                   --scheduled: Business Suite 예약을 건 뒤(게시함·예약 시각으로 적음, 주소는 올라간 뒤 --posted)
+  python tools/insta_queue.py reschedule-info <id> <새 시각 ISO>  «예약 수정» 직전: 바꿀 수 있는지·지금 예약 시각·캡션 첫 줄(ok:false 면 바꾸지 않는다)
+  python tools/insta_queue.py rescheduled <id> <새 시각 ISO>      Business Suite 예약 시각을 바꾼 뒤 대기열에 새 시각을 적는다
+  python tools/insta_queue.py notes                             메모 칸에 «처리됨» 표시가 없는 줄(운영자 메모·반려 이유·세션 기록) — 회차 «코멘트»가 매번 본다
+  python tools/insta_queue.py note-done <id> "<한 일>"           그 줄 메모 끝에 « → [처리됨 M/D] <한 일>» 을 붙인다
+                                                                  (2026-12-15 운영자 «넣어» — 대기열 메모가 회차 지시문에 없어 처리되지 않았다)
 """
 import json
 import os
@@ -657,6 +662,108 @@ def mark(sb, rid, posted=None, skipped=None, scheduled=False):
     return upd
 
 
+def reschedule_check(r, target, now):
+    """예약 완료 줄의 예약 시각을 target 으로 바꿀 수 있는가 — 안 되면 이유 글, 되면 None. 순수 함수(테스트한다).
+    r: 대기열 줄, target·now: aware datetime. 운영자 2026-12-23 «올라갈것 에서 예약 수정버튼도 만들어»."""
+    if r.get("status") != "posted" or not r.get("scheduled_at") or r.get("posted_url"):
+        return "예약 완료(아직 안 올라간 예약) 줄이 아님"
+    old = r.get("posted_at")
+    old = datetime.fromisoformat(str(old).replace("Z", "+00:00")) if old else None
+    lead = now + timedelta(minutes=SCHEDULE_LEAD_MIN)
+    if not old or old < lead:
+        return "지금 예약 시각이 20분 안이거나 지나 바꿀 수 없음"
+    if target < lead:
+        return "바꿀 시각이 20분 안이거나 지남"
+    t = target.astimezone(KST)
+    if not (10 <= t.hour <= 21):
+        return "바꿀 시각은 10~21시만(운영자 12/15 «10시 이후», 피드 10~21시)"
+    if abs((target - old).total_seconds()) < 60:
+        return "지금 예약 시각과 같음"
+    return None
+
+
+def reschedule_info(sb, rid, target_iso):
+    """«예약 수정» 처리 직전 한 줄: 지금 예약 시각·제목·캡션 첫 줄·첫 장 — Business Suite «예약됨»에서 그 게시물을 찾는 데 쓴다."""
+    rows = sb.table(TABLE).select("*").eq("id", rid).execute().data or []
+    if not rows:
+        return {"ok": False, "id": rid, "reason": "대기열에 없는 줄"}
+    r = rows[0]
+    target = datetime.fromisoformat(target_iso.replace("Z", "+00:00"))
+    why = reschedule_check(r, target, datetime.now(KST))
+    if why:
+        return {"ok": False, "id": rid, "title": r.get("title"), "reason": why}
+    old = datetime.fromisoformat(str(r["posted_at"]).replace("Z", "+00:00")).astimezone(KST)
+    return {"ok": True, "id": rid, "title": r.get("title"), "kind": r.get("kind"),
+            "old_at": old.isoformat(), "new_at": target.astimezone(KST).isoformat(),
+            "caption_head": (r.get("caption") or "").strip().splitlines()[:2],
+            "first_card": (r.get("card_urls") or [None])[0]}
+
+
+def rescheduled(sb, rid, target_iso):
+    """Business Suite 에서 예약 시각을 바꾼 뒤 적는다 — 올릴 날·시각과 예약 시각(posted_at)을 새 시각으로."""
+    rows = sb.table(TABLE).select("*").eq("id", rid).execute().data or []
+    if not rows:
+        return {"ok": False, "id": rid, "reason": "대기열에 없는 줄"}
+    target = datetime.fromisoformat(target_iso.replace("Z", "+00:00"))
+    # 바꾼 뒤에 적으므로 20분 여유는 보지 않고 줄 상태만 본다
+    r = rows[0]
+    if r.get("status") != "posted" or not r.get("scheduled_at") or r.get("posted_url"):
+        return {"ok": False, "id": rid, "reason": "예약 완료(아직 안 올라간 예약) 줄이 아님"}
+    t = target.astimezone(KST)
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    upd = {"planned_date": t.date().isoformat(), "planned_time": t.strftime("%H:%M"), "posted_at": t.isoformat(),
+           "scheduled_at": now, "updated_at": now, "updated_by": "게시(예약 수정)"}
+    sb.table(TABLE).update(upd).eq("id", rid).execute()
+    return dict(upd, ok=True, id=rid, old_at=r.get("posted_at"))
+
+
+NOTE_PREFIX = "✉️ 피카가 본 이유:"  # make_insta_cards.py 캡션 줄 머리와 같아야 한다
+NOTE_MAX = 120                       # events.pica_note 칸 길이(specs/009)
+
+
+def note_from_caption(caption: str) -> str:
+    """캡션에서 «✉️ 피카가 본 이유: …» 줄의 글을 꺼낸다. 없으면 빈 글."""
+    for line in (caption or "").splitlines():
+        s = line.strip()
+        if s.startswith(NOTE_PREFIX):
+            return s[len(NOTE_PREFIX):].strip()[:NOTE_MAX]
+    return ""
+
+
+def save_pica_note(sb, rid):
+    """게시(또는 예약)한 줄의 «피카가 본 이유»를 사이트 칸(events.pica_note)으로 옮긴다 — 칸이 비어 있을 때만.
+    운영자가 대기열에서 승인한 캡션이 기준이다(승인 때 고친 글이 그대로 간다). 운영자가 관리자 화면에서 직접 쓴 값은 덮어쓰지 않는다.
+    (2026-12-17 콘텐츠 질 개선안 1순위 «피카가 본 이유 한 줄», BRAND_GUIDE 7절)"""
+    try:
+        r = (sb.table(TABLE).select("event_id,caption,kind").eq("id", rid).limit(1).execute().data or [{}])[0]
+        note = note_from_caption(r.get("caption") or "")
+        if not note or not r.get("event_id"):
+            return None
+        ev = (sb.table("events").select("pica_note").eq("id", r["event_id"]).limit(1).execute().data or [{}])[0]
+        if (ev.get("pica_note") or "").strip():
+            return {"saved": False, "why": "사이트 칸에 이미 값이 있음"}
+        sb.table("events").update({"pica_note": note}).eq("id", r["event_id"]).execute()
+        return {"saved": True, "note": note}
+    except Exception as e:  # 게시 기록은 이미 끝났다 — 칸 옮기기 실패로 게시를 실패로 만들지 않는다
+        return {"saved": False, "why": f"오류: {e}"}
+
+
+def unread_notes(sb):
+    rows = (sb.table(TABLE).select("id,status,kind,title,note,updated_at,planned_date").neq("note", "")
+            .order("updated_at", desc=True).limit(200).execute().data or [])
+    return {"ok": True, "rows": [r for r in rows if r.get("note") and "처리됨" not in r["note"]]}
+
+
+def note_done(sb, rid, text):
+    rows = sb.table(TABLE).select("id,note").eq("id", rid).limit(1).execute().data or []
+    if not rows:
+        return {"ok": False, "error": "없는 줄"}
+    kst = datetime.now(timezone(timedelta(hours=9)))
+    note = (rows[0].get("note") or "").rstrip() + f" → [처리됨 {kst.month}/{kst.day}] {text}"
+    sb.table(TABLE).update({"note": note}).eq("id", rid).execute()
+    return {"ok": True, "id": rid, "note": note}
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -680,6 +787,14 @@ def main(argv):
         out = mark(sb, rid, posted=rest[rest.index("--posted") + 1] if "--posted" in rest else None,
                    skipped=rest[rest.index("--skipped") + 1] if "--skipped" in rest else None,
                    scheduled="--scheduled" in rest)
+    elif cmd == "reschedule-info":
+        out = reschedule_info(sb, rest[0], rest[1])
+    elif cmd == "rescheduled":
+        out = rescheduled(sb, rest[0], rest[1])
+    elif cmd == "notes":
+        out = unread_notes(sb)
+    elif cmd == "note-done":
+        out = note_done(sb, rest[0], " ".join(rest[1:]))
     else:
         print(__doc__)
         sys.exit(1)

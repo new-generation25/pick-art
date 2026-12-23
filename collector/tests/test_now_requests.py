@@ -32,3 +32,11 @@ def test_memo_section_targets():
     assert "요청 m2" in p and "대기열 q8" in p
     assert "review_notes.py --mark-read" in p and "note-done" in p
     assert "Business Suite 예약 등록" not in p and "카드 만들기 (kind=make)" not in p
+
+
+def test_reschedule_section():
+    rows = [{"id": "s1", "kind": "reschedule", "queue_id": "q5", "target_at": "2026-12-24T15:00:00+09:00", "title": "E 공연"}]
+    p = nr.build_prompt(rows)
+    assert "예약 수정" in p and "요청 s1" in p and "대기열 q5" in p and "2026-12-24T15:00:00+09:00" in p
+    assert "reschedule-info" in p and "insta_queue.py rescheduled" in p
+    assert "Business Suite 예약 등록 (kind=schedule)" not in p
