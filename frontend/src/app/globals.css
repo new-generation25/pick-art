@@ -29,6 +29,10 @@
   --color-soft: var(--pk-soft);
   --color-accent-soft: var(--pk-accent-soft);
   --color-land: var(--pk-land);
+  --color-warn: var(--pk-warn);
+  --color-warn-soft: var(--pk-warn-soft);
+  --color-bad: var(--pk-bad);
+  --color-bad-soft: var(--pk-bad-soft);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -157,6 +161,9 @@ body {
   --pk-band: #ebe4d7;
   --pk-on-band: #1e1a15;
   --pk-land: #ece6d8;          /* 지도 시트 바탕 */
+  /* 상태 색(관리자 화면 components/admin/ui.tsx): 주의 갈색·이상 빨강. 화면마다 따로 적던 값에 이름만 붙였다(2026-12-24) */
+  --pk-warn: #9a4b12;  --pk-warn-soft: #fbecd9;
+  --pk-bad: #8f2218;   --pk-bad-soft: #fbeae7;
   --pk-cat-show-bg: #e6efe9;     --pk-cat-show-fg: #2e6b4e;
   --pk-cat-exhibit-bg: #e6efe9;  --pk-cat-exhibit-fg: #2e6b4e;
   --pk-cat-festival-bg: #e6efe9; --pk-cat-festival-fg: #2e6b4e;
@@ -440,7 +447,7 @@ body {
   --mantine-primary-color-light: rgba(46, 107, 78, 0.1); --mantine-primary-color-light-hover: rgba(46, 107, 78, 0.16); --mantine-primary-color-light-color: #2e6b4e;
   --mantine-color-anchor: #2e6b4e;
   /* 본문 정리 (운영자 2026-11-28 «본문도 정리»): 청록(teal)·초록(green)도 짙은 초록 하나로, 회색은 종이 색 계열로, 빨강은 진한 빨강 글자 + 옅은 빨강 면으로.
-     Mantine 기본 파랑·회색이 관리자 화면에 남지 않게 한다. 주황·노랑(주의)은 그대로 둔다 */
+     Mantine 기본 파랑·회색이 관리자 화면에 남지 않게 한다 */
   --mantine-color-teal-0: #eef5f1; --mantine-color-teal-1: #dce9e2; --mantine-color-teal-2: #b9d3c5; --mantine-color-teal-3: #93bca7; --mantine-color-teal-4: #73a88d; --mantine-color-teal-5: #4f8f6f; --mantine-color-teal-6: #2e6b4e; --mantine-color-teal-7: #285f45; --mantine-color-teal-8: #21503a; --mantine-color-teal-9: #193e2d;
   --mantine-color-teal-filled: #2e6b4e; --mantine-color-teal-filled-hover: #285f45;
   --mantine-color-teal-light: #e6efe9; --mantine-color-teal-light-hover: #dce9e2; --mantine-color-teal-light-color: #2e6b4e;
@@ -463,7 +470,33 @@ body {
   --mantine-color-text: #1e1a15; --mantine-color-dimmed: #6b6257; --mantine-color-placeholder: #a99f90;
   --mantine-color-default: #ffffff; --mantine-color-default-hover: #faf7f1; --mantine-color-default-color: #1e1a15; --mantine-color-default-border: #cfc5b4;
   --mantine-font-size-md: 15px;
+  /* 색의 뜻을 넷으로 (2026-12-24 «너무 통일성이 없고 복잡한데»): 주황·노랑 = 주의 갈색, 보라·먹색 = 짙은 초록, 분홍·포도색 = 보통 종이색 */
+  --mantine-color-orange-filled: #9a4b12; --mantine-color-orange-filled-hover: #83400f;
+  --mantine-color-orange-light: #fbecd9; --mantine-color-orange-light-hover: #f5dfc2; --mantine-color-orange-light-color: #9a4b12;
+  --mantine-color-orange-outline: #9a4b12; --mantine-color-orange-outline-hover: #fbecd9; --mantine-color-orange-text: #9a4b12;
+  --mantine-color-orange-6: #9a4b12; --mantine-color-orange-7: #9a4b12; --mantine-color-orange-8: #9a4b12; --mantine-color-orange-9: #9a4b12;
+  --mantine-color-yellow-filled: #9a4b12; --mantine-color-yellow-filled-hover: #83400f;
+  --mantine-color-yellow-light: #fbecd9; --mantine-color-yellow-light-hover: #f5dfc2; --mantine-color-yellow-light-color: #9a4b12;
+  --mantine-color-yellow-outline: #9a4b12; --mantine-color-yellow-outline-hover: #fbecd9; --mantine-color-yellow-text: #9a4b12;
+  --mantine-color-yellow-6: #9a4b12; --mantine-color-yellow-7: #9a4b12; --mantine-color-yellow-8: #9a4b12; --mantine-color-yellow-9: #9a4b12;
+  --mantine-color-violet-filled: #2e6b4e; --mantine-color-violet-filled-hover: #285f45;
+  --mantine-color-violet-light: #e6efe9; --mantine-color-violet-light-hover: #dce9e2; --mantine-color-violet-light-color: #2e6b4e;
+  --mantine-color-violet-outline: #2e6b4e; --mantine-color-violet-outline-hover: #e6efe9; --mantine-color-violet-text: #2e6b4e;
+  --mantine-color-pink-filled: #6b6257; --mantine-color-pink-filled-hover: #51493f;
+  --mantine-color-pink-light: #ebe4d7; --mantine-color-pink-light-hover: #e3dbcd; --mantine-color-pink-light-color: #51493f;
+  --mantine-color-pink-outline: #6b6257; --mantine-color-pink-outline-hover: #ebe4d7; --mantine-color-pink-text: #51493f;
+  --mantine-color-grape-filled: #6b6257; --mantine-color-grape-filled-hover: #51493f;
+  --mantine-color-grape-light: #ebe4d7; --mantine-color-grape-light-hover: #e3dbcd; --mantine-color-grape-light-color: #51493f;
+  --mantine-color-grape-outline: #6b6257; --mantine-color-grape-outline-hover: #ebe4d7; --mantine-color-grape-text: #51493f;
+  --mantine-color-dark-filled: #2e6b4e; --mantine-color-dark-filled-hover: #285f45;
+  --mantine-color-dark-light: #ebe4d7; --mantine-color-dark-light-hover: #e3dbcd; --mantine-color-dark-light-color: #51493f;
+  --mantine-color-dark-outline: #2e6b4e; --mantine-color-dark-outline-hover: #ebe4d7; --mantine-color-dark-text: #51493f;
 }
+/* 주소 #묶음 으로 갈 때 제목이 고정된 머리 줄에 가리지 않게 */
+.pica-admin main [id] { scroll-margin-top: 112px; }
+@media (min-width: 768px) { .pica-admin main [id] { scroll-margin-top: 160px; } }
+/* 동의 필요 탭: ConsentGroups.tsx 는 운영자 승인 없이 고치지 않는다. 바깥(inbox/page.tsx)에서 감싸 켜진 정렬 단추의 먹색만 다른 화면과 맞춘다 */
+.pica-admin .pica-consent button.bg-ink { background: var(--pk-accent-soft); color: var(--pk-accent); }
 .pica-admin a { text-underline-offset: 3px; }
 /* 화면 제목·묶음 제목(Mantine Title 1~3단계)은 공개 화면 제목과 같은 명조. 화면마다 준 굵기(fw 900)는 명조에 없는 굵기라 700 으로 맞춘다.
    카드 안의 작은 제목(4단계부터)은 옆 카드의 굵은 고딕 제목과 같게 둔다 */

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Activity, Building2, CalendarDays, Inbox, ListChecks, Megaphone, RotateCw, type LucideIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -10,6 +10,8 @@ import { isLoggingOut } from "@/lib/logout";
 import { Avatar } from "@/components/ui/Avatar";
 import { fetchAdminCounts, menuBadges, type AdminCounts, type MenuBadges } from "@/lib/adminCounts";
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
+import { dayTime } from "@/lib/adminTime";
+import { NoticeProvider } from "@/components/admin/ui";
 
 /**
  * 관리자 틀 (specs/019 A1). 메뉴 여섯: 공개 판단 · SNS 관리 · 받은 것 · 행사 · 출처·단체 · 현황
@@ -23,9 +25,12 @@ import { SHOW_SUBCATEGORY } from "@/lib/categories";
  * 데이터 보호 자체는 DB 정책(profiles.role='admin')이 맡는다.
  * 메뉴를 옮겨도 DB 를 다시 읽지 않는다(lib/adminReadCache — 운영자 2026-12-23 «새로고침 할때만 읽도록»).
  *   머리 줄 «새로고침»을 누르면 기억을 비우고 지금 화면과 메뉴 숫자를 새로 읽는다. 저장·승인 뒤에는 저절로 새로 읽는다.
+ *   화면마다 있던 «다시 읽기»는 뺐다 — 새로 읽는 단추는 여기 하나다(2026-12-24 «너무 통일성이 없고 복잡한데»).
+ * 화면 안의 모양(제목·탭·목록·숫자·배지)은 components/admin/ui.tsx 한 벌을 쓴다.
  */
 // count: 둘째 줄 칩에 붙이는 숫자 = 그 화면이 처리하는 건수(lib/adminCounts 의 항목 key), alerts = 켜진 경고
-type Page = { href: string; label: string; count?: string[] | "alerts" };
+// also: 같은 칩으로 묶인 다른 주소(화면 안 탭으로 오간다)
+type Page = { href: string; label: string; count?: string[] | "alerts"; also?: string[] };
 type SectionKey = keyof MenuBadges | "sources" | "sns";
 type Section = { key: SectionKey; label: string; short: string; icon: LucideIcon; pages: Page[] };
 
@@ -45,6 +50,8 @@ export const ADMIN_SECTIONS: Section[] = [
             { href: "/admin/insta/queue", label: "인스타그램" },
             { href: "/admin/sns/threads", label: "쓰레드" },
             { href: "/admin/sns/youtube", label: "유튜브" },
+            // 고치면 실제로 나가는 글이 바뀌는 작업 화면이라 보기만 하는 «현황»에서 옮김(2026-12-24)
+            { href: "/admin/insta/templates", label: "인스타 문안" },
         ],
     },
     {
@@ -59,7 +66,7 @@ export const ADMIN_SECTIONS: Section[] = [
         key: "events", label: "행사", short: "행사", icon: CalendarDays, pages: [
             { href: "/admin/events", label: "찾기·고치기" },
             { href: "/admin/events/new", label: "새 행사" },
-            { href: "/admin/refine", label: "세부 갈래·안내 그림", count: SHOW_SUBCATEGORY ? ["genre", "placeholders"] : ["placeholders"] },
+            { href: "/admin/refine", label: "안내 그림·세부 갈래", count: SHOW_SUBCATEGORY ? ["genre", "placeholders"] : ["placeholders"] },
             { href: "/admin/venues", label: "공간·장소 확인", count: ["venues"] },
         ],
     },
@@ -77,21 +84,22 @@ export const ADMIN_SECTIONS: Section[] = [
     {
         key: "status", label: "현황", short: "현황", icon: Activity, pages: [
             { href: "/admin/status", label: "운영 현황", count: "alerts" },
-            { href: "/admin/insta", label: "인스타그램" },
-            { href: "/admin/insta/templates", label: "인스타 문안" },
-            { href: "/admin/flow", label: "수집·공개 흐름" },
-            { href: "/admin/counts", label: "노출·클릭" },
+            // SNS 관리의 «인스타그램»(올릴 카드)과 이름이 같아 구분함(2026-12-24)
+            { href: "/admin/insta", label: "인스타 활동" },
             { href: "/admin/members", label: "회원" },
-            { href: "/admin/storage", label: "저장공간" },
-            // Supabase 전송량(무료 한도·유예) — 운영자 2026-12-23 «이 내용을 '현황' 아래에 메뉴로 추가해 넣어»
-            { href: "/admin/usage", label: "전송량" },
+            { href: "/admin/counts", label: "노출·클릭" },
+            // Supabase 전송량(무료 한도·유예) — 운영자 2026-12-23 «이 내용을 '현황' 아래에 메뉴로 추가해 넣어». 저장공간과 화면 안 탭으로 오간다
+            { href: "/admin/usage", label: "전송량·저장공간", also: ["/admin/storage"] },
+            { href: "/admin/flow", label: "수집·공개 흐름" },
         ],
     },
 ];
 
+const pagePaths = (pg: Page) => [pg.href, ...(pg.also || [])];
+
 function sectionOf(pathname: string | null): Section {
     const p = pathname || "/admin";
-    return ADMIN_SECTIONS.find(s => s.pages.some(pg => p === pg.href || p.startsWith(pg.href + "/"))) || ADMIN_SECTIONS[0];
+    return ADMIN_SECTIONS.find(s => s.pages.some(pg => pagePaths(pg).some(h => p === h || p.startsWith(h + "/")))) || ADMIN_SECTIONS[0];
 }
 
 type Ctx = { counts: AdminCounts | null; reload: () => Promise<void>; email: string };
@@ -127,6 +135,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     // 다른 탭에서 로그아웃했거나 로그인 기한이 끝나면 관리자 화면에 머물지 않는다. 그대로 두면 화면은 남고
     // 저장만 «row-level security» 오류로 실패한다(운영자 2026-11-27 «협약확인 선택했는데 확정이 안됨»)
+    // 휴대폰에서 둘째 줄이 옆으로 넘칠 때 지금 화면의 칩이 보이게 한다
+    const subNav = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const nav = subNav.current, on = nav?.querySelector<HTMLElement>("[aria-current=page]");
+        if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    }, [pathname, state]);
+
     useEffect(() => {
         const { data } = supabase.auth.onAuthStateChange((event) => {
             if (event === "SIGNED_OUT" && !isLoggingOut()) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
@@ -159,12 +174,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     const pageCount = (pg: Page) => !pg.count ? 0 : pg.count === "alerts" ? badges.status
         : pg.count.reduce((t, k) => t + (counts?.items.find(i => i.key === k)?.count || 0), 0);
     // 둘째 줄 칩은 주소가 가장 길게 맞는 하나만 켠다(/admin/events/new 에서 «찾기·고치기»까지 켜지지 않게)
-    const matches = (href: string) => !!pathname && (pathname === href || pathname.startsWith(href + "/"));
-    const best = current.pages.filter(pg => matches(pg.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    const hit = (pg: Page) => Math.max(0, ...pagePaths(pg).filter(h => pathname === h || pathname?.startsWith(h + "/")).map(h => h.length));
+    const best = current.pages.filter(pg => hit(pg) > 0).sort((a, b) => hit(b) - hit(a))[0]?.href;
     const isPage = (href: string) => href === best;
 
     return (
         <AdminContext.Provider value={{ counts, reload, email }}>
+            <NoticeProvider>
                 <div className="pica-public pica-admin" data-pica-theme="paper">
                     <header className="fixed inset-x-0 top-0 z-[100] border-b border-line bg-paper">
                         {/* 첫 줄: 공개 화면 머리 줄과 같은 높이(60px)·여백 */}
@@ -176,6 +192,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                                 <span className="rounded-full bg-[var(--pk-accent-soft)] px-2.5 py-[3px] text-[12.5px] font-bold leading-none text-accent">관리</span>
                             </Link>
                             <div className="flex shrink-0 items-center gap-1.5">
+                                {counts && <span className="pica-num mr-1 hidden text-[12.5px] text-ink-soft md:inline">{dayTime(counts.loadedAt)}에 읽음</span>}
                                 <button type="button" onClick={refreshAll} title="DB 에서 새로 읽기 — 메뉴를 옮길 때는 처음 읽은 내용을 그대로 씁니다"
                                     className="flex h-9 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] font-bold text-ink shadow-[0_1px_5px_rgba(30,26,21,.13)] hover:bg-paper">
                                     <RotateCw size={14} aria-hidden />새로고침
@@ -200,7 +217,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                             })}
                         </nav>
                         {current.pages.length > 1 && (
-                            <nav className="mx-auto flex h-11 max-w-6xl items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6" aria-label={`${current.label} 안의 화면`}>
+                            <nav ref={subNav} className="relative mx-auto flex h-11 max-w-6xl items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6" aria-label={`${current.label} 안의 화면`}>
                                 {current.pages.map(pg => {
                                     const n = pageCount(pg);
                                     return (
@@ -236,6 +253,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         })}
                     </nav>
                 </div>
+            </NoticeProvider>
         </AdminContext.Provider>
     );
 }

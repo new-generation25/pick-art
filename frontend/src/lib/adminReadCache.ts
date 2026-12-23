@@ -20,7 +20,7 @@ const listeners = new Set<() => void>();
  *  여기 없는 rpc 는 바꾸는 요청으로 보고 기억을 비운다(새 rpc 가 읽기 전용이면 여기 더한다) */
 export const READ_ONLY_RPC = new Set([
     "poster_dup_candidates", "storage_usage", "ended_events_report",
-    "admin_member_points", "admin_member_providers", "admin_push_stats", "admin_member_stats",
+    "admin_member_points", "admin_member_providers", "admin_push_stats", "admin_member_stats", "admin_member_activity",
 ]);
 
 function rpcName(url: string): string | null {

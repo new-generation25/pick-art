@@ -7,7 +7,7 @@
 // 카드(빈 곳)·제목·«자세히»를 누르면 onOpen — 같은 화면 위에 자세히 보기 창을 연다. 피카 안 화면을 새 탭으로 열지 않는다.
 
 import type { ReactNode } from "react";
-import { Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { Calendar, ExternalLink, MapPin, MessageSquare } from "lucide-react";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import { opensDetail } from "@/app/admin/inbox/notes";
@@ -44,60 +44,53 @@ export type AdminEventCardProps = {
  *  왼쪽 «원문 열기»(+ 카드에서는 «자세히»), 오른쪽 처리 단추. 카드와 창이 같은 단추(actions)를 넣는다 */
 export function ActionBar({ originalUrl, extra, actions }: { originalUrl?: string | null; extra?: ReactNode; actions?: ReactNode }) {
     return (
-        <Group pt="xs" gap="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-1)" }} aria-label="처리 단추">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5" aria-label="처리 단추">
             {originalUrl && (
-                <Button component="a" href={originalUrl} target="_blank" rel="noopener noreferrer" variant="subtle" size="xs" color="indigo" rightSection={<ExternalLink size={12} />}>
+                <Button component="a" href={originalUrl} target="_blank" rel="noopener noreferrer" variant="subtle" size="xs" color="gray" px="xs" rightSection={<ExternalLink size={12} />}>
                     원문 열기
                 </Button>
             )}
             {extra}
-            <Box style={{ flex: 1 }} />
-            {actions}
-        </Group>
+            {actions && <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
+        </div>
     );
 }
 
 export function AdminEventCard({ thumb, head, title, dates, place, genre, reason, status, extra, body, noteCount = 0, originalUrl, onOpen, openLabel = "자세히", leading, actions, note }: AdminEventCardProps) {
+    // 휴대폰: 포스터 옆에는 출처·제목·날짜만, 나머지(이유·상태·단추)는 카드 전체 폭 아래로 내린다. 640px 부터는 모두 포스터 오른쪽
+    const cols = leading ? "grid-cols-[auto_96px_minmax(0,1fr)]" : "grid-cols-[96px_minmax(0,1fr)]";
+    const below = leading ? "col-span-3 sm:col-span-1 sm:col-start-3" : "col-span-2 sm:col-span-1 sm:col-start-2";
     return (
-        <Paper p="md" radius="lg" withBorder shadow="sm" style={onOpen ? { cursor: "pointer" } : undefined}
+        <article className={`min-w-0 rounded-[14px] bg-card p-4 shadow-[0_1px_4px_rgba(30,26,21,.08)] ${onOpen ? "cursor-pointer" : ""}`}
             onClick={onOpen ? (e) => { if (opensDetail(e)) onOpen(); } : undefined}>
-            <Group align="flex-start" wrap="nowrap">
-                {leading}
-                <Box w={96} h={120} bg="gray.1" style={{ position: "relative", borderRadius: "var(--mantine-radius-md)", overflow: "hidden", flexShrink: 0 }}>
+            <div className={`grid items-start gap-x-3.5 gap-y-2 sm:grid-rows-[auto_1fr] ${cols}`}>
+                {leading && <div className="sm:row-span-2">{leading}</div>}
+                <div className="relative h-[120px] w-[96px] overflow-hidden rounded-[10px] bg-soft sm:row-span-2">
                     <ImageWithFallback src={thumb || ""} alt="" fill className="object-cover" sizes="96px" referrerPolicy="no-referrer" fallbackText="포스터 없음" />
-                </Box>
-                <Stack flex={1} gap={6} style={{ minWidth: 0 }}>
-                    {head && <Group gap="xs" wrap="wrap">{head}</Group>}
-                    <Title order={4} size="h5" lineClamp={2}>
+                </div>
+                <div className="flex min-w-0 flex-col gap-1.5">
+                    {head && <div className="flex min-w-0 flex-wrap items-center gap-1.5">{head}</div>}
+                    <h3 className="text-[16px] font-bold leading-snug text-ink [overflow-wrap:anywhere]">
                         {onOpen
-                            ? <button type="button" onClick={onOpen} style={{ all: "unset", cursor: "pointer" }} aria-label={`${title} 자세히 보기`}>{title}</button>
-                            : title}
-                    </Title>
-                    <Group gap="md" wrap="wrap">
-                        <Group gap={4}>
-                            <Calendar size={14} />
-                            <Text size="sm">{dates}</Text>
-                        </Group>
-                        <Group gap={4}>
-                            <MapPin size={14} />
-                            <Text size="sm">{place || "장소 없음"}</Text>
-                        </Group>
-                    </Group>
-                    {genre && <Text size="xs" fw={600}>{genre}</Text>}
-                    {reason?.text && <Text size="xs" c={reason.tone === "red" ? "red" : "dimmed"}>{reason.label || "분류 이유"}: {reason.text}</Text>}
+                            ? <button type="button" onClick={onOpen} className="line-clamp-2 cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label={`${title} 자세히 보기`}>{title}</button>
+                            : <span className="line-clamp-2">{title}</span>}
+                    </h3>
+                    <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[14px] text-ink">
+                        <span className="inline-flex min-w-0 items-center gap-1"><Calendar size={14} className="shrink-0 text-ink-soft" aria-hidden />{dates}</span>
+                        <span className="inline-flex min-w-0 items-center gap-1"><MapPin size={14} className="shrink-0 text-ink-soft" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{place || "장소 없음"}</span></span>
+                    </div>
+                </div>
+                <div className={`flex min-w-0 flex-col gap-1.5 ${below}`}>
+                    {genre && <p className="text-[13px] font-semibold text-ink">{genre}</p>}
+                    {reason?.text && <p className={`text-[13px] leading-relaxed [overflow-wrap:anywhere] ${reason.tone === "red" ? "font-semibold text-bad" : "text-ink-soft"}`}>{reason.label || "분류 이유"}: {reason.text}</p>}
                     {status}
                     {extra}
-                    {body && <Text size="xs" c="dimmed" lineClamp={2} style={{ wordBreak: "break-word" }}>{body}</Text>}
-                    {noteCount > 0 && (
-                        <Group gap={4}>
-                            <MessageSquare size={13} color="var(--mantine-color-dimmed)" />
-                            <Text size="xs" c="dimmed">운영자 코멘트 {noteCount}개</Text>
-                        </Group>
-                    )}
-                    <ActionBar originalUrl={originalUrl} extra={onOpen && <Button variant="subtle" size="xs" color="gray" onClick={onOpen}>{openLabel}</Button>} actions={actions} />
+                    {body && <div className="line-clamp-2 text-[13px] leading-relaxed text-ink-soft [overflow-wrap:anywhere]">{body}</div>}
+                    {noteCount > 0 && <p className="flex items-center gap-1 text-[12.5px] text-ink-soft"><MessageSquare size={13} aria-hidden />운영자 코멘트 {noteCount}개</p>}
+                    <ActionBar originalUrl={originalUrl} extra={onOpen && <Button variant="subtle" size="xs" color="gray" px="xs" onClick={onOpen}>{openLabel}</Button>} actions={actions} />
                     {note}
-                </Stack>
-            </Group>
-        </Paper>
+                </div>
+            </div>
+        </article>
     );
 }

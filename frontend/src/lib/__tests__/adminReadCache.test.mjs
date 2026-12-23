@@ -66,7 +66,8 @@ test("읽기 전용 rpc 는 기억하고 기억을 비우지 않는다, 다른 r
     await f(RPC + "poster_dup_candidates", { method: "POST", body: JSON.stringify({ p_min: 4 }) });
     await f(RPC + "poster_dup_candidates", { method: "POST", body: JSON.stringify({ p_min: 5 }) });
     assert.equal(calls.length, 3);   // events 1 + 인자 다른 rpc 2
-    assert.equal(adminCacheSize(), 3);
+    await f(RPC + "admin_member_activity", { method: "POST", body: "{}" });   // 운영 현황의 이용자 숫자(STABLE 함수)
+    assert.equal(adminCacheSize(), 4);
     await f(RPC + "purge_ended_events", { method: "POST", body: "{}" });
     assert.equal(adminCacheSize(), 0);
 });

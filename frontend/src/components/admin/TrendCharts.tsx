@@ -7,6 +7,7 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { toCumulative, toDaily } from "@/lib/trendModes";
+import { Chips } from "@/components/admin/ui";
 
 export const CHART_GREEN = "#2A8C5F";
 const GRID = "rgba(30,26,21,.12)";
@@ -57,10 +58,10 @@ export function TrendChart({ basis, ...p }: TrendProps & { basis?: Basis }) {
     if (!basis) return <TrendChartView {...p} />;
     const [a, b] = ALT_LABEL[basis];
     const switcher = (
-        <span className="inline-flex overflow-hidden rounded-full bg-paper text-[12px] font-bold" role="group" aria-label={`${p.title} 보기 방식`}>
+        <span className="inline-flex overflow-hidden rounded-full bg-paper text-[12px] font-semibold" role="group" aria-label={`${p.title} 보기 방식`}>
             {[a, b].map((label, i) => (
                 <button key={label} type="button" aria-pressed={alt === (i === 1)} onClick={() => setAlt(i === 1)}
-                    className={`h-7 px-2.5 ${alt === (i === 1) ? "bg-ink text-paper" : "text-ink"}`}>{label}</button>
+                    className={`h-7 px-2.5 ${alt === (i === 1) ? "rounded-full bg-accent-soft font-bold text-accent" : "text-ink-soft"}`}>{label}</button>
             ))}
         </span>
     );
@@ -180,13 +181,6 @@ function TrendChartView({ title, sub, points, kind = "line", unit = "", headline
 /** 기간 고르기(14일·30일·90일) */
 export function PeriodPicker({ value, onChange, options = [14, 30, 90] }: { value: number; onChange: (n: number) => void; options?: number[] }) {
     return (
-        <div className="flex items-center gap-1.5" role="group" aria-label="기간">
-            {options.map(n => (
-                <button key={n} type="button" aria-pressed={value === n} onClick={() => onChange(n)}
-                    className={`h-8 rounded-full px-3 text-[13px] font-semibold ${value === n ? "bg-ink text-paper" : "bg-card text-ink shadow-[0_1px_4px_rgba(30,26,21,.1)]"}`}>
-                    최근 {n}일
-                </button>
-            ))}
-        </div>
+        <Chips label="기간" className="" value={value} onChange={onChange} items={options.map(n => ({ key: n, label: `${n}일` }))} />
     );
 }
