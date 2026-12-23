@@ -13,6 +13,7 @@ import { LegalLinks } from "@/components/ui/LegalLinks";
 // 지역만 고르면 바로 «시작하기». 보던 지역(돌아갈 주소의 지역 필터, 보던 행사·장소의 지역)이 있으면 미리 골라 둔다.
 // 닉네임은 구글·카카오 실명이 그대로 공개되지 않도록 자동 이름으로 저장한다(내 정보에서 바꿀 수 있다).
 // 관심 분야는 골라도 되고 비워도 된다 — 비면 홈은 원래 순서 그대로다(FeedSections). 내 정보에서도 고를 수 있다.
+// 2026-12-23 운영자: 관심 분야를 접힌 칸이 아니라 지역과 같은 화면에 바로 보이게. 고르면 시작하기 뒤 홈(FeedSections)이 바로 그 분야를 앞에 놓는다.
 // profiles 칸(nickname·region·auto_region·interests·updated_at)과 저장 방식(upsert)은 예전 그대로다.
 
 /** 자동 닉네임(내 정보 화면과 같은 규칙) */
@@ -42,7 +43,6 @@ export default function WelcomePage() {
     const [region, setRegion] = useState("");
     const [autoRegion, setAutoRegion] = useState(true);
     const [interests, setInterests] = useState<string[]>([]);
-    const [interestsOpen, setInterestsOpen] = useState(false);
     const [nickname, setNickname] = useState("");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -62,7 +62,6 @@ export default function WelcomePage() {
             setAutoRegion(profile?.auto_region ?? true);
             const picked = (profile?.interests || []).filter((i: string) => CATEGORIES.includes(i));
             setInterests(picked);
-            setInterestsOpen(picked.length > 0);
             setNickname(profile?.nickname || autoNickname(session.user.id));
             setUserId(session.user.id);
         })();
@@ -113,16 +112,16 @@ export default function WelcomePage() {
                 <span><b>내 지역 자동 적용</b><span className="block text-[13px] text-ink-soft">홈에 들어오면 이 지역 행사부터 보여 줘요. 홈에서 언제든 전체로 바꿀 수 있어요.</span></span>
             </label>
 
-            {/* 관심 분야: 골라도 되고 비워도 된다. 이미 고른 것이 있으면 펼쳐 둔다 */}
-            <details className="mt-6 border-t border-line pt-4" open={interestsOpen} onToggle={e => setInterestsOpen(e.currentTarget.open)}>
-                <summary className="cursor-pointer text-[15px] font-bold text-ink">관심 분야도 고르기 <span className="font-medium text-ink-soft">(선택)</span></summary>
-                <p className="mt-2 text-[14px] text-ink-soft">고른 분야를 같은 날짜 안에서 먼저 보여 줘요. 비워 두어도 돼요.</p>
+            {/* 관심 분야: 지역과 같은 화면에 바로 보인다. 골라도 되고 비워도 된다 */}
+            <section className="mt-6 border-t border-line pt-4" aria-labelledby="welcome-interests">
+                <h2 id="welcome-interests" className="text-[15px] font-bold text-ink">관심 분야 <span className="font-medium text-ink-soft">(선택)</span></h2>
+                <p className="mt-1 text-[14px] text-ink-soft">고른 분야를 같은 날짜 안에서 먼저 보여 줘요. 비워 두어도 돼요.</p>
                 <div className="pica-chiprow mt-3 flex-wrap" role="group" aria-label="관심 분야">
                     {CATEGORIES.map(c => (
                         <button key={c} type="button" className="pica-chip" aria-pressed={interests.includes(c)} onClick={() => toggleInterest(c)}>{c}</button>
                     ))}
                 </div>
-            </details>
+            </section>
 
             <p className="mt-6 text-[14px] text-ink-soft">
                 다른 사람에게는 <b className="text-ink">{nickname}</b>(으)로 보여요. 구글·카카오 실명 대신 쓰는 이름이고, 내 정보에서 바꿀 수 있어요.

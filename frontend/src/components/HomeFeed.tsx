@@ -11,6 +11,7 @@ import { ArrowLeft, CalendarPlus, MessageCircle } from "lucide-react";
 import { INSTAGRAM_URL, InstagramIcon } from "@/components/ui/InstagramLink";
 import { PushButton } from "@/components/ui/PushButton";
 import { InstallHint } from "@/components/ui/InstallApp";
+import { SearchTermCounter } from "@/components/ui/SearchTermCounter";
 
 /** 카카오톡 채널 «피카» 홈 (specs/017) */
 const KAKAO_CHANNEL = "https://pf.kakao.com/_xoxdxkvX";
@@ -182,6 +183,8 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
             <b className="pica-num text-ink">{dbEvents.length}</b>건
           </p>
         )}
+        {/* 검색어 숫자(2026-12-23 C, 계정과 잇지 않음, 처리방침 새 판 시행일부터) */}
+        {filters.search && <SearchTermCounter q={filters.search} region={regions.join(",")} results={dbEvents.length} />}
 
       {/* 선반을 칩 줄과 같은 부모 안에 둔다: 칩 줄(sticky)은 부모 높이 안에서만 붙어 있으므로, 부모가 칩 줄 높이뿐이면
           내리자마자 같이 올라간다(specs/014 FR-006 «칩 줄 고정», 11/27 converge 에서 찾음). 좌우 여백은 예전과 같게 -mx-4 */}

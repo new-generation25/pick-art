@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { Box, Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
 import { supabase } from "@/lib/supabase";
 import type { SiteVisits } from "./SiteVisitsPanel";
+import { dailySeries } from "@/lib/eventCounts";
+import { COUNT_RULE_CHANGED } from "@/lib/usageRules";
 
 type Week = { week: string; joined: number; joined_no_agreement: number; active: number; active_from_before: number };
 type Activity = {
@@ -47,6 +49,30 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
             setTagged({ share: rows.filter(r => r.source === "share" && r.medium === "link").reduce((t, r) => t + r.n, 0),
                 dm: rows.filter(r => r.source === "instagram" && r.medium === "dm").reduce((t, r) => t + r.n, 0) });
         });
+    }, []);
+    // 행사 조회 추이(30일)와 «자동 접속으로 보고 뺀 수»(2026-12-23 «로봇이 들어오면 감지해서 통계에서 빼자»). 날짜별 숫자만
+    const [trend, setTrend] = useState<{ day: string; n: number }[] | null>(null);
+    const [filtered, setFiltered] = useState<{ bot: number; fast: number } | null>(null);
+    useEffect(() => {
+        let alive = true;
+        const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        const since = new Date(Date.now() - 29 * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
+        (async () => {
+            const rows: { day: string; n: number }[] = [];
+            for (let p = 0; p < 20; p++) {
+                const { data, error } = await supabase.from("event_counts_daily").select("day,n").eq("kind", "view").gte("day", since).range(p * 1000, p * 1000 + 999);
+                if (error) break;
+                rows.push(...((data || []) as { day: string; n: number }[]));
+                if (!data || data.length < 1000) break;
+            }
+            if (alive) setTrend(dailySeries(rows, since, today));
+            // 표가 아직 없으면(마이그레이션 적용 전) 숫자를 보이지 않는다
+            const { data, error } = await supabase.from("site_filter_daily").select("kind,n").gte("day", since).limit(200);
+            if (!alive || error) return;
+            const f = (data || []) as { kind: string; n: number }[];
+            setFiltered({ bot: f.filter(r => r.kind === "bot_ua").reduce((t, r) => t + r.n, 0), fast: f.filter(r => r.kind === "left_fast").reduce((t, r) => t + r.n, 0) });
+        })();
+        return () => { alive = false; };
     }, []);
     useEffect(() => {
         let alive = true;
@@ -122,6 +148,28 @@ export function MemberActivityPanel({ visits }: { visits?: SiteVisits }) {
                                 <Text size="sm" fw={700}>행사 조회 → 원본 안내 누름 <Text span size="xs" c="dimmed">(최근 7일)</Text></Text>
                                 <Text fw={800} fz={20} mt={6} style={{ fontVariantNumeric: "tabular-nums" }}>{a.views7} → {a.outbound7}
                                     <Text span size="sm" c="dimmed" fw={600}> ({a.views7 ? Math.round(a.outbound7 / a.views7 * 100) : 0}%)</Text></Text>
+                                {trend && trend.length > 0 && (() => {
+                                    const max = Math.max(1, ...trend.map(t => t.n));
+                                    return (
+                                        <Box mt={10}>
+                                            <Text size="xs" c="dimmed">행사 조회 추이(30일, 하루 합계) · 세로 선: 기준이 바뀐 날 {COUNT_RULE_CHANGED.slice(5).replace("-", "/")}</Text>
+                                            <Group gap={1} align="flex-end" h={56} mt={4} wrap="nowrap">
+                                                {trend.map(t => (
+                                                    <Box key={t.day} title={`${t.day} 조회 ${t.n}`} style={{
+                                                        flex: 1, minWidth: 0, height: `${Math.max(t.n ? 4 : 1, t.n / max * 100)}%`,
+                                                        background: t.day >= COUNT_RULE_CHANGED ? "#4f8f6f" : "#b9b1a3", borderRadius: 1,
+                                                        boxShadow: t.day === COUNT_RULE_CHANGED ? "-2px 0 0 #d6893a" : undefined,
+                                                    }} />
+                                                ))}
+                                            </Group>
+                                            <Text size="xs" c="dimmed" mt={4}>{COUNT_RULE_CHANGED.slice(5).replace("-", "/")}부터(초록) 국내 접속이면서 사람으로 본 접속만 셉니다(화면을 움직이거나 5초 넘게 봄). 그 전(회색)은 해외·자동 접속이 섞인 값이고 다시 거를 수 없습니다</Text>
+                                        </Box>
+                                    );
+                                })()}
+                                {filtered && (
+                                    <Text size="xs" c="dimmed" mt={6}>자동 접속으로 보고 뺀 수(30일) · 로봇 이름 {filtered.bot.toLocaleString()} · 5초 안에 행동 없이 나감 {filtered.fast.toLocaleString()}
+                                        <br />5초 전에 나간 사람도 «5초 안에 행동 없이 나감»에 들어갑니다</Text>
+                                )}
                             </Paper>
                             <Paper withBorder p="md" radius="md">
                                 <Text size="sm" fw={700} mb={6}>들어온 곳 <Text span size="xs" c="dimmed">(30일 국내 방문자, 로그인 왕복 뺌)</Text></Text>

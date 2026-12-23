@@ -1,0 +1,48 @@
+/**
+ * 개인정보 처리방침 판과 시행일 (2026-12-23 운영자 «재방문 카운트는 로그인 사용자 계정으로 … 머문 시간이나 검색어 같은것도 로그로 남기고»).
+ * 지금 판 /privacy 136행 약속: «이 방침을 바꾸면 시행 7일 전부터 서비스 화면에 알립니다».
+ *
+ * ▶ 시행일 정하는 법: 새 판과 안내 띠를 실제로 배포한 날 + 7일을 POLICY_EFFECTIVE 에 적는다. 이 상수 하나만 바꾸면
+ *   처리방침의 «회원 방문 기록» 시행일·안내 띠(시행일 전까지 보임)·브라우저와 서버 길의 회원 방문 기록 막기가 함께 바뀐다.
+ *   (배포하는 날 자체는 POLICY_REVISED — 새 판을 올린 날로 처리방침 머리에 쓴다)
+ *   DB 쪽 막기는 supabase/migrations/20261224100000_usage_log.sql 의 public.usage_log_start() 가 같은 날을 돌려줘야 한다(적용 전에 같이 고친다).
+ *
+ * 순수 함수만 둔다(시험: src/lib/__tests__/privacyVersion.test.mjs). 다른 lib 을 값으로 가져오지 않는다.
+ */
+
+/**
+ * 회원 방문 기록(A, 회원별 날짜·초) 시행일(한국 날짜) = 안내 배포일 + 7일. 2026-12-24 에 안내를 배포한다고 보고 넣은 값이다 — 배포일이 바뀌면 고친다.
+ * 새 판의 나머지(행사 화면에 머문 시간·검색어·로그인 권유 창 숫자 — 계정과 잇지 않는 합계)는 배포하는 날(POLICY_REVISED)부터 시행한다
+ * (2026-12-23 운영자 «검색어와 머문 시간은 배포되는 즉시 기록을 시작한다»).
+ */
+export const POLICY_EFFECTIVE = "2026-12-31";
+
+/** 새 판을 올리는 날 = 머문 시간·검색어 숫자를 세기 시작하는 날. 배포일이 바뀌면 고친다(lib/usageRules COUNT_RULE_CHANGED 와 보통 같은 날) */
+export const POLICY_REVISED = "2026-12-24";
+
+/** 이전 판: 2026-11-02 제정, 2026-12-02 마지막으로 고친 판. 새 판을 올리는 날(POLICY_REVISED) 전까지 적용된다 */
+export const POLICY_PREVIOUS = { revised: "2026-12-02", href: "/privacy/2026-12-02" } as const;
+
+/** 시각(ms) → 한국 날짜 YYYY-MM-DD */
+export function kstDay(now: number): string {
+    return new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** 회원 방문 기록(A)을 보내도 되는 날인가. 시행일 당일부터 */
+export function usageLogOpen(today: string, effective: string = POLICY_EFFECTIVE): boolean {
+    return /^\d{4}-\d{2}-\d{2}$/.test(effective) && today >= effective;
+}
+
+/** 안내 띠를 보일 날인가. 시행일 전날까지 */
+export function policyNoticeVisible(today: string, effective: string = POLICY_EFFECTIVE): boolean {
+    return /^\d{4}-\d{2}-\d{2}$/.test(effective) && today < effective;
+}
+
+/** «2026-12-31» → «12월 31일» */
+export function effectiveLabel(day: string = POLICY_EFFECTIVE): string {
+    const m = day.match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return m ? `${Number(m[1])}월 ${Number(m[2])}일` : day;
+}
+
+/** 안내 띠를 닫은 표시(이 기기 localStorage). 판마다 따로라 다음 판에는 다시 보인다 */
+export const POLICY_NOTICE_KEY = `pica-policy-notice-${POLICY_EFFECTIVE}`;

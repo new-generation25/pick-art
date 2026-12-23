@@ -69,6 +69,22 @@ export function loginLead(why: LoginWhy | null): string {
     return LOGIN_LEAD[why ?? "default"];
 }
 
+/**
+ * 로그인 권유 창(세 번째 화면) 글 (2026-12-23 운영자 확정). 로그인 화면 맨 아래 작은 글도 같은 말을 쓴다.
+ * 앱 안 브라우저(lib/inApp kakaoFirst)면 구글 버튼을 빼므로 작은 글도 카카오만 말한다.
+ */
+export const LOGIN_NUDGE = {
+    title: "더 둘러보려면 로그인해 주세요",
+    body: "고른 지역과 관심 분야의 행사를 먼저 보여 드려요.",
+    later: "그냥 볼게요",
+} as const;
+
+/** 작은 글. providers: 보이는 로그인 버튼(both = 카카오·구글, kakao = 앱 안 브라우저, google = 카카오 로그인을 끈 때) */
+export function loginSmallText(providers: "both" | "kakao" | "google"): string {
+    const which = providers === "kakao" ? "카카오" : providers === "google" ? "구글" : "카카오나 구글";
+    return `아이디와 비밀번호를 만들지 않고, 사용하던 ${which} 계정으로 바로 돼요.`;
+}
+
 /* ── 로그인 뒤 할 일 ───────────────────────────────────────────────
  * 주소 표시(?fav=1)로 하지 않는다: 그 링크를 받은 다른 회원에게 저절로 찜이 된다.
  * sessionStorage 가 아니라 localStorage 에 둔다: 카카오톡을 거쳐 돌아오면 새 탭이 될 수 있는데 sessionStorage 는 탭마다 따로다.

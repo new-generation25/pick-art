@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { SocialLoginButtons } from "@/components/ui/SocialLoginButtons";
 import { LegalLinks } from "@/components/ui/LegalLinks";
-import { loginLead, loginWhy } from "@/lib/loginFlow";
+import { loginLead, loginSmallText, loginWhy } from "@/lib/loginFlow";
+import { kakaoFirst } from "@/lib/inApp";
 
 // 로그인과 가입은 소셜 로그인 하나로 한다. 처음 온 사람은 /auth/callback 에서 가입 화면(/welcome)으로 간다.
 // 맨 위 줄(Header)은 MainLayout 이 그린다. 색·글꼴은 공개 화면 종이 테마(specs/014 FR-001·002)
@@ -12,10 +13,14 @@ import { loginLead, loginWhy } from "@/lib/loginFlow";
 
 // 주소의 검색 값. 이 화면 안에서는 바뀌지 않으므로 구독할 것이 없다. 서버 그림에서는 null(한 줄을 비워 둔다)
 const noSubscribe = () => () => {};
+// 맨 아래 작은 글은 로그인 권유 창과 같은 말(2026-12-23, lib/loginFlow loginSmallText). 카카오 로그인을 끈 때(SocialLoginButtons 와 같은 값)는 구글만
+const KAKAO_ENABLED = process.env.NEXT_PUBLIC_KAKAO_LOGIN !== "off";
 
 export default function LoginPage() {
     const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => null);
     const lead = search === null ? null : loginLead(loginWhy(search));
+    const ua = useSyncExternalStore(noSubscribe, () => navigator.userAgent, () => "");
+    const small = loginSmallText(!KAKAO_ENABLED ? "google" : kakaoFirst(ua) ? "kakao" : "both");
 
     return (
         <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
@@ -28,9 +33,7 @@ export default function LoginPage() {
                 <SocialLoginButtons />
                 <div className="mt-4"><LegalLinks /></div>
 
-                <p className="mt-6 text-center text-[13px] text-ink-soft">
-                    처음이면 그대로 계속하면 가입됩니다.
-                </p>
+                <p className="mt-6 text-center text-[13px] text-ink-soft">{small}</p>
             </div>
         </main>
     );
