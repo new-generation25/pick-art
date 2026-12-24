@@ -13,6 +13,7 @@
 //   PC(now_requests.py 10분마다 → threads_edit.py)가 Threads 예약 글을 고치고 자료를 다시 올린다. 올라간 글은 posts[].posted 로 «업로드됨».
 // 12/24 운영자 «앱에서 순서나 내용을 수정할 수 있도록 해»: 초안 «수정»(이어지는 글·투표 더하고 빼기)과 초안·예약 글의 «위로·아래로».
 //   순서 바꾸기 = 이웃한 두 글의 날짜·시각을 한 요청으로 맞바꿈. 초안은 PC 가 Claude 없이 적으므로 기다리는 동안에도 저장한 모습으로 보이고 이어서 고친다.
+//   초안 «예약 등록하기»(12/24 운영자 «단추도 더해»): 다시 물은 뒤 payload {target:"reserve", draft}. PC 가 Threads 에 예약을 만들고 그 글을 «올라갈 것»으로 옮긴다. 그동안 그 초안은 잠근다
 //   예약 글은 Claude 가 Threads 에서 고치므로 끝날 때까지 두 글을 잠근다. 규칙·모양은 lib/snsPlan.ts(checkChanges·draftView)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActionIcon, Button } from "@mantine/core";
@@ -23,8 +24,9 @@ import { dayTime, md, mdw, weekday } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { Chips, Empty, ErrorNote, Fold, Inset, LinkPill, List, Loading, MoreButton, PageHead, Pill, SectionHead, StageTabs, StatBand, Table, useNotice } from "@/components/admin/ui";
 import {
-    changesOf, charCount, checkChanges, dayDiff, dependents, draftKey, draftTitle, draftView, editTitle, foldBody, isLocked, kstNow, lostEdits, pickDraft, pickEdit, postedItems, readThreads, requestFor,
-    sortHistory, sourceCounts, swapChanges, swapTitle, toPost, uploadState, withGaps, POLL_LIMIT, POLL_MAX, SCREEN_AHEAD, THREADS_LIMIT,
+    changesOf, charCount, checkChanges, checkReserve, dayDiff, dependents, draftKey, draftTitle, draftView, editTitle, foldBody, isLocked, isReserving, kstNow, lostEdits, movingSlots, pickDraft, pickEdit,
+    postedItems, readThreads, requestFor, reserveOf, reserveTitle, reservingSlots, sortHistory, sourceCounts, swapChanges, swapTitle, toPost, uploadState, whenLabel, withGaps,
+    POLL_LIMIT, POLL_MAX, RESERVE_SCREEN_AHEAD, SCREEN_AHEAD, THREADS_LIMIT,
     type Change, type DraftFields, type DraftRow, type EditFields, type EditRequest, type HistoryFilter, type HistorySort, type NextItem, type ThreadHistory, type ThreadPost, type ThreadResult,
 } from "@/lib/snsPlan";
 import { basisLabel, useSnapshot } from "../snapshot";
@@ -168,7 +170,7 @@ function Wrote({ r }: { r: EditRequest }) {
 function RequestLine({ r, draft, keep = "", again, onChanged }: { r: EditRequest; draft: boolean; keep?: string; again?: () => void; onChanged: () => void }) {
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState("");
-    const swap = (r.payload?.changes?.length || 0) > 1;
+    const swap = (r.payload?.changes?.length || 0) > 1, reserve = !!reserveOf(r);
     const cancel = async () => {
         setBusy(true);
         const { data, error } = await supabase.from("insta_now_requests").update({ status: "cancelled" })
@@ -180,14 +182,14 @@ function RequestLine({ r, draft, keep = "", again, onChanged }: { r: EditRequest
     };
     const box = "mt-3 flex max-w-[44em] flex-wrap items-center gap-2";
     if (r.status === "pending") return (
-        <Inset className={box}><Pill tone="ok">{swap ? "순서 바꾸기" : draft ? "저장" : "반영"} 요청함 · 10분 안에 PC가 {draft ? "초안에 적음" : "시작"}</Pill>
+        <Inset className={box}><Pill tone="ok">{reserve ? "예약" : swap ? "순서 바꾸기" : draft ? "저장" : "반영"} 요청함 · 10분 안에 PC가 {draft && !reserve ? "초안에 적음" : "시작"}</Pill>
             {swap && !draft && <span>두 글의 시각을 Threads에서 고치느라 10분 넘게 걸릴 수 있습니다.</span>}
             {keep ? <span className="text-ink-soft">{keep}</span> : <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={cancel}>요청 취소</Button>}
             {msg && <span className="font-semibold text-bad">{msg}</span>}
         </Inset>);
-    if (r.status === "running") return <Inset className={box}><Pill tone="ok">{draft ? "초안에 적는 중" : "Threads에 반영 중"}</Pill></Inset>;
-    if (r.status === "done") return <Inset className={box}><Pill tone="ok">{draft ? "저장됨" : "반영됨"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>{r.result}</Inset>;
-    if (r.status === "failed") return <Inset className={box}><Pill tone="bad">{draft ? "저장하지 못함" : "반영하지 못함"}</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"}{swap && again ? " — 순서를 다시 바꿀 수 있습니다" : ""}</span>
+    if (r.status === "running") return <Inset className={box}><Pill tone="ok">{reserve ? "Threads에 예약 중" : draft ? "초안에 적는 중" : "Threads에 반영 중"}</Pill></Inset>;
+    if (r.status === "done") return <Inset className={box}><Pill tone="ok">{reserve ? "예약됨" : draft ? "저장됨" : "반영됨"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>{r.result}</Inset>;
+    if (r.status === "failed") return <Inset className={box}><Pill tone="bad">{reserve ? "예약하지 못함" : draft ? "저장하지 못함" : "반영하지 못함"}</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"}{swap && again ? " — 순서를 다시 바꿀 수 있습니다" : ""}</span>
         {!swap && again && <Button variant="default" size="xs" radius="xl" onClick={again}>적었던 글로 다시 고치기</Button>}<Wrote r={r} /></Inset>;
     return r.status === "cancelled" ? <Inset className={box}><Pill>요청 취소함</Pill></Inset> : null;
 }
@@ -207,7 +209,7 @@ function Poll({ items }: { items?: string[] | null }) {
 
 /** 줄에서 할 수 있는 일. why 가 있으면 잠긴 까닭 */
 type Act = { why: string; run: () => void };
-type RowActions = { edit: Act; up: Act; down: Act; form: React.ReactNode | null; keep?: string; again?: () => void };
+type RowActions = { edit: Act; up: Act; down: Act; /** 초안만. note: 예약할 수 없는 까닭(줄에 적는다) */ reserve?: Act & { note: string }; form: React.ReactNode | null; keep?: string; again?: () => void };
 
 function MoveButton({ act, label, dir, children }: { act: Act; label: string; dir: "up" | "down"; children: React.ReactNode }) {
     return <ActionIcon data-act={dir} variant="default" size={38} radius="xl" aria-label={label} title={act.why || label} disabled={!!act.why} onClick={act.run}>{children}</ActionIcon>;
@@ -252,10 +254,13 @@ function PostRow({ p, id, draft = false, now, act, req, onChanged }: {
                     {req && <RequestLine key={req.id} r={req} draft={draft} keep={act?.keep} again={act?.again} onChanged={onChanged} />}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-soft md:flex-col md:flex-nowrap md:items-start md:justify-start">
-                    {act && <div className="order-2 flex items-center gap-1.5 md:order-none">
+                    {act && <div className="order-2 flex flex-wrap items-center gap-1.5 md:order-none">
                         <Button data-act="edit" variant="light" size="sm" radius="xl" disabled={!!act.edit.why} onClick={act.edit.run} title={act.edit.why || "이 글을 고칩니다"}>수정</Button>
+                        {act.reserve && <Button data-act="reserve" variant="default" size="sm" radius="xl" disabled={!!act.reserve.why} onClick={act.reserve.run} title={act.reserve.why || "이 글을 Threads에 예약합니다"}>예약 등록하기</Button>}
+                        <span className="flex gap-1.5">
                         <MoveButton act={act.up} dir="up" label={`${name} 위로`}><ChevronUp size={18} aria-hidden /></MoveButton>
-                        <MoveButton act={act.down} dir="down" label={`${name} 아래로`}><ChevronDown size={18} aria-hidden /></MoveButton>
+                        <MoveButton act={act.down} dir="down" label={`${name} 아래로`}><ChevronDown size={18} aria-hidden /></MoveButton></span>
+                        {act.reserve?.note && <span className="w-full">예약할 수 없음: {act.reserve.note}</span>}
                     </div>}
                     {draft && <Pill>초안 · 예약 안 함</Pill>}
                     {p.hold && !draft && <span className="font-semibold text-ink">{p.hold}</span>}
@@ -338,6 +343,7 @@ function useFocusAfter(): (row: string, to: string[]) => void {
 /** 누른 때를 재는 데만 쓴다(그릴 때는 부르지 않음) */
 const clock = () => performance.now();
 
+const RESERVING = "Threads에 예약 등록 중이라 잠겼습니다";
 type Tab = "draft" | "next" | "posted";
 const PAGE = 20;
 /** 고치고 있는 글 하나. 여는 동안 그 탭의 목록은 연 때 그대로 둔다(뒤에서 자료를 다시 읽어도 적던 칸이 옮겨 가거나 사라지지 않게) */
@@ -387,15 +393,23 @@ export default function AdminSnsThreadsPage() {
     const draftRows = drafts.rows.map(r => r.p);
     const check = (draft: boolean, changes: Change[]): string => {
         if (!draft && changes.some(c => isLocked(reqs, c.before as ThreadPost))) return "반영을 기다리는 요청이 있어 잠겼습니다";
-        const c = checkChanges(draft ? draftRows : plan.posts, changes, { ahead: SCREEN_AHEAD, ...(draft ? { draft, others: plan.posts } : {}) });
+        if (draft && changes.some(c => isReserving(reqs, c.before, snap.updatedAt))) return RESERVING;
+        const c = checkChanges(draft ? draftRows : plan.posts, changes, { ahead: SCREEN_AHEAD, draft, others: draft ? plan.posts : reservingSlots(reqs) });
         return c.ok ? "" : c.why;
     };
-    const send = async (draft: boolean, title: string, changes: Change[], done: string): Promise<boolean> => {
+    /** 예약 등록할 수 없는 까닭 */
+    const checkBook = (d: DraftFields): string => {
+        if (isReserving(reqs, d, snap.updatedAt)) return RESERVING;
+        const c = checkReserve(draftRows, d, { taken: [...plan.posts, ...movingSlots(reqs), ...reservingSlots(reqs)], ahead: RESERVE_SCREEN_AHEAD });
+        return c.ok ? "" : c.why;
+    };
+    const send = (draft: boolean, title: string, changes: Change[], done: string) =>
+        post(() => check(draft, changes), title, draft ? { target: "drafts", changes } : changes.length > 1 ? { changes } : changes[0], done);
+    const post = async (verify: () => string, title: string, payload: object, done: string): Promise<boolean> => {
         if (sending.current) return false;
-        const why = check(draft, changes);   // 누르는 순간의 시각과 목록으로 다시 본다
+        const why = verify();   // 누르는 순간의 시각과 목록으로 다시 본다
         if (why) { notice.bad(why); return false; }
         sending.current = true; setBusy(true);
-        const payload = draft ? { target: "drafts", changes } : changes.length > 1 ? { changes } : changes[0];
         const { data, error } = await supabase.from("insta_now_requests")
             .insert({ kind: "threads_edit", title, requested_by: email || "운영자", payload }).select(REQ_COLS).single();
         sending.current = false; setBusy(false);
@@ -412,6 +426,11 @@ export default function AdminSnsThreadsPage() {
         if (!await send(draft, title, changes, told)) return;
         lastSwap.current = { pair, at: clock() };
         focusAfter(key, up ? ["[data-act=up]", "[data-act=down]"] : ["[data-act=down]", "[data-act=up]"]);
+    };
+    const book = async (d: DraftFields, key: string) => {
+        const more = [d.poll.length || d.more_poll.length ? "투표" : "", d.more.length ? `이어지는 글 ${d.more.length}개` : ""].filter(Boolean).join("와 ");
+        if (sending.current || !window.confirm(`${whenLabel(d)}에 Threads에 예약할까요?\n\n«${d.body.split("\n")[0]}»${more ? `\n${more}까지 함께 예약합니다.` : ""}`)) return;
+        if (await post(() => checkBook(d), reserveTitle(d), { target: "reserve", draft: d }, "예약을 요청했습니다. 10분 안에 PC가 시작합니다")) focusAfter(key, []);
     };
     const saveForm = async () => {
         if (!editing) return;
@@ -437,12 +456,15 @@ export default function AdminSnsThreadsPage() {
             const told = draft ? "두 초안의 날짜·시각을 맞바꿨습니다" : "두 글의 날짜·시각 맞바꾸기를 요청했습니다. 끝날 때까지 두 글을 잠급니다";
             return { why: wait || check(draft, changes), run: () => void swap(draft, title, changes, told, key, up) };
         };
-        const wrote = req?.status === "failed" ? changesOf(req) : [], editWhy = wait || (!draft && isLocked(reqs, p) ? "반영을 기다리는 요청이 있어 잠겼습니다" : "");
+        const wrote = req?.status === "failed" ? changesOf(req) : [], reserving = draft && isReserving(reqs, p, snap.updatedAt);
+        const editWhy = wait || (reserving ? RESERVING : !draft && isLocked(reqs, p) ? "반영을 기다리는 요청이 있어 잠겼습니다" : "");
+        const note = draft && !reserving && !editing ? checkBook(pickDraft(p)) : "";
         const mine = editing?.tab === (draft ? "draft" : "next") && editing.key === key ? editing : null;
         return {
             keep: editing ? "고치고 있는 글을 저장하거나 닫은 뒤 취소할 수 있습니다" : keep, up: move(i - 1), down: move(i + 1),
             edit: { why: editWhy, run: () => open() },
-            again: editWhy || !req ? undefined : () => { if (wrote.length === 1) open(draft ? pickDraft(wrote[0].after) : pickEdit(wrote[0].after)); },
+            reserve: draft ? { why: editWhy || note, note, run: () => void book(pickDraft(p), key) } : undefined,
+            again: editWhy || !req || reserveOf(req) ? undefined : () => { if (wrote.length === 1) open(draft ? pickDraft(wrote[0].after) : pickEdit(wrote[0].after)); },
             form: mine && <EditForm f={mine.f} draft={draft} busy={busy} onChange={f => setEditing({ ...mine, f })} onSave={() => void saveForm()} onCancel={closeForm}
                 why={check(draft, [{ before: mine.before, after: mine.f }])} />,
         };
@@ -455,13 +477,13 @@ export default function AdminSnsThreadsPage() {
     /** 고치는 동안 줄의 차례와 글은 멈춰 두지만 요청 상태는 지금 것으로 */
     const reqNow = (r: EditRequest | null) => (r && reqs.find(x => x.id === r.id)) || r;
     const lostNote = (r: EditRequest, why: string) => (
-        <Inset key={r.id} className="mb-3 flex flex-wrap items-center gap-2 !bg-card"><Pill tone="bad">반영하지 못함{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>
-            <span className="min-w-0">{changesOf(r).map(c => editTitle(pickDraft(c.before)).slice(8)).join(" ↔ ")} 글: {r.result || "이유가 적히지 않음"}. {why}</span><Wrote r={r} /></Inset>
+        <Inset key={r.id} className="mb-3 flex flex-wrap items-center gap-2 !bg-card"><Pill tone="bad">{reserveOf(r) ? "예약하지 못함" : "반영하지 못함"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>
+            <span className="min-w-0">{(reserveOf(r) ? [reserveOf(r) as DraftFields] : changesOf(r).map(c => pickDraft(c.before))).map(f => editTitle(f).slice(8)).join(" ↔ ")} 글: {r.result || "이유가 적히지 않음"}. {why}</span><Wrote r={r} /></Inset>
     );
-    const keepWhy = (r: EditRequest | null) => (r?.status === "pending" && dependents(plan.drafts, reqs, plan.posts, snap.updatedAt, r.id) ? "뒤에 이어서 고친 것이 있어 이 요청만 취소할 수 없습니다" : "");
+    const keepWhy = (r: EditRequest | null) => (r?.status === "pending" && dependents(plan.drafts, reqs, plan.posts, snap.updatedAt, r.id) ? "뒤에 이어서 고치거나 예약한 것이 있어 이 요청만 취소할 수 없습니다" : "");
 
     const TABS: { key: Tab; label: string; n: number; d: string }[] = [
-        { key: "draft", label: "초안", n: drafts.rows.length, d: "아직 Threads에 예약하지 않은 글입니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
+        { key: "draft", label: "초안", n: drafts.rows.length, d: "아직 Threads에 예약하지 않은 글입니다. «예약 등록하기»를 누르면 PC가 그 날짜·시각으로 Threads에 예약합니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
         { key: "next", label: "올라갈 것", n: next.length, d: "«수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
         { key: "posted", label: "게시함", n: posted.length, d: "Threads에 실제로 올라간 글입니다." },
     ];
@@ -471,7 +493,7 @@ export default function AdminSnsThreadsPage() {
 
     return (
         <div>
-            <PageHead title="쓰레드" desc={<>새 예약·삭제는 Threads에서 합니다. {snap.loading || snap.error ? "" : basisLabel(snap.updatedAt)}</>}
+            <PageHead title="쓰레드" desc={<>초안은 여기서 예약하고, 예약한 글을 지우는 것은 Threads에서 합니다. {snap.loading || snap.error ? "" : basisLabel(snap.updatedAt)}</>}
                 right={<>
                     {plan.manage && <LinkPill external href={plan.manage}>예약 관리</LinkPill>}
                     {plan.profile && <LinkPill external href={plan.profile}>프로필</LinkPill>}
@@ -497,7 +519,7 @@ export default function AdminSnsThreadsPage() {
                     <button type="button" className={SMALL} onClick={() => { focusAfter(editing.key, ["textarea"]); setTab(editing.tab); }}>고치던 글로 가기</button></Inset>}
 
                 {snap.loading ? <Loading /> : <>
-                    {cur.key === "draft" && drafts.lost.map(r => lostNote(r, "고치려던 초안이 지금 목록에 없거나 바뀌었습니다."))}
+                    {cur.key === "draft" && drafts.lost.map(r => lostNote(r, `${reserveOf(r) ? "예약하려던" : "고치려던"} 초안이 지금 목록에 없거나 바뀌었습니다.`))}
                     {cur.key === "next" && lostPosts.map(r => lostNote(r, "그 사이 글이 올라갔거나 바뀌었습니다."))}
                     {cur.key === "draft" && (shownDrafts.length === 0 ? <Empty>초안이 없습니다.</Empty>
                         : <List>{shownDrafts.map((r, i) => <PostRow key={r.key} id={r.key} p={r.p} now={now} draft req={reqNow(r.req)} onChanged={reloadReqs}

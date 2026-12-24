@@ -247,3 +247,48 @@ test("줄이 없어진 예약 글의 실패도 하루 동안 알리고, 다시 �
     assert.deepEqual(lostEdits([r("y", "done", 5), r("x", "failed", 4)], [], now), []);
     assert.deepEqual(lostEdits([r("x", "failed", 4)], [], now + 2 * 86400000), []);
 });
+
+// ── 초안 «예약 등록하기»(12/24 운영자 «단추도 더해») ──
+import { checkReserve, isReserving, movingSlots, reserveOf, reserveTitle, reservingSlots, RESERVE_SCREEN_AHEAD } from "../snsPlan.ts";
+const RA = { date: "2026-12-30", time: "19:00", tag: "공연", body: "가", poll: ["ㄱ", "ㄴ"] }, RB = { date: "2026-12-31", time: "19:00", tag: "공연", body: "나" };
+const rNow = Date.parse("2026-12-24T19:00:00+09:00"), iso = m => new Date(rNow + m * 60000).toISOString();
+const book = (id, status, p, m = 0, x = {}) => ({ id, status, requested_at: iso(m), started_at: status === "pending" ? null : iso(m + 1), done_at: ["done", "failed"].includes(status) ? iso(m + 5) : null, payload: { target: "reserve", draft: pickDraft(p) }, ...x });
+const fix = (id, status, before, after, m = 0) => ({ id, status, requested_at: iso(m), started_at: null, done_at: status === "failed" ? iso(m + 1) : null, payload: { target: "drafts", changes: [{ before: pickDraft(before), after: pickDraft({ ...before, ...after }) }] } });
+
+test("예약 등록: 날짜 없음·30분 안·같은 시각·빈 칸·투표·글자 수는 막고 까닭을 준다", () => {
+    const why = (p, o = {}) => { const r = checkReserve([p], p, { nowMs: rNow, ahead: RESERVE_SCREEN_AHEAD, ...o }); return r.ok ? "" : r.why; };
+    assert.equal(why(RA), ""); assert.match(why({ ...RA, date: null }), /날짜·시각/); assert.match(why({ ...RA, time: undefined }), /날짜·시각/);
+    assert.match(why({ ...RA, date: "2026-12-24", time: "19:29" }), /30분 안/); assert.equal(why({ ...RA, date: "2026-12-24", time: "19:30" }), "");
+    assert.match(why(RA, { taken: [{ date: "2026-12-30", time: "19:00:00" }] }), /같은 시각/); assert.match(why({ ...RA, tag: "" }), /빈 칸/); assert.match(why({ ...RA, body: " " }), /빈 칸/);
+    assert.match(why({ ...RA, poll: ["하나"] }), /투표/); assert.match(why({ ...RA, more_poll: ["ㄱ", "ㄴ"] }), /투표만/); assert.match(why({ ...RA, body: "가".repeat(501) }), /500자/);
+    assert.match(checkReserve([RB], RA, { nowMs: rNow }).why, /바뀌었음/);
+});
+test("예약 등록 요청은 그 초안에만 붙고 예약 글·잃은 요청에는 붙지 않는다", () => {
+    const r = book("r", "pending", RA), v = draftView([RA, RB], [r], [], iso(-60), rNow);
+    assert.deepEqual(v.rows.map(x => x.req?.id), ["r", undefined]); assert.equal(requestFor([r], RA), null); assert.equal(isLocked([r], RA), false);
+    assert.deepEqual(lostEdits([book("f", "failed", RA)], [], rNow + 6 * 60000), []);
+    assert.equal(reserveOf(fix("e", "pending", RA, { body: "다" })), null); assert.equal(reserveTitle(RA), "Threads 예약 12/30 19:00");
+});
+test("등록 중에는 잠그고, 끝났는데 옛 자료면 계속 잠그고, 새 자료가 오면 푼다", () => {
+    for (const s of ["pending", "running"]) assert.equal(isReserving([book("r", s, RA)], RA, iso(-60)), true);
+    for (const s of ["failed", "cancelled"]) assert.equal(isReserving([book("r", s, RA)], RA, iso(-60)), false);
+    assert.equal(isReserving([book("r", "done", RA)], RA, iso(3)), true); assert.equal(isReserving([book("r", "done", RA)], RA, iso(6)), false);
+    assert.equal(draftView([RA], [book("r", "done", RA)], [], iso(3), rNow).rows[0].req.id, "r"); assert.equal(draftView([RA], [book("r", "done", RA)], [], iso(6), rNow).rows[0].req, null);
+    assert.equal(isReserving([book("r", "pending", RA)], RB, iso(-60)), false);
+});
+test("고친 뒤 예약하면 앞의 고치기는 취소할 수 없다", () => {
+    const e = fix("e", "pending", RA, { body: "다" }), r = book("r", "pending", { ...RA, body: "다" }, 1);
+    assert.equal(dependents([RA], [r, e], [], iso(-60), "e"), 1); assert.equal(dependents([RA], [r, e], [], iso(-60), "r"), 0); assert.equal(dependents([RA], [e], [], iso(-60), "e"), 0);
+    assert.equal(draftView([RA], [r, e], [], iso(-60), rNow).rows[0].req.id, "r");
+});
+test("실패한 예약은 초안이 바뀌면 따로 알리고, 다시 고치거나 예약했으면 그친다", () => {
+    const f = book("f", "failed", RA), at = rNow + 20 * 60000, lost = (d, q) => draftView(d, q, [], iso(-60), at).lost.map(x => x.id);
+    assert.deepEqual(lost([RB], [f]), ["f"]); assert.deepEqual(lost([RA], [f]), []);
+    assert.deepEqual(lost([RB], [book("ok", "done", RA, 7), f]), []); assert.deepEqual(lost([{ ...RA, body: "다" }], [{ ...fix("e", "done", RA, { body: "다" }, 7), done_at: iso(8) }, f]), []);
+});
+test("예약을 기다리는 시각은 서로 차지한 것으로 본다", () => {
+    assert.deepEqual(reservingSlots([book("r", "pending", RA), book("d", "done", RB)]).map(x => x.date), ["2026-12-30"]);
+    const move = { id: "m", status: "running", requested_at: iso(0), payload: { before: pickEdit(RB), after: { ...pickEdit(RB), date: "2026-12-30" } } };
+    assert.equal(checkReserve([RA], RA, { taken: movingSlots([move]), nowMs: rNow }).ok, false);
+    assert.equal(checkChanges([RB], [{ before: pickEdit(RB), after: { ...pickEdit(RB), date: "2026-12-30" } }], { others: reservingSlots([book("r", "pending", RA)]), nowMs: rNow }).ok, false);
+});

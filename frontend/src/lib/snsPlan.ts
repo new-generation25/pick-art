@@ -72,6 +72,7 @@ export function whenLabel(p: { date?: string | null; time?: string | null }): st
 //   {before, after}                       예약 글 하나
 //   {changes: [{before, after}, …]}       예약 글 순서 바꾸기(이웃한 두 글의 날짜·시각을 맞바꿈)
 //   {target: "drafts", changes: […]}      초안. Threads 에 아직 없는 글이라 PC 가 Claude 없이 요청 순서대로 원본에 적는다
+//   {target: "reserve", draft: {…}}       초안 «예약 등록하기»(12/24 운영자 «단추도 더해»). PC 가 Threads 에 예약을 하나 만들고 초안을 예약 글 목록으로 옮긴다
 
 export type EditFields = { date: string; time: string; tag: string; body: string; more: string[] };
 /** 초안은 투표까지 고친다. 날짜가 없는 초안은 원본 값(null) 그대로 보내야 PC 가 짝을 찾는다 */
@@ -83,6 +84,9 @@ export const POLL_LIMIT = 25;       // 투표 항목 하나 글자 수
 export const POLL_MAX = 4;          // 투표 항목 수(2~4)
 export const EDIT_MIN_AHEAD = 5;    // PC 가 처리할 때 이만큼(분)은 남아 있어야 고친다
 export const SCREEN_AHEAD = 20;     // 화면은 이만큼 남은 글만 받는다. PC 가 10분마다 보고 그때 위 5분을 다시 재므로, 5분만 남기면 «저장했습니다» 뒤에 거절된다
+
+export const RESERVE_AHEAD = 20;    // PC 가 예약을 새로 만드는 데 남아 있어야 하는 분(threads_edit.py RESERVE_AHEAD)
+export const RESERVE_SCREEN_AHEAD = 30;   // 화면은 PC 가 10분마다 보는 것까지 더해 이만큼 남은 초안만 받는다
 
 /** 글자 수 — PC(파이썬 len)와 같게 코드 포인트로 센다(이모지 하나 = 1) */
 export const charCount = (s: string) => [...s].length;
@@ -137,6 +141,20 @@ export function checkChanges(rows: ThreadPost[], changes: { before: Raw; after: 
     return pairs.every(c => same(c.before, c.after)) ? no("바꾼 내용이 없음") : { ok: true };
 }
 
+/** 이 초안을 Threads 에 예약 등록해도 되는지. PC 의 check_reserve 와 같은 규칙·같은 순서. taken: 예약 글이 차지한 날짜·시각 */
+export function checkReserve(drafts: ThreadPost[], draft: Raw, { taken = [], nowMs = Date.now(), ahead = RESERVE_AHEAD }: { taken?: Raw[]; nowMs?: number; ahead?: number } = {}): Checked {
+    const no = (why: string): Checked => ({ ok: false, why });
+    const d = pickDraft(draft), polls = [d.poll, d.more_poll];
+    if (!DATE.test(d.date || "") || !TIME.test(d.time)) return no("날짜·시각이 없음");
+    if (!drafts.some(x => same(pickDraft(x), d))) return no("화면을 연 뒤 이 초안이 바뀌었음 — 지금 글을 보고 다시 눌러야 함");
+    if (slot(d) < kstNow(nowMs + ahead * 60000)) return no(`올릴 시각이 이미 지났거나 ${ahead}분 안임 — 날짜·시각을 먼저 고쳐야 함`);
+    if (!d.body || !d.tag || [d.more, ...polls].some(x => x.some(m => !m))) return no("태그나 글에 빈 칸이 있음");
+    if (polls.some(x => x.length === 1 || x.length > POLL_MAX || x.some(m => charCount(m) > POLL_LIMIT))) return no(`투표 항목은 2~${POLL_MAX}개, 하나에 ${POLL_LIMIT}자까지`);
+    if (d.more_poll.length && !d.more.length) return no("이어지는 글의 투표만 남아 있음");
+    if ([d.body, ...d.more].some(t => charCount(t) > THREADS_LIMIT)) return no(`한 글이 ${THREADS_LIMIT}자를 넘음`);
+    return taken.some(x => slot(x) === slot(d)) ? no("같은 시각에 다른 예약 글이 있음") : { ok: true };
+}
+
 /** 예약 글 하나를 저장해도 되는지 */
 export const checkEdit = (posts: ThreadPost[], before: EditFields, after: EditFields, nowMs = Date.now()) => checkChanges(posts, [{ before, after }], { nowMs });
 
@@ -150,9 +168,12 @@ export function swapChanges(a: ThreadPost, b: ThreadPost, draft = false): Change
 
 export type EditRequest = {
     id: string; status: string; requested_at?: string | null; started_at?: string | null; done_at?: string | null; result?: string | null;
-    payload?: { target?: string; before?: Raw | null; after?: Raw | null; changes?: { before?: Raw | null; after?: Raw | null }[] | null } | null;
+    payload?: { target?: string; draft?: Raw | null; before?: Raw | null; after?: Raw | null; changes?: { before?: Raw | null; after?: Raw | null }[] | null } | null;
 };
-const isDraftRequest = (r: EditRequest) => r.payload?.target === "drafts";
+/** 초안 «예약 등록하기» 요청이면 그 초안 */
+export const reserveOf = (r: EditRequest): DraftFields | null => (r.payload?.target === "reserve" ? pickDraft(r.payload.draft || {}) : null);
+/** 초안 쪽 요청(고치기·예약 등록). 예약 글과는 짝짓지 않는다 */
+const isDraftRequest = (r: EditRequest) => r.payload?.target === "drafts" || r.payload?.target === "reserve";
 const isActive = (r: EditRequest) => r.status === "pending" || r.status === "running";
 /** 요청에 든 변화들({before, after} 하나짜리도 목록으로) */
 export function changesOf(r: EditRequest): { before: Raw; after: Raw }[] {
@@ -175,6 +196,18 @@ export const lostEdits = (reqs: EditRequest[], shown: ThreadPost[], nowMs = Date
     .filter(r => !reqs.some(x => x.status !== "failed" && x.status !== "cancelled" && newest(x, r) < 0 && changesOf(x).some(c => changesOf(r).some(d => slot(c.before) === slot(d.before))))).sort(newest);
 /** 반영을 기다리는 요청이 있는 예약 글인지(순서 바꾸기는 두 글 모두) */
 export const isLocked = (reqs: EditRequest[], p: ThreadPost) => reqs.some(r => isActive(r) && !isDraftRequest(r) && changesOf(r).some(c => slot(c.before) === slot(p)));
+
+/** 투표·태그까지는 보지 않고, 날짜·시각과 글이 같으면 같은 초안. 날짜·시각만 보면 순서를 바꾼 뒤의 실패가 그 자리에 온 다른 초안에 붙는다 */
+const sameDraft = (a: Raw, b: Raw) => { const x = pickDraft(a), y = pickDraft(b); return slot(x) === slot(y) && x.body === y.body && JSON.stringify(x.more) === JSON.stringify(y.more); };
+/** Threads 에 예약 등록 중인 초안인지: 기다리거나 처리 중, 또는 끝났는데 아직 옛 자료라 초안에 남아 보이는 때. PC 도 이 동안 고친 것은 거절한다 */
+export const isReserving = (reqs: EditRequest[], p: Raw, updatedAt: string | null) => reqs.some(r => {
+    const d = reserveOf(r);
+    return !!d && (isActive(r) || (r.status === "done" && (Date.parse(r.done_at || "") || 0) > (Date.parse(updatedAt || "") || 0))) && sameDraft(d, p);
+});
+/** 예약 등록을 기다리는 초안들이 차지할 날짜·시각 */
+export const reservingSlots = (reqs: EditRequest[]): DraftFields[] => reqs.flatMap(r => (isActive(r) && reserveOf(r) ? [reserveOf(r) as DraftFields] : []));
+/** 반영을 기다리는 예약 글 고치기가 차지할 날짜·시각 */
+export const movingSlots = (reqs: EditRequest[]): Raw[] => reqs.flatMap(r => (isActive(r) && !isDraftRequest(r) ? changesOf(r).map(c => c.after) : []));
 
 // ── 초안: 저장한 내용을 PC 가 원본에 적기 전에도 화면에 보이고, 이어서 또 고칠 수 있게 덮어 보인다 ──
 
@@ -209,24 +242,30 @@ export function draftView(drafts: ThreadPost[], reqs: EditRequest[], posts: Thre
     const { list, applied } = overlay(drafts, reqs, posts, updatedAt);
     const sorted = splitByTime(list.map(x => ({ ...x, date: x.p.date, time: x.p.time })), "0000-00-00 00:00").upcoming;
     const mine = reqs.filter(r => isDraftRequest(r) && r.status !== "cancelled").sort(newest);
+    /** 요청이 바탕으로 삼은 초안들 */
+    const from = (r: EditRequest): Raw[] => { const d = reserveOf(r); return d ? [d] : changesOf(r).map(c => c.before); };
     const touches = (r: EditRequest, x: { p: ThreadPost; ids: string[] }) => (applied.includes(r.id) ? x.ids.includes(r.id)
-        : r.status === "done" ? changesOf(r).some(c => same(pickDraft(c.after), pickDraft(x.p)))
-            // 날짜·시각만 보면 순서를 바꾼 뒤의 실패가 그 자리에 온 다른 초안에 붙는다
-            : changesOf(r).some(c => { const b = pickDraft(c.before), f = pickDraft(x.p); return slot(b) === slot(f) && b.body === f.body && JSON.stringify(b.more) === JSON.stringify(f.more); }));
+        : reserveOf(r) ? (r.status === "done" ? isReserving([r], x.p, updatedAt) : from(r).some(b => sameDraft(b, x.p)))
+            : r.status === "done" ? changesOf(r).some(c => same(pickDraft(c.after), pickDraft(x.p)))
+                : from(r).some(b => sameDraft(b, x.p)));
     const seen = new Map<string, number>();
     const rows = sorted.map(x => {
         const f = pickDraft(x.p), k = draftKey(f), n = (seen.get(k) || 0) + 1;
         seen.set(k, n);
         return { p: x.p, key: draftKey(f, n), req: mine.find(r => touches(r, x)) || null };
     });
-    const lost = mine.filter(r => r.status === "failed" && isRecent(r, nowMs) && !sorted.some(x => touches(r, x)));
+    const lost = mine.filter(r => r.status === "failed" && isRecent(r, nowMs) && !sorted.some(x => touches(r, x))
+        // 뒤에 같은 초안을 다시 고치거나 예약해 끝냈으면 알리지 않는다
+        && !mine.some(x => x.status !== "failed" && newest(x, r) < 0 && from(x).some(a => from(r).some(b => sameDraft(a, b)))));
     return { rows, lost };
 }
 
-/** 이 요청을 취소하면 저장되지 못할 뒤 요청의 수. 뒤에 이어서 고친 것이 있으면 앞 것만 뺄 수 없다 */
+/** 이 요청을 취소하면 저장되거나 예약되지 못할 뒤 요청의 수. 뒤에 이어서 고치거나 예약한 것이 있으면 앞 것만 뺄 수 없다 */
 export function dependents(drafts: ThreadPost[], reqs: EditRequest[], posts: ThreadPost[], updatedAt: string | null, id: string): number {
-    const kept = overlay(drafts, reqs.filter(r => r.id !== id), posts, updatedAt).applied;
-    return overlay(drafts, reqs, posts, updatedAt).applied.filter(x => x !== id && !kept.includes(x)).length;
+    const kept = overlay(drafts, reqs.filter(r => r.id !== id), posts, updatedAt), all = overlay(drafts, reqs, posts, updatedAt);
+    const has = (o: typeof all, d: Raw) => o.list.some(x => same(pickDraft(x.p), d));
+    return all.applied.filter(x => x !== id && !kept.applied.includes(x)).length
+        + reqs.filter(r => r.id !== id && isActive(r)).filter(r => { const d = reserveOf(r); return !!d && has(all, d) && !has(kept, d); }).length;
 }
 
 /** 올라갔는지: posted 기록이 있으면 «업로드됨», 예약 시각이 지났는데 기록이 없으면 «확인 전», 아직이면 null */
@@ -242,6 +281,7 @@ export function editTitle(f: { date: string | null; time: string }): string {
     const [, m, d] = (f.date as string).split("-").map(Number);
     return `Threads ${m}/${d} ${f.time}`;
 }
+export const reserveTitle = (f: { date: string | null; time: string }) => editTitle(f).replace("Threads", "Threads 예약");
 export const draftTitle = (f: { date: string | null; time: string }) => editTitle(f).replace("Threads", "Threads 초안");
 export const swapTitle = (a: { date: string | null; time: string }, b: { date: string | null; time: string }, draft = false) =>
     `Threads ${draft ? "초안 " : ""}순서 ${editTitle(a).slice(8)} ↔ ${editTitle(b).slice(8)}`;
