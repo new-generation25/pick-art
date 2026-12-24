@@ -127,8 +127,8 @@ export function cleanRegion(raw: string | null | undefined): string {
 
 /* ── 로그인 권유 창 ───────────────────────────────────────────── */
 
-/** 세지도 띄우지도 않는 화면(협약·설문·로그인·가입·약관·관리자) */
-const NUDGE_SKIP = /^\/(?:partners?|venue-survey|login|welcome|signup|privacy|terms|admin|auth)(?:[/?#]|$)/;
+/** 세지도 띄우지도 않는 화면(협약·설문·로그인·가입·약관·관리자, 로그인 안내가 따로 있는 우표첩) */
+const NUDGE_SKIP = /^\/(?:stamps|partners?|venue-survey|login|welcome|signup|privacy|terms|admin|auth)(?:[/?#]|$)/;
 
 export function nudgeExcluded(path: string): boolean {
     return NUDGE_SKIP.test(path || "/");
@@ -170,7 +170,7 @@ export type NudgeCount = "shown" | "kakao" | "google" | "close";
 export type EventCountKind = "view" | "outbound" | "calendar" | "share";
 export type SkipKind = "bot_ua" | "left_fast";
 /** 특집·골라 줘 숫자(specs/034): 특집을 연 창, 특집에서 행사로, 골라 줘 결과까지 본 창, 결과에서 행사로. 고른 조건은 보내지 않는다 */
-export type SiteKind = "special_year_end" | "special_small_stage" | "special_to_event" | "pick_done" | "pick_to_event";
+export type SiteKind = "special_year_end" | "special_small_stage" | "special_to_event" | "pick_done" | "pick_to_event" | "stamp_added";
 
 export type TrackBody =
     | { t: "event"; e: string; k: EventCountKind }
@@ -184,8 +184,8 @@ export type TrackBody =
 const EVENT_KINDS: readonly string[] = ["view", "outbound", "calendar", "share"];
 const NUDGE_KINDS: readonly string[] = ["shown", "kakao", "google", "close"];
 const SKIP_KINDS: readonly string[] = ["bot_ua", "left_fast"];
-/** DB 함수 count_site 와 같은 목록(20261224220000) */
-export const SITE_KINDS: readonly SiteKind[] = ["special_year_end", "special_small_stage", "special_to_event", "pick_done", "pick_to_event"];
+/** DB 함수 count_site 와 같은 목록(20261225100000). stamp_added: 우표를 붙인 횟수(무엇을 봤는지는 보내지 않는다, specs/035) */
+export const SITE_KINDS: readonly SiteKind[] = ["special_year_end", "special_small_stage", "special_to_event", "pick_done", "pick_to_event", "stamp_added"];
 
 /**
  * 처리방침 새 판 시행일(안내 배포일 + 7일)부터만 받는 기록: A 회원 방문(회원별 날짜·초)뿐.

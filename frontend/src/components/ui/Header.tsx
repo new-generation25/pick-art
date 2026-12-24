@@ -10,6 +10,7 @@ import { Avatar } from "./Avatar";
 import { AVATAR_EVENT, providerPhoto } from "@/lib/avatar";
 import { markOpsDevice } from "@/lib/opsDevice";
 import { loginHref } from "@/lib/loginFlow";
+import { useStampCount } from "@/lib/stampStore";
 
 /**
  * 맨 위 한 줄 (specs/014 시안 f01 → 운영자 11/27 머리 줄 시안 h01-B): 왼쪽 까치 그림 + 글자 로고 pica(끝 점만 초록), 오른쪽 찾기 · 내 정보(흰 원).
@@ -23,6 +24,7 @@ export function Header() {
     const [avatarPath, setAvatarPath] = useState<string | null>(null);
     const [adminRole, setAdminRole] = useState(false);
     const [searching, setSearching] = useState(false);
+    const stamps = useStampCount();
     const pathname = usePathname() || "/";
     const router = useRouter();
     // 누를 때 검색 값(?region= 등)까지 읽는다. 새 탭으로 열면 href(경로만) 그대로
@@ -81,6 +83,10 @@ export function Header() {
                     <Suspense fallback={<button type="button" className={iconBtn} aria-label="찾기"><Search size={20} /></button>}>
                         <HeaderSearch open={searching} setOpen={setSearching} />
                     </Suspense>
+                    {/* 우표첩 (specs/035). 좁은 화면(360px 미만)과 찾는 중인 휴대폰에서는 빼고 «내 정보»에서 들어간다 */}
+                    <Link href="/stamps" aria-label={stamps ? `우표첩 ${stamps}장` : "우표첩"} className={`ml-1 h-[38px] shrink-0 items-center gap-1 rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4] ${searching ? "hidden sm:flex" : "hidden min-[360px]:flex"}`}>
+                        우표첩{stamps > 0 && <span className="pica-num">{stamps}</span>}
+                    </Link>
                     {user ? (
                         <Link href="/me" aria-label="내 정보" className="grid h-11 w-11 place-items-center rounded-full">
                             <Avatar path={avatarPath} fallbackUrl={providerPhoto(user)} admin={adminRole} size={44} />

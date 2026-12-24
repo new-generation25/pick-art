@@ -7,7 +7,9 @@
 // 이 파일은 서버(페이지·라우트)에서만 부른다. 브라우저 쪽 코드는 lib/supabase.ts 를 그대로 쓴다.
 
 import { unstable_cache } from "next/cache";
-import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo } from "./supabase";
+import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo, supabase } from "./supabase";
+import { readAll } from "./readAll";
+import { STAMP_EVENT_COLUMNS, toStampEvent, type EventRow } from "./stampEvent";
 import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
 import { readVenueProfile } from "./venueProfileServer";
 import { filterPublished, type PublicListFilters } from "./publicListFilter";
@@ -49,6 +51,21 @@ export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts)
 const venueProfile = unstable_cache(readVenueProfile, ["venue-profile"], placeOpts);
 export async function cachedVenueProfile(id: string) {
     try { return await venueProfile(id); } catch (e) { console.error("공간 안내", e instanceof Error ? e.message : e); return null; }
+}
+
+// 우표첩(specs/035): 공개 중인 행사 번호 앞 8자리(한 벌, 1시간), 같은 장소에서 끝난 행사(장소마다, 1시간). 못 읽으면 캐시에 담지 않는다
+export const cachedLivePrefixes = unstable_cache(async () => {
+    const { data, error } = await readAll<{ id: string }>((a, b) => supabase.from("events").select("id").eq("status", "PUBLISHED").order("id").range(a, b));
+    if (error) throw new Error(error);
+    return data.map(e => e.id.slice(0, 8)).join("");
+}, ["stamps-live"], detailOpts);
+const pastAt = unstable_cache(async (venueId: string, today: string) => {
+    const { data, error } = await supabase.from("events").select(STAMP_EVENT_COLUMNS).eq("status", "PUBLISHED").eq("venue_id", venueId).lt("event_date_end", today).order("event_date_end", { ascending: false }).order("id").limit(4);
+    if (error) throw new Error(error.message);
+    return (data as EventRow[]).map(toStampEvent);
+}, ["stamps-past-at"], placeOpts);
+export async function cachedPastAt(venueId: string) {
+    try { return await pastAt(venueId, todayKST()); } catch { return []; }
 }
 
 // Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다

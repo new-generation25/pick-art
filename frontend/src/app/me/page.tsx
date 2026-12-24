@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, Building2, CalendarPlus, ChevronRight, Heart, Info, MapPin, Sparkles, Sun, UserRound, Smartphone, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, Bell, Building2, CalendarPlus, ChevronRight, Heart, Info, MapPin, Sparkles, Sun, UserRound, Smartphone, LayoutDashboard, Stamp } from "lucide-react";
 import { PushButton } from "@/components/ui/PushButton";
 import { InstallGuide, useInstallKind } from "@/components/ui/InstallApp";
 import { supabase } from "@/lib/supabase";
@@ -141,7 +141,8 @@ export default function MePage() {
                 <h1 className="pica-display text-[24px] text-ink">내 정보</h1>
                 <p className="mt-3 text-[15px] text-ink-soft">로그인하면 찜한 행사, 내 지역, 관심 분야, 알림을 한곳에서 관리할 수 있어요.</p>
                 <Link href={loginHref("/me")} className="mt-4 inline-flex h-12 items-center rounded-full bg-accent px-6 text-[15px] font-bold text-on-accent">로그인</Link>
-                <p className="mt-6 text-[14px]"><Link href="/calendar" className="underline">로그인 없이 캘린더로 받기</Link></p>
+                <p className="mt-6 text-[14px]"><Link href="/stamps" className="underline">우표첩 보기</Link></p>
+                <p className="mt-3 text-[14px]"><Link href="/calendar" className="underline">로그인 없이 캘린더로 받기</Link></p>
             </main>
         );
     }
@@ -210,6 +211,11 @@ export default function MePage() {
                     <Link href="/admin" className="no-underline text-ink"><Line icon={LayoutDashboard} title="관리자 페이지" sub="공개 판단·받은 것·행사·출처 관리" right={<ChevronRight className="h-5 w-5 text-ink-soft" />} /></Link>
                 </div>
             )}
+
+            {/* 우표첩 (specs/035) */}
+            <div className={card}>
+                <Link href="/stamps" className="no-underline text-ink"><Line icon={Stamp} title="우표첩" sub="본 공연과 전시를 우표로 모아요" right={<ChevronRight className="h-5 w-5 text-ink-soft" />} /></Link>
+            </div>
 
             {/* 활동 포인트 (specs/021): 제보가 피카에 실리면 100P. 쓰임은 운영자가 정한 문구 그대로.
                 포인트 기록이나 보낸 제보가 있는 회원에게만 보인다 (specs/023) */}
@@ -313,7 +319,7 @@ export default function MePage() {
                     )}
                     <Line icon={Bell} title="휴대폰 알림" sub="이 기기로 받아요. 기기마다 따로 켜요" />
                     <div className="pb-2"><PushButton /></div>
-                    <Line icon={Heart} title="찜한 행사 전날" sub="찜한 행사가 시작하기 하루 전 아침" right={<Toggle on={p!.push_favorites} onChange={v => save({ push_favorites: v })} label="찜한 행사 전날 알림" />} />
+                    <Line icon={Heart} title="찜한 행사" sub="시작하기 전날, 전시는 끝나기 7일 전에도" right={<Toggle on={p!.push_favorites} onChange={v => save({ push_favorites: v })} label="찜한 행사 알림" />} />
                     <Line icon={Building2} title="찜한 장소 새 행사" sub="찜한 장소에 새 행사가 올라오면" right={<Toggle on={p!.push_venues} onChange={v => save({ push_venues: v })} label="찜한 장소 새 행사 알림" />} />
                     <Line icon={Sun} title="주말 행사 요약" sub={`금요일 오후, ${p!.region || "내 지역"}의 이번 주말 행사`} right={<Toggle on={p!.push_weekend} onChange={v => save({ push_weekend: v })} label="주말 행사 요약 알림" />} />
                 </div>

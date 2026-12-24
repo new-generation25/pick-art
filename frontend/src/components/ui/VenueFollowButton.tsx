@@ -10,10 +10,10 @@ import { SavedNudge } from "./SavedNudge";
 /**
  * 장소 찜 (specs/018, 운영자 11/27 «행사가 열리는 장소에 대한 좋아요도 가능, 다음에도 그 장소에서 행사가 생기면 알림»).
  * 행사 찜(FavoriteButton)과 따로 venue_follows 에 둔다. 로그인 회원만. 알림은 휴대폰 알림을 켠 기기로 간다.
- * icon: 행사 상세의 버튼 줄처럼 좁은 곳에서는 아이콘 버튼으로
+ * icon: 행사 상세의 버튼 줄처럼 좁은 곳에서는 아이콘 버튼으로 · wide: 우표첩의 큰 «알림 받기» 단추(specs/035)
  * 로그인 전에 눌렀으면 돌아와서 한 번만 찜한다(행사 찜과 같은 방식, 2026-12-23 «로그인에서 놓치는 다섯 곳» ①, lib/loginFlow)
  */
-export function VenueFollowButton({ venueId, icon = false }: { venueId: string; icon?: boolean }) {
+export function VenueFollowButton({ venueId, icon = false, wide = false }: { venueId: string; icon?: boolean; wide?: boolean }) {
     const router = useRouter();
     const [userId, setUserId] = useState<string | null | undefined>(undefined);
     const [on, setOn] = useState(false);
@@ -57,11 +57,13 @@ export function VenueFollowButton({ venueId, icon = false }: { venueId: string; 
     return (
         <>
         <button type="button" onClick={toggle} disabled={busy || userId === undefined} aria-pressed={on} aria-label={label} title={label}
-            className={icon
+            className={wide
+                ? `flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-5 !text-[16px] !font-bold disabled:opacity-50 ${on ? "bg-accent-soft text-accent" : "bg-accent text-on-accent"}`
+                : icon
                 ? `inline-flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full text-ink shadow-[0_0_0_1px_var(--pk-line)] transition-colors disabled:opacity-50 ${on ? "bg-accent-soft text-accent" : "bg-card hover:bg-soft"}`
                 : `flex h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold shadow-[0_0_0_1px_var(--pk-line)] transition-colors disabled:opacity-50 ${on ? "bg-accent-soft text-accent" : "bg-card text-ink hover:bg-soft"}`}>
-            <Heart className="h-[18px] w-[18px]" fill={on ? "currentColor" : "none"} aria-hidden />
-            {!icon && (on ? "찜한 장소" : "장소 찜")}
+            {!wide && <Heart className="h-[18px] w-[18px]" fill={on ? "currentColor" : "none"} aria-hidden />}
+            {wide ? (on ? "알림 받는 중" : "알림 받기") : !icon && (on ? "찜한 장소" : "장소 찜")}
         </button>
         {nudge && <SavedNudge kind="venue" onClose={() => setNudge(false)} />}
         </>

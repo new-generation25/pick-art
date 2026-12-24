@@ -22,5 +22,6 @@ export async function logoutAndReload(): Promise<void> {
         } catch { /* 저장소를 못 쓰면 지울 것도 없다 */ }
     }
     rememberMyRegion(null);   // 로그아웃하면 홈은 다시 전체로 열린다
+    try { localStorage.removeItem("pica-stamps-n"); } catch { /* 상단 우표 숫자(lib/stampStore) — 못 지워도 우표첩을 열면 고쳐진다 */ }
     window.location.assign("/");
 }

@@ -1,7 +1,9 @@
 import { seoDescription, seoTitle } from "@/lib/eventSeo";
 import { formatPeriod, todayKST } from "@/lib/utils";
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
-import { cachedEventById as getEventById, cachedPublishedEvents as getPublishedEvents, cachedVenueInfo as getVenueInfo, cachedEventOrgs as getEventOrgs } from "@/lib/publicCache";
+import { cachedEventById as getEventById, cachedPublishedEvents as getPublishedEvents, cachedVenueInfo as getVenueInfo, cachedEventOrgs as getEventOrgs, cachedPastAt } from "@/lib/publicCache";
+import { PastHere, SeenCard } from "@/components/stamps/SeenCard";
+import { toStampEvent } from "@/lib/stampEvent";
 import { Calendar, MapPin, ExternalLink, ArrowLeft, Info, Ticket, Baby } from "lucide-react";
 import { kidsInfo } from "@/lib/kids";
 import { splitDescription } from "@/lib/eventDetails";
@@ -122,6 +124,10 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     if (hostOrgs.length) orgRows.push({ label: "주최·주관", orgs: orgLinks(hostOrgs) });
     if (postOrgs.length) orgRows.push({ label: "올린 곳", orgs: orgLinks(postOrgs) });
     const hasVenuePage = !!venueInfo && !!event.venue_id;
+    // 우표첩 (specs/035): 끝난 행사는 제목 바로 아래, 하는 중이면 정보 줄 아래에 «봤어요». 시작 전이면 칸이 비어 있다
+    const stampEvent = toStampEvent(event);
+    const seenCard = <SeenCard event={stampEvent} today={todayKST()} className="mt-4" />;
+    const pastHere = isEnded && event.venue_id && event.venue ? (await cachedPastAt(event.venue_id)).filter(e => e.id !== event.id).slice(0, 3) : [];
 
     const timeRow = detail.rows.find(r => r.label === "공연 시각");
     const infoRows = facts.filter(f => f.label !== "기간" && f.label !== "장소" && f.label !== "공연 시각");
@@ -184,6 +190,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                     {hasVenuePage ? <Link href={`/venues/${event.venue_id}`} className="hover:text-ink hover:underline">{where}</Link> : where}
                 </p>
 
+                {isEnded && seenCard}
+
                 {/* 길찾기 · 공간 정보 (작은 지도는 두지 않는다 — 운영자 11/26 «그냥 버튼») */}
                 <div className="mt-3.5 flex gap-2">
                     {(event.venue || venueInfo?.name) && (
@@ -217,6 +225,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                         } />
                     ))}
                 </ul>
+                {!isEnded && seenCard}
                 <AdminGenreControl eventId={event.id} category={event.category} sub={event.subcategory ?? null} by={event.subcategory_by ?? null} pending={!!event.subcategory_pending} evidence={event.subcategory_evidence} />
                 <AdminKidsControl eventId={event.id} override={event.kids_override ?? null} ruleGroup={ruleKids.group} />
 
@@ -243,6 +252,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
                         </div>
                     </section>
                 )}
+
+                {pastHere.length > 0 && <PastHere venue={event.venue} events={pastHere} />}
 
                 {/* 같은 주 같은 지역 행사 */}
                 {nearby.length > 0 && (

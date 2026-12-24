@@ -46,3 +46,27 @@ export function effectiveLabel(day: string = POLICY_EFFECTIVE): string {
 
 /** 안내 띠를 닫은 표시(이 기기 localStorage). 판마다 따로라 다음 판에는 다시 보인다 */
 export const POLICY_NOTICE_KEY = `pica-policy-notice-${POLICY_EFFECTIVE}`;
+
+/**
+ * 우표첩 판 (specs/035, 2026-12-24 운영자 «우표첩부터 이 순서로 진행해»). 위의 회원 방문 기록 판(12/31 시행)과 따로 둔다.
+ *   STAMPS_REVISED   새 판을 올리는 날 = 우표첩을 여는 날. 이날부터 우표는 이 기기에만 저장된다
+ *   STAMPS_EFFECTIVE 계정 저장·옮기기를 켜는 날 = 올리는 날 + 7일
+ * ▶ 배포일이 바뀌면 둘과 supabase/migrations/20261225100000_stamps.sql 의 stamps_start() 를 같이 고친 뒤 배포한다(시험이 대조한다).
+ */
+export const STAMPS_REVISED = "2026-12-26";
+export const STAMPS_EFFECTIVE = "2027-01-02";
+export const STAMPS_PREVIOUS = { revised: POLICY_REVISED, href: "/privacy/2026-12-24" } as const;
+
+/** 우표를 계정에 저장해도 되는 날인가. 시행일 당일부터 */
+export function stampsAccountOpen(today: string, effective: string = STAMPS_EFFECTIVE): boolean {
+    return usageLogOpen(today, effective);
+}
+
+/** 안내 띠에 올리는 판. 판마다 시행일 전날까지, 닫지 않은 것만 보인다 */
+export const POLICY_NOTICES = [
+    { key: POLICY_NOTICE_KEY, effective: POLICY_EFFECTIVE },
+    { key: `pica-policy-notice-stamps-${STAMPS_EFFECTIVE}`, effective: STAMPS_EFFECTIVE },
+] as const;
+export function openNotices(today: string, closed: (key: string) => boolean, notices: readonly { key: string; effective: string }[] = POLICY_NOTICES) {
+    return notices.filter(n => policyNoticeVisible(today, n.effective) && !closed(n.key));
+}

@@ -1,0 +1,26 @@
+/* 우표 (specs/035, 시안 docs/design/stamps_2026-12-24). 가장자리 톱니는 mask 로 뚫는다 */
+.pica-stamp { position: relative; display: block; width: 100%; filter: drop-shadow(0 2px 3px rgba(30, 26, 21, 0.22)); }
+.pica-stamp .st-p {
+  --r: 4.5px; display: block; background: #fff; padding: 9px;
+  -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat, radial-gradient(circle, #0000 calc(var(--r) * 0.72), #000 calc(var(--r) * 0.8)) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+  mask: linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r)) calc(100% - 2 * var(--r)) no-repeat, radial-gradient(circle, #0000 calc(var(--r) * 0.72), #000 calc(var(--r) * 0.8)) calc(-1 * var(--r)) calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round;
+}
+.pica-stamp .st-a { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--st-ink); }
+.pica-stamp img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pica-stamp .st-x { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 9px; color: #fff; }
+.pica-stamp .st-x b { font-family: var(--pk-font-display, serif); font-weight: 700; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pica-stamp .st-x span { flex: none; font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pica-stamp .st-m { position: absolute; right: -7px; bottom: -9px; width: 54px; height: 54px; transform: rotate(-14deg); }
+.pica-stamp[data-big="true"] .st-p { --r: 7px; padding: 14px; }
+.pica-stamp[data-big="true"] .st-m { width: 92px; height: 92px; right: -18px; bottom: -16px; }
+.pica-stamp[data-big="true"] .st-x { padding: 16px; }
+.pica-stamp[data-big="true"] .st-x b { font-size: 24px; }
+.pica-stamp[data-big="true"] .st-x span { font-size: 14px; }
+@keyframes pica-stamp-drop { 0% { transform: scale(1.35) rotate(5deg); opacity: 0; } 60% { transform: scale(0.98) rotate(-1deg); opacity: 1; } 100% { transform: none; } }
+@keyframes pica-stamp-ink { 0%, 45% { transform: rotate(-14deg) scale(1.9); opacity: 0; } 70% { transform: rotate(-14deg) scale(0.94); opacity: 1; } 100% { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pica-stamp-new .pica-stamp { animation: pica-stamp-drop 0.5s ease-out; }
+  .pica-stamp-new .st-m { animation: pica-stamp-ink 0.8s ease-out; }
+}
+@media (max-width: 379px) { .pica-stamp:not([data-big="true"]) .st-x { padding: 7px; } .pica-stamp:not([data-big="true"]) .st-x b { font-size: 12.5px; line-height: 1.25; } }
+.pica-stamp-sheet :focus-visible { outline: 2px solid var(--pk-accent); outline-offset: 2px; }
