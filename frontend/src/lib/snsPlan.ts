@@ -81,7 +81,8 @@ export type Change<F extends Fields = Fields> = { before: F; after: F };
 export const THREADS_LIMIT = 500;   // Threads 한 글 글자 수
 export const POLL_LIMIT = 25;       // 투표 항목 하나 글자 수
 export const POLL_MAX = 4;          // 투표 항목 수(2~4)
-export const EDIT_MIN_AHEAD = 5;    // 지금부터 이만큼(분)은 남아 있어야 고친다
+export const EDIT_MIN_AHEAD = 5;    // PC 가 처리할 때 이만큼(분)은 남아 있어야 고친다
+export const SCREEN_AHEAD = 20;     // 화면은 이만큼 남은 글만 받는다. PC 가 10분마다 보고 그때 위 5분을 다시 재므로, 5분만 남기면 «저장했습니다» 뒤에 거절된다
 
 /** 글자 수 — PC(파이썬 len)와 같게 코드 포인트로 센다(이모지 하나 = 1) */
 export const charCount = (s: string) => [...s].length;
@@ -104,23 +105,23 @@ const KEYS = ["date", "time", "tag", "body", "more", "poll", "more_poll"] as con
 const same = (a: Raw, b: Raw) => KEYS.every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 const slot = (f: { date?: string | null; time?: string | null }) => `${f.date || ""} ${(f.time || "").slice(0, 5)}`;
 
-type CheckOptions = { draft?: boolean; /** 초안일 때: 시각이 겹치면 안 되는 예약 글 */ others?: ThreadPost[]; nowMs?: number };
+type CheckOptions = { draft?: boolean; /** 초안일 때: 시각이 겹치면 안 되는 예약 글 */ others?: ThreadPost[]; nowMs?: number; /** 남아 있어야 하는 분. 화면은 SCREEN_AHEAD */ ahead?: number };
 type Checked = { ok: true } | { ok: false; why: string };
 
 /** 저장해도 되는지. 안 되면 이유를 글로. PC 의 check_edit 와 같은 규칙·같은 순서 */
-export function checkChanges(rows: ThreadPost[], changes: { before: Raw; after: Raw }[], { draft = false, others = [], nowMs = Date.now() }: CheckOptions = {}): Checked {
+export function checkChanges(rows: ThreadPost[], changes: { before: Raw; after: Raw }[], { draft = false, others = [], nowMs = Date.now(), ahead = EDIT_MIN_AHEAD }: CheckOptions = {}): Checked {
     const no = (why: string): Checked => ({ ok: false, why });
     const pick: (p: Raw) => Raw & { body: string; tag: string; more: string[] } = draft ? pickDraft : pickEdit;
     const pairs = changes.map(c => ({ before: pick(c.before), after: pick(c.after) }));
     if (!pairs.length || pairs.some(c => !DATE.test(c.after.date || "") || !TIME.test(c.after.time || ""))) return no("날짜·시각을 읽을 수 없음");
     const have = rows.map(pick), used = new Set<number>();
-    const soon = kstNow(nowMs + EDIT_MIN_AHEAD * 60000);
+    const soon = kstNow(nowMs + ahead * 60000);
     for (const { before, after } of pairs) {
         const i = have.findIndex((h, n) => !used.has(n) && same(h, before));
         if (i < 0) return no(`화면을 연 뒤 이 ${draft ? "초안이" : "예약 글이"} 바뀌었음 — 적은 글을 복사해 두고 닫은 뒤 다시 고쳐야 함`);
         used.add(i);
-        if (!draft && slot(before) < soon) return no("지금 예약된 시각이 이미 지났거나 5분 안이라 고칠 수 없음");
-        if (slot(after) < soon) return no("바꿀 시각이 이미 지났거나 5분 안임");
+        if (!draft && slot(before) < soon) return no(`지금 예약된 시각이 이미 지났거나 ${ahead}분 안이라 고칠 수 없음`);
+        if (slot(after) < soon) return no(`바꿀 시각이 이미 지났거나 ${ahead}분 안임`);
         const polls = draft ? [after.poll || [], after.more_poll || []] : [];
         if (!after.body || !after.tag || [after.more, ...polls].some(x => x.some(m => !m))) return no("빈 칸이 있음");
         if (!draft && after.more.length !== before.more.length) return no("이어지는 글의 수는 여기서 바꿀 수 없음");
@@ -148,7 +149,7 @@ export function swapChanges(a: ThreadPost, b: ThreadPost, draft = false): Change
 }
 
 export type EditRequest = {
-    id: string; status: string; requested_at?: string | null; done_at?: string | null; result?: string | null;
+    id: string; status: string; requested_at?: string | null; started_at?: string | null; done_at?: string | null; result?: string | null;
     payload?: { target?: string; before?: Raw | null; after?: Raw | null; changes?: { before?: Raw | null; after?: Raw | null }[] | null } | null;
 };
 const isDraftRequest = (r: EditRequest) => r.payload?.target === "drafts";
@@ -159,6 +160,7 @@ export function changesOf(r: EditRequest): { before: Raw; after: Raw }[] {
     const list = Array.isArray(p?.changes) ? p.changes : p?.before || p?.after ? [p] : [];
     return list.filter(c => c && typeof c === "object").map(c => ({ before: c.before || {}, after: c.after || {} }));
 }
+const isRecent = (r: EditRequest, nowMs: number) => nowMs - (Date.parse(r.done_at || r.requested_at || "") || 0) < 86400000;
 const newest = (a: EditRequest, b: EditRequest) => (Date.parse(b.requested_at || "") || 0) - (Date.parse(a.requested_at || "") || 0);
 
 /** 이 예약 글에 해당하는 가장 최근 요청. 반영 전 요청은 before 의 날짜·시각으로, 반영된(done) 요청은 바뀐 after 의 날짜·시각으로 짝짓는다. 취소한 것과 초안 요청은 뺀다 */
@@ -166,6 +168,11 @@ export function requestFor(reqs: EditRequest[], p: { date?: string | null; time?
     const hit = reqs.filter(r => r.status !== "cancelled" && !isDraftRequest(r) && changesOf(r).some(c => slot(r.status === "done" ? c.after : c.before) === slot(p)));
     return hit.sort(newest)[0] || null;
 }
+/** 실패했는데 «올라갈 것» 어느 줄에도 붙지 않는 최근(하루) 예약 글 요청 — 그 사이 글이 올라갔거나 바뀐 때 */
+export const lostEdits = (reqs: EditRequest[], shown: ThreadPost[], nowMs = Date.now()): EditRequest[] => reqs
+    .filter(r => r.status === "failed" && !isDraftRequest(r) && isRecent(r, nowMs) && !shown.some(p => requestFor(reqs, p)?.id === r.id))
+    // 뒤에 같은 글을 다시 고쳐 끝냈으면 알리지 않는다
+    .filter(r => !reqs.some(x => x.status !== "failed" && x.status !== "cancelled" && newest(x, r) < 0 && changesOf(x).some(c => changesOf(r).some(d => slot(c.before) === slot(d.before))))).sort(newest);
 /** 반영을 기다리는 요청이 있는 예약 글인지(순서 바꾸기는 두 글 모두) */
 export const isLocked = (reqs: EditRequest[], p: ThreadPost) => reqs.some(r => isActive(r) && !isDraftRequest(r) && changesOf(r).some(c => slot(c.before) === slot(p)));
 
@@ -178,11 +185,14 @@ export type DraftView = {
     lost: EditRequest[];
 };
 
-/** 자료에 아직 없는 요청을 요청 순서대로 덮는다. 자료를 올린 뒤 done 이 되므로, 자료보다 늦게 끝난 done 도 덮는다(이미 들어 있으면 before 가 맞지 않아 그대로 지나간다) */
+/** 줄의 열쇠: 날짜·시각을 뺀 내용. n: 같은 내용의 몇 번째 */
+export const draftKey = (f: { body: string; more: string[] }, n = 1) => `${n}${JSON.stringify([f.body, f.more])}`;
+
+/** 자료에 아직 없는 요청을 요청 순서대로 덮는다. PC 는 시작 → 적기 → 자료 올리기 → done 순서라, 자료가 나온 뒤 시작한 done 만 아직 들어 있지 않다(자료를 다시 올리지 못한 때) */
 function overlay(drafts: ThreadPost[], reqs: EditRequest[], posts: ThreadPost[], updatedAt: string | null) {
     const base = Date.parse(updatedAt || "") || 0;
     const list = drafts.map(p => ({ p, ids: [] as string[] })), applied: string[] = [];
-    const todo = reqs.filter(r => isDraftRequest(r) && (isActive(r) || (r.status === "done" && (Date.parse(r.done_at || "") || 0) > base))).sort((a, b) => newest(b, a));
+    const todo = reqs.filter(r => isDraftRequest(r) && (isActive(r) || (r.status === "done" && (Date.parse(r.started_at || r.done_at || "") || 0) > base))).sort((a, b) => newest(b, a));
     for (const r of todo) {
         const cs = changesOf(r);
         // 시각이 지났는지는 PC 가 본다. 여기서는 짝이 있고 시각이 겹치지 않는지만
@@ -201,14 +211,15 @@ export function draftView(drafts: ThreadPost[], reqs: EditRequest[], posts: Thre
     const mine = reqs.filter(r => isDraftRequest(r) && r.status !== "cancelled").sort(newest);
     const touches = (r: EditRequest, x: { p: ThreadPost; ids: string[] }) => (applied.includes(r.id) ? x.ids.includes(r.id)
         : r.status === "done" ? changesOf(r).some(c => same(pickDraft(c.after), pickDraft(x.p)))
-            : changesOf(r).some(c => slot(c.before) === slot(x.p)));
+            // 날짜·시각만 보면 순서를 바꾼 뒤의 실패가 그 자리에 온 다른 초안에 붙는다
+            : changesOf(r).some(c => { const b = pickDraft(c.before), f = pickDraft(x.p); return slot(b) === slot(f) && b.body === f.body && JSON.stringify(b.more) === JSON.stringify(f.more); }));
     const seen = new Map<string, number>();
     const rows = sorted.map(x => {
-        const f = pickDraft(x.p), k = JSON.stringify([f.body, f.more]), n = (seen.get(k) || 0) + 1;
+        const f = pickDraft(x.p), k = draftKey(f), n = (seen.get(k) || 0) + 1;
         seen.set(k, n);
-        return { p: x.p, key: `${n}${k}`, req: mine.find(r => touches(r, x)) || null };
+        return { p: x.p, key: draftKey(f, n), req: mine.find(r => touches(r, x)) || null };
     });
-    const lost = mine.filter(r => r.status === "failed" && nowMs - (Date.parse(r.done_at || r.requested_at || "") || 0) < 86400000 && !sorted.some(x => touches(r, x)));
+    const lost = mine.filter(r => r.status === "failed" && isRecent(r, nowMs) && !sorted.some(x => touches(r, x)));
     return { rows, lost };
 }
 

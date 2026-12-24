@@ -134,7 +134,7 @@ test("게시함 정렬·건수·접힌 본문", () => {
 });
 
 // ── 앱에서 초안 고치기·순서 바꾸기 (2026-12-24 운영자 «앱에서 순서나 내용을 수정할 수 있도록 해») ──
-import { changesOf, checkChanges, dependents, draftTitle, draftView, isLocked, pickDraft, swapChanges, swapTitle } from "../snsPlan.ts";
+import { SCREEN_AHEAD, changesOf, checkChanges, dependents, draftTitle, draftView, isLocked, lostEdits, pickDraft, swapChanges, swapTitle } from "../snsPlan.ts";
 
 const D1 = { date: "2027-01-02", time: "20:00", tag: "공연", body: "초1", use: "가", hold: "초안" };
 const D2 = { date: "2027-01-03", time: "20:00", tag: "공연", body: "초2", use: "나", more: ["이어"], poll: ["ㄱ", "ㄴ"] };
@@ -216,4 +216,34 @@ test("예약 글 순서 바꾸기를 기다리는 동안 두 글 모두 잠기�
     assert.equal(isLocked([d], a), false); assert.equal(requestFor([d], a), null);
     assert.equal(changesOf({ id: "x", status: "done", payload: { before: a, after: b } }).length, 1);
     assert.deepEqual([null, {}, { changes: "x" }, { changes: [null] }].flatMap(payload => changesOf({ id: "x", status: "failed", payload })), []);
+});
+
+test("화면은 20분 남은 글만 받는다 — PC 가 10분 뒤에 다시 재도 5분이 남게", () => {
+    const rows = [{ date: "2026-12-24", time: "19:10", tag: "공연", body: "가" }], b = pickDraft(rows[0]), nowMs = Date.parse("2026-12-24T19:00:00+09:00");
+    const c = [{ before: b, after: { ...b, body: "나" } }];
+    assert.equal(checkChanges(rows, c, { draft: true, nowMs }).ok, true);
+    const r = checkChanges(rows, c, { draft: true, nowMs, ahead: SCREEN_AHEAD });
+    assert.equal(r.ok, false); assert.match(r.why, /20분 안/);
+    assert.equal(checkChanges(rows, c, { draft: true, nowMs: nowMs - 11 * 60000, ahead: SCREEN_AHEAD }).ok, true);
+});
+test("순서를 바꾼 뒤의 실패는 그 자리에 온 다른 초안에 붙지 않는다", () => {
+    const A = { date: "2026-12-30", time: "19:00", tag: "공연", body: "가" }, B = { date: "2026-12-31", time: "19:00", tag: "공연", body: "나" };
+    const at = n => `2026-12-24T0${n}:00:00Z`, f = (id, n, changes) => ({ id, status: "failed", requested_at: at(n), done_at: at(5), payload: { target: "drafts", changes } });
+    const moved = { ...pickDraft(A), date: B.date };
+    const v = draftView([A, B], [f("swap", 1, swapChanges(A, B, true)), f("edit", 2, [{ before: moved, after: { ...moved, body: "가 고침" } }])], [], at(6), Date.parse(at(7)));
+    assert.deepEqual(v.rows.map(r => r.req?.id), ["swap", "swap"]); assert.deepEqual(v.lost.map(r => r.id), ["edit"]);
+});
+test("자료가 나온 뒤 시작한 done 만 덮는다", () => {
+    const A = { date: "2026-12-30", time: "19:00", tag: "공연", body: "가" }, b = pickDraft(A);
+    const r = started_at => [{ id: "r", status: "done", requested_at: "2026-12-24T01:00:00Z", started_at, done_at: "2026-12-24T03:00:01Z", payload: { target: "drafts", changes: [{ before: b, after: { ...b, body: "나" } }] } }];
+    const body = s => draftView([A], r(s), [], "2026-12-24T03:00:00Z").rows[0].p.body;
+    assert.equal(body("2026-12-24T02:59:00Z"), "가"); assert.equal(body("2026-12-24T03:00:00.500Z"), "나");
+});
+test("줄이 없어진 예약 글의 실패도 하루 동안 알리고, 다시 고쳐 끝냈으면 그친다", () => {
+    const p = { date: "2026-12-24", time: "14:00", tag: "공연", body: "가" }, b = pickEdit(p), now = Date.parse("2026-12-24T06:00:00Z");
+    const r = (id, status, n) => ({ id, status, requested_at: `2026-12-24T0${n}:00:00Z`, done_at: `2026-12-24T0${n}:30:00Z`, payload: { before: b, after: { ...b, body: "나" } } });
+    assert.deepEqual(lostEdits([r("x", "failed", 4)], [], now).map(x => x.id), ["x"]);
+    assert.deepEqual(lostEdits([r("x", "failed", 4)], [p], now), []);
+    assert.deepEqual(lostEdits([r("y", "done", 5), r("x", "failed", 4)], [], now), []);
+    assert.deepEqual(lostEdits([r("x", "failed", 4)], [], now + 2 * 86400000), []);
 });
