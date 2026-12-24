@@ -1,0 +1,31 @@
+# 작업 목록: 우표첩 1단계 (035)
+
+## 1단계 — 규칙과 시험
+- [ ] T001 규칙 시험 `frontend/src/lib/__tests__/stamps.test.mjs`
+- [ ] T002 규칙 `frontend/src/lib/stamps.ts`
+- [ ] T003 시행일·안내 띠 `frontend/src/lib/privacyVersion.ts`, `frontend/src/components/ui/PolicyNoticeBand.tsx`
+
+## 2단계 — 기기 저장과 화면 (US1~US4)
+- [ ] T004 [US1] 저장소와 훅 `frontend/src/lib/stampStore.ts`
+- [ ] T005 [US1] 우표·창·붙이기 `frontend/src/components/stamps/`
+- [ ] T006 [US1] 행사 화면 칸과 «○○에서 했던 무대» `frontend/src/app/events/[id]/page.tsx`
+- [ ] T007 [US2] 우표첩·큰 우표 `frontend/src/app/stamps/page.tsx`, 공개 중 목록 `frontend/src/app/api/stamps/live/route.ts`
+- [ ] T008 [US3] 찾기와 직접 적기
+- [ ] T009 [US4] 올해 한 장 `frontend/src/components/stamps/YearCard.tsx`
+- [ ] T010 [US2] 들어가는 곳: 상단 단추, 내 정보
+
+## 3단계 — 계정 저장 (US5)
+- [ ] T011 [US5] 표·규칙 `supabase/migrations/20261225100000_stamps.sql`과 규칙 시험
+- [ ] T012 [US5] 옮기기 시험과 구현 `frontend/src/lib/stampSync.ts`
+- [ ] T013 [US5] 세 장 제한과 로그인 권유, 로그인 화면 한 줄
+- [ ] T014 [US5] 처리방침 새 판과 이전 판 `frontend/src/app/privacy/`
+
+## 4단계 — 알림과 숫자 (US6)
+- [ ] T015 [US6] 찜한 전시 7일 전 `collector/tools/send_push.py`와 시험
+- [ ] T016 붙인 횟수, 관리자 «현황»
+
+## 마무리
+- [ ] T017 tsc·eslint·전체 시험·빌드
+- [ ] T018 실제 브라우저: 붙이기 → 새로 고침, 시행일 전 요청 0, 375px 넘침 0
+- [ ] T019 독립 검토와 고침
+- [ ] T020 명세와 대조(converge)
