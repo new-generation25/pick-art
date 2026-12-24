@@ -61,7 +61,7 @@ export function YearEndList({ groups }: { groups: { key: string; title: string; 
                             ))}
                         </ul>
                         {rest > 0 && (
-                            <button type="button" onClick={() => setOpen(o => [...o, g.key])} className="mt-2 min-h-11 text-[14px] font-bold text-accent">나머지 {rest}건 더 보기</button>
+                            <button type="button" onClick={() => setOpen(o => [...o, g.key])} className="mt-2 min-h-11 !text-[14px] !font-bold text-accent">나머지 {rest}건 더 보기</button>
                         )}
                     </section>
                 );

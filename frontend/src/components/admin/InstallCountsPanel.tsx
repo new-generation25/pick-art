@@ -19,10 +19,7 @@ const KINDS: CountKind[] = [
 ];
 const SPECIAL_KINDS: CountKind[] = [
     { kind: "special_year_end", name: "연말 특집 방문", what: "«크리스마스부터 제야까지»를 연 창(창 하나에 한 번)" },
-    { kind: "special_small_stage", name: "작은 무대 특집 방문", what: "«처음 가는 작은 무대»를 연 창(창 하나에 한 번)" },
     { kind: "special_to_event", name: "특집에서 행사로", what: "특집에서 행사 화면으로 들어간 횟수" },
-    { kind: "pick_done", name: "골라 줘 완료", what: "세 번 고르고 결과까지 본 창(창 하나에 한 번)" },
-    { kind: "pick_to_event", name: "골라 줘에서 행사로", what: "골라 줘 결과에서 행사 화면으로 들어간 횟수" },
 ];
 const DAYS = 14;
 
@@ -31,7 +28,7 @@ export function InstallCountsPanel() {
 }
 
 export function SpecialCountsPanel() {
-    return <SiteCounts id="special-counts" title="특집·골라 줘" kinds={SPECIAL_KINDS} intro="국내에서 사람으로 본 접속만 셉니다. 고른 조건과 계정은 남기지 않습니다." />;
+    return <SiteCounts id="special-counts" title="특집" kinds={SPECIAL_KINDS} intro="국내에서 사람으로 본 접속만 셉니다. 계정은 남기지 않습니다." />;
 }
 
 function SiteCounts({ id, title, kinds, intro }: { id: string; title: string; kinds: CountKind[]; intro: string }) {

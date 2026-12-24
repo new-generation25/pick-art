@@ -63,15 +63,15 @@ async function YearEnd({ s, run, today }: { s: Special; run: SpecialRun; today: 
                     <p className="mt-3.5 max-w-[620px] text-[16px] leading-[1.7] opacity-90">호두까기 인형부터 송년음악회, 제야의 카운트다운까지. 한 해를 보내는 며칠 동안 부산과 김해·창원·진주 곳곳에서 볼 수 있는 행사를 모았어요.</p>
                     <p className="mt-4 text-[13.5px] font-semibold">{days} · <span className="pica-num">{rows.length}</span>건 · 끝난 행사는 빠져요</p>
                     <div className="mt-5 flex flex-wrap gap-2">
-                        <SharePill title={s.title} campaign={`special-${s.slug}`} className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-white/55 px-5 text-[15px] font-bold text-on-accent" />
+                        <SharePill title={s.title} campaign={`special-${s.slug}`} className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-white/55 px-5 !text-[15px] !font-bold text-on-accent" />
                     </div>
                 </div>
             </header>
             <div className={wrap}>
                 {notes.length > 0 && (
                     <section className="pt-8" aria-labelledby="ye-note">
-                        <h2 id="ye-note" className="pica-display text-[25px] leading-[1.25] tracking-[-0.5px] text-ink">피카가 이유를 적어 둔 행사</h2>
-                        <p className="mt-1 text-[13px] text-ink-soft">순위가 아니에요. 이런 분께 맞겠다 싶은 이유를 적었어요.</p>
+                        <h2 id="ye-note" className="pica-display text-[25px] leading-[1.25] tracking-[-0.5px] text-ink">피카도 가고 싶은 행사</h2>
+                        <p className="mt-1 text-[13px] text-ink-soft">피카가 추천하는 연말 무대예요.</p>
                         <ul className="-mx-1 mt-3.5 grid list-none grid-cols-1 gap-2.5 p-0 md:grid-cols-2">
                             {notes.map((c, i) => (
                                 <li key={c.id}>
