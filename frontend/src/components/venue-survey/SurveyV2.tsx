@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import {
-    buildConfirm, buildPayload, checkPart, coveredIds, itemById, kindWord, picaCount, prefillRows, questionSections, rowGroups, shown, typeFromAnswer, typeOption,
+    buildConfirm, buildPayload, checkPart, coveredIds, isEmpty, itemById, kindWord, picaCount, prefillRows, questionSections, rowGroups, shown, typeFromAnswer, typeOption,
     type Answers, type Confirm, type FieldError, type Fixes, type FixStatus, type Item, type Prefill, type Row, type SurveyDef, type TypeId,
 } from "@/lib/venueSurveyV2";
+import { agreementFillFrom, agreementHandoff, fitsFill, type PartnerState, type SurveyFill, type SurveySpace } from "@/lib/spaceHandoff";
 
 // 공간 안내 설문 v2 화면 (판 2026-12-19). 참고 화면: docs/partner/venue_survey_v2_mock.html (콘텐츠 질 세션)
 // 관리자 미리보기(/venue-survey/preview, PreviewV2)와 공개 설문(/venue-survey[/토큰], SurveyLiveV2)이 같이 쓴다.
@@ -51,6 +52,12 @@ type Props = {
     renderLanding?: (start: () => void) => React.ReactNode;
     /** 이 공간 설문 링크(끝 화면에 «이어서 고치기» 링크로) */
     link?: string;
+    /** 공간별 링크의 인스타·주소(파트너십 신청 칸을 채울 때 쓴다) */
+    space?: { insta: string | null; address: string | null };
+    /** 이 공간의 파트너십 상태. 공용 링크는 적은 이름·인스타로 그때 판단한다 */
+    partnerOf?: (space: { name: string; insta: string }) => PartnerState;
+    /** 파트너십 신청에 적은 내용 — 빈칸에만 한 번 채운다 */
+    fill?: SurveyFill | null;
 };
 
 export type Initial = { answers: Answers; fixes: Fixes; allOk: boolean; hasContact: boolean; photosSaved: number; part1At: string | null; part2At: string | null };
@@ -58,7 +65,7 @@ export type SaveBody = { answers: Answers; confirm: Confirm | null; venue: { nam
 export type SaveResult = { error: string; field?: string } | null;
 type Photo = { url: string; path?: string };
 
-export function SurveyV2({ def, name, prefill, type: startType, view, onView, banner, initial, save, uploadPhoto, renderLanding, link }: Props) {
+export function SurveyV2({ def, name, prefill, type: startType, view, onView, banner, initial, save, uploadPhoto, renderLanding, link, space, partnerOf, fill }: Props) {
     const [answers, setAnswers] = useState<Answers>(() => initial?.answers ?? (startType ? { c_type: typeOption(def, startType) } : {}));
     const [fixes, setFixes] = useState<Fixes>(() => initial?.fixes ?? {});
     const [allOk, setAllOk] = useState(() => initial?.allOk ?? false);
@@ -74,6 +81,42 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
     // 공용 링크(이름 없음)일 때만 «어느 공간인가요». 공간별 링크는 사전조사 값이 없어도 묻지 않는다
     const self = !name;
     const type = typeFromAnswer(def, answers.c_type);
+
+    // 파트너십 신청에 적은 내용이 도착하면 빈칸에만 한 번 채운다(그 사이 적은 값은 그대로)
+    const [applied, setApplied] = useState<SurveyFill | null>(null);
+    const [filled, setFilled] = useState<string[]>([]);
+    if (fill && fill !== applied) {
+        setApplied(fill);
+        const done: string[] = [];
+        const ok = !self || fitsFill(venue, fill);   // 그 사이 다른 공간을 적고 있었으면 채우지 않는다
+        if (ok && self) {
+            const next = { ...venue };
+            for (const [k, l] of [["name", "공간 이름"], ["address", "주소"], ["insta", "인스타그램"]] as const) {
+                const v = k === "insta" && fill.insta ? `@${fill.insta}` : fill[k];
+                if (v && !next[k].trim()) { next[k] = v; done.push(l); }
+            }
+            setVenue(next);
+        }
+        const next: Answers = { ...answers };
+        for (const [k, l] of [["c_programs", "여는 행사"], ["c_phone_public", "공개 전화번호"], ["c_respondent", "답한 분"], ["c_contact", "연락드릴 곳"]] as const) {
+            const had = k === "c_contact" ? hasContact : k !== "c_respondent" && !!part1At;   // 1부를 낸 뒤 비워 둔 칸은 비워 둔 답이다
+            if (ok && fill.answers[k] && !had && isEmpty(next[k])) { next[k] = fill.answers[k]; done.push(l); }
+        }
+        setAnswers(next);
+        setFilled(done);
+    }
+    const lastContact = useRef("");   // 1부를 보내면 연락처 칸을 비우므로 파트너십 신청으로 넘길 값을 따로 둔다(이 화면에서만)
+    const spaceName = name || venue.name.trim();
+    const partner = partnerOf?.({ name: spaceName, insta: space?.insta || venue.insta }) ?? null;
+    const toPartner = () => {
+        const addr = fixes.address?.status === "corrected" && fixes.address.value?.trim() ? fixes.address.value : fixes.address ? ""
+            : space?.address || (prefill?.address as { value?: string } | undefined)?.value || venue.address;
+        const s: SurveySpace = {
+            name: spaceName, insta: space?.insta || venue.insta, address: addr, type,
+            respondent: answers.c_respondent, contact: answers.c_contact || lastContact.current, phonePublic: answers.c_phone_public, programs: answers.c_programs,
+        };
+        agreementHandoff.put(agreementFillFrom(s));
+    };
 
     const go = (v: SurveyView, keepNotice = false) => {
         setErrors([]);
@@ -104,10 +147,12 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
     // 답을 쓰다가 저장하지 않고 나가면 브라우저가 한 번 묻는다(12/23 점검: 긴 설문이 경고 없이 사라졌다)
     const dirty = useRef(false);
     const firstRender = useRef(true);
+    const seenFill = useRef(applied);
     useEffect(() => {
         if (firstRender.current) { firstRender.current = false; return; }
+        if (seenFill.current !== applied) { seenFill.current = applied; return; }   // 자동으로 채운 것은 «쓰던 답»이 아니다
         dirty.current = true;
-    }, [answers, fixes, venue, photos]);
+    }, [answers, fixes, venue, photos, applied]);
     useEffect(() => {
         const onLeave = (e: BeforeUnloadEvent) => { if (dirty.current && view.startsWith("form")) { e.preventDefault(); e.returnValue = ""; } };
         window.addEventListener("beforeunload", onLeave);
@@ -141,12 +186,13 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
                             <button type="button" className={primary} onClick={() => go("form1")}>시작하기</button>
                         )}
                     </div>
+                    {part1At && <PartnerCard state={partner} onGo={toPartner} />}
                 </div>
             </Shell>
         );
     }
 
-    if (view === "done") return <Done banner={banner} link={link} />;
+    if (view === "done") return <Done banner={banner} link={link} partner={partner} onPartner={toPartner} />;
 
     const part: 1 | 2 = view === "form1" ? 1 : 2;
     const rows = prefillRows(def, prefill, type, part);
@@ -182,7 +228,7 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
             dirty.current = false;
             if (part === 1) {
                 setPart1At(new Date().toISOString());
-                if (answers.c_contact) { setHasContact(true); setAnswers(a => ({ ...a, c_contact: "" })); }
+                if (answers.c_contact) { lastContact.current = String(answers.c_contact); setHasContact(true); setAnswers(a => ({ ...a, c_contact: "" })); }
             }
         }
         if (part === 1) {
@@ -203,6 +249,11 @@ export function SurveyV2({ def, name, prefill, type: startType, view, onView, ba
                     {part === 1 ? "* 표시만 꼭 답해 주세요. 나머지는 아는 것만 답하시면 돼요." : "모두 선택이에요. 아는 것만 답해 주세요."}
                 </p>
                 {notice && <p className="mt-5 rounded-[14px] bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink" role="status">{notice}</p>}
+                {part === 1 && filled.length > 0 && (
+                    <p className="mt-5 rounded-[14px] bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink" role="status">
+                        파트너십 신청에 적은 내용으로 채웠어요: {filled.join(", ")}. 맞는지 보고 고쳐 주세요.
+                    </p>
+                )}
 
                 <form onSubmit={e => { e.preventDefault(); submit(); }} noValidate className="mt-7 flex flex-col gap-4">
                     {part === 1 && rows.length > 0 && (
@@ -342,7 +393,22 @@ function SummaryRow({ row, def, answers, fixes, prefill, errOf, setA, setFix, on
     );
 }
 
-function Done({ banner, link: own }: { banner?: React.ReactNode; link?: string }) {
+/** 설문 → 파트너십 안내. 이미 맺었거나 신청한 공간에는 부탁하지 않고 상태만, 철회한 공간에는 아무것도 보이지 않는다 */
+function PartnerCard({ state, onGo }: { state: PartnerState; onGo: () => void }) {
+    if (state === "withdrawn") return null;
+    const [title, text] = state === "confirmed" ? ["피카 파트너예요", "새 공연·전시 소식은 따로 묻지 않고 바로 실어요. 함께해 주셔서 고맙습니다."]
+        : state === "new" ? ["파트너십 신청을 받았어요", "운영자가 확인하고 적어 주신 연락처로 알려 드려요."]
+        : ["피카 파트너십도 맺어 주세요", "한 번 동의해 주시면 다음 공연·전시부터는 묻지 않고 바로 소개해요. 설문에 적은 내용은 신청 칸에 채워 둬요. 맺지 않아도 공간 안내는 그대로 실려요."];
+    return (
+        <div className={`${card} mt-4 p-5 text-[14.5px] leading-relaxed text-ink`}>
+            <p className="font-bold">{title}</p>
+            <p className="mt-1.5 text-ink-soft">{text}</p>
+            {!state && <Link href="/partners#join" onClick={onGo} className={`${primary} mt-3`}>피카 파트너십 맺기</Link>}
+        </div>
+    );
+}
+
+function Done({ banner, link: own, partner, onPartner }: { banner?: React.ReactNode; link?: string; partner: PartnerState; onPartner: () => void }) {
     const [shared, setShared] = useState("");
     const link = `${SITE_URL}/venue-survey`;
     const share = async () => {
@@ -368,11 +434,7 @@ function Done({ banner, link: own }: { banner?: React.ReactNode; link?: string }
                     <p className="mt-2 break-all rounded-[12px] bg-paper px-3 py-2.5 font-mono text-[13px] select-all">{link}</p>
                     <button type="button" onClick={share} className={`${secondary} mt-3 !min-h-11`}>{shared || "설문 링크 공유하기"}</button>
                 </div>
-                <div className={`${card} mt-4 p-5 text-[14.5px] leading-relaxed text-ink`}>
-                    <p className="font-bold">피카 파트너십도 맺어 주세요</p>
-                    <p className="mt-1.5 text-ink-soft">공연·전시 소식을 피카가 바로 받아 소개하고, 인스타그램 카드로도 알려 드려요.</p>
-                    <Link href="/partners#join" className={`${primary} mt-3`}>피카 파트너십 맺기</Link>
-                </div>
+                <PartnerCard state={partner} onGo={onPartner} />
                 <div className="mt-4 grid"><Link href="/" className={secondary}>피카 둘러보기</Link></div>
             </div>
         </Shell>

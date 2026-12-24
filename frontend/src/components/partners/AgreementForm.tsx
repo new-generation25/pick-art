@@ -9,6 +9,8 @@ import {
     TERMS_SECTIONS, TERMS_VERSION, checkAgreement, toRow, type AgreementInput,
 } from "@/lib/partnerAgreement";
 import { loginHref } from "@/lib/reports";
+import { agreementHandoff, fillAgreement, fitsFill } from "@/lib/spaceHandoff";
+import { SpaceSurveyCard, SpaceSurveyLink, type SurveyState } from "./SpaceSurveyCard";
 
 // 정보 제공 협약(동의) 받기 (specs/016). /partners 맨 끝 #join 에 들어간다.
 // 로그인한 사람만 보낸다 (specs/023, 운영자 2026-11-27 «카톡은 채널구독, 피카에서는 로그인»).
@@ -19,9 +21,10 @@ import { loginHref } from "@/lib/reports";
 // 필수 동의 체크는 «전체 동의» 하나다(네 항목은 그 아래 목록, 개인정보는 따로 구분).
 // 순서(2026-12-18 개편, 시안 docs/design/partners_landing_2026-12-18): 누구인가요 → 이름 → 활동 분야(선택, 칩 2단계) → 공식 계정(인스타·홈페이지 하나 필수)
 // → 주로 활동하는 곳(선택, 부산·경남 → 구·군/시·군) → 단체만: 공연장·직접 운영 공간 주소 → 담당자 이름 → 연락처(전화·이메일 하나 필수) → 더 적기 → 동의 → 보내기.
+// 공간이면 보낸 뒤 «공간 안내 설문»으로 잇고, 설문에서 건너오면 거기 적은 내용으로 빈칸을 채운다(운영자 2026-12-24, lib/spaceHandoff.ts).
 // 고유번호 칸은 뺐다(운영자 12/18 «고유번호나 사업자등록번호는 삭제해» — DB 칼럼과 옛 값은 남김).
 const DRAFT_KEY = "pica-agreement-draft";
-type Mine = { id: string; org_name: string; status: string; created_at: string; withdraw_requested_at: string | null };
+type Mine = { id: string; org_name: string; status: string; created_at: string; withdraw_requested_at: string | null; applicant_type: string | null; runs_space: boolean | null };
 
 function day(iso: string) {
     const d = new Date(iso);
@@ -42,6 +45,9 @@ export function AgreementForm() {
     const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
     const [loggedIn, setLoggedIn] = useState<boolean | undefined>(undefined);   // undefined = 확인 중
     const [mine, setMine] = useState<Mine[]>([]);
+    const [surveys, setSurveys] = useState<Record<string, SurveyState> | null>(null);   // 신청별 공간 설문 상태(null = 읽는 중)
+    const [sentId, setSentId] = useState<string | null>(null);
+    const [filled, setFilled] = useState<string[]>([]);   // 설문에서 가져와 채운 칸 이름
     const [uid, setUid] = useState<string | null>(null);
     const [trap, setTrap] = useState("");
     const [groupPicked, setGroupPicked] = useState("");   // 활동 분야 칩 1단계(공연·전시·그 밖)
@@ -52,10 +58,13 @@ export function AgreementForm() {
     // 걸러 주지 않으면 남이 보낸 신청까지 «내가 보낸 신청»에 보인다 (운영자 2026-11-28 «내가 보낸것도 아니고 나는 관리자인데»)
     const loadMine = useCallback(async (uid: string) => {
         const { data } = await supabase.from("partner_agreements")
-            .select("id, org_name, status, created_at, withdraw_requested_at")
+            .select("id, org_name, status, created_at, withdraw_requested_at, applicant_type, runs_space")
             .eq("user_id", uid)
             .order("created_at", { ascending: false }).limit(20);
         setMine((data || []) as Mine[]);
+        // 이미 설문에 답했거나 DM 으로 링크를 받은 공간에 새 설문을 또 권하지 않으려고 읽는다. 못 읽으면 «모름»으로 두고 안내는 보인다
+        const { data: st } = await supabase.rpc("my_space_survey_states");
+        setSurveys(Object.fromEntries(((st || []) as { agreement_id: string; state: SurveyState }[]).map(s => [s.agreement_id, s.state])));
     }, []);
 
     useEffect(() => {
@@ -64,6 +73,7 @@ export function AgreementForm() {
             if (session?.user) { setUid(session.user.id); loadMine(session.user.id); }
         });
         // 로그인하러 가기 전에 적던 내용을 되살린다(이 탭에서만, 보낸 뒤에는 지운다)
+        let start = EMPTY_AGREEMENT;
         try {
             const saved = sessionStorage.getItem(DRAFT_KEY);
             if (saved) {
@@ -71,13 +81,25 @@ export function AgreementForm() {
                 // 옛 한 칸 주소(official_url)로 적어 둔 임시 저장은 인스타그램·홈페이지 칸으로 옮긴다
                 const old = (d.official_url || "").trim();
                 const moved = old && !d.insta_handle && !d.homepage ? (/instagram\.com\//i.test(old) ? { insta_handle: old } : { homepage: old }) : {};
-                setForm({ ...EMPTY_AGREEMENT, ...d, ...moved, official_url: "", reg_no: "", fields: Array.isArray(d.fields) ? d.fields : [] });
+                start = { ...EMPTY_AGREEMENT, ...d, ...moved, official_url: "", reg_no: "", fields: Array.isArray(d.fields) ? d.fields : [] };
             }
         } catch { /* 저장소를 못 쓰면 빈 양식으로 */ }
+        // 공간 안내 설문에서 건너왔으면 거기 적은 내용으로 채운다. 로그인하러 갈 때 지우므로(goLogin) 남아 있으면 임시 저장보다 새것이다
+        // — 다른 단체를 적다 만 임시 저장과 섞이지 않게 그때는 빈 양식에서 시작한다
+        const fromSurvey = agreementHandoff.read();
+        if (fromSurvey) {
+            const of = (a: Partial<AgreementInput>) => ({ name: a.org_name, insta: a.insta_handle, address: a.space_address });
+            const other = !fitsFill(of(start), of(fromSurvey));
+            const r = fillAgreement(other ? EMPTY_AGREEMENT : start, fromSurvey);
+            start = r.form;
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- 이 탭에 넣어 둔 값을 처음 한 번 읽는다
+            setFilled(r.filled);
+        }
+        if (start !== EMPTY_AGREEMENT) setForm(start);
     }, [loadMine]);
 
     const goLogin = () => {
-        try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form)); } catch { /* 못 넣으면 돌아와서 다시 적는다 */ }
+        try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form)); agreementHandoff.clear(); } catch { /* 못 넣으면 돌아와서 다시 적는다 */ }
         window.location.assign(loginHref("/partners#join"));
     };
 
@@ -103,7 +125,7 @@ export function AgreementForm() {
         else if (nb.contact) document.getElementById("pa-contact-box")?.scrollIntoView({ block: "center", behavior: "smooth" });
         if (errs.length) return;
         setState("sending");
-        const { error } = await supabase.rpc("submit_partner_agreement", { p: toRow(form) });
+        const { data: newId, error } = await supabase.rpc("submit_partner_agreement", { p: toRow(form) });
         if (error) {
             setState("idle");
             setErrors([
@@ -120,8 +142,12 @@ export function AgreementForm() {
             ]);
             return;
         }
+        setSurveys(null);
+        setSentId(typeof newId === "string" ? newId : null);
         setState("sent");
         setForm(EMPTY_AGREEMENT);
+        setFilled([]);
+        agreementHandoff.clear();
         try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* 무시 */ }
         if (uid) loadMine(uid);
     };
@@ -144,6 +170,8 @@ export function AgreementForm() {
                         {(m.status === "new" || m.status === "confirmed") && !m.withdraw_requested_at && (
                             <button type="button" onClick={() => withdraw(m)} className="min-h-11 text-[14px] underline underline-offset-4">철회 요청</button>
                         )}
+                        {!(state === "sent" && m.id === sentId) && (m.status === "new" || m.status === "confirmed") && !m.withdraw_requested_at && surveys
+                            && <SpaceSurveyLink id={m.id} state={surveys[m.id]} runsSpace={!!m.runs_space} />}
                     </li>
                 ))}
             </ul>
@@ -151,6 +179,7 @@ export function AgreementForm() {
     );
 
     if (state === "sent") {
+        const sentRow = mine.find(m => m.id === sentId);
         return (
             <div>
                 <div className="border-2 border-[var(--pk-accent)] bg-[var(--pk-card)] p-5 text-[15px] leading-relaxed text-ink">
@@ -161,6 +190,7 @@ export function AgreementForm() {
                     <p className="mt-3 text-[14px] text-ink-soft">메일: <span className="select-all font-mono">{CONTACT_EMAIL}</span></p>
                     <button type="button" onClick={() => setState("idle")} className="mt-4 min-h-11 underline underline-offset-4">다른 단체로 하나 더 보내기</button>
                 </div>
+                {sentRow && surveys && <SpaceSurveyCard id={sentRow.id} state={surveys[sentRow.id]} runsSpace={!!sentRow.runs_space} person={sentRow.applicant_type === "person"} />}
                 {myList}
             </div>
         );
@@ -202,6 +232,11 @@ export function AgreementForm() {
     return (
         <div>
             <form onSubmit={send} className="relative flex flex-col gap-[18px]" noValidate>
+                {filled.length > 0 && (
+                    <p className="m-0 rounded-[14px] bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink" role="status">
+                        공간 안내 설문에 적은 내용으로 채웠어요: {filled.join(", ")}. 맞는지 보고 고쳐 주세요.
+                    </p>
+                )}
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="개인인지 단체·공간인지">
                     {APPLICANT_TYPES.map(t => (
                         <label key={t.value} className={`flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-[15px] font-bold leading-tight ${form.applicant_type === t.value ? "bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--pk-accent)]" : "bg-card text-ink shadow-[inset_0_0_0_1.5px_#cfc5b4]"}`}>
@@ -272,6 +307,7 @@ export function AgreementForm() {
                             <div>
                                 <label htmlFor="pa-addr" className={label}>공간 주소 <span className={hint}>지도·길찾기에 써요</span></label>
                                 <input id="pa-addr" value={form.space_address} onChange={setText("space_address")} maxLength={200} className={field} placeholder="도로명 주소" autoComplete="street-address" />
+                                <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">신청을 보내면 공간 안내 설문도 이어서 안내해요. 여기 적은 내용은 채워 둬요.</p>
                             </div>
                         )}
                     </div>

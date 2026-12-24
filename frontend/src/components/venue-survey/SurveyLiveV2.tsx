@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/site";
+import { MY_AGREEMENT_COLUMNS, myAgreementFor, partnerStateOf, pickForSurvey, surveyFillFrom, surveyHandoff, type MyAgreement, type PartnerState } from "@/lib/spaceHandoff";
 import { rejectOf } from "@/lib/surveyRejects";
 import { SURVEY_V2 } from "@/lib/venueSurveyDefV2";
 import { TYPE_IDS, fixesFromConfirm, serverErrorV2, typeOption, type Answers, type Confirm, type Prefill, type TypeId } from "@/lib/venueSurveyV2";
@@ -20,13 +21,35 @@ type Loaded = {
     name: string; type: string | null; source: string; prefill: Prefill | null; answers: Answers; confirm: Confirm;
     photos: number; respondent: string | null; has_contact: boolean; consent: boolean; photo_consent: boolean;
     part1_at: string | null; part2_at: string | null;
+    /** 2026-12-24 추가(20261224210000) — 배포 순서와 상관없이 열리게 없어도 된다 */
+    handle?: string | null; address?: string | null; partner?: PartnerState;
 };
-type State = { kind: "loading" } | { kind: "bad" } | { kind: "ready"; name: string | null; prefill: Prefill | null; type: TypeId | null; initial?: Initial };
+type State = { kind: "loading" } | { kind: "bad" } | { kind: "ready"; name: string | null; prefill: Prefill | null; type: TypeId | null; initial?: Initial; space?: { insta: string | null; address: string | null }; partner?: PartnerState };
 
 export function SurveyLiveV2({ token: initialToken, part, stats }: { token?: string; part?: 1 | 2; stats: LandingStats }) {
     const [token, setToken] = useState<string | null>(initialToken && initialToken !== "invalid" ? initialToken : null);
     const [state, setState] = useState<State>(() => initialToken === "invalid" ? { kind: "bad" } : initialToken ? { kind: "loading" } : { kind: "ready", name: null, prefill: null, type: null });
     const [view, setView] = useState<SurveyView>(!initialToken && part === 1 ? "form1" : "landing");
+
+    // 로그인한 사람이면 자기가 보낸 파트너십 신청을 읽어 빈칸을 채운다. 로그인하지 않았으면 아무 일도 하지 않는다
+    const [mine, setMine] = useState<{ rows: MyAgreement[]; cameFrom: string | null }>({ rows: [], cameFrom: null });
+    useEffect(() => {
+        let alive = true;
+        supabase.auth.getSession().then(async ({ data: { session } }) => {
+            if (!session?.user) return;
+            // 관리자는 모든 신청이 읽히므로 본인 것만 고른다
+            const { data } = await supabase.from("partner_agreements").select(MY_AGREEMENT_COLUMNS)
+                .eq("user_id", session.user.id).order("created_at", { ascending: false }).limit(20);
+            if (alive && data?.length) setMine({ rows: data as MyAgreement[], cameFrom: surveyHandoff.read() });
+        }).catch(() => { /* 못 읽으면 채우지 않는다 */ });
+        return () => { alive = false; };
+    }, []);
+    const [newPartner, setNewPartner] = useState<PartnerState>(null);   // 공용 링크로 답한 공간의 파트너십 상태(1부를 보낸 뒤 읽는다)
+    const readyName = state.kind === "ready" ? state.name : null, handle = state.kind === "ready" ? state.space?.insta || null : null;
+    const fill = useMemo(() => {
+        const m = pickForSurvey(mine.rows, readyName ? { name: readyName, insta: handle } : null, mine.cameFrom);
+        return m ? surveyFillFrom(m) : null;
+    }, [mine, readyName, handle]);
 
     useEffect(() => {
         if (!initialToken || initialToken === "invalid") return;
@@ -44,6 +67,7 @@ export function SurveyLiveV2({ token: initialToken, part, stats }: { token?: str
             const { fixes, allOk } = fixesFromConfirm(d.confirm);
             setState({
                 kind: "ready", name: d.name, prefill: d.prefill && typeof d.prefill === "object" ? d.prefill : null, type,
+                space: { insta: d.handle || null, address: d.address || null }, partner: d.partner ?? null,
                 initial: { answers: a, fixes, allOk: allOk && !!d.part1_at, hasContact: d.has_contact, photosSaved: d.photos || 0, part1At: d.part1_at, part2At: d.part2_at },
             });
             if (part === 2 && d.part1_at) setView("form2");
@@ -75,10 +99,13 @@ export function SurveyLiveV2({ token: initialToken, part, stats }: { token?: str
             if (r) supabase.rpc("log_venue_survey_reject", { p_part: p, p_code: r.code, p_item: r.item }).then(() => {}, () => {});
             return serverErrorV2(error.message);
         }
+        if (p === 1) surveyHandoff.clear();
         const newTok = (data as { token?: string } | null)?.token;
         if (!token && newTok) {
             setToken(newTok);
             window.history.replaceState(null, "", `/venue-survey/${newTok}`);
+            // 이미 협약한 공간에 끝 화면에서 다시 부탁하지 않으려고 읽는다. 못 읽어도 설문은 그대로 이어진다
+            supabase.rpc("get_venue_survey_v2", { p_token: newTok }).then(({ data: d }) => setNewPartner((d as Loaded | null)?.partner ?? null), () => {});
         }
         return null;
     };
@@ -95,6 +122,11 @@ export function SurveyLiveV2({ token: initialToken, part, stats }: { token?: str
         <SurveyV2
             def={SURVEY_V2} name={state.name} prefill={state.prefill} type={state.type}
             view={view} onView={setView} initial={state.initial} save={save} uploadPhoto={uploadPhoto}
+            space={state.space} fill={fill}
+            partnerOf={s => {
+                const own = myAgreementFor(mine.rows, s);
+                return state.partner || newPartner || (own ? partnerStateOf(own) : null);
+            }}
             link={token ? `${SITE_URL}/venue-survey/${token}` : undefined}
             renderLanding={state.name ? undefined : start => (
                 <>
