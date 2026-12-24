@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { openInBook } from "@/lib/stampOpen";
+import { openInBook, openYear } from "@/lib/stampOpen";
 import { WHO_LABEL, askTitle, byNewest, dayButtons, shortVenue, stampRange, type Stamp, type StampEvent } from "@/lib/stamps";
 import { formatPeriod, todayKST } from "@/lib/utils";
 import { useStampFlow } from "./useStampFlow";
@@ -14,7 +14,7 @@ const useToday = (atServer: string) => useSyncExternalStore(never, todayKST, () 
 
 function useBookLinks() {
     const router = useRouter();
-    return { onBook: () => router.push("/stamps"), onOpen: (s: Stamp) => { openInBook(s.id); router.push("/stamps"); } };
+    return { onBook: (s: Stamp) => { openYear(s.day.slice(0, 4)); router.push("/stamps"); }, onOpen: (s: Stamp) => { openInBook(s.id); router.push("/stamps"); } };
 }
 
 /** 행사 화면의 «이 공연, 보고 왔어요?» (specs/035 US1). 시작 전 행사에는 아무것도 그리지 않는다 */
@@ -64,7 +64,7 @@ export function PastHere({ venue, events }: { venue: string; events: StampEvent[
                             : <span aria-hidden className="h-[58px] w-[46px] flex-none rounded-md bg-soft" />}
                         <span className="min-w-0">
                             <small className="pica-num block text-[13px] font-semibold text-accent">{formatPeriod(e.start, e.end)}</small>
-                            <b className="block text-[15px] leading-[1.4]">{e.title}</b>
+                            <b className="block text-[15px] leading-[1.4] [overflow-wrap:anywhere]">{e.title}</b>
                             <small className="text-[13px] text-ink-soft">{had ? "우표첩에 있어요" : "봤으면 눌러서 우표 받기"}</small>
                         </span>
                     </button>

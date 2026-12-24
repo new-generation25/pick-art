@@ -203,6 +203,17 @@ def send(sb, items, dry):
         print(f"  {'(미리보기) ' if dry else ''}{kind} → {u[:8]} 기기 {len(devices)}: {payload['title']} | {payload['body']}")
         if dry:
             continue
+        if not devices:
+            continue
+        # 보낸 기록을 먼저 넣는다. 넣지 못하면(표가 그 종류를 모르는 등) 보내지 않는다. 보내고 기록하지 못하면 실행할 때마다 되풀이된다
+        rows = [{"user_id": u, "kind": kind, "ref": r} for r in refs]
+        if rows:
+            try:
+                sb.table("push_sent").upsert(rows).execute()
+            except Exception as ex:  # noqa: BLE001 - 한 건 때문에 뒤 알림이 빠지지 않게
+                fail += 1
+                print(f"    기록하지 못해 보내지 않음: {str(ex)[:120]}")
+                continue
         delivered = False
         for s in devices:
             try:
@@ -225,8 +236,8 @@ def send(sb, items, dry):
                     else:
                         sb.table("push_subscriptions").update({"fail_count": n}).eq("id", s["id"]).execute()
                     print(f"    실패 {code}: {str(ex)[:120]}")
-        if delivered and refs:
-            sb.table("push_sent").upsert([{"user_id": u, "kind": kind, "ref": r} for r in refs]).execute()
+        if rows and not delivered:   # 한 기기에도 닿지 않았으면 다음 실행에서 다시 보낸다
+            sb.table("push_sent").delete().eq("user_id", u).eq("kind", kind).in_("ref", refs).execute()
     return ok, fail, gone
 
 

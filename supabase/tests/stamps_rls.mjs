@@ -59,6 +59,9 @@ ok("다른 회원도 같은 행사 우표를 붙인다", (await add(B, E1)).n ==
 ok("직접 적은 것은 같은 날 여러 장", (await add(A, null)).n === 1 && (await add(A, null)).n === 1);
 ok("내일 날짜는 안 된다", (await add(A, E2, "2999-01-01")).error === "42501");
 ok("한 줄은 80자까지", (await add(A, E2, "2026-12-20", "가".repeat(81))).error === "23514" && (await add(A, E2, "2026-12-20", "가".repeat(80))).n === 1);
+const SAME = "11111111-2222-4333-8444-555555555555", put = uid => as(uid, `INSERT INTO stamps (id, title, seen_on) VALUES ('${SAME}', '같은 번호', '2026-12-19') ON CONFLICT (user_id, id) DO NOTHING RETURNING id`);
+ok("번호가 같아도 회원마다 한 장씩, 다시 보내면 지나간다", (await put(A)).rows.length === 1 && (await put(B)).rows.length === 1 && (await put(A)).rows.length === 0);
+ok("시행일인지 물어볼 수 있다", (await as(A, "SELECT stamps_open() AS o")).rows[0].o === true);
 await db.query("DELETE FROM events WHERE id = $1", [E1]);
 const left = (await as(A, "SELECT * FROM stamps WHERE title = '제목' AND event_id IS NULL")).rows;
 ok("행사가 지워져도 우표가 남는다", left.length === 4 && left.some(r => r.note === "좋았다"));

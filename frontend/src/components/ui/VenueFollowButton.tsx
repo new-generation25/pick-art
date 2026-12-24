@@ -26,8 +26,10 @@ export function VenueFollowButton({ venueId, icon = false, wide = false }: { ven
             const uid = session?.user?.id ?? null;
             setUserId(uid);
             if (!uid) return;
-            const { data } = await supabase.from("venue_follows").select("venue_id").eq("venue_id", venueId).maybeSingle();
-            let followed = !!data;
+            const mine = supabase.from("venue_follows").select("venue_id");
+            // 우표첩(wide)에서는 어느 장소의 우표를 보는지 주소에 남지 않게 내 장소 찜을 다 읽어 견준다(specs/035 FR-011)
+            const { data } = wide ? await mine.eq("user_id", uid) : await mine.eq("venue_id", venueId);
+            let followed = !!data?.some(v => v.venue_id === venueId);
             if (takeAfterLogin(localStore(), "venue", venueId, Date.now())) {
                 if (!followed) {
                     const { error } = await supabase.from("venue_follows").insert({ venue_id: venueId });
@@ -37,7 +39,7 @@ export function VenueFollowButton({ venueId, icon = false, wide = false }: { ven
             }
             setOn(followed);
         })();
-    }, [venueId]);
+    }, [venueId, wide]);
 
     const toggle = async () => {
         if (!userId) {
@@ -56,7 +58,7 @@ export function VenueFollowButton({ venueId, icon = false, wide = false }: { ven
     const label = on ? "장소 찜 풀기" : "이 장소 찜하기(새 행사가 생기면 알림)";
     return (
         <>
-        <button type="button" onClick={toggle} disabled={busy || userId === undefined} aria-pressed={on} aria-label={label} title={label}
+        <button type="button" onClick={toggle} disabled={busy || userId === undefined} aria-pressed={on} aria-label={wide ? undefined : label} title={label}
             className={wide
                 ? `flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-5 !text-[16px] !font-bold disabled:opacity-50 ${on ? "bg-accent-soft text-accent" : "bg-accent text-on-accent"}`
                 : icon

@@ -10,6 +10,7 @@ import { Avatar } from "./Avatar";
 import { AVATAR_EVENT, providerPhoto } from "@/lib/avatar";
 import { markOpsDevice } from "@/lib/opsDevice";
 import { loginHref } from "@/lib/loginFlow";
+import { HOME_SIGNAL } from "@/lib/stampOpen";
 import { useStampCount } from "@/lib/stampStore";
 
 /**
@@ -84,7 +85,7 @@ export function Header() {
                         <HeaderSearch open={searching} setOpen={setSearching} />
                     </Suspense>
                     {/* 우표첩 (specs/035). 좁은 화면(360px 미만)과 찾는 중인 휴대폰에서는 빼고 «내 정보»에서 들어간다 */}
-                    <Link href="/stamps" aria-label={stamps ? `우표첩 ${stamps}장` : "우표첩"} className={`ml-1 h-[38px] shrink-0 items-center gap-1 rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4] ${searching ? "hidden sm:flex" : "hidden min-[360px]:flex"}`}>
+                    <Link href="/stamps" onClick={e => { if (pathname === "/stamps" && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); window.dispatchEvent(new Event(HOME_SIGNAL)); } }} aria-label={stamps ? `우표첩 ${stamps}장` : "우표첩"} className={`ml-1 h-[38px] shrink-0 items-center gap-1 rounded-full bg-white px-[13px] text-[14px] font-bold text-ink no-underline shadow-[inset_0_0_0_1.5px_#CFC5B4] ${searching ? "hidden sm:flex" : "hidden min-[360px]:flex"}`}>
                         우표첩{stamps > 0 && <span className="pica-num">{stamps}</span>}
                     </Link>
                     {user ? (

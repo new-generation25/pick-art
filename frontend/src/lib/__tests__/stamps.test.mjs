@@ -2,7 +2,7 @@
 // 우표첩 규칙 (specs/035)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INK, addStamp, albumOf, askTitle, dayButtons, editStamp, firstYear, isDay, needsLogin, parseLive, pictureOf, readStamps, searchWords, sheets, shortVenue, stampKey, stampRange, stampYears, yearCard } from "../stamps.ts";
+import { INK, addStamp, albumOf, askTitle, dayButtons, editStamp, firstYear, isDay, mixFound, needsLogin, parseLive, pictureOf, readStamps, searchWords, sheets, shortVenue, stampKey, stampRange, stampYears, visibleTo, yearCard } from "../stamps.ts";
 
 const EV = "c059d6ee-1111-4111-8111-111111111111";
 const S = (o = {}) => ({ id: "s1", eventId: EV, title: "겨울 연극", venue: "작은극장", day: "2026-12-20", who: null, note: "", at: 1, thumb: "https://x/p.webp", venueId: null, start: "2026-12-20", end: "2026-12-21", ...o });
@@ -95,4 +95,16 @@ test("글", () => {
     assert.equal(shortVenue("공간소극장 (부산)"), "공간소극장"); assert.equal(shortVenue("(재) 영화의전당 (하늘연극장)"), "영화의전당"); assert.equal(shortVenue("(가칭)"), "(가칭)"); assert.equal(shortVenue(null), "");
     assert.equal(sheets(3), "세 장"); assert.equal(sheets(12), "12장");
     assert.deepEqual(searchWords("겨울, (소극장)%"), ["겨울", "소극장"]); assert.deepEqual(searchWords("  "), []);
+});
+test("로그인한 채 붙인 기기 우표는 그 회원에게만, 로그인 전에 붙인 것은 누구에게나", () => {
+    const l = readStamps(JSON.stringify([{ id: "a", title: "t", day: "2026-12-20", by: "u1" }, { id: "b", title: "t2", day: "2026-12-20" }]));
+    const ids = u => visibleTo(l, u).map(s => s.id).join();
+    assert.deepEqual([ids("u1"), ids("u2"), ids(null)], ["a,b", "b", "b"]);
+});
+test("찾기: 끝난 것부터 20건, 진행 중은 다섯 자리, 넘치면 알린다", () => {
+    const n = (k, c) => Array.from({ length: k }, (_, i) => c + i);
+    const a = mixFound(n(21, "e"), n(21, "r"));
+    assert.deepEqual([a.rows.length, a.rows.filter(x => x[0] === "e").length, a.more], [20, 15, true]);
+    assert.deepEqual(mixFound(n(3, "e"), n(2, "r")), { rows: ["e0", "e1", "e2", "r0", "r1"], more: false });
+    assert.equal(mixFound(n(20, "e"), []).more, false); assert.equal(mixFound([], n(21, "r")).rows.length, 20);
 });

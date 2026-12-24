@@ -25,7 +25,7 @@ SET search_path = ''
 AS $$ SELECT (now() AT TIME ZONE 'Asia/Seoul')::date >= public.stamps_start() $$;
 
 CREATE TABLE IF NOT EXISTS public.stamps (
-    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    id         uuid        NOT NULL DEFAULT gen_random_uuid(),   -- 기기에서 만든 번호. 회원마다 따로 센다(아래 기본 키)
     user_id    uuid        NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
     event_id   uuid        REFERENCES public.events(id) ON DELETE SET NULL,
     title      text        NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 200),
@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS public.stamps (
     note       text        NOT NULL DEFAULT '' CHECK (char_length(note) <= 80),
     made_at    timestamptz NOT NULL DEFAULT now(),
     created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, id),            -- 번호만으로 하나라면 다른 회원이 이미 쓴 번호의 우표는 옮겨지지 않는다
     UNIQUE (user_id, event_id, seen_on)   -- 같은 행사 같은 날은 한 장. 직접 적은 것(event_id 없음)은 겹쳐도 된다
 );
 CREATE INDEX IF NOT EXISTS stamps_event_idx ON public.stamps (event_id);

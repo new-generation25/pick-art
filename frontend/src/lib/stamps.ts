@@ -24,6 +24,8 @@ export interface Stamp {
     /** 행사 기간. 본 날을 고칠 때 이 안에서만 고른다. 모르면 날은 고치지 못한다 */
     start: string | null;
     end: string | null;
+    /** 기기 우표에만: 로그인한 채 붙였으면 그 회원 번호. 같은 브라우저를 쓰는 다른 회원에게 보이거나 옮겨지지 않게(visibleTo) */
+    by?: string | null;
 }
 /** 우표를 붙일 수 있는 행사(행사 화면·찾기 결과) */
 export interface StampEvent {
@@ -172,6 +174,7 @@ function readOne(v: unknown): Stamp | null {
         who: o.who === "solo" || o.who === "together" ? o.who : null,
         note: typeof o.note === "string" ? o.note.slice(0, NOTE_MAX) : "",
         at: typeof o.at === "number" && Number.isFinite(o.at) ? o.at : 0,
+        ...(text(o.by) ? { by: text(o.by) } : {}),
     };
 }
 /** 기기에 적어 둔 우표. 깨진 줄만 버린다 */
@@ -183,11 +186,22 @@ export function readStamps(raw: string | null): Stamp[] {
     } catch { return []; }
 }
 
+/** 이 사람에게 보일 기기 우표: 로그인 전에 붙인 것과 본인이 붙인 것 */
+export const visibleTo = (list: Stamp[], uid: string | null) => list.filter(s => !s.by || s.by === uid);
+
 /** 로그인을 권할 때인가: 시행일부터, 로그인 전, 기기에 세 장이 있을 때(네 번째) */
 export const needsLogin = (open: boolean, loggedIn: boolean, count: number) => open && !loggedIn && count >= FREE_STAMPS;
 
 /** «첫 우표», «4번째 우표» */
 export const ordinal = (n: number) => (n === 1 ? "첫" : `${n}번째`);
+/** 찾기 결과 한 번에 보일 수 */
+export const FIND_MAX = 20;
+/** 끝난 행사를 앞에, 진행 중인 것은 다섯 줄까지 자리를 남겨 뒤에. more: 다 보이지 못했다 */
+export function mixFound<T>(ended: T[], running: T[]): { rows: T[]; more: boolean } {
+    const first = ended.slice(0, FIND_MAX - Math.min(running.length, 5));
+    const rows = [...first, ...running.slice(0, FIND_MAX - first.length)];
+    return { rows, more: rows.length < ended.length + running.length };
+}
 /** «세 장», «12장» */
 export const sheets = (n: number) => (["", "한 장", "두 장", "세 장"][n] ?? `${n}장`);
 

@@ -8,7 +8,7 @@ const W = 1080, H = 1350, K = W / 343;   // 시안의 폭 343px 을 1080 으로
 const GREEN = "#2E6B4E", SERIF = '"Gowun Batang", serif', NUM = '"Space Grotesk", "Pretendard Variable", sans-serif', TEXT = '"Pretendard Variable", Pretendard, sans-serif';
 
 export async function yearImage(c: YearCard): Promise<string | null> {
-    const lines = [`${c.year}년에`, "내가 본 무대"], tally = `혼자 ${c.solo}번, 같이 ${c.together}번`;
+    const lines = [`${c.year}년에`, "내가 본 무대"], tally = c.solo || c.together ? `혼자 ${c.solo}번, 같이 ${c.together}번` : "";   // 아무도 고르지 않았으면 «0번»을 적지 않는다
     // 글꼴을 다 받은 뒤 그린다. 3초가 지나면 있는 글꼴로
     await Promise.race([
         Promise.all([document.fonts.load(`700 40px ${SERIF}`, lines.join("")), document.fonts.load(`700 40px ${NUM}`, "0123456789.picka.news"), document.fonts.load(`600 40px ${TEXT}`, tally)]).catch(() => undefined),
