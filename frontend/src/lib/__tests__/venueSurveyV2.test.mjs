@@ -2,7 +2,7 @@
 // 공간 안내 설문 v2(판 2026-12-19): 개요 한 장(confirm_ui)·문항 고르기·검사·보낼 값
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
     TYPE_IDS, buildConfirm, buildPayload, checkPart, coveredIds, fixesFromConfirm, prefillRows, questionSections, rowGroups, serverErrorV2, typeFromAnswer, typeOption,
 } from "../venueSurveyV2.ts";
@@ -26,6 +26,12 @@ const prefill = {
 
 test("화면용 복사본이 docs 원본과 같다", { skip: origin === null && "docs 원본 없음" }, () => {
     assert.deepEqual(JSON.parse(copy), JSON.parse(origin));
+});
+
+test("화면의 문항이 모두 서버 문항표 마이그레이션에 있다(없으면 답을 적은 사람의 제출이 통째로 거절된다, 12/24 c_phone_public)", () => {
+    const dir = new URL("../../../../supabase/migrations/", import.meta.url);
+    const sql = readdirSync(dir).filter(f => f.endsWith(".sql")).map(f => readFileSync(new URL(f, dir), "utf8")).filter(t => t.includes("INSERT INTO public.venue_survey_items_v2")).join("\n");
+    assert.deepEqual(ids(def.sections).filter(id => !sql.includes(`\n('${id}', `)), []);
 });
 
 test("판 2026-12-19b, 유형 7개, 유형 보기 ↔ 유형 id", () => {

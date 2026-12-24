@@ -145,6 +145,9 @@ function AgreementRow({ a, onOpen }: { a: Agreement; onOpen: () => void }) {
     );
 }
 
+/** 신청과 이름(띄어쓰기·법인 표기 뺀)이나 인스타 계정이 같은 단체인가. 둘 다 DB 에서 겹칠 수 없는 값이라, 있으면 새로 만들 수 없다 */
+const isSameOrg = (o: Org, orgName: string, handle: string | null) => (!!handle && o.insta_handle === handle) || orgNormName(o.name) === orgNormName(orgName);
+
 /** 단체 찾기 + 고르기 + 협약 확인 */
 function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; onDone: (notice: string) => void; onError: (m: string) => void }) {
     const ih = agreementHandle(a);   // 계정 칸이 비어도 공식 주소(instagram.com/@계정 포함)에서 읽은 계정
@@ -160,7 +163,7 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
         if (error) { onError(error.message); return; }
         const list = (data || []) as Org[];
         setFound(list);
-        const exact = list.find(o => (ih && o.insta_handle === ih) || orgNormName(o.name) === orgNormName(a.org_name));
+        const exact = list.find(o => isSameOrg(o, a.org_name, ih));
         setPick(exact ? exact.id : list.length ? "" : NEW_ORG);
     }, [ih, a.org_name, onError]);
 
@@ -176,7 +179,13 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
                 const { data, error } = await supabase.from("orgs")
                     .insert({ name: a.org_name.trim(), norm_name: orgNormName(a.org_name), kind: a.applicant_type === "person" ? "개인" : "단체", insta_handle: agreementHandle(a) })
                     .select("id").single();
-                if (error || !data) throw new Error(`단체 만들기 실패: ${error?.message || "권한"} (같은 이름·인스타 계정의 단체가 이미 있으면 검색해서 고르세요)`);
+                if (error?.code === "23505") {
+                    // 다른 말로 찾아 보던 중이라 같은 단체가 목록에 없었던 경우: 신청 이름으로 다시 찾아 그 단체를 골라 둔다
+                    setQ(a.org_name);
+                    await search(a.org_name);
+                    throw new Error("같은 이름이나 인스타 계정의 단체가 이미 있어 새로 만들지 않았습니다. 목록에서 그 단체를 골라 두었으니 맞는지 보고 «협약 확인»을 다시 눌러 주세요.");
+                }
+                if (error || !data) throw new Error(`단체 만들기 실패: ${error?.message || "권한"}`);
                 orgId = data.id;
             } else {
                 const { data } = await supabase.from("orgs").select("partner_since,insta_handle").eq("id", orgId).maybeSingle();
@@ -222,7 +231,10 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
                                     {" "}<Link href={`/orgs/${o.id}`} target="_blank" className={`text-[12px] ${LINK}`}>페이지</Link></span>
                             } />
                         ))}
-                        <Radio value={NEW_ORG} label={`새로 만들기(${a.applicant_type === "person" ? "개인" : "단체"}): «${a.org_name}»${ih ? ` · @${ih}` : ""}`} />
+                        {/* 같은 단체가 이미 있으면 새로 만들기는 늘 실패한다(12/24 공간결) — 고르지 못하게 하고 까닭을 적는다 */}
+                        <Radio value={NEW_ORG} disabled={found.some(o => isSameOrg(o, a.org_name, ih))}
+                            description={found.some(o => isSameOrg(o, a.org_name, ih)) ? "같은 이름이나 계정의 단체가 이미 있어 새로 만들 수 없습니다. 위에서 골라 주세요." : undefined}
+                            label={`새로 만들기(${a.applicant_type === "person" ? "개인" : "단체"}): «${a.org_name}»${ih ? ` · @${ih}` : ""}`} />
                     </div>
                 </Radio.Group>
             )}
