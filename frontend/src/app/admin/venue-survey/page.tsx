@@ -3,7 +3,7 @@
 // 출처·단체 › 공간 설문 — 공간 안내 설문(specs/033) 결과 (2026-12-23 운영자 «이 항목이 출처 단체에 들어가야 하지 않겠어?», «내가 확인을 눌러야 한다고?»).
 // 시안 docs/partner/venue_survey_report_mock.html 을 옮겼다. 응답마다 «확인·반려»를 누르지 않는다: 공간이 쓰고 동의한 답은 바로 쓸 수 있는 답이고,
 // 그대로 실을 수 없는 것만 «살펴볼 것»에 자동으로 모인다(lib/venueSurveyReport). 숫자는 DB 에서 센다(시험 응답 뺌).
-// 보기 넷(2026-12-24): 현황(숫자·살펴볼 것) / 문항별 집계 #totals / 공간별 답 #answers / 링크·제외 #links. 초대 링크 목록은 그 보기를 열 때만 읽는다.
+// 보기 다섯(2026-12-25): 현황(숫자·살펴볼 것) / 문항별 집계 #totals / 공간별 답 #answers / 고치기 #edits(specs/036) / 링크·제외 #links. 초대 링크 목록은 그 보기를 열 때만 읽는다.
 // 쓰는 것: «기타»(설문 밖에서 받은 내용, venue_surveys.extra)와 «페이지 만들지 않음»(venue_survey_invites.no_page_note). 두 표는 RLS 로 관리자만 읽고 고친다.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActionIcon, Button, Checkbox, TextInput } from "@mantine/core";
@@ -13,6 +13,7 @@ import { md } from "@/lib/adminTime";
 import { supabase } from "@/lib/supabase";
 import { SURVEY_V2 } from "@/lib/venueSurveyDefV2";
 import { VenueSurveyAdmin } from "@/components/admin/VenueSurveyAdmin";
+import { SpaceEditAdmin, fetchSpaceBoard, spaceTodos, type SpaceBoard } from "@/components/admin/SpaceEditAdmin";
 import { refreshPublic } from "@/lib/refreshPublic";
 import { PAGE_STATE_KO, pageState, type PageState } from "@/lib/spaceList";
 import type { Confirm, TypeId } from "@/lib/venueSurveyV2";
@@ -27,8 +28,8 @@ type Survey = { id: string; invite_token: string | null; venue_id: string | null
 
 const kst = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
 const typeName = (t: string | null) => def.types.find(x => x.id === t)?.label || "유형 없음";
-type View = "now" | "totals" | "answers" | "links";
-const viewOf = (hash: string): View => { const h = hash.replace("#", ""); return h === "totals" || h === "answers" || h === "links" ? h : "now"; };
+type View = "now" | "totals" | "answers" | "edits" | "links";
+const viewOf = (hash: string): View => { const h = hash.replace("#", ""); return h === "totals" || h === "answers" || h === "edits" || h === "links" ? h : "now"; };
 
 export default function AdminVenueSurveyPage() {
     const notice = useNotice();
@@ -52,6 +53,8 @@ export default function AdminVenueSurveyPage() {
     const [error, setError] = useState("");
     const [group, setGroup] = useState(0);
     const [names, setNames] = useState(false);
+    const [board, setBoard] = useState<{ board: SpaceBoard | null; error: string }>({ board: null, error: "" });   // 공간이 고친 것·신청
+    const loadBoard = useCallback(async () => setBoard(await fetchSpaceBoard()), []);
     const [now] = useState(() => kst(new Date().toISOString()));
 
     const load = useCallback(async () => {
@@ -72,7 +75,7 @@ export default function AdminVenueSurveyPage() {
         setLoading(false);
     }, []);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 처음 한 번 읽는다
-    useEffect(() => { load(); }, [load]);
+    useEffect(() => { load(); void loadBoard(); }, [load, loadBoard]);
 
     const byTok = useMemo(() => new Map(inv.map(x => [x.token, x])), [inv]);
     const rs: Resp[] = useMemo(() => sv.flatMap(s => {
@@ -94,6 +97,7 @@ export default function AdminVenueSurveyPage() {
         const venueId = iv?.venue_id || s.venue_id || null;
         return [s.id, { venueId, state: pageState({ venueId, geo: venueId ? geo.get(venueId) : null, declined: !!iv?.no_page_note || (!!venueId && declined.has(venueId)) }) }] as const;
     })), [sv, byTok, geo, declined]);
+    const spaceTodo = useMemo(() => spaceTodos(board.board), [board]);
     const todo = useMemo(() => todos(def, rs, noPage), [rs, noPage]);
     const fixed = useMemo(() => rs.flatMap(r => analyze(def, r).fixed.map(x => ({ nm: r.nm, ...x }))).sort((a, b) => Number(b.label === "주소") - Number(a.label === "주소")), [rs]);
     const story = useMemo(() => storyItems(def), []);
@@ -118,19 +122,23 @@ export default function AdminVenueSurveyPage() {
             {head}
             {error && <ErrorNote>{error}</ErrorNote>}
             <Tabs<View> label="공간 설문 보기" value={view} onChange={goView}
-                items={[{ key: "now", label: "현황" }, { key: "totals", label: "문항별 집계" }, { key: "answers", label: "공간별 답", n: rs.length }, { key: "links", label: "링크·제외" }]} />
+                items={[{ key: "now", label: "현황" }, { key: "totals", label: "문항별 집계" }, { key: "answers", label: "공간별 답", n: rs.length }, { key: "edits", label: "고치기", n: spaceTodo.length || null }, { key: "links", label: "링크·제외" }]} />
+            {board.error && (view === "now" || view === "edits") && <ErrorNote>{`공간이 고친 것을 읽지 못했습니다: ${board.error}`}</ErrorNote>}
 
             {view === "now" && <>
                 <div className="mt-3"><StatGrid cols="sm:grid-cols-5" items={[
                     { label: "답한 곳", value: rs.length, sub: sent.length ? `보낸 ${sent.length}곳 · 응답률 ${(rs.length / sent.length * 100).toFixed(1)}%` : "보낸 기록이 아직 없습니다" },
                     { label: "2부까지 낸 곳", value: rs.filter(r => r.p2).length },
                     { label: "받은 사진", value: `${rs.reduce((a, r) => a + r.photos, 0)}장` },
-                    { label: "살펴볼 것", value: `${todo.length}건`, tone: todo.length ? "warn" : undefined },
+                    { label: "살펴볼 것", value: `${todo.length + spaceTodo.length}건`, tone: todo.length + spaceTodo.length ? "warn" : undefined },
                     { label: "마지막 답", value: last ? md(last) : "—" },
                 ]} /></div>
 
-                <SectionHead title="살펴볼 것" n={todo.length} />
-                {todo.length === 0 ? <InfoNote className="">그대로 실을 수 없는 답이 없습니다.</InfoNote> : (
+                <SectionHead title="살펴볼 것" n={todo.length + spaceTodo.length} />
+                {spaceTodo.length > 0 && <List className="mb-2">{spaceTodo.map(t => (
+                    <Row key={t.key} title={t.nm} titleLabel={`${t.nm} 고치기 보기 열기`} onOpen={() => goView("edits")} meta={<><span className="block text-[13.5px] text-ink">{t.what}</span>{t.detail}</>} right={<Pill tone="warn">{t.badge}</Pill>} />
+                ))}</List>}
+                {todo.length === 0 ? spaceTodo.length > 0 ? null : <InfoNote className="">그대로 실을 수 없는 답이 없습니다.</InfoNote> : (
                     <List>{todo.map((t, i) => (
                         <Row key={i} title={t.nm} meta={<><span className="block text-[13.5px] text-ink">{t.what}</span>{t.detail}</>}
                             right={<Pill tone={t.tone === "ask" ? "warn" : "plain"}>{t.badge}</Pill>} />
@@ -246,6 +254,8 @@ export default function AdminVenueSurveyPage() {
                     <ExtraForm rs={rs} onSaved={load} onError={notice.bad} />
                 </div>
             </>}
+
+            {view === "edits" && board.board && <SpaceEditAdmin board={board.board} onChanged={loadBoard} />}
 
             {view === "links" && <>
                 <SectionHead title="초대 링크" sub="링크 복사·끊기, 답한 분과 연락처" />

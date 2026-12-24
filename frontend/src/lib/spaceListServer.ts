@@ -1,11 +1,12 @@
 // 공간 목록을 서버에서 읽는다 (2026-12-24). 이 파일은 서버(페이지·사이트맵)에서만 부른다.
 // 전송량: 장소 목록 한 번, 설문에 답한 공간의 답을 공간마다 한 번 읽어 1시간 캐시한다. 행사는 홈과 같은 «공개 중 행사 전체» 캐시를 쓴다.
-// 캐시 안에서는 읽지 못하면 오류를 던져 빠진 목록이 1시간 남지 않게 하고(그래서 오류를 삼키는 cachedVenueProfile 을 부르지 않는다),
+// 캐시 안에서는 읽지 못하면 오류를 던져 빠진 목록이 1시간 남지 않게 하고(그래서 오류를 삼키는 cachedSpace 를 부르지 않는다),
 // 부르는 쪽은 null(목록 전체)·빈 목록(직접 알려 준 공간)을 받아 그 자리만 숨긴다.
 import { unstable_cache } from "next/cache";
 import { supabase } from "./supabase";
 import { PUBLIC_TAG, cachedPublishedEvents } from "./publicCache";
 import { readVenueProfile } from "./venueProfileServer";
+import { hasContent } from "./venuePublic";
 import { buildSpaces, type Space, type SpaceBase } from "./spaceList";
 
 const opts = { revalidate: 3600, tags: [PUBLIC_TAG] };
@@ -23,7 +24,7 @@ const toldRows = unstable_cache(async (): Promise<Told[]> => {
     if (error) throw new Error(`space list: ${error.message}`);
     const ids = ((data || []) as { id: string; told: boolean }[]).filter(v => v.told).map(v => v.id);
     const rows = await Promise.all(ids.map(async id => ({ id, p: await readVenueProfile(id) })));
-    return rows.flatMap(({ id, p }) => (p ? [{ id, kind: p.kind, oneline: p.oneline }] : []));
+    return rows.flatMap(({ id, p }) => (hasContent(p) && !p.byPica ? [{ id, kind: p.kind, oneline: p.oneline }] : []));
 }, ["space-list-told"], opts);
 /** 읽지 못하면 빈 목록 — 행사가 있는 공간은 그대로 보인다 */
 export async function toldVenues(): Promise<Told[]> {

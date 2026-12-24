@@ -26,8 +26,8 @@ export function safeNext(raw: string | null | undefined): string | null {
 }
 
 /** 어디서 로그인하러 왔는지(로그인 화면 한 줄을 고른다) */
-export type LoginWhy = "fav" | "venue" | "push" | "tip" | "partner" | "stamp";
-const WHYS: readonly LoginWhy[] = ["fav", "venue", "push", "tip", "partner", "stamp"];
+export type LoginWhy = "fav" | "venue" | "push" | "tip" | "partner" | "stamp" | "space";
+const WHYS: readonly LoginWhy[] = ["fav", "venue", "push", "tip", "partner", "stamp", "space"];
 
 /** 로그인 화면으로 보낸 뒤 이 자리로 돌아오는 주소. path 가 같은 사이트 경로가 아니거나 «/» 면 next 를 붙이지 않는다 */
 export function loginHref(path?: string | null, why?: LoginWhy | null): string {
@@ -63,6 +63,7 @@ export const LOGIN_LEAD: Record<LoginWhy | "default", string> = {
     tip: "로그인하면 제보가 피카에 실렸을 때 활동 포인트가 쌓여요.",
     partner: "로그인하면 신청 상태를 보고 언제든 철회를 요청할 수 있어요.",
     stamp: "모은 우표를 계정으로 옮겨 드려요. 휴대폰을 바꿔도 남아 있어요.",
+    space: "로그인하면 공간 페이지를 직접 고칠 수 있어요.",
     default: "찜한 행사와 내 지역을 어느 기기에서나 볼 수 있어요.",
 };
 

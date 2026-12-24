@@ -127,8 +127,8 @@ export function cleanRegion(raw: string | null | undefined): string {
 
 /* ── 로그인 권유 창 ───────────────────────────────────────────── */
 
-/** 세지도 띄우지도 않는 화면(협약·설문·로그인·가입·약관·관리자, 로그인 안내가 따로 있는 우표첩) */
-const NUDGE_SKIP = /^\/(?:stamps|partners?|venue-survey|login|welcome|signup|privacy|terms|admin|auth)(?:[/?#]|$)/;
+/** 세지도 띄우지도 않는 화면(협약·설문·로그인·가입·약관·관리자, 로그인 안내가 따로 있는 우표첩·공간 고치기) */
+const NUDGE_SKIP = /^\/(?:stamps|partners?|venue-survey|login|welcome|signup|privacy|terms|admin|auth|space-link|venues\/[^/?#]+\/edit)(?:[/?#]|$)/;
 
 export function nudgeExcluded(path: string): boolean {
     return NUDGE_SKIP.test(path || "/");

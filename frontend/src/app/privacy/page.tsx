@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDoc, Section } from "@/components/ui/LegalDoc";
-import { POLICY_EFFECTIVE, POLICY_PREVIOUS, POLICY_REVISED, STAMPS_EFFECTIVE, STAMPS_PREVIOUS, STAMPS_REVISED } from "@/lib/privacyVersion";
+import { POLICY_EFFECTIVE, POLICY_PREVIOUS, POLICY_REVISED, SPACE_EFFECTIVE, SPACE_PREVIOUS, SPACE_REVISED, STAMPS_EFFECTIVE, STAMPS_PREVIOUS, STAMPS_REVISED } from "@/lib/privacyVersion";
 
 export const metadata: Metadata = {
     title: "개인정보처리방침 | 피카 pica",
@@ -14,13 +14,14 @@ const CONTACT = "pick.art.pica@gmail.com";
 // 2026-12-23 새 판: 머문 시간·검색어·로그인 권유 창 숫자(계정과 잇지 않는 합계)는 올리는 날(POLICY_REVISED)부터,
 // 회원 방문 기록(회원별 날짜·초)은 안내 7일 뒤(POLICY_EFFECTIVE)부터. 날짜는 lib/privacyVersion.ts 한 곳에서 바꾼다. 이전 판은 /privacy/2026-12-02
 // 우표첩 판(specs/035): 올리는 날(STAMPS_REVISED)부터 기기 저장, 안내 7일 뒤(STAMPS_EFFECTIVE)부터 계정 저장. 이전 판은 /privacy/2026-12-24
+// 공간 고치기 판(specs/036): 공간 관리 권한·신청·고친 기록은 안내 7일 뒤(SPACE_EFFECTIVE)부터. 이전 판은 /privacy/2026-12-25
 
 export default function PrivacyPage() {
     return (
-        <LegalDoc title="개인정보처리방침" effective={STAMPS_REVISED}>
+        <LegalDoc title="개인정보처리방침" effective={SPACE_REVISED}>
             <p className="border-[1.5px] border-line bg-card px-3 py-2 text-[14px]">
-                이 판은 {STAMPS_REVISED}부터 적용됩니다. 다만 «회원 방문 기록»은 {POLICY_EFFECTIVE}부터, 우표첩의 우표를 회원 계정에 저장하는 것은 {STAMPS_EFFECTIVE}부터 합니다.{" "}
-                <Link href={STAMPS_PREVIOUS.href} className="underline underline-offset-2">이전 판 보기</Link>
+                이 판은 {SPACE_REVISED}부터 적용됩니다. 다만 «회원 방문 기록»은 {POLICY_EFFECTIVE}부터, 우표첩의 우표를 회원 계정에 저장하는 것은 {STAMPS_EFFECTIVE}부터, 공간이 자기 페이지를 고치는 것은 {SPACE_EFFECTIVE}부터 합니다.{" "}
+                <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판 보기</Link>
             </p>
             <p>
                 릴로컬이 운영하는 피카(pica, 이하 &ldquo;서비스&rdquo;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고, 관련 고충을
@@ -32,6 +33,7 @@ export default function PrivacyPage() {
                     <li>회원 식별과 로그인 유지</li>
                     <li>이용자가 고른 지역·관심 분야에 맞춘 행사 목록 제공</li>
                     <li>회원이 본 공연·전시의 기록(우표첩) 보관</li>
+                    <li>공간을 운영하는 분인지 확인하고, 그 공간의 페이지를 직접 고칠 수 있게 함</li>
                     <li>이용자가 신청한 뉴스레터와 키워드 알림 메일 발송</li>
                     <li>제보받은 행사의 확인, 제보가 실렸을 때 활동 포인트 적립, 제보한 분이 원할 때 커피 쿠폰 발송과 「제보: ○○」 표시</li>
                     <li>서비스 이용 현황 파악과 개선(회원이 다시 오는지, 행사 화면을 얼마나 보는지, 무엇을 찾고 무엇이 없는지)</li>
@@ -68,6 +70,8 @@ export default function PrivacyPage() {
                         <tr><td>선택</td><td>커피 쿠폰을 받을 연락처(전화번호 또는 이메일)와 동의한 문구 판</td><td>「행사 제보하기」에서 쿠폰을 받겠다고 직접 적고 동의할 때만(2026년 12월까지 받습니다). 쿠폰을 보내는 데만 쓰고 운영자만 봅니다. 적지 않아도 제보할 수 있습니다</td></tr>
                         <tr><td>선택</td><td>「제보: ○○」로 보일 이름이나 아이디</td><td>「행사 제보하기」에서 직접 적을 때만. 그 제보로 등록한 행사 화면에 공개됩니다. 비우면 이름은 어디에도 나오지 않습니다</td></tr>
                         <tr><td>동의 보낼 때</td><td>개인/단체 구분, 단체·활동 이름, 활동 분야(선택), 공식 SNS·누리집 주소, 담당자 이름과 연락처(전화 또는 메일), 적은 경우 대표자 이름·고유번호·공개 문의 연락처, 동의 내용과 동의한 문구 버전, 회원 계정</td><td>「예술가·단체 안내」(/partners)의 「동의하고 파트너십 맺기」를 보낼 때(로그인한 회원만 보낼 수 있음. 2026-11-27까지는 로그인 없이도 받았고, 접속 주소는 저장하지 않음). 협약 확인과 게재 관련 연락에만 쓰고, 담당자 이름·연락처는 운영자만 봅니다</td></tr>
+                        <tr><td>신청할 때</td><td>공간 관리 권한: 회원 계정, 맡은 공간, 권한을 얻은 방법(협약·확인 링크)과 때, 확인 링크 신청 기록</td><td>{SPACE_EFFECTIVE}부터, 공간 페이지의 「내 공간 고치기」에서 신청하거나 받은 확인 링크를 쓸 때(로그인 회원). 파트너십을 맺을 때 적은 인스타그램 계정이 공간의 공식 계정이라고 운영자가 확인한 회원은 신청 없이 이어집니다. 확인 링크는 공간의 공식 인스타그램 계정으로 보냅니다. 운영자만 봅니다</td></tr>
+                        <tr><td>고칠 때</td><td>공간 페이지를 고친 기록(고친 회원 계정, 고친 때, 고치기 전과 뒤의 내용), 올린 사진, 「다른 것이 달라요」에 적은 글</td><td>{SPACE_EFFECTIVE}부터, 공간 페이지를 고치고 저장하거나 글을 보낼 때. 고친 내용과 사진은 공간 페이지에 공개되고, 누가 고쳤는지는 운영자만 봅니다. 사진은 줄여서 다시 저장해 사진 위치 정보를 지웁니다</td></tr>
                     </tbody>
                 </table>
                 <p>
@@ -82,6 +86,8 @@ export default function PrivacyPage() {
                     <li>뉴스레터·키워드 이메일: 수신 거부를 요청할 때까지.</li>
                     <li>프로필 사진: 「사진 지우기」를 누르거나 회원 탈퇴할 때까지. 바꾸면 옛 사진은 바로 지웁니다.</li>
                     <li>우표첩의 우표: 본인이 우표를 떼거나 회원 탈퇴할 때까지. 탈퇴하면 함께 지웁니다.</li>
+                    <li>공간 관리 권한·신청·「다른 것이 달라요」에 적은 글: 회원 탈퇴할 때까지. 탈퇴하면 함께 지웁니다.</li>
+                    <li>공간 페이지를 고친 기록과 올린 사진: 공간 페이지를 두는 동안. 고친 회원이 탈퇴하면 기록에서 그 회원과의 연결을 지웁니다. 페이지에서 뺀 사진은 공개된 파일을 바로 지우고, 되돌릴 때 쓰는 원본은 운영자만 볼 수 있게 두며 지워 달라고 하면 지체 없이 지웁니다.</li>
                     <li>오류 신고·행사 제보: 회원 탈퇴를 요청할 때까지. 탈퇴하면 함께 지웁니다. 2026-11-27 하루 동안 로그인 없이 받은 제보는 보낸 사람을 알 수 있는 정보가 없어 행사 기록과 함께 둡니다.</li>
                     <li>활동 포인트 적립 내역: 회원 탈퇴를 요청할 때까지. 탈퇴하면 함께 지웁니다.</li>
                     <li>커피 쿠폰 연락처: 쿠폰을 보내면 바로 지웁니다. 쿠폰을 받지 못한 연락처도 제보한 날부터 90일이 지나면 지웁니다.</li>
@@ -187,6 +193,7 @@ export default function PrivacyPage() {
                     <li>{POLICY_EFFECTIVE}: 회원 방문 기록(회원이 온 날짜와 그날 화면을 본 시간, 13개월 또는 탈퇴 때까지 보관)을 더함({POLICY_REVISED}에 미리 알림)</li>
                     <li>{STAMPS_REVISED}: 우표첩을 더함(우표는 이 기기에만 저장, 붙인 횟수를 날짜별 숫자로 셈). 찜한 전시가 끝나기 7일 전 알림을 더함. <Link href={STAMPS_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                     <li>{STAMPS_EFFECTIVE}: 우표첩의 우표를 회원 계정에 저장(본인이 떼거나 탈퇴할 때까지)하는 것을 더함({STAMPS_REVISED}에 미리 알림)</li>
+                    <li>{SPACE_EFFECTIVE}: 공간이 자기 페이지를 직접 고치는 데 쓰는 공간 관리 권한과 신청, 고친 기록을 더함({SPACE_REVISED}에 미리 알림). <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                 </ul>
             </Section>
         </LegalDoc>

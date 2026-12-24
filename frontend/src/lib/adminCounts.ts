@@ -88,7 +88,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     const zero: Counted = { count: 0, oldest: null };
     const today = todayKST();
 
-    const [candidate, human, consent, collected, leaflets, reports, partners, genre, venuesPending, venuesFailed, placeholders, snaps, rejects] = await Promise.all([
+    const [candidate, human, consent, collected, leaflets, reports, partners, spaces, genre, venuesPending, venuesFailed, placeholders, snaps, rejects] = await Promise.all([
         safe("공개 후보", reviewBucket("candidate"), zero),
         safe("사람 판단", Promise.all([reviewBucket("human"), collectedHuman(today)]).then(([a, b]) => ({ count: a.count + b.count, oldest: [a.oldest, b.oldest].filter(Boolean).sort()[0] || null })), zero),
         safe("동의 필요", reviewBucket("consent"), zero),
@@ -96,6 +96,11 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
         safe("리플렛", byCreated("leaflet_submissions", q => q.in("status", ["uploaded", "read"])), zero),
         safe("신고·제보", byCreated("reports", q => q.eq("status", "new")), zero),
         safe("협약 신청", byCreated("partner_agreements", q => q.or("status.eq.new,and(withdraw_requested_at.not.is.null,status.neq.withdrawn)")), zero),
+        safe("공간 고치기", (async () => {
+            const { data, error } = await supabase.rpc("admin_space_todo");
+            if (error) throw new Error(error.message);
+            return data as Counted;
+        })(), zero),
         safe("세부 갈래", countOnly("events", q => q.eq("status", "PUBLISHED").eq("subcategory_pending", true).gte("event_date_end", today)), 0),
         safe("장소 확인", countOnly("venues", q => q.eq("geo_status", "pending")), 0),
         safe("장소 찾지 못함", countOnly("venues", q => q.eq("geo_status", "failed")), 0),
@@ -135,6 +140,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
         { key: "leaflets", group: "received", label: "리플렛", hint: "사이트·카카오톡으로 받은 리플렛", ...leaflets, href: "/admin/leaflets" },
         { key: "reports", group: "received", label: "신고·제보", hint: "오류 신고와 행사 제보", ...reports, href: "/admin/reports" },
         { key: "partners", group: "received", label: "협약 신청", hint: "단체 동의 양식과 철회 요청", ...partners, href: "/admin/partners" },
+        { key: "spaces", group: "received", label: "공간 고치기", hint: "공간이 보낸 링크 신청·알림과 아직 보지 않은 고침", ...spaces, href: "/admin/venue-survey#edits" },
         { key: "genre", group: "refine", label: "세부 갈래", hint: "규칙으로 정하지 못한 진행 중 행사", count: genre, oldest: null, href: "/admin/refine#genre-pending" },
         { key: "venues", group: "refine", label: "장소 확인", hint: `후보에서 고르기${venuesFailed ? ` · 찾지 못함 ${venuesFailed}곳은 따로` : ""}`, count: venuesPending, oldest: null, href: "/admin/venues" },
         { key: "placeholders", group: "refine", label: "안내 그림 후보", hint: "여러 행사에 같은 그림 — 포스터가 아닐 수 있음", count: placeholders, oldest: null, href: "/admin/refine#placeholder-images" },
@@ -142,7 +148,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     return { loadedAt: new Date().toISOString(), items, routine, errors };
 }
 
-/** 메뉴 숫자 (운영자 2026-11-29 5개 메뉴): 공개 판단 = 공개 후보·사람 판단·동의 필요·자동 공개 대기, 받은 것 = 리플렛·신고·제보·협약 신청,
+/** 메뉴 숫자 (운영자 2026-11-29 5개 메뉴): 공개 판단 = 공개 후보·사람 판단·동의 필요·자동 공개 대기, 받은 것 = 리플렛·신고·제보·협약 신청·공간 고치기,
  *  행사 = 세부 갈래·장소 확인·안내 그림 후보, 현황 = 켜진 경고 수 */
 export type MenuBadges = { publish: number; received: number; events: number; status: number };
 export function menuBadges(c: AdminCounts | null): MenuBadges {

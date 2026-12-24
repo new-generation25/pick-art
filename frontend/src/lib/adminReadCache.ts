@@ -21,6 +21,7 @@ const listeners = new Set<() => void>();
 export const READ_ONLY_RPC = new Set([
     "poster_dup_candidates", "storage_usage", "ended_events_report",
     "admin_member_points", "admin_member_providers", "admin_push_stats", "admin_member_stats", "admin_member_activity",
+    "admin_space_board", "admin_space_todo",
 ]);
 
 function rpcName(url: string): string | null {

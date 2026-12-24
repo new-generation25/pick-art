@@ -23,7 +23,8 @@ const HIDE_KEY = "pica-install-band-hide-until";
 const HIDE_DAYS = 7;
 const OPEN_EVENT = "pica:install-open";
 // 아래에 자기 고정 막대가 있거나 설치 안내가 이미 있는 화면
-const NO_BAND = ["/events/", "/partners", "/venue-survey", "/login", "/signup", "/welcome", "/me", "/settings", "/tip"];
+const NO_BAND = ["/events/", "/partners", "/venue-survey", "/login", "/signup", "/welcome", "/me", "/settings", "/tip", "/space-link"];
+const SPACE_EDIT = /^\/venues\/[^/]+\/edit/;   // 아래에 저장 줄이 붙는 화면(specs/036)
 
 /** 꼬리말 «앱 설치» 같은 다른 자리에서 설치 안내를 연다 */
 export function openInstall() {
@@ -71,7 +72,7 @@ export function InstallBand() {
         };
     }, []);
 
-    const show = !!env && env.mobile && !!kind && kind !== "standalone" && !dismissed && !NO_BAND.some(p => pathname.startsWith(p));
+    const show = !!env && env.mobile && !!kind && kind !== "standalone" && !dismissed && !NO_BAND.some(p => pathname.startsWith(p)) && !SPACE_EDIT.test(pathname);
 
     useEffect(() => {
         if (show && !env?.app) countSiteOnce("install_band_shown");

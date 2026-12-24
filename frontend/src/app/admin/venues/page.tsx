@@ -234,6 +234,14 @@ export default function AdminVenuesPage() {
         if (!confirm(`「${v.name}」을(를) 「${target.name}」에 합칩니다.\n연결된 행사 ${counts[v.id] || 0}건이 옮겨지고, 「${v.name}」 장소 줄은 지워집니다. 되돌릴 수 없습니다.`)) return;
         setBusyId(v.id);
         const failed = (text: string) => { setBusyId(null); notice.bad(text); };
+        // 공간이 직접 고친 글·사진·권한이 있는 장소는 지우지 않는다(specs/036). 반만 합쳐지지 않게 먼저 본다
+        const owned = (id: string) => Promise.all((["space_page_edits", "space_editors", "space_edits", "space_photos"] as const).map(t => supabase.from(t).select("venue_id").eq("venue_id", id).limit(1)));
+        const [own, theirs, req, link] = await Promise.all([owned(v.id), owned(target.id),
+            supabase.from("space_requests").select("id").eq("venue_id", v.id).in("status", ["new", "sent"]).limit(1),
+            supabase.from("space_links").select("id").eq("venue_id", v.id).is("used_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(1)]);
+        if ([...own, ...theirs, req, link].some(r => r.error)) { failed("공간이 직접 고친 내용이 있는지 읽지 못해 합치지 않았습니다. 다시 눌러 주세요."); return; }
+        if (own.some(r => r.data?.length)) { failed(`「${v.name}」은 공간이 직접 고친 내용이나 고칠 수 있는 계정이 있어 지울 수 없습니다. ${theirs.some(r => r.data?.length) ? `「${target.name}」도 마찬가지라 여기서는 합칠 수 없습니다.` : `「${target.name}」 쪽을 이 장소로 합쳐 주세요.`}`); return; }
+        if (req.data?.length || link.data?.length) { failed(`「${v.name}」에 답하지 않은 신청이나 아직 쓰지 않은 확인 링크가 있습니다. «공간 설문 › 고치기»에서 먼저 처리해 주세요.`); return; }
         const aliases = [...new Set([...(target.aliases || []), v.name, ...(v.aliases || [])])];
         const r1 = await supabase.from("venues").update({ aliases, ...stamp() }).eq("id", target.id);
         if (r1.error) { failed(`합치기 실패: ${r1.error.message}`); return; }

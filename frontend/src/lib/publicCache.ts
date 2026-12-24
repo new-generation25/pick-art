@@ -11,7 +11,7 @@ import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo, su
 import { readAll } from "./readAll";
 import { STAMP_EVENT_COLUMNS, toStampEvent, type EventRow } from "./stampEvent";
 import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
-import { readVenueProfile } from "./venueProfileServer";
+import { readSpace, type SpaceInfo } from "./venueProfileServer";
 import { filterPublished, type PublicListFilters } from "./publicListFilter";
 import { todayKST } from "./utils";
 
@@ -48,9 +48,11 @@ export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], plac
 export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts);
 // 공간 페이지의 «공간이 직접 알려 준 정보»(설문 답, 2026-12-23)도 같은 1시간·같은 태그
 // 읽지 못한 때는 캐시에 담지 않고 그 요청에서만 null(행사만 보임)로 바꾼다(2026-12-24)
-const venueProfile = unstable_cache(readVenueProfile, ["venue-profile"], placeOpts);
-export async function cachedVenueProfile(id: string) {
-    try { return await venueProfile(id); } catch (e) { console.error("공간 안내", e instanceof Error ? e.message : e); return null; }
+// 공간마다 표시를 하나 더 달아, 공간이 고쳤을 때 그 공간만 비운다(/api/space/refresh, specs/036)
+export const venueTag = (id: string) => `venue:${id.toLowerCase()}`;
+export async function cachedSpace(id: string): Promise<SpaceInfo> {
+    try { return await unstable_cache(readSpace, ["venue-space"], { ...placeOpts, tags: [PUBLIC_TAG, venueTag(id)] })(id); }
+    catch (e) { console.error("공간 안내", e instanceof Error ? e.message : e); return { profile: null, open: false, rev: 0 }; }
 }
 
 // 우표첩(specs/035): 공개 중인 행사 번호 앞 8자리(한 벌, 1시간), 같은 장소에서 끝난 행사(장소마다, 1시간). 못 읽으면 캐시에 담지 않는다

@@ -55,5 +55,5 @@ test("안내 띠: 판마다 시행일 전날까지, 하나를 닫아도 다른 �
     assert.deepEqual(openNotices("2026-12-31", none, N).map(n => n.key), ["b"]);
     assert.deepEqual(openNotices("2026-12-30", k => k === "a", N).map(n => n.key), ["b"]);
     assert.deepEqual(openNotices("2027-01-02", none, N), []);
-    assert.equal(new Set(POLICY_NOTICES.map(n => n.key)).size, 2);
+    assert.equal(new Set(POLICY_NOTICES.map(n => n.key)).size, 3);
 });

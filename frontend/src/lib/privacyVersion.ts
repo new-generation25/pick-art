@@ -62,10 +62,24 @@ export function stampsAccountOpen(today: string, effective: string = STAMPS_EFFE
     return usageLogOpen(today, effective);
 }
 
+/**
+ * 공간 고치기 판 (specs/036, 2026-12-25 운영자 «만들어»). 공간 관리 권한과 고친 기록을 새로 남긴다.
+ *   SPACE_REVISED   새 판을 올리는 날
+ *   SPACE_EFFECTIVE 공간이 고치기를 쓸 수 있는 날 = 올리는 날 + 7일. 그 전에는 입구가 보이지 않는다(관리자는 쓸 수 있다)
+ * ▶ 배포일이 바뀌면 둘과 supabase/migrations/20261225200000_space_edit.sql 의 space_edit_start() 를 같이 고친 뒤 배포한다(시험이 대조한다).
+ */
+export const SPACE_REVISED = "2026-12-26";
+export const SPACE_EFFECTIVE = "2027-01-02";
+export const SPACE_PREVIOUS = { revised: STAMPS_REVISED, href: "/privacy/2026-12-25" } as const;
+export function spaceEditOpen(today: string, effective: string = SPACE_EFFECTIVE): boolean {
+    return usageLogOpen(today, effective);
+}
+
 /** 안내 띠에 올리는 판. 판마다 시행일 전날까지, 닫지 않은 것만 보인다 */
 export const POLICY_NOTICES = [
     { key: POLICY_NOTICE_KEY, effective: POLICY_EFFECTIVE },
     { key: `pica-policy-notice-stamps-${STAMPS_EFFECTIVE}`, effective: STAMPS_EFFECTIVE },
+    { key: `pica-policy-notice-space-${SPACE_EFFECTIVE}`, effective: SPACE_EFFECTIVE },
 ] as const;
 export function openNotices(today: string, closed: (key: string) => boolean, notices: readonly { key: string; effective: string }[] = POLICY_NOTICES) {
     return notices.filter(n => policyNoticeVisible(today, n.effective) && !closed(n.key));

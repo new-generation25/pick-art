@@ -4,6 +4,7 @@ import { PartnerSeal } from "@/components/PlacePage";
 import { AdminPartnerControl } from "@/components/ui/AdminPartnerControl";
 import { VenueFollowButton } from "@/components/ui/VenueFollowButton";
 import { VenueRoute } from "@/components/ui/VenueRoute";
+import { SpaceEditEntry } from "@/components/space-edit/SpaceEditEntry";
 import { PosterOrText } from "@/components/ui/PosterOrText";
 import { HeroSlider, PhotoViewerProvider, ZoomButton, type ViewItem } from "@/components/venue/PhotoViewer";
 import { categoryLabel } from "@/lib/categories";
@@ -11,14 +12,14 @@ import { needsTextPoster, posterSrc, shortPeriod } from "@/lib/posters";
 import { SITE_URL } from "@/lib/site";
 import { formatPeriod } from "@/lib/utils";
 import type { Host, PlaceEvent, Venue } from "@/lib/places";
-import { venuePhotoUrl, type PublicFact, type VenueProfile } from "@/lib/venuePublic";
+import { hasContent, venuePhotoUrl, type PublicFact, type VenueProfile } from "@/lib/venuePublic";
 
 /**
  * 공간 페이지 /venues/<id> (2026-12-23 요청서 «공간페이지_제작요청» 1·7절, 시안 docs/partner/venue_page_mock.html).
  * 순서: 사진(넘겨 보기)·이름·한 줄 소개·길찾기·소식 받기 → 다가오는 행사 → 기본 정보(PC 왼쪽)·처음 오시는 분께(PC 오른쪽) → 공간 소개
  *   → 공간이 전하는 말 → 출처 줄 → 이곳 행사를 여는 곳·지난 행사·캘린더 구독(예전 기능). 값이 없는 칸·묶음은 숨긴다. 휴대폰 폭은 한 줄로.
  * «공간이 직접 알려 준 정보»(profile)는 설문 답에서 공개해도 되는 칸만 고른 것(lib/venuePublic). 없으면 행사만 보인다.
- * 맨 아래 «이 공간을 운영하시나요?»(로그인하고 고치기)는 고치기 기능을 배포한 뒤 넣는다.
+ * 맨 아래 «이 공간을 운영하시나요?»는 공간이 로그인해 고치는 입구(specs/036). canEdit = 페이지를 원하지 않는다고 하지 않은 공간.
  */
 const LONG_DAYS = 32;
 const days = (a: string, b: string) => (Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000;
@@ -36,8 +37,8 @@ function FactValue({ f }: { f: PublicFact }) {
     );
 }
 
-export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
-    venue: Venue; profile: VenueProfile | null; upcoming: PlaceEvent[]; past: PlaceEvent[]; hosts: Host[];
+export function VenueProfilePage({ venue, profile, canEdit = false, upcoming, past, hosts }: {
+    venue: Venue; profile: VenueProfile | null; canEdit?: boolean; upcoming: PlaceEvent[]; past: PlaceEvent[]; hosts: Host[];
 }) {
     const where = [venue.region, venue.district].filter(Boolean).join(" ");
     const isLong = (e: PlaceEvent) => !!e.event_date_start && !!e.event_date_end && days(e.event_date_start, e.event_date_end) + 1 >= LONG_DAYS;
@@ -57,7 +58,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
     const facts: PublicFact[] = [...(profile?.facts || [])];
     const has = (...ls: string[]) => facts.some(f => ls.includes(f.label));
     const at = (i: number) => (i < 0 ? facts.length : i);
-    if (venue.closed_days && !has("쉬는 날")) facts.splice(at(facts.findIndex(f => !["주소", "운영 시간", "영업 시간"].includes(f.label))), 0, { label: "쉬는 날", value: venue.closed_days });
+    if (venue.closed_days && !has("쉬는 날") && !profile?.hidden?.includes("쉬는 날")) facts.splice(at(facts.findIndex(f => !["주소", "운영 시간", "영업 시간"].includes(f.label))), 0, { label: "쉬는 날", value: venue.closed_days });
     if (venue.capacity && !has("객석", "수용 인원", "객석·수용 인원")) facts.splice(at(facts.findIndex(f => f.label === "전화" || f.label === "인스타그램")), 0, { label: "객석", value: `${venue.capacity.toLocaleString()}석` });
     const steps = profile?.steps || [];
     const entranceN = profile?.entrance ?? null;
@@ -150,7 +151,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                                         {facts.map(f => (
                                             <div key={f.label} className="grid grid-cols-[86px_minmax(0,1fr)] gap-3 border-b border-line/20 py-[11px]">
                                                 <dt className="text-[14px] text-ink-soft">{f.label}</dt>
-                                                <dd className="font-semibold text-ink"><FactValue f={f} />{f.note && <span className="mt-0.5 block text-[13px] font-normal text-ink-soft">{f.note}</span>}</dd>
+                                                <dd className="font-semibold text-ink"><FactValue f={f} />{f.note && <span className="mt-0.5 block whitespace-pre-line text-[13px] font-normal text-ink-soft">{f.note}</span>}</dd>
                                             </div>
                                         ))}
                                     </dl>
@@ -187,7 +188,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                                 <section className={`${sec} min-[900px]:col-start-1 min-[900px]:row-start-2`} aria-labelledby="v-intro">
                                     <h2 id="v-intro" className={h2}>공간 소개</h2>
                                     <p className="mt-2.5 whitespace-pre-line leading-[1.75] text-ink">{profile.intro}</p>
-                                    <p className="mt-[3px] text-[13px] text-ink-soft">공간이 직접 쓴 소개</p>
+                                    {!profile.introByPica && <p className="mt-[3px] text-[13px] text-ink-soft">공간이 직접 쓴 소개</p>}
                                 </section>
                             )}
                         </div>
@@ -209,9 +210,9 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                     )}
 
                     {/* 출처 줄 */}
-                    {profile && (
+                    {hasContent(profile) && (
                         <p className="mx-4 mt-8 border-t border-line/20 pt-4 text-[13px] text-ink-soft min-[900px]:mx-0 min-[900px]:mt-11">
-                            {venue.name}에서 직접 알려 준 정보{photos.length ? "와 사진이에요" : "예요"}. <span className="pica-num">{profile.at}</span> 기준.
+                            {profile.partPica ? `${venue.name}에서 알려 준 정보에 피카가 확인한 내용을 더했어요.` : `${profile.byPica ? "피카가 확인한 정보" : `${venue.name}에서 직접 알려 준 정보`}${photos.length ? "와 사진이에요" : "예요"}.`} <span className="pica-num">{profile.at}</span> 기준.
                         </p>
                     )}
 
@@ -265,6 +266,7 @@ export function VenueProfilePage({ venue, profile, upcoming, past, hosts }: {
                     <p className="mx-4 mb-6 mt-5 rounded-xl border-[1.5px] border-dashed border-line px-3.5 py-3 text-[13px] leading-[1.6] text-ink-soft min-[900px]:mx-0">
                         {profile ? "공간이 알려 준 정보는 공간이 공개에 동의한 것만 싣습니다. " : "휴관일·객석은 공식 안내로 확인한 값만 적습니다. "}일정과 예매는 각 행사의 원본 안내 페이지에서 확인해 주세요.
                     </p>
+                    {canEdit && <SpaceEditEntry venueId={venue.id} />}
                 </div>
             </main>
         </PhotoViewerProvider>

@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 // 검색 노출에 도움이 없고 페이지·그림을 대량으로 긁는 수집 로봇은 막는다.
 const SCRAPERS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "Bytespider", "ExaSearchBot", "ExaSearchBot-Images"];
 
-const OPEN = { allow: ["/", "/_next/static/", "/_next/image"], disallow: ["/admin", "/api", "/settings", "/me", "/welcome", "/auth", "/venue-survey", "/*?*"] };
+const OPEN = { allow: ["/", "/_next/static/", "/_next/image"], disallow: ["/admin", "/api", "/settings", "/me", "/welcome", "/auth", "/venue-survey", "/space-link", "/venues/*/edit", "/*?*"] };
 
 export default function robots(): MetadataRoute.Robots {
     return {

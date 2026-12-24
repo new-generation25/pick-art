@@ -42,6 +42,8 @@ export type VenueProfile = {
     facts: PublicFact[];
     steps: PublicStep[];
     vary: string | null;
+    /** vary 문장에 든 이름들. 공간이 그 칸을 직접 적으면 문장에서 뺀다 */
+    varyNames?: string[];
     say: PublicSay[];
     /** 공개 사본 이름(venue-photos 버킷, 무작위 이름 — 설문 링크 토큰이 든 원본 경로는 오지 않는다). 주소는 venuePhotoUrl */
     photoPaths: string[];
@@ -49,6 +51,14 @@ export type VenueProfile = {
     entrance: number | null;
     /** 공간이 답한 날(한국 날짜, 2026.12.23) */
     at: string;
+    /** 공간이 비운 기본 정보 칸의 이름(specs/036). 공간 페이지가 장소 표의 값(휴관일)을 대신 채우지 않게 한다 */
+    hidden?: string[];
+    /** 공간이 알려 준 것이 하나도 없고 운영자가 고친 것만 있다 — «직접 알려 준 정보»라고 적지 않는다 */
+    byPica?: boolean;
+    /** 공간이 알려 준 것에 운영자가 고친 칸이 섞여 있다 */
+    partPica?: boolean;
+    /** 소개를 운영자가 고쳤다 */
+    introByPica?: boolean;
     /** 공간이 적은 주소와 피카 좌표의 주소가 다르면 길찾기를 숨긴다(서버가 venues.address 와 견줘 채운다) */
     hideRoute?: boolean;
 };
@@ -233,8 +243,9 @@ export function buildFacts(def: SurveyDef, pub: Answers, rows: Map<string, strin
     return out;
 }
 
+const varyLine = (v: string[]) => (v.length ? `${v.join(", ")}${topic(v[v.length - 1])} 행사마다 달라요. 보러 갈 행사의 안내를 확인해 주세요.` : null);
 /** «처음 오시는 분께»: 문장 표 순서대로. 값이 «~»인 문항은 이름만 모아 vary 한 줄로 */
-export function buildSteps(def: SurveyDef, table: SentenceTable, type: TypeId | null, pub: Answers, rows: ReturnType<typeof rowTexts>): { steps: PublicStep[]; vary: string | null } {
+export function buildSteps(def: SurveyDef, table: SentenceTable, type: TypeId | null, pub: Answers, rows: ReturnType<typeof rowTexts>): { steps: PublicStep[]; vary: string | null; varyNames: string[] } {
     const vary: string[] = [];
     const addVary = (id: string) => { const n = table.vary_names[id]; if (n && !vary.includes(n)) vary.push(n); };
     // 문항 → 그 문항을 맡은 «찾은 값» 줄(이 유형에서)
@@ -286,7 +297,7 @@ export function buildSteps(def: SurveyDef, table: SentenceTable, type: TypeId | 
         if (st.title === "들어갈 때" && rows.text.has("entry_order")) lines.push(rows.text.get("entry_order") as string);
         steps.push({ title: st.title, lines, entrance: false });
     }
-    return { steps: steps.filter(s => s.lines.length), vary: vary.length ? `${vary.join(", ")}${topic(vary[vary.length - 1])} 행사마다 달라요. 보러 갈 행사의 안내를 확인해 주세요.` : null };
+    return { steps: steps.filter(s => s.lines.length), vary: varyLine(vary), varyNames: vary };
 }
 
 /** 음료·음식(여러 개 고름) → 문장 표 note.c_food 규칙 */
@@ -354,13 +365,13 @@ export function displayFact(f: { label?: string; value?: string; note?: string }
 
 /** 설문 한 응답 → 공간 페이지에 싣는 내용. 실을 것이 하나도 없으면 null.
  *  display(다듬은 표시값)가 있으면 글(한 줄 소개·소개·기본 정보·처음 오시는 분께·전하는 말)은 그것을 싣고, 없으면 미리 찾은 글 값은 싣지 않는다(12/23) */
-export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: InviteRow | null, survey: SurveyRow, display?: DisplayText | null): VenueProfile | null {
+export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: InviteRow | null, survey: SurveyRow, display?: DisplayText | null, displayAt?: string | null): VenueProfile | null {
     const type = (TYPES as string[]).includes(String(survey.type)) ? (survey.type as TypeId) : null;
     const pub = publicAnswers(def, type, survey.answers || {});
     // 다듬은 표시값이 없으면 미리 찾은(조사한) 글 값은 싣지 않는다 — 조사 메모 모양이 그대로 나왔다(12/23 대조). 공간이 고친 값은 싣는다
     const rows = rowTexts(def, type, display ? invite?.prefill || null : null, survey.confirm || null);
     const facts = buildFacts(def, pub, rows.text, invite?.handle || survey.self_insta || null);
-    const { steps, vary } = buildSteps(def, table, type, pub, rows);
+    const { steps, vary, varyNames } = buildSteps(def, table, type, pub, rows);
     const say: PublicSay[] = [];
     for (const g of SAY) for (const id of g.ids) if (typeof pub[id] === "string") { say.push({ title: g.title, text: String(pub[id]).trim() }); break; }
     const { photoPaths, entrance } = orderPhotos(survey);
@@ -377,10 +388,11 @@ export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: 
         if (entrance !== null) { const st = dSteps.find(x => x.title === "찾아올 때"); if (st) st.entrance = true; else dSteps.unshift({ title: "찾아올 때", lines: [], entrance: true }); }
         const v = (display.varies || []).map(x => String(x).trim()).filter(Boolean);
         const dSay = (display.words || []).map(w => ({ title: String(w?.title || "").trim(), text: String(w?.text || "").trim() })).filter(w => w.title && w.text);
-        const at0 = [survey.part2_at, survey.part1_at].filter(Boolean).sort().pop() as string;
+        // 기준 날짜는 실제로 보이는 글이 바뀐 때(specs/036 FR-07). 설문을 다시 내도 다듬은 글은 그대로인데 날짜만 새로워지던 것을 고친다
+        const at0 = displayAt || ([survey.part2_at, survey.part1_at].filter(Boolean).sort().pop() as string);
         return {
             kind: String(display.kind || "").trim() || (type ? KIND[type] : null), oneline: String(display.oneline || "").trim() || null, intro: String(display.intro || "").trim() || null,
-            facts: dFacts.length ? dFacts : facts, steps: dSteps, vary: v.length ? `${v.join(", ")}${topic(v[v.length - 1])} 행사마다 달라요. 보러 갈 행사의 안내를 확인해 주세요.` : null,
+            facts: dFacts.length ? dFacts : facts, steps: dSteps, vary: varyLine(v), varyNames: v,
             say: dSay, photoPaths, entrance, at: kstDate(at0),
         };
     }
@@ -390,7 +402,81 @@ export function buildVenueProfile(def: SurveyDef, table: SentenceTable, invite: 
     const substantive = steps.some(s => s.lines.length) || !!intro || !!oneline || say.length > 0 || photoPaths.length > 0 || facts.some(f => f.label !== "주소" && f.label !== "인스타그램");
     if (!substantive) return null;
     const at = [survey.part2_at, survey.part1_at].filter(Boolean).sort().pop() as string;
-    return { kind: type ? KIND[type] : null, oneline, intro, facts, steps, vary, say, photoPaths, entrance, at: kstDate(at) };
+    return { kind: type ? KIND[type] : null, oneline, intro, facts, steps, vary, varyNames, say, photoPaths, entrance, at: kstDate(at) };
+}
+
+// ───────────── 공간이 로그인해 고친 값 (specs/036) ─────────────
+/** 고친 칸 {칸: {v: 값, at: 고친 때}}. v 가 null 이면 숨김. by 가 pica 면 운영자가 고친 칸. DB 함수 public_space_edits 가 돌려준다 */
+export type SpaceEdits = Record<string, { v: unknown; at: string; by?: string }>;
+/** 칸을 직접 적으면 «행사마다 달라요»에서 뺄 이름 */
+const EDIT_VARY: Record<string, string[]> = { fee: ["관람료", "감상료"], booking: ["자리 예약", "예약", "예매", "예약·예매"] };
+/** 페이지에 보일 내용이 하나라도 있는가(칸을 모두 비운 공간은 없다) */
+export const hasContent = (p: VenueProfile | null | undefined): p is VenueProfile => !!p && !!(p.oneline || p.intro || p.facts.length || p.steps.length || p.vary || p.say.length || p.photoPaths.length);
+/** 기본 정보 칸 → 페이지에 쓰인 이름들. 앞의 것이 새로 넣을 때의 이름 */
+export const EDIT_FACTS: Record<string, string[]> = {
+    address: ["주소"], hours: ["운영 시간", "영업 시간"], closed: ["쉬는 날"], fee: ["관람료"], booking: ["예약·예매", "예매", "예약"], phone: ["전화"], homepage: ["누리집"], insta: ["인스타그램"],
+};
+/** 처음 오시는 분께 네 묶음 */
+export const EDIT_STEPS: Record<string, string> = { come: "찾아올 때", enter: "들어갈 때", inside: "안에서", after: "끝나고" };
+const EDIT_RANK = [...FACT_ORDER.flatMap(l => (l === "예약·예매" ? [l, "예매", "예약"] : [l])), "누리집", "전화", "인스타그램"];
+const editRank = (l: string) => { const i = EDIT_RANK.indexOf(l); return i < 0 ? EDIT_RANK.indexOf("누리집") - 0.5 : i; };
+
+/** 고친 값 하나 → 기본 정보 한 줄. 첫 줄이 값, 나머지 줄이 덧붙임. 휴대전화는 공간이 공개 전화 칸에 직접 적은 때만 실린다(DB 가 다른 칸에서는 받지 않는다) */
+function editFact(key: string, label: string, v: string, old?: PublicFact): PublicFact {
+    if (key === "phone") return { label, value: v, note: old?.note, href: `tel:${v.replace(/[^\d+]/g, "")}` };
+    if (key === "insta") return { label, value: `@${v}`, note: old?.note, href: `https://www.instagram.com/${v}/`, external: true };
+    if (key === "homepage") return isUrl(v) ? { label, value: v.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""), note: old?.note, href: v, external: true } : { label, value: v, note: old?.note };
+    const [first, ...rest] = v.split("\n");
+    const note = rest.join("\n").trim() || undefined;
+    return isUrl(first) ? { label, value: host(first), note, href: first, external: true } : { label, value: first, note };
+}
+
+/** 공간이 고친 값을 칸마다 얹는다. 고치지 않은 칸은 그대로 두고, 기준 날짜는 보이는 글이 마지막으로 바뀐 날. 설문이 없던 공간은 빈 바탕에서 시작한다 */
+export function applyEdits(base: VenueProfile | null, edits: SpaceEdits | null | undefined): VenueProfile | null {
+    const keys = Object.keys(edits || {});
+    if (!edits || !keys.length) return base;
+    const p: VenueProfile = base ? { ...base, facts: [...base.facts], steps: base.steps.map(s => ({ ...s })) }
+        : { kind: null, oneline: null, intro: null, facts: [], steps: [], vary: null, say: [], photoPaths: [], entrance: null, at: "" };
+    const hidden: string[] = [];
+    for (const k of keys) {
+        const { v, at } = edits[k];
+        const day = kstDate(at);
+        if (day > p.at) p.at = day;
+        const s = typeof v === "string" ? v : null;
+        if (k === "oneline") p.oneline = s;
+        else if (k === "intro") p.intro = s;
+        else if (k === "words") p.say = Array.isArray(v) ? (v as PublicSay[]).map(w => ({ title: String(w.title), text: String(w.text) })) : [];
+        else if (EDIT_FACTS[k]) {
+            const i = p.facts.findIndex(f => EDIT_FACTS[k].includes(f.label));
+            const old = i >= 0 ? p.facts[i] : undefined;
+            if (i >= 0) p.facts.splice(i, 1);
+            if (s === null) { hidden.push(...EDIT_FACTS[k]); continue; }
+            const f = editFact(k, old?.label || EDIT_FACTS[k][0], s, old);
+            const j = i >= 0 ? i : p.facts.findIndex(x => editRank(x.label) > editRank(f.label));
+            p.facts.splice(j < 0 ? p.facts.length : j, 0, f);
+        } else if (EDIT_STEPS[k]) {
+            const title = EDIT_STEPS[k], lines = Array.isArray(v) ? v.map(String) : [];
+            const st = p.steps.find(x => x.title === title);
+            if (st) st.lines = lines; else p.steps.push({ title, lines, entrance: false });
+        } else if (k === "photos") {
+            const x = (v && typeof v === "object" ? v : {}) as { names?: string[]; entrance?: string | null };
+            p.photoPaths = (x.names || []).filter(n => typeof n === "string").slice(0, 10);
+            const e = x.entrance ? p.photoPaths.indexOf(x.entrance) : -1;
+            p.entrance = e >= 0 ? e : null;
+        }
+    }
+    // 입구 사진은 «찾아올 때»에 붙는다. 글도 입구 사진도 없는 묶음은 뺀다
+    for (const st of p.steps) st.entrance = p.entrance !== null && st.title === EDIT_STEPS.come;
+    if (p.entrance !== null && !p.steps.some(st => st.entrance)) p.steps.push({ title: EDIT_STEPS.come, lines: [], entrance: true });
+    const order = Object.values(EDIT_STEPS), at = (t: string) => { const i = order.indexOf(t); return i < 0 ? order.length : i; };
+    p.steps = p.steps.filter(st => st.lines.length || st.entrance).sort((a, b) => at(a.title) - at(b.title));
+    if (hidden.length) p.hidden = hidden;
+    if (!base && !keys.some(k => edits[k].by !== "pica" && edits[k].v !== null)) p.byPica = true;
+    else if (keys.some(k => edits[k].by === "pica" && edits[k].v !== null)) p.partPica = true;
+    if (edits.intro?.by === "pica") p.introByPica = true;
+    const off = keys.flatMap(k => EDIT_VARY[k] || []);
+    if (p.varyNames?.some(n => off.includes(n))) { p.varyNames = p.varyNames.filter(n => !off.includes(n)); p.vary = varyLine(p.varyNames); }
+    return p;
 }
 
 /** 공개 사본 주소(2026-12-23). 이름에 «/»·«..» 가 있으면(원본 경로 모양) 쓰지 않는다 */
