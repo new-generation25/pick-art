@@ -68,7 +68,7 @@ export function stampsAccountOpen(today: string, effective: string = STAMPS_EFFE
  *   SPACE_EFFECTIVE 공간이 고치기를 쓸 수 있는 날 = 올리는 날 + 7일. 그 전에는 입구가 보이지 않는다(관리자는 쓸 수 있다)
  * ▶ 배포일이 바뀌면 둘과 supabase/migrations/20261225200000_space_edit.sql 의 space_edit_start() 를 같이 고친 뒤 배포한다(시험이 대조한다).
  */
-export const SPACE_REVISED = "2026-12-26";
+export const SPACE_REVISED = "2026-12-25";
 export const SPACE_EFFECTIVE = "2027-01-02";
 export const SPACE_PREVIOUS = { revised: STAMPS_REVISED, href: "/privacy/2026-12-25" } as const;
 export function spaceEditOpen(today: string, effective: string = SPACE_EFFECTIVE): boolean {

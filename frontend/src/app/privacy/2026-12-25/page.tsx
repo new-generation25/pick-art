@@ -18,7 +18,7 @@ export default function PrivacyPreviousPage() {
     return (
         <LegalDoc title="개인정보처리방침(이전 판)" effective="2026-12-25">
             <p className="border-[1.5px] border-line bg-card px-3 py-2 text-[14px]">
-                이 글은 이전 판입니다. 지금 판은 <Link href="/privacy" className="font-bold underline underline-offset-2">개인정보처리방침</Link>에서 볼 수 있습니다.
+                이 글은 이전 판입니다(2026-12-25에 두 번 고친 것 가운데 첫 번째). 지금 판은 <Link href="/privacy" className="font-bold underline underline-offset-2">개인정보처리방침</Link>에서 볼 수 있습니다.
             </p>
             <p className="border-[1.5px] border-line bg-card px-3 py-2 text-[14px]">
                 이 판은 2026-12-25부터 적용됩니다. 다만 «회원 방문 기록»은 2026-12-31부터, 우표첩의 우표를 회원 계정에 저장하는 것은 2027-01-01부터 합니다.{" "}
