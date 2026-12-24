@@ -16,7 +16,7 @@ RLS: 네 동작 모두 본인 행만, 넣기·고치기는 `stamps_open()`(시�
 
 ## 시행일
 
-`lib/privacyVersion.ts`의 `STAMPS_REVISED`(배포일)와 `STAMPS_EFFECTIVE`(+7일), DB의 `stamps_start()`가 같은 날이어야 한다(시험이 두 파일을 대조). 12/26 배포로 보고 2027-01-02를 넣어 둔다. **배포일이 바뀌면 세 곳을 고친 뒤 배포한다.** 잊고 늦게 배포하면 7일 약속을 어기므로 배포 확인 목록 첫 줄에 둔다.
+`lib/privacyVersion.ts`의 `STAMPS_REVISED`(배포일)와 `STAMPS_EFFECTIVE`(+7일), DB의 `stamps_start()`가 같은 날이어야 한다(시험이 두 파일을 대조). 12/25 배포로 2027-01-01을 넣어 둔다. **배포일이 바뀌면 세 곳을 고친 뒤 배포한다.** 잊고 늦게 배포하면 7일 약속을 어기므로 배포 확인 목록 첫 줄에 둔다.
 
 ## 헌장 확인
 

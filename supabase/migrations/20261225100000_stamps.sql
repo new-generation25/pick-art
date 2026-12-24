@@ -15,7 +15,7 @@ RETURNS date
 LANGUAGE sql
 IMMUTABLE
 SET search_path = ''
-AS $$ SELECT date '2027-01-02' $$;   -- ← STAMPS_EFFECTIVE 와 같은 날
+AS $$ SELECT date '2027-01-01' $$;   -- ← STAMPS_EFFECTIVE 와 같은 날
 
 CREATE OR REPLACE FUNCTION public.stamps_open()
 RETURNS boolean

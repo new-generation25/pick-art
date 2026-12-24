@@ -53,8 +53,8 @@ export const POLICY_NOTICE_KEY = `pica-policy-notice-${POLICY_EFFECTIVE}`;
  *   STAMPS_EFFECTIVE 계정 저장·옮기기를 켜는 날 = 올리는 날 + 7일
  * ▶ 배포일이 바뀌면 둘과 supabase/migrations/20261225100000_stamps.sql 의 stamps_start() 를 같이 고친 뒤 배포한다(시험이 대조한다).
  */
-export const STAMPS_REVISED = "2026-12-26";
-export const STAMPS_EFFECTIVE = "2027-01-02";
+export const STAMPS_REVISED = "2026-12-25";
+export const STAMPS_EFFECTIVE = "2027-01-01";
 export const STAMPS_PREVIOUS = { revised: POLICY_REVISED, href: "/privacy/2026-12-24" } as const;
 
 /** 우표를 계정에 저장해도 되는 날인가. 시행일 당일부터 */
