@@ -13,10 +13,21 @@ const FILTERS: { key: string; fit: (c: SpecialCard) => boolean }[] = [
     { key: "아이와", fit: c => c.kid },
 ];
 const FIRST = 8;
+/** 행사를 보고 뒤로 왔을 때 고른 것과 펼친 것을 되살린다. 창을 새로 열면 처음부터 */
+let last: { filter: string; open: string[] } = { filter: "전체", open: [] };
+const remember = (p: Partial<typeof last>) => { last = { ...last, ...p }; };
 
 export function YearEndList({ groups }: { groups: { key: string; title: string; note: string; cards: SpecialCard[] }[] }) {
-    const [filter, setFilter] = useState("전체");
-    const [open, setOpen] = useState<string[]>([]);
+    const [filter, setFilter] = useState(last.filter);
+    const [open, setOpen] = useState<string[]>(last.open);
+    const pick = (f: string) => { remember({ filter: f }); setFilter(f); };
+    const more = (key: string, list: Element | null) => {
+        const next = [...open, key];
+        remember({ open: next });
+        setOpen(next);
+        // 단추가 없어지므로 새로 나온 첫 행사로 초점을 옮긴다
+        requestAnimationFrame(() => list?.children[FIRST]?.querySelector("a")?.focus({ preventScroll: true }));
+    };
     const fit = FILTERS.find(f => f.key === filter)!.fit;
     const all = groups.flatMap(g => g.cards);
     const shown = groups.map(g => ({ ...g, cards: g.cards.filter(fit) })).filter(g => g.cards.length);
@@ -27,7 +38,7 @@ export function YearEndList({ groups }: { groups: { key: string; title: string; 
                 {FILTERS.map(f => {
                     const n = all.filter(f.fit).length;
                     return (
-                        <button key={f.key} type="button" className="pica-chip shrink-0 disabled:opacity-45" aria-pressed={f.key === filter} disabled={!n} onClick={() => setFilter(f.key)}>
+                        <button key={f.key} type="button" className="pica-chip shrink-0 disabled:opacity-45" aria-pressed={f.key === filter} disabled={!n} onClick={() => pick(f.key)}>
                             {f.key}<span className={`pica-num ml-1 text-[13px] font-semibold ${f.key === filter ? "" : "text-accent"}`}>{n}</span>
                         </button>
                     );
@@ -61,7 +72,7 @@ export function YearEndList({ groups }: { groups: { key: string; title: string; 
                             ))}
                         </ul>
                         {rest > 0 && (
-                            <button type="button" onClick={() => setOpen(o => [...o, g.key])} className="mt-2 min-h-11 !text-[14px] !font-bold text-accent">나머지 {rest}건 더 보기</button>
+                            <button type="button" onClick={e => more(g.key, e.currentTarget.previousElementSibling)} className="mt-2 min-h-11 !text-[14px] !font-bold text-accent">나머지 {rest}건 더 보기</button>
                         )}
                     </section>
                 );

@@ -20,7 +20,8 @@ const ids = gs => Object.fromEntries(gs.map(g => [g.key, g.items.map(e => e.id).
 test("연말 규칙: 낱말과 기간이 함께 맞아야 한다", () => {
     assert.deepEqual(yearEndRows(rows, run, "2026-12-24").map(e => e.id), ["a", "b", "c", "d", "h"]);
     for (const t of ["캐롤 콘서트", "Countdown party", "Indie-Mas", "성탄 음악회"]) assert.ok(YEAR_END_WORDS.test(t), t);
-    assert.ok(!YEAR_END_WORDS.test("겨울 이야기"));
+    for (const t of ["겨울 이야기", "부산타워 미디어아트", "울산타악 연주회", "이제야 만난 우리"]) assert.ok(!YEAR_END_WORDS.test(t), t);
+    for (const t of ["산타 마술쇼", "부산 산타마을", "2026제야음악회"]) assert.ok(YEAR_END_WORDS.test(t), t);
 });
 
 test("묶음은 오늘부터 처음 볼 수 있는 날로 나누고, 진행 중 행사는 날이 지나면 다음 묶음으로 간다", () => {
@@ -65,6 +66,7 @@ test("날짜·장소 글자", () => {
     assert.deepEqual(dayCell(ev("1", "", "2026-12-05", "2026-12-27"), "2026-12-24"), { day: "27", sub: "까지" });
     assert.deepEqual(dayCell(ev("1", "", "2026-12-05", "2027-01-03"), "2026-12-24"), { day: "1.3", sub: "까지" });
     assert.deepEqual(dayCell(ev("1", "", "2026-12-25"), "2026-12-24"), { day: "25", sub: "금요일" });
+    assert.deepEqual(dayCell(ev("1", "", "2026-12-26", "2026-12-31"), "2026-12-24"), { day: "26", sub: "부터" }, "여러 날 하는 행사가 하루짜리로 보이지 않게");
     assert.equal(placeName("가나 카페 (부산 강서구 1층)"), "가나 카페");
     assert.equal(placeName("가나  (가나)"), "가나");
     assert.equal(placeName("가나 (가나 (4F))"), "가나");

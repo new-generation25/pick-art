@@ -22,11 +22,13 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const s = specialBySlug((await params).slug);
     if (!s) return { title: "찾을 수 없는 페이지 | 피카 pica", robots: { index: false } };
-    const title = `${s.title} | 피카 pica`, url = specialPath(s.slug);
+    const title = `${s.title} | 피카 pica`, url = specialPath(s.slug), today = todayKST();
+    const past = liveRun(s, today) ? null : lastRun(s, today);
+    const description = past ? `${past.from.slice(0, 4)}년 특집은 끝났어요. 지금 볼 수 있는 행사는 피카에서 확인해 주세요.` : s.description;
     return {
-        title, description: s.description, alternates: { canonical: url },
-        openGraph: { title, description: s.description, url, type: "website", siteName: "피카 pica", locale: "ko_KR", images: [{ url: s.og, width: 1200, height: 630, alt: s.title }] },
-        twitter: { card: "summary_large_image", title, description: s.description, images: [s.og] },
+        title, description, alternates: { canonical: url },
+        openGraph: { title, description, url, type: "website", siteName: "피카 pica", locale: "ko_KR", images: [{ url: s.og, width: 1200, height: 630, alt: s.title }] },
+        twitter: { card: "summary_large_image", title, description, images: [s.og] },
     };
 }
 
@@ -46,6 +48,8 @@ const wrap = "mx-auto max-w-6xl px-5 sm:px-6";
 async function YearEnd({ s, run, today }: { s: Special; run: SpecialRun; today: string }) {
     const groups = yearEndGroups(await cachedPublishedEvents(), run, today);
     const rows = groups.flatMap(g => g.items);
+    // 앞머리의 보기는 셋 다 남아 있을 때만 적는다(끝난 행사가 빠지면 사실과 달라진다)
+    const examples = [/호두까기/, /송년/, /제야|카운트다운|countdown/i].every(w => rows.some(e => w.test(e.title || "")));
     const notes = withNote(rows, today).map(e => toSpecialCard(e, today));
     const days = `12월 ${+(today > run.from ? today : run.from).slice(8)}일${today < run.to! ? "–31일" : ""}`;
     const list = {
@@ -58,12 +62,12 @@ async function YearEnd({ s, run, today }: { s: Special; run: SpecialRun; today: 
             <SiteKindCounter kind="special_year_end" />
             <header className="bg-accent text-on-accent">
                 <div className={`${wrap} pb-7 pt-1`}>
-                    <Link href="/" className={`${back} text-on-accent`}><ChevronLeft size={18} aria-hidden />홈</Link>
+                    <Link href="/" className={`${back} text-on-accent focus-visible:!outline-on-accent`}><ChevronLeft size={18} aria-hidden />홈</Link>
                     <h1 className="pica-display mt-2.5 text-[35px] leading-[1.24] tracking-[-0.8px] sm:text-[46px]">{s.lines[0]}<br className="sm:hidden" /> {s.lines[1]}</h1>
-                    <p className="mt-3.5 max-w-[620px] text-[16px] leading-[1.7] opacity-90">호두까기 인형부터 송년음악회, 제야의 카운트다운까지. 한 해를 보내는 며칠 동안 부산과 김해·창원·진주 곳곳에서 볼 수 있는 행사를 모았어요.</p>
+                    <p className="mt-3.5 max-w-[620px] text-[16px] leading-[1.7] opacity-90">{examples && "호두까기 인형부터 송년음악회, 제야의 카운트다운까지. "}한 해를 보내는 며칠 동안 부산과 김해·창원·진주 곳곳에서 볼 수 있는 행사를 모았어요.</p>
                     <p className="mt-4 text-[13.5px] font-semibold">{days} · <span className="pica-num">{rows.length}</span>건 · 끝난 행사는 빠져요</p>
                     <div className="mt-5 flex flex-wrap gap-2">
-                        <SharePill title={s.title} campaign={`special-${s.slug}`} className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-white/55 px-5 !text-[15px] !font-bold text-on-accent" />
+                        <SharePill title={s.title} campaign={`special-${s.slug}`} className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border-[1.5px] focus-visible:!outline-on-accent border-white/55 px-5 !text-[15px] !font-bold text-on-accent" />
                     </div>
                 </div>
             </header>
@@ -88,7 +92,13 @@ async function YearEnd({ s, run, today }: { s: Special; run: SpecialRun; today: 
                         </ul>
                     </section>
                 )}
-                <YearEndList groups={groups.map(g => ({ key: g.key, title: g.title, note: g.note, cards: g.items.map(e => toSpecialCard(e, today)) }))} />
+                {rows.length === 0 && (
+                    <div className="pt-10">
+                        <p className="text-[16px] leading-[1.7] text-ink">지금 보여 드릴 연말 행사가 없어요.</p>
+                        <Link href="/" className="mt-5 inline-flex min-h-[46px] items-center rounded-full bg-accent px-6 text-[15px] font-bold text-on-accent no-underline">지금 볼 수 있는 행사 보기</Link>
+                    </div>
+                )}
+                {rows.length > 0 && <YearEndList groups={groups.map(g => ({ key: g.key, title: g.title, note: g.note, cards: g.items.map(e => toSpecialCard(e, today)) }))} />}
                 <p className="mt-6 text-[13px] leading-[1.65] text-ink-soft">
                     제목에 크리스마스·송년·제야·호두까기 같은 말이 있는 행사를 날짜순으로 보여 드려요. 돈을 받고 넣거나 위로 올린 행사는 없어요. 가기 전에 공지를 한 번 더 확인해 주세요. 빠진 연말 행사가 있으면 <Link href="/tip" className="font-bold text-accent">제보해 주세요</Link>.
                 </p>

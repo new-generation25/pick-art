@@ -196,8 +196,8 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
         )}
         {/* 검색어 숫자(2026-12-23 C, 계정과 잇지 않음, 처리방침 새 판 시행일부터) */}
         {filters.search && <SearchTermCounter q={filters.search} region={regions.join(",")} results={dbEvents.length} />}
-        {/* 특집 카드(specs/034): 거르기를 하지 않은 첫 화면에만. 홈이 쓰는 공개 목록 캐시를 그대로 쓴다 */}
-        {!hasFilter && !one && <HomeSpecials events={await getPublishedEvents()} today={today} />}
+        {/* 특집 카드(specs/034): 거르기를 하지 않은 첫 화면에만(지역 화면은 빼고 — 카드의 건수가 전체 지역 것이다). 홈이 쓰는 공개 목록 캐시를 그대로 쓴다 */}
+        {!hasFilter && !region && !filters.ended && !one && <HomeSpecials events={await getPublishedEvents()} today={today} />}
 
         {foundSpaces.length > 0 && (
           <section aria-label="찾은 공간" className="mt-4">

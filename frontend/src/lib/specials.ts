@@ -57,7 +57,8 @@ export function placeName(venue: string | null | undefined): string {
 
 /* ── 연말 특집 ─────────────────────────────────────────────── */
 
-export const YEAR_END_WORDS = /크리스마스|성탄|산타|캐[럴롤]|christmas|x-?mas|indie-?mas|호두까기|송년|제야|연말|카운트다운|countdown/i;
+/** «부산타워»의 산타, «이제야»의 제야는 연말 말이 아니다(앞 글자로 막는다. 옛 사파리가 못 읽는 뒤돌아보기 식은 쓰지 않는다) */
+export const YEAR_END_WORDS = /크리스마스|성탄|(?:^|[^부울])산타|캐[럴롤]|christmas|x-?mas|indie-?mas|호두까기|송년|(?:^|[^가-힣])제야|연말|카운트다운|countdown/i;
 
 /** 오늘부터 처음 볼 수 있는 날(기간 시작 전이면 기간 첫날부터) */
 export function firstDay(e: SpecialRow, run: SpecialRun, today: string): string {
@@ -120,8 +121,8 @@ export function period(e: SpecialRow): string {
     if (!s || !d) return "일정 미정";
     return s === d ? `${md(s)}(${weekday(s)})` : `${md(s)}–${md(d)}`;
 }
-/** 목록 왼쪽 날짜 칸: 진행 중이면 끝나는 날 «27 / 까지», 아니면 시작하는 날 «25 / 금요일». 12월이 아니면 달을 붙인다 */
+/** 목록 왼쪽 날짜 칸: 진행 중이면 끝나는 날 «27 / 까지», 아니면 시작하는 날 «25 / 금요일»(여러 날 하면 «25 / 부터»). 12월이 아니면 달을 붙인다 */
 export function dayCell(e: SpecialRow, today: string): { day: string; sub: string } {
     const s = e.event_date_start || "", running = s < today, d = running ? e.event_date_end || s : s;
-    return { day: d.slice(5, 7) === "12" ? String(+d.slice(8, 10)) : md(d), sub: running ? "까지" : `${weekday(d)}요일` };
+    return { day: d.slice(5, 7) === "12" ? String(+d.slice(8, 10)) : md(d), sub: running ? "까지" : (e.event_date_end || s) > s ? "부터" : `${weekday(d)}요일` };
 }
