@@ -1,7 +1,8 @@
 """휴대폰 알림 보내기 (specs/018, 2026-11-27 운영자 «이메일 구독 칸 빼, 푸시 알림이 갈 수 있도록해»).
 
-정기 실행(main.py)이 매 회차 부른다. 세 가지를 보낸다(회원이 내 정보에서 끌 수 있다):
+정기 실행(main.py)이 매 회차 부른다. 네 가지를 보낸다(회원이 내 정보에서 끌 수 있다):
   favorite_eve : 찜한 행사가 내일 시작하면 «내일 ○○» (행사마다 한 번)
+  favorite_ending : 찜한 전시가 끝나기 7일 전 (행사마다 한 번, specs/035). push_sent 가 이 종류를 받아야 한다(migration 20261225100000)
   weekend      : 금요일 오후 회차(낮 12시 뒤), 내 지역(설정)의 이번 주말 행사 수와 대표 몇 개 (주마다 한 번)
   venue_new    : 찜한 장소에 새로 공개된 행사 (행사마다 한 번, 한 사람에게 한 회차에 한 통으로 묶음)
 같은 알림은 push_sent 에 남겨 두 번 보내지 않는다. 기기가 알림을 막아 404/410 이 오면 그 구독을 지운다.
@@ -63,6 +64,18 @@ def weekend_range(today):
     return sat, sat + timedelta(days=1)
 
 
+def days_left(e, today):
+    """지금 하고 있는 공개 전시가 끝나기까지 남은 날. 전시가 아니거나 시작 전이거나 날짜를 모르면 None"""
+    if e.get("status") != "PUBLISHED" or e.get("category") != "전시":
+        return None
+    try:
+        start = datetime.fromisoformat(e["event_date_start"]).date()
+        end = datetime.fromisoformat(e["event_date_end"]).date()
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (end - today).days if start <= today else None
+
+
 def plan(sb, today, force_weekend=False, afternoon=True):
     """→ [(user_id, kind, refs[], payload)]. afternoon: 낮 12시 뒤 회차인지(주말 요약은 금요일 오후 회차에만, specs/018)"""
     profiles = {p["id"]: p for p in all_rows(sb.table("profiles").select("id,region,push_favorites,push_weekend,push_venues"))}
@@ -73,7 +86,7 @@ def plan(sb, today, force_weekend=False, afternoon=True):
 
     # 1) 찜한 행사 전날
     tomorrow = (today + timedelta(days=1)).isoformat()
-    favs = all_rows(sb.table("favorites").select("user_id,event_id,events(id,title,venue,region,event_date_start,status)"))
+    favs = all_rows(sb.table("favorites").select("user_id,event_id,events(id,title,venue,region,category,event_date_start,event_date_end,status)"))
     for f in favs:
         e = f.get("events") or {}
         u = f["user_id"]
@@ -87,6 +100,21 @@ def plan(sb, today, force_weekend=False, afternoon=True):
             "title": f"내일 «{short(e['title'])}»",
             "body": f"{e.get('venue') or e.get('region') or ''} · 찜한 행사가 내일 시작해요".strip(" ·"),
             "url": f"/events/{e['id']}", "tag": f"fav-{e['id']}",
+        }))
+
+    # 1-2) 찜한 전시가 끝나기 7일 전. 그날 회차가 없었으면 5일 전까지 보내고 남은 날수를 그대로 적는다
+    for f in favs:
+        e = f.get("events") or {}
+        u = f["user_id"]
+        if u not in users or not profiles[u].get("push_favorites", True):
+            continue
+        left = days_left(e, today)
+        if left is None or not 5 <= left <= 7 or (u, "favorite_ending", e["id"]) in sent:
+            continue
+        out.append((u, "favorite_ending", [e["id"]], {
+            "title": f"{left}일 뒤 끝나요 «{short(e['title'], 22)}»",
+            "body": f"{e.get('venue') or e.get('region') or ''} · 찜한 전시가 {int(e['event_date_end'][5:7])}월 {int(e['event_date_end'][8:10])}일에 끝나요".strip(" ·"),
+            "url": f"/events/{e['id']}", "tag": f"end-{e['id']}",
         }))
 
     # 2) 금요일 오후 회차의 주말 요약 (내 지역, 지역을 안 정했으면 보내지 않는다).

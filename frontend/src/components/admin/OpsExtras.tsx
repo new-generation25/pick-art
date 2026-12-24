@@ -73,7 +73,7 @@ export function RoutineSteps() {
 
 type PushStats = { devices: number; users: number; failing: number; sent: { day: string; kind: string; n: number }[] };
 type MemberStats = { members: number; admins: number; new_7d: number; new_30d: number; with_region: number; favorites: number; favorite_users: number; venue_follows: number; venue_follow_users: number };
-const KIND_LABEL: Record<string, string> = { favorite_eve: "찜한 행사 전날", weekend: "주말 행사 요약", venue_new: "찜한 장소 새 행사" };
+const KIND_LABEL: Record<string, string> = { favorite_eve: "찜한 행사 전날", favorite_ending: "찜한 전시 끝나기 7일 전", weekend: "주말 행사 요약", venue_new: "찜한 장소 새 행사" };
 
 /** 휴대폰 알림과 찜·내 지역. 회원 수는 «회원» 묶음(MemberActivityPanel)에 있어 여기서는 뺐다. beside 는 넓은 화면에서 알림 오른쪽에 놓을 것 */
 export function PushMemberStats({ beside }: { beside?: ReactNode }) {

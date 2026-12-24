@@ -21,6 +21,7 @@ const SPECIAL_KINDS: CountKind[] = [
     { kind: "special_year_end", name: "연말 특집 방문", what: "«크리스마스부터 제야까지»를 연 창(창 하나에 한 번)" },
     { kind: "special_to_event", name: "특집에서 행사로", what: "특집에서 행사 화면으로 들어간 횟수" },
 ];
+const STAMP_KINDS: CountKind[] = [{ kind: "stamp_added", name: "우표 붙임", what: "우표를 붙인 횟수(기기·계정 모두). 무엇을 봤는지는 보내지 않는다" }];
 const DAYS = 14;
 
 export function InstallCountsPanel() {
@@ -29,6 +30,28 @@ export function InstallCountsPanel() {
 
 export function SpecialCountsPanel() {
     return <SiteCounts id="special-counts" title="특집" kinds={SPECIAL_KINDS} intro="국내에서 사람으로 본 접속만 셉니다. 계정은 남기지 않습니다." />;
+}
+
+/** 우표첩(specs/035): 붙인 횟수 + 계정 우표의 합계. «한 달 안 두 번째» 30%가 다음 단계(추천 한 줄)로 가는 기준 */
+export function StampCountsPanel() {
+    const [s, setS] = useState<{ members: number; stamps: number; first_month: number; second_month: number } | null>(null);
+    const [error, setError] = useState("");
+    useEffect(() => {
+        void supabase.rpc("admin_stamp_stats").then(({ data, error: e }) => { if (e) setError(e.message); else setS(data?.[0] ?? null); });
+    }, []);
+    const rate = s && s.first_month > 0 ? `${Math.round((s.second_month / s.first_month) * 100)}%` : "아직 없음";
+    return (
+        <>
+            <SiteCounts id="stamp-counts" title="우표첩" kinds={STAMP_KINDS} intro="국내에서 사람으로 본 접속만 셉니다. 계정은 남기지 않습니다." />
+            {error ? <ErrorNote>계정 우표 합계를 읽지 못했습니다: {error}</ErrorNote> : (
+                <StatBand items={[
+                    { label: "계정에 우표가 있는 회원", value: s ? s.members : "…" },
+                    { label: "계정 우표", value: s ? s.stamps : "…" },
+                    { label: "한 달 안에 두 번째", title: "첫 우표를 붙인 지 30일이 지난 회원 가운데 30일 안에 두 번째를 붙인 비율. 30%를 넘으면 다음 단계로", value: s ? (s.first_month > 0 ? `${rate} (${s.second_month}/${s.first_month})` : rate) : "…" },
+                ]} />
+            )}
+        </>
+    );
 }
 
 function SiteCounts({ id, title, kinds, intro }: { id: string; title: string; kinds: CountKind[]; intro: string }) {
