@@ -132,3 +132,88 @@ test("게시함 정렬·건수·접힌 본문", () => {
     assert.deepEqual(sourceCounts(h), { "": 3, text: 2, insta: 1 });
     assert.equal(foldBody("a\n\n  \nb"), "a\nb");
 });
+
+// ── 앱에서 초안 고치기·순서 바꾸기 (2026-12-24 운영자 «앱에서 순서나 내용을 수정할 수 있도록 해») ──
+import { changesOf, checkChanges, dependents, draftTitle, draftView, isLocked, pickDraft, swapChanges, swapTitle } from "../snsPlan.ts";
+
+const D1 = { date: "2027-01-02", time: "20:00", tag: "공연", body: "초1", use: "가", hold: "초안" };
+const D2 = { date: "2027-01-03", time: "20:00", tag: "공연", body: "초2", use: "나", more: ["이어"], poll: ["ㄱ", "ㄴ"] };
+const D3 = { date: "2027-01-04", time: "20:00", tag: "공연", body: "초3" };
+const SCHED = [{ date: "2026-12-25", time: "19:00", tag: "부산", body: "다" }];
+let seq = 0;
+const ask = (changes, o = {}) => ({ id: `r${++seq}`, status: "pending", requested_at: new Date(NOW + seq * 1000).toISOString(), payload: { target: "drafts", changes }, ...o });
+const change = (row, x) => ({ before: pickDraft(row), after: { ...pickDraft(row), ...x } });
+const bodies = v => v.rows.map(r => r.p.body);
+
+test("초안 규칙: 이어지는 글·투표를 더하고 뺄 수 있고, 예약 글과도 시각이 겹치지 않아야 한다", () => {
+    const go = (x, row = D2) => checkChanges([D1, D2], [change(row, x)], { draft: true, others: SCHED, nowMs: NOW });
+    assert.deepEqual(pickDraft(D1), { date: "2027-01-02", time: "20:00", tag: "공연", body: "초1", more: [], poll: [], more_poll: [] });
+    assert.equal(pickDraft({ body: "x" }).date, null);
+    for (const x of [{ more: [], poll: [] }, { more: ["하나", "둘"] }, { more_poll: ["ㄱ", "ㄴ"] }]) assert.deepEqual(go(x), { ok: true });
+    for (const [x, why] of [[{ poll: ["ㄱ"] }, /2~4개/], [{ poll: [..."가나다라마"] }, /2~4개/], [{ poll: ["가".repeat(26), "나"] }, /25자/], [{ poll: ["ㄱ", " "] }, /빈 칸/],
+        [{ more: [], more_poll: ["ㄱ", "ㄴ"] }, /투표만/], [{ date: "2027-01-02" }, /같은 시각/], [{ date: "2026-12-25", time: "19:00" }, /같은 시각/], [{ date: "" }, /날짜/], [{}, /바꾼 내용이 없음/]]) assert.match(go(x).why, why);
+    assert.match(checkChanges([D1], [change(D2, { body: "x" })], { draft: true, nowMs: NOW }).why, /초안이 바뀌었음/);
+    // 날짜 없는 초안에 날짜를 정해 줄 수 있다
+    assert.deepEqual(checkChanges([{ tag: "공연", body: "x" }], [change({ tag: "공연", body: "x" }, { date: "2027-02-01", time: "20:00" })], { draft: true, nowMs: NOW }), { ok: true });
+});
+
+test("순서 바꾸기는 날짜·시각만 맞바꾸고, 예약 글 payload 에는 투표 칸이 없다", () => {
+    const s = swapChanges(D1, D2, true);
+    assert.deepEqual(s.map(c => [c.after.body, c.after.date, c.after.poll]), [["초1", "2027-01-03", []], ["초2", "2027-01-02", ["ㄱ", "ㄴ"]]]);
+    assert.deepEqual(checkChanges([D1, D2], s, { draft: true, others: SCHED, nowMs: NOW }), { ok: true });
+    const p = swapChanges(posts[0], posts[1]);
+    assert.deepEqual(Object.keys(p[0].before), ["date", "time", "tag", "body", "more"]);
+    assert.deepEqual(checkChanges(posts, p, { nowMs: NOW }), { ok: true });
+    assert.match(checkChanges(posts, swapChanges(posts[2], posts[0]), { nowMs: NOW }).why, /5분 안/);
+    assert.equal(draftTitle(D1), "Threads 초안 1/2 20:00");
+    assert.equal(swapTitle(D1, D2, true), "Threads 초안 순서 1/2 20:00 ↔ 1/3 20:00");
+});
+
+test("기다리는 초안 요청은 화면에 덮어 보이고, 덮은 값을 바탕으로 이어서 고칠 수 있다", () => {
+    const r1 = ask(swapChanges(D1, D2, true));
+    const v1 = draftView([D1, D2, D3], [r1], SCHED, null, NOW);
+    assert.deepEqual(bodies(v1), ["초2", "초1", "초3"]);
+    assert.equal(v1.rows[0].p.use, "나"); assert.equal(v1.rows[0].req.id, r1.id); assert.equal(v1.rows[2].req, null);
+    const r2 = ask([change(v1.rows[1].p, { body: "초1 고침" })], { status: "running" });
+    const v2 = draftView([D1, D2, D3], [r2, r1], SCHED, null, NOW);
+    assert.deepEqual(bodies(v2), ["초2", "초1 고침", "초3"]);
+    assert.equal(v2.rows[1].req.id, r2.id); assert.equal(v2.rows[0].req.id, r1.id);
+    // 순서를 바꿔도 같은 줄 열쇠
+    assert.equal(v1.rows.find(r => r.p.body === "초1").key, draftView([D1, D2, D3], [], SCHED, null, NOW).rows[0].key);
+    // 뒤에 이어서 고친 것이 있으면 앞 요청만 취소할 수 없다
+    assert.equal(dependents([D1, D2, D3], [r2, r1], SCHED, null, r1.id), 1);
+    assert.equal(dependents([D1, D2, D3], [r2, r1], SCHED, null, r2.id), 0);
+    // 취소한 것·예약 글 요청은 덮지 않는다
+    assert.deepEqual(bodies(draftView([D1, D2], [{ ...r1, status: "cancelled" }, { ...r1, payload: { changes: r1.payload.changes } }], SCHED, null, NOW)), ["초1", "초2"]);
+});
+
+test("끝난 요청: 자료보다 늦게 끝난 것만 덮고, 이미 들어 있으면 그대로", () => {
+    const done = ask([change(D1, { body: "새1" })], { status: "done", done_at: "2026-12-24T01:00:05Z" });
+    const N1 = { ...D1, body: "새1" };
+    assert.deepEqual(bodies(draftView([D1], [done], [], "2026-12-24T01:00:01Z", NOW)), ["새1"]);
+    assert.deepEqual(bodies(draftView([N1], [done], [], "2026-12-24T01:00:01Z", NOW)), ["새1"]);
+    assert.equal(draftView([N1], [done], [], "2026-12-24T01:00:01Z", NOW).rows[0].req.id, done.id);
+    // 그 뒤 다른 곳에서 되돌려 다시 올렸으면 옛 요청을 덮지 않는다
+    assert.deepEqual(bodies(draftView([D1], [done], [], "2026-12-24T02:00:00Z", NOW)), ["초1"]);
+});
+
+test("실패한 초안 요청은 그 줄에, 붙을 줄이 없으면 따로 보이고, 뒤에 다시 저장하면 사라진다", () => {
+    const fail = o => ask([change(D1, { body: "x" })], { status: "failed", done_at: new Date(NOW).toISOString(), result: "까닭", ...o });
+    const f = fail();
+    assert.equal(draftView([D1], [f], [], null, NOW).rows[0].req.id, f.id);
+    assert.deepEqual(draftView([D2], [f], [], null, NOW).lost.map(r => r.id), [f.id]);
+    assert.equal(draftView([D2], [f], [], null, NOW + 2 * 86400000).lost.length, 0);
+    const again = ask([change(D1, { body: "y" })]);
+    assert.equal(draftView([D1], [f, again], [], null, NOW).rows[0].req.id, again.id);
+});
+
+test("예약 글 순서 바꾸기를 기다리는 동안 두 글 모두 잠기고, 초안 요청과 섞이지 않는다", () => {
+    const [a, b, c] = [{ date: "2026-12-26", time: "19:00", tag: "ㄱ", body: "a" }, { date: "2026-12-27", time: "19:00", tag: "ㄱ", body: "b" }, { date: "2026-12-28", time: "19:00", tag: "ㄱ", body: "c" }];
+    const r = { id: "s", status: "running", requested_at: "2026-12-24T00:00:00Z", payload: { changes: swapChanges(a, b) } };
+    assert.deepEqual([a, b, c].map(p => isLocked([r], p)), [true, true, false]);
+    assert.equal(requestFor([r], b).id, "s");
+    const d = { ...r, id: "d", payload: { target: "drafts", changes: swapChanges(a, b, true) } };
+    assert.equal(isLocked([d], a), false); assert.equal(requestFor([d], a), null);
+    assert.equal(changesOf({ id: "x", status: "done", payload: { before: a, after: b } }).length, 1);
+    assert.deepEqual([null, {}, { changes: "x" }, { changes: [null] }].flatMap(payload => changesOf({ id: "x", status: "failed", payload })), []);
+});
