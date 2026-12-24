@@ -24,6 +24,8 @@ export const kakaoFirst = (ua: string) => inAppBrowser(ua) !== null;
 /** 안드로이드에서 지금 주소를 크롬으로 여는 링크 */
 export function chromeIntent(href: string): string {
     const u = new URL(href);
+    // 어디서 왔는지(utm_*)는 앱 안 화면이 이미 셌다. 크롬까지 들고 가면 같은 방문이 두 번 세어진다(2026-12-25)
+    for (const k of [...u.searchParams.keys()]) if (k.startsWith("utm_")) u.searchParams.delete(k);
     // 주소의 #부분은 뺀다(intent 주소는 # 뒤를 자기 설정으로 읽는다)
     return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`;
 }
