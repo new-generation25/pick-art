@@ -169,6 +169,8 @@ export type NudgeCount = "shown" | "kakao" | "google" | "close";
 
 export type EventCountKind = "view" | "outbound" | "calendar" | "share";
 export type SkipKind = "bot_ua" | "left_fast";
+/** 특집·골라 줘 숫자(specs/034): 특집을 연 창, 특집에서 행사로, 골라 줘 결과까지 본 창, 결과에서 행사로. 고른 조건은 보내지 않는다 */
+export type SiteKind = "special_year_end" | "special_small_stage" | "special_to_event" | "pick_done" | "pick_to_event";
 
 export type TrackBody =
     | { t: "event"; e: string; k: EventCountKind }
@@ -176,11 +178,14 @@ export type TrackBody =
     | { t: "member"; s: number }
     | { t: "search"; q: string; r: string; n: number }
     | { t: "nudge"; k: NudgeCount }
+    | { t: "site"; k: SiteKind }
     | { t: "skip"; k: SkipKind };
 
 const EVENT_KINDS: readonly string[] = ["view", "outbound", "calendar", "share"];
 const NUDGE_KINDS: readonly string[] = ["shown", "kakao", "google", "close"];
 const SKIP_KINDS: readonly string[] = ["bot_ua", "left_fast"];
+/** DB 함수 count_site 와 같은 목록(20261224220000) */
+export const SITE_KINDS: readonly SiteKind[] = ["special_year_end", "special_small_stage", "special_to_event", "pick_done", "pick_to_event"];
 
 /**
  * 처리방침 새 판 시행일(안내 배포일 + 7일)부터만 받는 기록: A 회원 방문(회원별 날짜·초)뿐.
@@ -208,6 +213,7 @@ export function parseTrack(v: unknown): TrackBody | null {
             return q && n >= 0 ? { t: "search", q, r: cleanRegion(typeof o.r === "string" ? o.r : ""), n } : null;
         }
         case "nudge": return typeof o.k === "string" && NUDGE_KINDS.includes(o.k) ? { t: "nudge", k: o.k as NudgeCount } : null;
+        case "site": return (SITE_KINDS as readonly unknown[]).includes(o.k) ? { t: "site", k: o.k as SiteKind } : null;
         case "skip": return typeof o.k === "string" && SKIP_KINDS.includes(o.k) ? { t: "skip", k: o.k as SkipKind } : null;
         default: return null;
     }

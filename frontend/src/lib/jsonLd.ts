@@ -31,5 +31,5 @@ export function homeJsonLd() {
 
 /** <script type="application/ld+json"> 안에 넣을 문자열. «</script>» 가 섞여도 닫히지 않게 < 를 바꾼다 */
 export function ldJson(data: unknown): string {
-    return JSON.stringify(data).replace(/</g, "\u003c");
+    return JSON.stringify(data).replace(/</g, "\\u003c");
 }

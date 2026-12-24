@@ -167,6 +167,8 @@ test("서버 길 값 검사: 모양이 맞는 것만 받고 검색어는 한 번
     assert.equal(parseTrack({ t: "event", e: EV, k: "like" }), null);
     assert.deepEqual(parseTrack({ t: "dwell", e: EV, b: "30_119" }), { t: "dwell", e: EV, b: "30_119" });
     assert.equal(parseTrack({ t: "dwell", e: EV, b: "99" }), null);
+    assert.deepEqual(parseTrack({ t: "site", k: "pick_done", where: "부산" }), { t: "site", k: "pick_done" }, "고른 조건은 받지 않는다");
+    assert.equal(parseTrack({ t: "site", k: "install_click" }), null);
     assert.deepEqual(parseTrack({ t: "member", s: 99999 }), { t: "member", s: 14400 }, "한 번에 4시간까지");
     assert.equal(parseTrack({ t: "member", s: -1 }), null);
     assert.equal(parseTrack({ t: "member", s: 10, user_id: "남의 id" }).user_id, undefined, "남의 id 는 받지 않는다");

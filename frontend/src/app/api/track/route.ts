@@ -28,6 +28,7 @@ function rpcFor(b: TrackBody): [string, Record<string, unknown>] {
         case "member": return ["touch_member_day", { p_seconds: b.s }];
         case "search": return ["count_search", { p_term: b.q, p_region: b.r, p_results: b.n }];
         case "nudge": return ["count_login_prompt", { p_kind: b.k }];
+        case "site": return ["count_site", { p_kind: b.k }];
         case "skip": return ["count_filtered", { p_kind: b.k }];
     }
 }

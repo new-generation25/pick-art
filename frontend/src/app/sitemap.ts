@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { todayKST } from "@/lib/utils";
 import { toldVenues } from "@/lib/spaceListServer";
 import { BUSAN_DISTRICTS, GN_REGIONS, regionPath } from "@/lib/regions";
+import { liveSpecials, specialPath } from "@/lib/specials";
 
 export const revalidate = 3600;
 
@@ -50,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.4 },
         { url: `${SITE_URL}/partners`, changeFrequency: "monthly", priority: 0.4 },
         { url: `${SITE_URL}/venues`, changeFrequency: "weekly", priority: 0.5 },
+        // 하는 중인 특집만 (specs/034)
+        ...liveSpecials(todayKST()).map(s => ({ url: `${SITE_URL}${specialPath(s.slug)}`, changeFrequency: "daily" as const, priority: 0.8 })),
         ...GN_REGIONS.filter(r => (data ?? []).some(e => e.region === r)).map(r => ({
             url: `${SITE_URL}${regionPath(r)}`,
             changeFrequency: "daily" as const,

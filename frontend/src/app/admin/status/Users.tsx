@@ -1,6 +1,6 @@
 "use client";
 
-import { InstallCountsPanel } from "@/components/admin/InstallCountsPanel";
+import { InstallCountsPanel, SpecialCountsPanel } from "@/components/admin/InstallCountsPanel";
 import { MemberActivityPanel } from "@/components/admin/MemberActivityPanel";
 import { PushMemberStats } from "@/components/admin/OpsExtras";
 import { SiteVisitsPanel } from "@/components/admin/SiteVisitsPanel";
@@ -27,6 +27,7 @@ export function Users({ period, setPeriod }: { period: number; setPeriod: (n: nu
                     <TrendChart basis="level" title="카카오채널 친구" unit="명" points={appDays(data.app, period).kakao} sub="카카오 관리자센터 숫자라 다음 날 집계됩니다(오늘은 비어 있음)" />
                 </>} />
             </div>
+            <SpecialCountsPanel />
             <InstallCountsPanel />
             <div id="utm-visits"><Fold title="링크 이름표로 들어온 수, 날짜별" lazy className="mt-5"><UtmVisitsPanel /></Fold></div>
         </>
