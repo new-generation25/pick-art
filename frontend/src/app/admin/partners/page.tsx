@@ -148,26 +148,40 @@ function AgreementRow({ a, onOpen }: { a: Agreement; onOpen: () => void }) {
 /** 신청과 이름(띄어쓰기·법인 표기 뺀)이나 인스타 계정이 같은 단체인가. 둘 다 DB 에서 겹칠 수 없는 값이라, 있으면 새로 만들 수 없다 */
 const isSameOrg = (o: Org, orgName: string, handle: string | null) => (!!handle && o.insta_handle === handle) || orgNormName(o.name) === orgNormName(orgName);
 
-/** 단체 찾기 + 고르기 + 협약 확인 */
+/** 단체 찾기 + 고르기 + 협약 확인.
+ *  같은 단체가 이미 있으면 새로 만들지 않고 그 단체를 고친다(운영자 2026-12-24 «기존 것을 수정해야되는거 아니야?»): 골라 두고, «새로 만들기»는 보이지 않고, 무엇이 바뀌는지 적는다 */
 function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; onDone: (notice: string) => void; onError: (m: string) => void }) {
     const ih = agreementHandle(a);   // 계정 칸이 비어도 공식 주소(instagram.com/@계정 포함)에서 읽은 계정
     const [q, setQ] = useState(a.org_name);
     const [found, setFound] = useState<Org[] | null>(null);
     const [pick, setPick] = useState<string>("");
+    const same = (found || []).filter(o => isSameOrg(o, a.org_name, ih));
     const [busy, setBusy] = useState(false);
 
     const search = useCallback(async (text: string) => {
         const t = text.trim().replace(/[%,()]/g, "");
-        const ors = [t && `name.ilike.%${t}%`, `norm_name.eq.${orgNormName(text) || "-"}`, ih && `insta_handle.eq.${ih}`].filter(Boolean).join(",");
-        const { data, error } = await supabase.from("orgs").select("id,name,kind,insta_handle,partner_since").or(ors).limit(8);
+        const cols = "id,name,kind,insta_handle,partner_since";
+        // 신청과 같은 단체는 무슨 말로 찾든 따로 읽어 맨 위에 둔다(8곳 한도에 잘리지 않게)
+        const own = [`norm_name.eq.${orgNormName(a.org_name) || "-"}`, ih && `insta_handle.eq.${ih}`].filter(Boolean).join(",");
+        const ors = [t && `name.ilike.%${t}%`, `norm_name.ilike.%${orgNormName(text) || "-"}%`].filter(Boolean).join(",");   // 띄어쓰기가 달라도, 괄호 이름이 더 붙어 있어도 나온다
+        const [mine, others] = await Promise.all([
+            supabase.from("orgs").select(cols).or(own).limit(5),
+            supabase.from("orgs").select(cols).or(ors).limit(8),
+        ]);
+        const error = mine.error || others.error;
         if (error) { onError(error.message); return; }
-        const list = (data || []) as Org[];
+        const first = (mine.data || []) as Org[];
+        const list = [...first, ...((others.data || []) as Org[]).filter(o => !first.some(f => f.id === o.id))];
         setFound(list);
-        const exact = list.find(o => isSameOrg(o, a.org_name, ih));
-        setPick(exact ? exact.id : list.length ? "" : NEW_ORG);
+        // 이름이 같은 단체와 계정이 같은 단체가 따로 있으면(2곳) 운영자가 고른다
+        setPick(first.length === 1 ? first[0].id : list.length ? "" : NEW_ORG);
     }, [ih, a.org_name, onError]);
 
     useEffect(() => { search(a.org_name); }, [search, a.org_name]);
+
+    /** 신청의 인스타 계정을 이미 쓰는 다른 단체 */
+    const handleOwner = (orgId: string) => ih ? (found || []).find(o => o.id !== orgId && o.insta_handle === ih) : undefined;
+    const picked = found?.find(o => o.id === pick);
 
     const confirm = async () => {
         if (!pick) return;
@@ -183,7 +197,7 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
                     // 다른 말로 찾아 보던 중이라 같은 단체가 목록에 없었던 경우: 신청 이름으로 다시 찾아 그 단체를 골라 둔다
                     setQ(a.org_name);
                     await search(a.org_name);
-                    throw new Error("같은 이름이나 인스타 계정의 단체가 이미 있어 새로 만들지 않았습니다. 목록에서 그 단체를 골라 두었으니 맞는지 보고 «협약 확인»을 다시 눌러 주세요.");
+                    throw new Error("같은 이름이나 인스타 계정의 단체가 이미 있어 새로 만들지 않았습니다. 목록 맨 위의 단체가 맞는지 보고 «협약 확인»을 다시 눌러 주세요.");
                 }
                 if (error || !data) throw new Error(`단체 만들기 실패: ${error?.message || "권한"}`);
                 orgId = data.id;
@@ -196,7 +210,8 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
             if (!org.partner_since) patch.partner_since = today;
             // 계정 칸이 비어도 공식 주소(instagram.com/@계정 포함)에서 읽은 계정을 단체에 붙인다
             const handle = agreementHandle(a);
-            if (handle && !org.insta_handle) patch.insta_handle = handle;
+            // 그 계정을 다른 단체가 쓰고 있으면 붙이지 않는다(계정은 한 단체에만 붙는다)
+            if (handle && !org.insta_handle && !handleOwner(orgId)) patch.insta_handle = handle;
             if (Object.keys(patch).length) {
                 const o = await supabase.from("orgs").update(patch).eq("id", orgId).select("id");
                 if (o.error || !o.data?.length) throw new Error(`단체 협약 표시 실패: ${o.error?.message || "권한"}`);
@@ -231,14 +246,24 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
                                     {" "}<Link href={`/orgs/${o.id}`} target="_blank" className={`text-[12px] ${LINK}`}>페이지</Link></span>
                             } />
                         ))}
-                        {/* 같은 단체가 이미 있으면 새로 만들기는 늘 실패한다(12/24 공간결) — 고르지 못하게 하고 까닭을 적는다 */}
-                        <Radio value={NEW_ORG} disabled={found.some(o => isSameOrg(o, a.org_name, ih))}
-                            description={found.some(o => isSameOrg(o, a.org_name, ih)) ? "같은 이름이나 계정의 단체가 이미 있어 새로 만들 수 없습니다. 위에서 골라 주세요." : undefined}
-                            label={`새로 만들기(${a.applicant_type === "person" ? "개인" : "단체"}): «${a.org_name}»${ih ? ` · @${ih}` : ""}`} />
+                        {/* 같은 단체가 있으면 새로 만들 수 없다(이름·계정이 겹치면 DB 가 막는다) — 선택지에서 뺀다 */}
+                        {same.length === 0 && <Radio value={NEW_ORG} label={`새로 만들기(${a.applicant_type === "person" ? "개인" : "단체"}): «${a.org_name}»${ih ? ` · @${ih}` : ""}`} />}
                     </div>
                 </Radio.Group>
             )}
-            <Button size="xs" mt="sm" loading={busy} disabled={!pick} onClick={confirm} h="auto" py={7} styles={{ label: { whiteSpace: "normal" } }}>협약 확인 (단체에 오늘부터 협약 표시 · 출처는 상시 동의로)</Button>
+            {picked && (
+                <InfoNote className="mt-2.5">
+                    {same.some(o => o.id === picked.id) ? "이미 있는 단체입니다. " : ""}새로 만들지 않고 «{picked.name}»에 반영합니다:{" "}
+                    {picked.partner_since ? `협약 시작일은 ${picked.partner_since} 그대로` : "오늘부터 협약 표시"}
+                    {ih && picked.insta_handle !== ih && (picked.insta_handle ? ` · 인스타는 적혀 있는 @${picked.insta_handle} 그대로(신청은 @${ih})`
+                        : handleOwner(picked.id) ? ` · @${ih} 는 «${handleOwner(picked.id)!.name}»에 붙어 있어 옮기지 않음` : ` · 인스타 @${ih} 붙임`)}
+                    . 이름과 연결된 행사는 그대로 둡니다.
+                </InfoNote>
+            )}
+            {same.length > 1 && !pick && <InfoNote className="mt-2.5">이름이 같은 단체와 인스타 계정이 같은 단체가 따로 있습니다. 협약을 표시할 곳을 골라 주세요.</InfoNote>}
+            <Button size="xs" mt="sm" loading={busy} disabled={!pick} onClick={confirm} h="auto" py={7} styles={{ label: { whiteSpace: "normal" } }}>
+                협약 확인 ({pick === NEW_ORG ? "단체를 새로 만들어 협약 표시" : picked ? `«${picked.name}»에 협약 표시` : "단체에 협약 표시"} · 출처는 상시 동의로)
+            </Button>
         </Inset>
     );
 }

@@ -2,7 +2,8 @@ import { supabase } from "@/lib/supabase";
 import { checkMissedRun, latestRunRows, splitCollectorAlerts, type CollectorAlert, type CollectorRun, type MissedRun } from "@/lib/opsStats";
 import { todayKST } from "@/lib/utils";
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
-import { collectorAlertKey, fetchAlertAcks, missedRunKey } from "@/lib/alertAcks";
+import { collectorAlertKey, fetchAlertAcks, fetchSurveyRejects, missedRunKey } from "@/lib/alertAcks";
+import { surveyRejectAlerts, type SurveyRejectRow } from "@/lib/surveyRejects";
 
 /**
  * 관리자 «오늘 할 일»과 메뉴 숫자에 쓰는 대기 건수 (specs/019 A1·A2).
@@ -21,7 +22,7 @@ export type QueueItem = {
 };
 export type RoutineLine = {
     missed: MissedRun;            // 마지막 정기 실행이 언제였는지
-    openAlerts: CollectorAlert[]; // 켜진 경고
+    openAlerts: CollectorAlert[]; // 켜진 경고(수집기 경고 + 공간 설문 제출 거절)
     lastRunFailed: number;        // 마지막 회차에서 실패한 출처 수
     lastRunSources: number;       // 마지막 회차에서 본 출처 수
 };
@@ -86,7 +87,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     const zero: Counted = { count: 0, oldest: null };
     const today = todayKST();
 
-    const [candidate, human, consent, collected, leaflets, reports, partners, genre, venuesPending, venuesFailed, placeholders, snaps] = await Promise.all([
+    const [candidate, human, consent, collected, leaflets, reports, partners, genre, venuesPending, venuesFailed, placeholders, snaps, rejects] = await Promise.all([
         safe("공개 후보", reviewBucket("candidate"), zero),
         safe("사람 판단", Promise.all([reviewBucket("human"), collectedHuman(today)]).then(([a, b]) => ({ count: a.count + b.count, oldest: [a.oldest, b.oldest].filter(Boolean).sort()[0] || null })), zero),
         safe("동의 필요", reviewBucket("consent"), zero),
@@ -109,6 +110,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
             if (error) throw new Error(error.message);
             return Object.fromEntries((data || []).map(r => [r.name as string, (r.data as { rows?: unknown[] } | null)?.rows || []]));
         })(), {} as Record<string, unknown[]>),
+        safe("공간 설문 거절", fetchSurveyRejects(), [] as SurveyRejectRow[]),
     ]);
 
     const runs = (snaps["collector_runs_last"] || []) as CollectorRun[];
@@ -119,7 +121,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     const missedRaw = checkMissedRun(runs, Date.now());
     const routine: RoutineLine = {
         missed: missedRaw.state === "missed" && acks.has(missedRunKey(missedRaw)) ? { ...missedRaw, state: "ok" } : missedRaw,
-        openAlerts: splitCollectorAlerts(alerts, Date.now(), 7).open.filter(a => !acks.has(collectorAlertKey(a))),
+        openAlerts: [...surveyRejectAlerts(rejects), ...splitCollectorAlerts(alerts, Date.now(), 7).open].filter(a => !acks.has(collectorAlertKey(a))),
         lastRunFailed: last.filter(r => (r.status || "").toUpperCase().includes("FAIL")).length,
         lastRunSources: last.length,
     };

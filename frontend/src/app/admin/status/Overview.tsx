@@ -8,14 +8,14 @@ import { RoutineCard } from "@/components/admin/RoutineCard";
 import { PeriodPicker, TrendChart } from "@/components/admin/TrendCharts";
 import { Card, ErrorNote, Fold, InfoNote, Loading, Pill, SectionHead, StatGrid } from "@/components/admin/ui";
 import { dayTime } from "@/lib/adminTime";
-import { ackAlert, unackAlert } from "@/lib/alertAcks";
+import { ackAlert, fetchSurveyRejects, unackAlert } from "@/lib/alertAcks";
 import { SOURCE_KINDS, activeByDay, cumulativeByDay, newByDay, type Alert } from "@/lib/opsStats";
 import { collectorAlerts, loadOverview, stateAlerts, supplyOf, useRead, visitsOf, type Overview as Data } from "./data";
 
 const MEMBER_GOAL = 10000; // 유료 전환 기준: 가입 회원 1만 명 (docs/PLAN_community_2026-11.md 11절, profiles 행 수)
 const LEVEL = { bad: ["bad", "이상"], warn: ["warn", "주의"], info: ["plain", "대기"] } as const;
 /** 경고에서 갈 곳의 이름 */
-const PLACE: Record<string, string> = { "/admin/sources": "출처", "/admin/insta#metrics": "인스타 지표", "#collect": "수집", "#spread": "행사 분포" };
+const PLACE: Record<string, string> = { "/admin/sources": "출처", "/admin/venue-survey": "공간 설문", "/admin/insta#metrics": "인스타 지표", "#collect": "수집", "#spread": "행사 분포" };
 
 const go = "whitespace-nowrap text-[13px] font-semibold text-accent";
 
@@ -46,6 +46,7 @@ export function Overview({ period, setPeriod }: { period: number; setPeriod: (n:
 function Body({ data, period, setPeriod }: { data: Data; period: number; setPeriod: (n: number) => void }) {
     const { reload: reloadCounts, counts } = useAdmin();
     const [acks, setAcks] = useState(data.acks);   // «확인»한 경고 열쇠
+    const [rejects, setRejects] = useState(data.rejects);   // 공간 설문 거절. 메뉴 숫자를 다시 셀 때 함께 다시 읽는다
     const [ackErr, setAckErr] = useState("");
 
     // 경고 «확인»/«되돌리기»: 메뉴의 «경고 n» 숫자도 함께 다시 센다
@@ -57,19 +58,20 @@ function Body({ data, period, setPeriod }: { data: Data; period: number; setPeri
         if (err) { setAckErr(`저장하지 못했습니다: ${err}`); return; }
         setAcks(s => { const n = new Set(s); if (on) n.add(a.ackKey!); else n.delete(a.ackKey!); return n; });
         reloadCounts();
+        fetchSurveyRejects().then(setRejects, () => {});   // 화면을 연 뒤 들어온 거절도 메뉴와 같게 보인다
     };
 
     const v = useMemo(() => {
         const supply = supplyOf(data.events, data.today);
         const total = (d: ReturnType<typeof newByDay>[number]) => SOURCE_KINDS.reduce((t, k) => t + d[k], 0);
         return {
-            supply, collector: collectorAlerts(data), state: stateAlerts(data, supply),
+            supply, collector: collectorAlerts({ ...data, rejects }), state: stateAlerts(data, supply),
             added7: data.events && newByDay(data.events, data.today, 7).reduce((s, d) => s + total(d), 0),
             active: data.events && activeByDay(data.events, data.today, period),
             added: data.events && newByDay(data.events, data.today, period).map(d => ({ day: d.day, v: total(d) })),
             members: data.memberStamps && cumulativeByDay(data.memberStamps, data.today, period),
         };
-    }, [data, period]);
+    }, [data, rejects, period]);
     const { supply } = v;
     const open = v.collector.lines.filter(a => !acks.has(a.ackKey!));
     const acked = v.collector.lines.filter(a => acks.has(a.ackKey!));

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { dayTime, md } from "@/lib/adminTime";
 import { onAdminCacheClear } from "@/lib/adminReadCache";
-import { collectorAlertKey, fetchAlertAcks, missedRunKey } from "@/lib/alertAcks";
+import { collectorAlertKey, fetchAlertAcks, fetchSurveyRejects, missedRunKey } from "@/lib/alertAcks";
+import { surveyRejectAlerts } from "@/lib/surveyRejects";
+import { SURVEY_V2 } from "@/lib/venueSurveyDefV2";
+import { itemById } from "@/lib/venueSurveyV2";
 import {
     ALERT_RULES, checkMissedRun, computeSupply, daysBetween, lastNewByKind, splitCollectorAlerts,
     type Alert, type CollectorAlert, type CollectorRun, type OpsEvent,
@@ -79,7 +82,7 @@ export const summaryOf = (snaps: Snaps | null) => snapshotRows<MetricRow>(snaps?
 
 export async function loadOverview() {
     const { errors, safe } = reader();
-    const [events, members, memberStamps, lastRawAt, snaps, activity, acks] = await Promise.all([
+    const [events, members, memberStamps, lastRawAt, snaps, activity, acks, rejects] = await Promise.all([
         safe(readEvents()),
         safe((async () => {
             const { count, error } = await supabase.from("profiles").select("*", { count: "exact", head: true });
@@ -100,8 +103,9 @@ export async function loadOverview() {
             return data as Activity;
         })()),
         fetchAlertAcks(),
+        safe(fetchSurveyRejects().catch(e => { throw new Error(`공간 설문 거절: ${(e as Error).message}`); })),
     ]);
-    return { today: todayKST(), nowMs: Date.now(), events, members, memberStamps, lastRawAt, snaps, activity, acks, errors };
+    return { today: todayKST(), nowMs: Date.now(), events, members, memberStamps, lastRawAt, snaps, activity, acks, rejects, errors };
 }
 export type Overview = Awaited<ReturnType<typeof loadOverview>>;
 
@@ -165,13 +169,16 @@ export function useRead<T>(load: () => Promise<T>): T | null {
 
 // ───────────────────────── 경고 ─────────────────────────
 
-/** 수집기 경고(켜진 것) + 실행 누락 — «확인»으로 끌 수 있는 줄. 메뉴의 «경고 n»이 세는 것과 같다. text 는 데이터라 글자로만 그린다 */
+/** 공간 설문 제출 거절 + 수집기 경고(켜진 것) + 실행 누락 — «확인»으로 끌 수 있는 줄. 메뉴의 «경고 n»이 세는 것과 같다. text 는 데이터라 글자로만 그린다 */
 export function collectorAlerts(o: Overview): { lines: Alert[]; resolved: CollectorAlert[] } {
     const missed = checkMissedRun(snapshotRows<CollectorRun>(o.snaps?.collector_runs_last), o.nowMs);
     const { open, resolved } = splitCollectorAlerts(snapshotRows<CollectorAlert>(o.snaps?.collector_alerts), o.nowMs, 7);
     const lines: Alert[] = [];
     if (missed.state === "missed") {
         lines.push({ level: "bad", href: "#collect", text: `수집기 실행 누락: 마지막 실행 ${dayTime(missed.lastRunAt)} (${Math.round(missed.hours)}시간 전, 기준 ${ALERT_RULES.collectorRunMissHours}시간 · 정기 실행 10:00·16:00)`, ackKey: missedRunKey(missed) });
+    }
+    for (const c of surveyRejectAlerts(o.rejects || [], id => itemById(SURVEY_V2, id)?.q)) {
+        lines.push({ level: "bad", href: "/admin/venue-survey", text: `${c.text} (마지막 ${dayTime(c.since!)})`, ackKey: collectorAlertKey(c) });
     }
     for (const c of open) lines.push({ level: c.level === "bad" ? "bad" : "warn", href: "/admin/sources", text: c.since ? `${c.text} (${dayTime(c.since)} 회차부터)` : c.text, ackKey: collectorAlertKey(c) });
     return { lines, resolved };

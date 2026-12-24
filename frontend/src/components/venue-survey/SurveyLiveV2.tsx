@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { SITE_URL } from "@/lib/site";
+import { rejectOf } from "@/lib/surveyRejects";
 import { SURVEY_V2 } from "@/lib/venueSurveyDefV2";
 import { TYPE_IDS, fixesFromConfirm, serverErrorV2, typeOption, type Answers, type Confirm, type Prefill, type TypeId } from "@/lib/venueSurveyV2";
 import { LandingBody, LandingHero, type LandingStats } from "./Landing";
@@ -68,7 +69,12 @@ export function SurveyLiveV2({ token: initialToken, part, stats }: { token?: str
         const { data, error } = await supabase.rpc("submit_venue_survey_v2", {
             p_token: token, p_part: p, p_answers: body.answers, p_confirm: body.confirm, p_venue: body.venue, p_photos: body.photos,
         });
-        if (error) return serverErrorV2(error.message);
+        if (error) {
+            // 거절을 운영 현황 경고로 남긴다(까닭·문항 id 만). 이 기록이 실패해도 응답자 화면은 그대로다
+            const r = rejectOf(error);
+            if (r) supabase.rpc("log_venue_survey_reject", { p_part: p, p_code: r.code, p_item: r.item }).then(() => {}, () => {});
+            return serverErrorV2(error.message);
+        }
         const newTok = (data as { token?: string } | null)?.token;
         if (!token && newTok) {
             setToken(newTok);
