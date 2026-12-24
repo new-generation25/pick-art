@@ -189,7 +189,7 @@ function RequestLine({ r, draft, keep = "", again, onChanged }: { r: EditRequest
         </Inset>);
     if (r.status === "running") return <Inset className={box}><Pill tone="ok">{reserve ? "Threads에 예약 중" : draft ? "초안에 적는 중" : "Threads에 반영 중"}</Pill></Inset>;
     if (r.status === "done") return <Inset className={box}><Pill tone="ok">{reserve ? "예약됨" : draft ? "저장됨" : "반영됨"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>{r.result}</Inset>;
-    if (r.status === "failed") return <Inset className={box}><Pill tone="bad">{reserve ? "예약하지 못함" : draft ? "저장하지 못함" : "반영하지 못함"}</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"}{swap && again ? " — 순서를 다시 바꿀 수 있습니다" : ""}</span>
+    if (r.status === "failed") return <Inset className={box}><Pill tone="bad">{reserve ? "예약하지 못함" : draft ? "저장하지 못함" : "반영하지 못함"}</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"}{swap && again ? " — 순서를 다시 바꿀 수 있습니다" : ""}{reserve && /멈춘 것으로/.test(r.result || "") ? ". 다시 누르기 전에 위 «예약 관리»에서 이 글이 이미 예약됐는지 봐 주세요" : ""}</span>
         {!swap && again && <Button variant="default" size="xs" radius="xl" onClick={again}>적었던 글로 다시 고치기</Button>}<Wrote r={r} /></Inset>;
     return r.status === "cancelled" ? <Inset className={box}><Pill>요청 취소함</Pill></Inset> : null;
 }
@@ -262,7 +262,7 @@ function PostRow({ p, id, draft = false, now, act, req, onChanged }: {
                         <MoveButton act={act.down} dir="down" label={`${name} 아래로`}><ChevronDown size={18} aria-hidden /></MoveButton></span>
                         {act.reserve?.note && <span className="w-full">예약할 수 없음: {act.reserve.note}</span>}
                     </div>}
-                    {draft && <Pill>초안 · 예약 안 함</Pill>}
+                    {draft && !(req && reserveOf(req) && (req.status === "running" || req.status === "done")) && <Pill>초안 · 예약 안 함</Pill>}
                     {p.hold && !draft && <span className="font-semibold text-ink">{p.hold}</span>}
                     {p.use && <div>답을 쓸 곳<strong className="block text-[13px] font-semibold leading-normal text-ink">{p.use}</strong></div>}
                     <span className="pica-num whitespace-nowrap">{p.tag ? `#${p.tag} · ` : ""}{charCount((p.body || "").trim())}자</span>
@@ -394,13 +394,13 @@ export default function AdminSnsThreadsPage() {
     const check = (draft: boolean, changes: Change[]): string => {
         if (!draft && changes.some(c => isLocked(reqs, c.before as ThreadPost))) return "반영을 기다리는 요청이 있어 잠겼습니다";
         if (draft && changes.some(c => isReserving(reqs, c.before, snap.updatedAt))) return RESERVING;
-        const c = checkChanges(draft ? draftRows : plan.posts, changes, { ahead: SCREEN_AHEAD, draft, others: draft ? plan.posts : reservingSlots(reqs) });
+        const c = checkChanges(draft ? draftRows : plan.posts, changes, { ahead: SCREEN_AHEAD, draft, others: draft ? plan.posts : reservingSlots(reqs, plan.posts) });
         return c.ok ? "" : c.why;
     };
     /** 예약 등록할 수 없는 까닭 */
     const checkBook = (d: DraftFields): string => {
         if (isReserving(reqs, d, snap.updatedAt)) return RESERVING;
-        const c = checkReserve(draftRows, d, { taken: [...plan.posts, ...movingSlots(reqs), ...reservingSlots(reqs)], ahead: RESERVE_SCREEN_AHEAD });
+        const c = checkReserve(draftRows, d, { taken: [...plan.posts, ...movingSlots(reqs), ...reservingSlots(reqs, plan.posts)], ahead: RESERVE_SCREEN_AHEAD });
         return c.ok ? "" : c.why;
     };
     const send = (draft: boolean, title: string, changes: Change[], done: string) =>
@@ -429,7 +429,7 @@ export default function AdminSnsThreadsPage() {
     };
     const book = async (d: DraftFields, key: string) => {
         const more = [d.poll.length || d.more_poll.length ? "투표" : "", d.more.length ? `이어지는 글 ${d.more.length}개` : ""].filter(Boolean).join("와 ");
-        if (sending.current || !window.confirm(`${whenLabel(d)}에 Threads에 예약할까요?\n\n«${d.body.split("\n")[0]}»${more ? `\n${more}까지 함께 예약합니다.` : ""}`)) return;
+        if (sending.current || !window.confirm(`이 글이 ${whenLabel(d)}에 올라가도록 Threads에 예약할까요?\n\n«${d.body.split("\n")[0]}»${more ? `\n${more}까지 함께 예약합니다.` : ""}`)) return;
         if (await post(() => checkBook(d), reserveTitle(d), { target: "reserve", draft: d }, "예약을 요청했습니다. 10분 안에 PC가 시작합니다")) focusAfter(key, []);
     };
     const saveForm = async () => {
@@ -443,7 +443,7 @@ export default function AdminSnsThreadsPage() {
     };
     const closeForm = () => { if (editing) focusAfter(editing.key, ["[data-act=edit]"]); setEditing(null); };
     const openForm = (e: Editing) => { focusAfter(e.key, ["textarea"]); setEditing(e); };
-    const wait = !reqLoaded ? "수정 요청 기록을 읽은 뒤에 고칠 수 있습니다" : busy ? "저장하는 중입니다" : editing ? "고치고 있는 글을 먼저 저장하거나 닫아 주세요" : "";
+    const wait = !reqLoaded ? "요청 기록을 읽은 뒤에 고치거나 예약할 수 있습니다" : busy ? "저장하는 중입니다" : editing ? "고치고 있는 글을 먼저 저장하거나 닫아 주세요" : "";
     /** 순서를 바꿀 수 있는 글(all) 가운데 i 번째 줄에서 할 수 있는 일 */
     const actions = (draft: boolean, all: ThreadPost[], i: number, key: string, open: (f?: Form) => void, req: EditRequest | null, keep?: string): RowActions => {
         const p = all[i];
@@ -499,7 +499,7 @@ export default function AdminSnsThreadsPage() {
                     {plan.profile && <LinkPill external href={plan.profile}>프로필</LinkPill>}
                 </>} />
             {snap.error && <ErrorNote>쓰레드 자료를 읽지 못했습니다: {snap.error}</ErrorNote>}
-            {reqErr && <ErrorNote>수정 요청 기록을 읽지 못했습니다. {reqLoaded ? "아래 요청 상태가 지금과 다를 수 있습니다" : "읽을 때까지 «수정»과 순서 바꾸기를 잠급니다"}(1분마다 다시 읽음): {reqErr}
+            {reqErr && <ErrorNote>수정 요청 기록을 읽지 못했습니다. {reqLoaded ? "아래 요청 상태가 지금과 다를 수 있습니다" : "읽을 때까지 «수정»·«예약 등록하기»·순서 바꾸기를 잠급니다"}(1분마다 다시 읽음): {reqErr}
                 {" "}<button type="button" className="font-bold underline" onClick={() => { clearAdminReadCache(); reloadReqs(); }}>지금 다시 읽기</button></ErrorNote>}
 
             {!snap.error && <>
@@ -520,6 +520,9 @@ export default function AdminSnsThreadsPage() {
 
                 {snap.loading ? <Loading /> : <>
                     {cur.key === "draft" && drafts.lost.map(r => lostNote(r, `${reserveOf(r) ? "예약하려던" : "고치려던"} 초안이 지금 목록에 없거나 바뀌었습니다.`))}
+                    {cur.key === "draft" && drafts.stray.map(r => (
+                        <Inset key={r.id} className="mb-3 !bg-card">{editTitle(reserveOf(r) as DraftFields).slice(8)} 초안을 예약해 달라고 했는데, 그 초안이 지금 목록에 없거나 바뀌었습니다.
+                            <RequestLine r={r} draft onChanged={reloadReqs} /></Inset>))}
                     {cur.key === "next" && lostPosts.map(r => lostNote(r, "그 사이 글이 올라갔거나 바뀌었습니다."))}
                     {cur.key === "draft" && (shownDrafts.length === 0 ? <Empty>초안이 없습니다.</Empty>
                         : <List>{shownDrafts.map((r, i) => <PostRow key={r.key} id={r.key} p={r.p} now={now} draft req={reqNow(r.req)} onChanged={reloadReqs}

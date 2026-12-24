@@ -204,8 +204,11 @@ export const isReserving = (reqs: EditRequest[], p: Raw, updatedAt: string | nul
     const d = reserveOf(r);
     return !!d && (isActive(r) || (r.status === "done" && (Date.parse(r.done_at || "") || 0) > (Date.parse(updatedAt || "") || 0))) && sameDraft(d, p);
 });
-/** 예약 등록을 기다리는 초안들이 차지할 날짜·시각 */
-export const reservingSlots = (reqs: EditRequest[]): DraftFields[] => reqs.flatMap(r => (isActive(r) && reserveOf(r) ? [reserveOf(r) as DraftFields] : []));
+/** 예약 등록을 기다리는 초안들이 차지할 날짜·시각. 이미 예약 글(posts)로 옮겨진 것은 뺀다 — PC 는 자료를 먼저 올리고 done 을 적는다 */
+export const reservingSlots = (reqs: EditRequest[], posts: ThreadPost[] = []): DraftFields[] => reqs.flatMap(r => {
+    const d = isActive(r) ? reserveOf(r) : null;
+    return d && !posts.some(p => sameDraft(p, d)) ? [d] : [];
+});
 /** 반영을 기다리는 예약 글 고치기가 차지할 날짜·시각 */
 export const movingSlots = (reqs: EditRequest[]): Raw[] => reqs.flatMap(r => (isActive(r) && !isDraftRequest(r) ? changesOf(r).map(c => c.after) : []));
 
@@ -216,6 +219,8 @@ export type DraftView = {
     rows: DraftRow[];
     /** 어느 초안에도 붙지 않는 최근(하루) 실패 — 초안이 그 사이 없어졌거나 크게 바뀐 때 */
     lost: EditRequest[];
+    /** 기다리거나 처리 중인데 어느 초안에도 붙지 않는 예약 등록 — 앞의 고치기가 거절돼 글이 되돌아간 때. 취소할 곳이 있어야 한다 */
+    stray: EditRequest[];
 };
 
 /** 줄의 열쇠: 날짜·시각을 뺀 내용. n: 같은 내용의 몇 번째 */
@@ -228,6 +233,8 @@ function overlay(drafts: ThreadPost[], reqs: EditRequest[], posts: ThreadPost[],
     const todo = reqs.filter(r => isDraftRequest(r) && (isActive(r) || (r.status === "done" && (Date.parse(r.started_at || r.done_at || "") || 0) > base))).sort((a, b) => newest(b, a));
     for (const r of todo) {
         const cs = changesOf(r);
+        // 먼저 예약 등록을 맡긴 초안을 뒤에(다른 기기에서) 고친 것은 PC 가 거절한다
+        if (isActive(r) && reqs.some(x => { const d = isActive(x) ? reserveOf(x) : null; return !!d && newest(r, x) < 0 && cs.some(c => same(pickDraft(c.before), d)); })) continue;
         // 시각이 지났는지는 PC 가 본다. 여기서는 짝이 있고 시각이 겹치지 않는지만
         if (!checkChanges(list.map(x => x.p), cs, { draft: true, others: posts, nowMs: 0 }).ok) continue;
         const used = new Set<number>();
@@ -252,12 +259,16 @@ export function draftView(drafts: ThreadPost[], reqs: EditRequest[], posts: Thre
     const rows = sorted.map(x => {
         const f = pickDraft(x.p), k = draftKey(f), n = (seen.get(k) || 0) + 1;
         seen.set(k, n);
-        return { p: x.p, key: draftKey(f, n), req: mine.find(r => touches(r, x)) || null };
+        // 등록 중이면 그 요청을 먼저 보인다. 뒤에 온 고치기가 상태와 «요청 취소»를 가리지 않게
+        return { p: x.p, key: draftKey(f, n), req: mine.find(r => isReserving([r], x.p, updatedAt)) || mine.find(r => touches(r, x)) || null };
     });
     const lost = mine.filter(r => r.status === "failed" && isRecent(r, nowMs) && !sorted.some(x => touches(r, x))
-        // 뒤에 같은 초안을 다시 고치거나 예약해 끝냈으면 알리지 않는다
-        && !mine.some(x => x.status !== "failed" && newest(x, r) < 0 && from(x).some(a => from(r).some(b => sameDraft(a, b)))));
-    return { rows, lost };
+        // 같은 초안이 이미 예약됐으면 예약 실패는 알리지 않는다(두 기기에서 누른 때, 예약은 됐는데 뒤처리만 실패한 때)
+        && !(reserveOf(r) && (posts.some(p => sameDraft(p, reserveOf(r) as Raw)) || mine.some(x => x.status === "done" && reserveOf(x) && sameDraft(reserveOf(x) as Raw, reserveOf(r) as Raw))))
+        // 뒤에 같은 초안을 다시 고치거나 예약했으면 알리지 않는다. 다만 새로 적은 글이 있는 고치기의 실패는, 뒤에 글을 다시 고친 때만 그친다(순서 바꾸기·예약에는 그 글이 들어 있지 않다)
+        && !mine.some(x => x.status !== "failed" && newest(x, r) < 0 && (changesOf(r).length !== 1 || changesOf(x).length === 1) && from(x).some(a => from(r).some(b => sameDraft(a, b)))));
+    const stray = mine.filter(r => { const d = isActive(r) ? reserveOf(r) : null; return !!d && !sorted.some(x => sameDraft(d, x.p)) && !posts.some(p => sameDraft(p, d)); });
+    return { rows, lost, stray };
 }
 
 /** 이 요청을 취소하면 저장되거나 예약되지 못할 뒤 요청의 수. 뒤에 이어서 고치거나 예약한 것이 있으면 앞 것만 뺄 수 없다 */

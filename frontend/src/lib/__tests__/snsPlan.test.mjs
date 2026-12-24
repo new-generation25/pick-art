@@ -292,3 +292,23 @@ test("예약을 기다리는 시각은 서로 차지한 것으로 본다", () =>
     assert.equal(checkReserve([RA], RA, { taken: movingSlots([move]), nowMs: rNow }).ok, false);
     assert.equal(checkChanges([RB], [{ before: pickEdit(RB), after: { ...pickEdit(RB), date: "2026-12-30" } }], { others: reservingSlots([book("r", "pending", RA)]), nowMs: rNow }).ok, false);
 });
+test("예약을 맡긴 뒤 다른 기기에서 고친 것은 덮지 않고, 예약 상태를 먼저 보인다", () => {
+    const r = book("r", "pending", RA), late = fix("e", "pending", RA, { body: "라" }, 1);
+    for (const e of [late, { ...late, status: "failed", done_at: iso(2) }]) { const v = draftView([RA], [e, r], [], iso(-60), rNow + 5 * 60000); assert.equal(v.rows[0].p.body, "가"); assert.equal(v.rows[0].req.id, "r"); assert.deepEqual(v.stray, []); }
+});
+test("앞의 고치기가 거절돼 붙을 초안이 없는 예약 등록은 따로 보인다", () => {
+    const e = fix("e", "failed", RA, { body: "다" }), r = book("r", "pending", { ...RA, body: "다" }, 1), v = draftView([RA], [r, e], [], iso(-60), rNow + 5 * 60000);
+    assert.deepEqual(v.stray.map(x => x.id), ["r"]); assert.equal(v.rows[0].req.id, "e");
+    assert.deepEqual(draftView([], [{ ...r, status: "running" }], [{ ...RA, body: "다" }], iso(-60), rNow).stray, []);
+});
+test("이미 예약된 초안의 예약 실패는 알리지 않고, 저장하지 못한 글은 순서를 바꾸거나 예약해도 계속 알린다", () => {
+    const at = rNow + 30 * 60000, lost = (d, q, p = []) => draftView(d, q, p, iso(-60), at).lost.map(x => x.id);
+    assert.deepEqual(lost([], [book("2", "failed", RA, 2), book("1", "done", RA)]), []); assert.deepEqual(lost([], [book("1", "failed", RA)], [RA]), []);
+    const f = fix("f", "failed", RA, { body: "길게 새로 쓴 글" }), swap = { id: "s", status: "done", requested_at: iso(9), started_at: iso(10), done_at: iso(11), payload: { target: "drafts", changes: swapChanges(RA, RB, true) } };
+    assert.deepEqual(lost([{ ...RA, date: RB.date }, { ...RB, date: RA.date }], [swap, f]), ["f"]); assert.deepEqual(lost([], [book("r", "done", RA, 9), f], [RA]), ["f"]);
+    assert.deepEqual(lost([{ ...RA, body: "다" }], [fix("g", "done", RA, { body: "다" }, 9), f]), []);
+});
+test("예약 글로 옮겨진 뒤에는 자기 예약 요청 때문에 고치기가 막히지 않는다", () => {
+    const run = [book("r", "running", RA)], b = pickEdit(RA), c = [{ before: b, after: { ...b, body: "다" } }];
+    assert.equal(checkChanges([RA], c, { others: reservingSlots(run, [RA]), nowMs: rNow }).ok, true); assert.equal(reservingSlots(run, []).length, 1);
+});
