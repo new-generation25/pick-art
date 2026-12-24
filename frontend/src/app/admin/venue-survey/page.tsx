@@ -7,12 +7,14 @@
 // 쓰는 것: «기타»(설문 밖에서 받은 내용, venue_surveys.extra)와 «페이지 만들지 않음»(venue_survey_invites.no_page_note). 두 표는 RLS 로 관리자만 읽고 고친다.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActionIcon, Button, Checkbox, TextInput } from "@mantine/core";
-import { X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { Card, Chip, Chips, Empty, ErrorNote, Fold, InfoNote, List, Loading, PageHead, Pill, Row, SectionHead, SelectPill, StatGrid, Table, Tabs, useNotice } from "@/components/admin/ui";
 import { md } from "@/lib/adminTime";
 import { supabase } from "@/lib/supabase";
 import { SURVEY_V2 } from "@/lib/venueSurveyDefV2";
 import { VenueSurveyAdmin } from "@/components/admin/VenueSurveyAdmin";
+import { refreshPublic } from "@/lib/refreshPublic";
+import { PAGE_STATE_KO, pageState, type PageState } from "@/lib/spaceList";
 import type { Confirm, TypeId } from "@/lib/venueSurveyV2";
 import {
     GROUPS, analyze, byDay, byType, isTestResponse, questionStats, showAnswer, storyItems, todos,
@@ -21,7 +23,7 @@ import {
 
 const def = SURVEY_V2;
 type Invite = { token: string; venue_id: string | null; target_name: string; type: string | null; region: string | null; source: string; prefill: Record<string, { value?: string }> | null; sent_at: string | null; no_page_note: string | null };
-type Survey = { id: string; invite_token: string | null; type: string | null; answers: Record<string, unknown> | null; confirm: Confirm | null; photos: string[] | null; photo_consent: boolean; self_name: string | null; part1_at: string | null; part2_at: string | null; extra: ExtraItem[] | null };
+type Survey = { id: string; invite_token: string | null; venue_id: string | null; type: string | null; answers: Record<string, unknown> | null; confirm: Confirm | null; photos: string[] | null; photo_consent: boolean; self_name: string | null; part1_at: string | null; part2_at: string | null; extra: ExtraItem[] | null };
 
 const kst = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
 const typeName = (t: string | null) => def.types.find(x => x.id === t)?.label || "유형 없음";
@@ -44,6 +46,7 @@ export default function AdminVenueSurveyPage() {
     const [inv, setInv] = useState<Invite[]>([]);
     const [sv, setSv] = useState<Survey[]>([]);
     const [addr, setAddr] = useState<Map<string, string>>(new Map());
+    const [geo, setGeo] = useState<Map<string, string>>(new Map());   // 장소 좌표 상태. 확인된 곳만 공간 페이지가 열린다
     const [loading, setLoading] = useState(true);
     const [loaded, setLoaded] = useState(false);   // 한 번이라도 읽었는지. 못 읽었으면 0을 그리지 않는다
     const [error, setError] = useState("");
@@ -54,16 +57,17 @@ export default function AdminVenueSurveyPage() {
     const load = useCallback(async () => {
         const [i, s] = await Promise.all([
             supabase.from("venue_survey_invites").select("token,venue_id,target_name,type,region,source,prefill,sent_at,no_page_note").limit(1000),
-            supabase.from("venue_surveys").select("id,invite_token,type,answers,confirm,photos,photo_consent,self_name,part1_at,part2_at,extra").not("part1_at", "is", null).limit(1000),
+            supabase.from("venue_surveys").select("id,invite_token,venue_id,type,answers,confirm,photos,photo_consent,self_name,part1_at,part2_at,extra").not("part1_at", "is", null).limit(1000),
         ]);
         if (i.error || s.error) { setError(`설문을 읽지 못했습니다: ${(i.error || s.error)?.message}`); setLoading(false); return; }
         const invites = (i.data || []) as Invite[];
-        const ids = [...new Set(invites.map(x => x.venue_id).filter(Boolean))] as string[];
-        const vs = ids.length ? await supabase.from("venues").select("id,address").in("id", ids) : { data: [], error: null };
+        const ids = [...new Set([...invites, ...((s.data || []) as Survey[])].map(x => x.venue_id).filter(Boolean))] as string[];
+        const vs = ids.length ? await supabase.from("venues").select("id,address,geo_status").in("id", ids) : { data: [], error: null };
         setAddr(new Map(((vs.data || []) as { id: string; address: string | null }[]).filter(v => v.address).map(v => [v.id, v.address as string])));
+        setGeo(new Map(((vs.data || []) as { id: string; geo_status: string }[]).map(v => [v.id, v.geo_status])));
         setInv(invites);
         setSv((s.data || []) as Survey[]);
-        setError(vs.error ? `공간 주소를 읽지 못해 «살펴볼 것»에 주소가 다른 곳이 빠졌을 수 있습니다: ${vs.error.message}` : "");
+        setError(vs.error ? `장소를 읽지 못해 «살펴볼 것»에 주소가 다른 곳이 빠졌을 수 있고 공간 페이지 상태도 알 수 없습니다: ${vs.error.message}` : "");
         setLoaded(true);
         setLoading(false);
     }, []);
@@ -83,6 +87,13 @@ export default function AdminVenueSurveyPage() {
     }).sort((a, b) => b.p1.localeCompare(a.p1)), [sv, byTok, addr]);
     const sent: Sent[] = useMemo(() => inv.filter(x => x.sent_at && !isTestResponse(x.source, x.target_name)).map(x => ({ nm: x.target_name, type: x.type, sentAt: kst(x.sent_at as string) })), [inv]);
     const noPage: NoPage[] = useMemo(() => inv.filter(x => x.no_page_note).map(x => ({ nm: x.target_name, note: x.no_page_note as string })), [inv]);
+    // 응답마다 공간 페이지가 열려 있는지 (2026-12-24 운영자 «설문에 응답한 공간 페이지는 어디서 확인해?»)
+    const declined = useMemo(() => new Set(inv.filter(x => x.no_page_note && x.venue_id).map(x => x.venue_id)), [inv]);   // 공간 페이지와 같게 장소 기준으로
+    const pages = useMemo(() => new Map(sv.map(s => {
+        const iv = s.invite_token ? byTok.get(s.invite_token) : undefined;
+        const venueId = iv?.venue_id || s.venue_id || null;
+        return [s.id, { venueId, state: pageState({ venueId, geo: venueId ? geo.get(venueId) : null, declined: !!iv?.no_page_note || (!!venueId && declined.has(venueId)) }) }] as const;
+    })), [sv, byTok, geo, declined]);
     const todo = useMemo(() => todos(def, rs, noPage), [rs, noPage]);
     const fixed = useMemo(() => rs.flatMap(r => analyze(def, r).fixed.map(x => ({ nm: r.nm, ...x }))).sort((a, b) => Number(b.label === "주소") - Number(a.label === "주소")), [rs]);
     const story = useMemo(() => storyItems(def), []);
@@ -124,6 +135,13 @@ export default function AdminVenueSurveyPage() {
                         <Row key={i} title={t.nm} meta={<><span className="block text-[13.5px] text-ink">{t.what}</span>{t.detail}</>}
                             right={<Pill tone={t.tone === "ask" ? "warn" : "plain"}>{t.badge}</Pill>} />
                     ))}</List>
+                )}
+
+                <SectionHead title="공간 페이지" n={rs.filter(r => pages.get(r.id)?.state === "open").length} sub="답한 공간의 이용자 화면. 누르면 새 창으로 열립니다" />
+                {rs.length === 0 ? <Empty>받은 답이 없습니다.</Empty> : (
+                    <Card className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        {rs.map(r => <PageLink key={r.id} nm={r.nm} page={pages.get(r.id)} named />)}
+                    </Card>
                 )}
 
                 <SectionHead title="날짜별 받은 답" sub={quiet > 0 ? `마지막 답 뒤로 ${quiet}일째 새 답이 없습니다` : undefined} />
@@ -182,7 +200,7 @@ export default function AdminVenueSurveyPage() {
 
             {view === "answers" && <>
                 <SectionHead title="공간별 답" n={rs.length} />
-                {rs.length === 0 ? <Empty>받은 답이 없습니다.</Empty> : <List>{rs.map(r => <PlaceAnswers key={r.id} r={r} />)}</List>}
+                {rs.length === 0 ? <Empty>받은 답이 없습니다.</Empty> : <List>{rs.map(r => <PlaceAnswers key={r.id} r={r} page={pages.get(r.id)} />)}</List>}
 
                 <SectionHead title="공간이 고쳐 준 정보" n={fixed.length} />
                 {fixed.length === 0 ? <Empty>고쳐 준 정보가 없습니다.</Empty> : (
@@ -240,12 +258,24 @@ export default function AdminVenueSurveyPage() {
     );
 }
 
-function PlaceAnswers({ r }: { r: Resp }) {
+type PageInfo = { venueId: string | null; state: PageState };
+/** 공간 페이지로 가는 링크. 페이지가 없으면 까닭을 적는다 */
+function PageLink({ nm, page, named = false }: { nm: string; page?: PageInfo; named?: boolean }) {
+    if (!page) return null;
+    if (page.state === "open") return (
+        <a href={`/venues/${page.venueId}`} target="_blank" rel="noopener noreferrer" aria-label={`${nm} 공간 페이지 보기 (새 창)`}
+            className="inline-flex min-h-9 items-center gap-1 text-[13.5px] font-semibold text-accent underline-offset-4 hover:underline">{named ? nm : "페이지 보기"}<ExternalLink size={12} aria-hidden /></a>
+    );
+    return <span className="inline-flex min-h-9 items-center gap-1.5 text-[13px] text-ink-soft">{named && nm}<Pill tone={page.state === "declined" ? "plain" : "warn"}>{named || page.state === "declined" || page.state === "unknown" ? PAGE_STATE_KO[page.state] : "페이지 없음"}</Pill></span>;
+}
+
+function PlaceAnswers({ r, page }: { r: Resp; page?: PageInfo }) {
     const { pre } = analyze(def, r);
     const secs = def.sections.filter(s => !r.type || s.applies.includes(r.type));
     const rowsNoItem = Object.entries(r.confirm).filter(([k]) => !(def.prefill_fields.find(p => p.key === k)?.items || []).some(id => secs.some(s => s.items.some(i => i.id === id))));
     return (
-        <Fold lazy className="px-4 py-2" title={<><b className="mr-1 text-[14.5px] text-ink">{r.nm}</b> <span className="font-normal">{typeName(r.type)}{r.region ? ` · ${r.region}` : ""} · 1부 {md(r.p1)}{r.p2 ? ` · 2부 ${md(r.p2)}` : ""} · 답 {Object.keys(r.answers).length}개</span>{r.extra.length > 0 && <> <Pill>기타 있음</Pill></>}</>}>
+        <div className="flex items-start gap-3 pr-4">
+        <Fold lazy className="min-w-0 flex-1 px-4 py-2" title={<><b className="mr-1 text-[14.5px] text-ink">{r.nm}</b> <span className="font-normal">{typeName(r.type)}{r.region ? ` · ${r.region}` : ""} · 1부 {md(r.p1)}{r.p2 ? ` · 2부 ${md(r.p2)}` : ""} · 답 {Object.keys(r.answers).length}개</span>{r.extra.length > 0 && <> <Pill>기타 있음</Pill></>}</>}>
             <div className="grid gap-3 pb-2 text-[13.5px] sm:pl-5">
                 {rowsNoItem.length > 0 && <Dl title="미리 채운 기본 정보" rows={rowsNoItem.map(([k, x]) => [def.prefill_fields.find(p => p.key === k)?.label || k, x.status === "confirmed" ? `맞다고 확인 · ${r.prefill[k]?.value || ""}` : x.status === "corrected" ? `고침 · ${x.value || "값 없음"}` : x.status === "unknown" ? "모르겠다고 함" : "공연마다 다름"])} />}
                 {secs.map(s => {
@@ -256,6 +286,8 @@ function PlaceAnswers({ r }: { r: Resp }) {
                 {r.extra.length > 0 && <Dl title="기타" rows={r.extra.map(x => [x.label, x.value])} />}
             </div>
         </Fold>
+        <div className="shrink-0 pt-1"><PageLink nm={r.nm} page={page} /></div>
+        </div>
     );
 }
 
@@ -308,7 +340,7 @@ function NoPageForm({ inv, onSaved, onError }: { inv: Invite[]; onSaved: () => v
     const marked = inv.filter(x => x.no_page_note);
     const set = async (t: string, v: string | null) => {
         const { error } = await supabase.from("venue_survey_invites").update({ no_page_note: v }).eq("token", t);
-        if (error) onError(`저장하지 못했습니다: ${error.message}`); else { setToken(""); setNote(""); onSaved(); }
+        if (error) onError(`저장하지 못했습니다: ${error.message}`); else { void refreshPublic({ refresh: () => {} }); setToken(""); setNote(""); onSaved(); }   // 공간 목록·홈·공간 페이지에서 바로 빠지게
     };
     return (
         <Card className="grid gap-2">

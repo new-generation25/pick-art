@@ -86,7 +86,7 @@ export function HeaderSearch({ open, setOpen }: { open: boolean; setOpen: (v: bo
                     setValue(v);
                     if (!v.trim() && urlQ) { setKeepTyped(true); dropQ(true); } // 글자를 다 지우면 검색 필터도 바로 푼다
                 }}
-                placeholder="행사 이름으로 찾기" aria-label="행사 이름으로 찾기"
+                placeholder="행사·공간 이름으로 찾기" aria-label="행사·공간 이름으로 찾기"
                 className="min-w-0 flex-1 bg-transparent text-[15px] text-ink !outline-none placeholder:text-ink-soft/80 focus-visible:!outline-none [&::-webkit-search-cancel-button]:hidden" />
             <button type="button" onClick={close} aria-label={urlQ ? "검색어 지우기" : "찾기 닫기"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-soft text-ink-soft transition-colors hover:bg-line hover:text-ink">
                 <X size={16} />

@@ -29,8 +29,8 @@ export function SearchBox({ initialQuery }: { initialQuery: string }) {
                 name="q"
                 value={value}
                 onChange={(e) => setValue(e.currentTarget.value)}
-                placeholder="행사 이름으로 찾기"
-                aria-label="행사 이름으로 찾기"
+                placeholder="행사·공간 이름으로 찾기"
+                aria-label="행사·공간 이름으로 찾기"
                 size="md"
                 radius={0}
                 leftSection={<Search size={18} />}

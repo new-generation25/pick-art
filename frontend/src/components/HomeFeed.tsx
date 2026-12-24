@@ -23,6 +23,9 @@ import { isEndingSoon } from "@/lib/eventDetails";
 import { CATEGORIES, SUBCATEGORIES, SHOW_SUBCATEGORY, normalizeCategory } from "@/lib/categories";
 import { homeDate } from "@/lib/homeDate";
 import { toShelfCard } from "@/lib/shelfCard";
+import { SpaceCard } from "@/components/venue/SpaceCard";
+import { searchSpaces, spaceGroups, todaySpaces } from "@/lib/spaceList";
+import { loadSpaces } from "@/lib/spaceListServer";
 
 const DATE_LABEL: Record<string, string> = { today: "오늘", week: "이번 주", month: "이번 달", ending: "곧 끝남" };
 
@@ -169,6 +172,13 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
     ? placeParts.map(r => r === "부산" && gus.length ? `부산 ${gus.join("·")}` : r).join(" · ")
     : null;
 
+  // 공간(2026-12-24): 이름으로 찾으면 맞는 공간을 행사 위에, 필터 없는 첫 화면에는 직접 알려 준 공간으로 가는 자리를 아래에
+  const plainHome = !region && !hasFilter && !one;
+  const spaces = filters.search || plainHome ? await loadSpaces() : null;
+  const onlySearch = !(regions.length || cats.length || sub || filters.date || kids.on); // 다른 조건 때문에 빈 것이면 «이 이름의 행사는 없어요»라고 하지 않는다
+  const foundSpaces = spaces && filters.search ? searchSpaces(spaces, filters.search, regions, gus) : [];
+  const toldSpaces = spaces && plainHome ? spaceGroups(spaces, null).told : [];
+
   return (
     <Box>
 
@@ -186,6 +196,19 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
         {/* 검색어 숫자(2026-12-23 C, 계정과 잇지 않음, 처리방침 새 판 시행일부터) */}
         {filters.search && <SearchTermCounter q={filters.search} region={regions.join(",")} results={dbEvents.length} />}
 
+        {foundSpaces.length > 0 && (
+          <section aria-label="찾은 공간" className="mt-4">
+            <h2 className="text-[15px] font-bold text-ink">공간 <span className="pica-num text-accent">{foundSpaces.length}</span></h2>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{foundSpaces.slice(0, 6).map(s => <SpaceCard key={s.id} s={s} />)}</div>
+            {foundSpaces.length > 6 && (
+              <details className="mt-2">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-ink-soft hover:text-ink">나머지 {foundSpaces.length - 6}곳 보기</summary>
+                <div className="mt-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{foundSpaces.slice(6).map(s => <SpaceCard key={s.id} s={s} />)}</div>
+              </details>
+            )}
+          </section>
+        )}
+
       {/* 선반을 칩 줄과 같은 부모 안에 둔다: 칩 줄(sticky)은 부모 높이 안에서만 붙어 있으므로, 부모가 칩 줄 높이뿐이면
           내리자마자 같이 올라간다(specs/014 FR-006 «칩 줄 고정», 11/27 converge 에서 찾음). 좌우 여백은 예전과 같게 -mx-4 */}
       <div className="-mx-4 pb-6 pt-2">
@@ -202,7 +225,7 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
           </div>
         ) : shown.length === 0 ? (
           <div className="px-4 py-16 text-center">
-            <p className="text-[16px] font-bold text-ink">조건에 맞는 행사가 없어요</p>
+            <p className="text-[16px] font-bold text-ink">{onlySearch && foundSpaces.length ? "이 이름의 행사는 없어요. 위의 공간을 눌러 보세요" : "조건에 맞는 행사가 없어요"}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {filters.date && <a href={allDatesHref} className="inline-block rounded-full bg-accent px-5 py-2.5 text-[14px] font-bold text-on-accent">전체 기간 보기</a>}
               {hasFilter && <a href={base} className="inline-block rounded-full border border-line bg-card px-5 py-2.5 text-[14px] font-bold text-ink">필터 풀기</a>}
@@ -222,6 +245,20 @@ export async function HomeFeed({ params: resolvedParams, region, district }: { p
           points={dbEvents.map((e: any) => ({ id: e.id, venueId: e.venue_id ?? null, today: (e.event_date_start || e.event_date_end || today) <= today }))}
           filters={filters}
         />
+      )}
+
+      {/* 공간이 직접 알려 준 안내로 가는 자리 (2026-12-24 운영자 «사용자 입장에서는?»): 날마다 여섯 곳씩 돌아가며, 모두는 공간 목록에서 */}
+      {toldSpaces.length > 0 && (
+        <section aria-labelledby="home-spaces" className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 id="home-spaces" className="pica-display text-[25px] leading-[1.15] text-ink">가 볼 만한 공간 <span className="pica-num text-[22px] font-semibold text-accent">{toldSpaces.length}</span></h2>
+              <p className="mt-[3px] text-[12.5px] text-ink-soft">찾아가는 길과 처음 오시는 분께 하는 말을 공간이 직접 알려 줬어요.</p>
+            </div>
+            <Link href="/venues" className="inline-flex min-h-11 shrink-0 items-end pb-0.5 text-[13px] font-semibold text-ink-soft hover:text-ink">모두 보기</Link>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{todaySpaces(toldSpaces, today).map(s => <SpaceCard key={s.id} s={s} />)}</div>
+        </section>
       )}
 
       {/* 소식 받기 (11/27): 메일을 보내는 기능이 없어 이메일 구독·키워드 알림 칸을 뺐다. 실제로 받아 볼 수 있는 길만 둔다 */}

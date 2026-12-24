@@ -19,13 +19,13 @@ function anonClient(): SupabaseClient | null {
     return client;
 }
 
-/** 그 장소에 이어진 설문 답 → 공개용 내용. 없거나 읽지 못하면 null */
-export async function getVenueProfile(venueId: string): Promise<VenueProfile | null> {
+/** 그 장소에 이어진 설문 답 → 공개용 내용. 없으면 null, 읽지 못하면 오류를 던진다(«설문 없음»이 1시간 캐시에 남지 않게, 2026-12-24) */
+export async function readVenueProfile(venueId: string): Promise<VenueProfile | null> {
     if (!UUID.test(venueId)) return null;
     const sb = anonClient();
     if (!sb) return null;
     const { data, error } = await sb.rpc("public_venue_profile", { p_venue: venueId });
-    if (error) { console.error("venue profile", error.message); return null; }
+    if (error) throw new Error(`venue profile: ${error.message}`);
     const d = (data || {}) as { invites?: InviteRow[]; surveys?: SurveyRow[]; venue_address?: string | null; display?: DisplayText | null };
     const pick = pickSurvey(d.invites || [], d.surveys || []);
     const prof = pick ? buildVenueProfile(SURVEY_V2, sentences as unknown as SentenceTable, pick.invite, pick.survey, d.display || null) : null;

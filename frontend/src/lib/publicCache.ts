@@ -9,7 +9,7 @@
 import { unstable_cache } from "next/cache";
 import { getDistrictVenueIds, getEventById, getPublishedEvents, getVenueInfo } from "./supabase";
 import { getEventOrgs, getOrgPage, getVenuePage } from "./places";
-import { getVenueProfile } from "./venueProfileServer";
+import { readVenueProfile } from "./venueProfileServer";
 import { filterPublished, type PublicListFilters } from "./publicListFilter";
 import { todayKST } from "./utils";
 
@@ -45,7 +45,11 @@ const placeOpts = { revalidate: 3600, tags: [PUBLIC_TAG] };
 export const cachedVenuePage = unstable_cache(getVenuePage, ["venue-page"], placeOpts);
 export const cachedOrgPage = unstable_cache(getOrgPage, ["org-page"], placeOpts);
 // 공간 페이지의 «공간이 직접 알려 준 정보»(설문 답, 2026-12-23)도 같은 1시간·같은 태그
-export const cachedVenueProfile = unstable_cache(getVenueProfile, ["venue-profile"], placeOpts);
+// 읽지 못한 때는 캐시에 담지 않고 그 요청에서만 null(행사만 보임)로 바꾼다(2026-12-24)
+const venueProfile = unstable_cache(readVenueProfile, ["venue-profile"], placeOpts);
+export async function cachedVenueProfile(id: string) {
+    try { return await venueProfile(id); } catch (e) { console.error("공간 안내", e instanceof Error ? e.message : e); return null; }
+}
 
 // Set 은 캐시에 그대로 담기지 않아 목록으로 담고 꺼낼 때 Set 으로 바꾼다
 const districtIds = unstable_cache(async (district: string) => [...(await getDistrictVenueIds(district))], ["district-venue-ids"], listOpts);

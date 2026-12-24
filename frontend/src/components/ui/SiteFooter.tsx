@@ -24,6 +24,7 @@ export function SiteFooter() {
                     </Group>
                     <Group gap="md">
                         <Link href="/about" className={linkClass}>피카 소개</Link>
+                        <Link href="/venues" className={linkClass}>공간 목록</Link>
                         <Link href="/partners" className={linkClass}>단체·공간 안내</Link>
                         {/* 앱 설치 안내(12/19 운영자 «앱설치에 대한 안내가 없는거 아니야?»): 하단 띠와 같은 안내를 연다 */}
                         <InstallFooterLink className={linkClass} />
