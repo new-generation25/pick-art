@@ -4,6 +4,7 @@ import { todayKST } from "@/lib/utils";
 import { SHOW_SUBCATEGORY } from "@/lib/categories";
 import { collectorAlertKey, fetchAlertAcks, fetchSurveyRejects, missedRunKey } from "@/lib/alertAcks";
 import { surveyRejectAlerts, type SurveyRejectRow } from "@/lib/surveyRejects";
+import { POSTER_HOLDS } from "@/lib/collectedKind";
 
 /**
  * 관리자 «오늘 할 일»과 메뉴 숫자에 쓰는 대기 건수 (specs/019 A1·A2).
@@ -42,15 +43,15 @@ async function reviewBucket(bucket: string): Promise<Counted> {
 }
 
 /** 사람 판단에 들어가는 웹·블로그·KOPIS 수집분: 공개일만 기다리는 것(ready_waiting_date)·이미 끝난 것·아직 검사 전(60일 뒤 행사)은 빼고
- *  (화면 inbox/CollectedQueue.tsx kindOf·needsHuman 과 같은 기준, 운영자 2026-12-06) */
+ *  (화면 lib/collectedKind.ts kindOf·needsHuman 과 같은 기준, 운영자 2026-12-06) */
 async function collectedHuman(today: string): Promise<Counted> {
     const edge = new Date(Date.parse(`${today}T00:00:00Z`) + 60 * 86400000).toISOString().slice(0, 10);   // 공개 범위 끝(오늘+60일)
     const { data, count, error } = await supabase.from("raw_posts").select("collected_at", { count: "exact" })
         .in("status", ["COLLECTED", "PENDING"])
         .or("content->publish_hold->>reason.is.null,content->publish_hold->>reason.neq.ready_waiting_date")
         .or(`content->ai_suggestion->>date_end.is.null,content->ai_suggestion->>date_end.gte.${today}`)
-        // 아직 검사 전 = 시작이 60일 뒤이고 멈춘 이유가 없거나 «쉬는 출처»
-        .or(`content->ai_suggestion->>date_start.is.null,content->ai_suggestion->>date_start.lte.${edge},and(content->publish_hold->>reason.not.is.null,content->publish_hold->>reason.neq.paused_source)`)
+        // 아직 때가 아님 = 시작이 60일 뒤이고 멈춘 이유가 없거나 «쉬는 출처»·«포스터 없음»(승인한 글은 셈)
+        .or(`content->ai_suggestion->>date_start.is.null,content->ai_suggestion->>date_start.lte.${edge},and(content->publish_hold->>reason.not.is.null,content->publish_hold->>reason.not.in.(paused_source,${POSTER_HOLDS.join(",")})),and(content->publish_hold->>reason.in.(${POSTER_HOLDS.join(",")}),content->>publish_approved_at.not.is.null)`)
         .order("collected_at", { ascending: true }).limit(1);
     if (error) throw new Error(error.message);
     return { count: count || 0, oldest: (data?.[0]?.collected_at as string) || null };
