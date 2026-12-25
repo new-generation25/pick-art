@@ -217,7 +217,7 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const buttons = open ? (<>
         <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => setRejecting(v => !v)} leftSection={<XCircle size={14} />}>반려</Button>
         {pending && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "hold", planned_date: null, slot: null } }], "보류했습니다")} leftSection={<PauseCircle size={14} />}>보류</Button>}
-        {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], "승인을 취소했습니다 — 다시 승인하기 전에는 올라가지 않습니다")} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
+        {r.status === "approved" && <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={() => run([{ id: r.id, patch: { status: "queued" } }], `승인을 취소해 «고를 것»으로 옮겼습니다: ${r.title} — 카드는 그대로 있고, 거기서 다시 승인하면 돌아옵니다`)} leftSection={<RotateCcw size={14} />}>승인 취소</Button>}
         {r.status !== "approved" && (
             // 승인은 올릴지만 정한다 — 날짜·시각은 «올라갈 것»에서. 잡아 둔 날이 없거나 지났으면 오늘로 넣어 두고 거기서 고치게 한다(예약 등록을 누르기 전에는 올라가지 않는다)
             <Button size="xs" radius="xl" disabled={busy}
@@ -730,12 +730,13 @@ export default function InstaQueuePage() {
         const ds = [...new Set(shown.map(dayOf))], counted = (rows || []).filter(x => x.status !== "queued");
         if (!ds.length) return <Empty>{list.length ? NONE : "올라갈 카드가 없습니다."}</Empty>;
         return ds.map(d => {
+            const cards = shown.filter(x => dayOf(x) === d);   // 날짜 옆 건수 = 이 날 아래 보이는 카드 수(운영자 2026-12-25 «날짜 옆에 건수 보여줘»)
             const feed = d ? dayRows(counted, d, "feed").length : 0, story = d ? dayRows(counted, d, "story").length : 0;
             return (
                 <section key={d || "none"} aria-label={d ? dayLabel(d, today) : "날짜 없음"}>
-                    <SectionHead title={d ? dayLabel(d, today) : "날짜 없음"}
+                    <SectionHead title={d ? dayLabel(d, today) : "날짜 없음"} n={`${cards.length}건`}
                         sub={d && <span className={`pica-num ${feed > FEED_CAP || story > STORY_CAP ? "font-semibold text-warn" : ""}`}>그날 잡힌 것 피드 {feed}/{FEED_CAP} · 스토리 {story}/{STORY_CAP}</span>} />
-                    <div className={grid}>{shown.filter(x => dayOf(x) === d).map(r => card(r, true))}</div>
+                    <div className={grid}>{cards.map(r => card(r, true))}</div>
                 </section>
             );
         });
