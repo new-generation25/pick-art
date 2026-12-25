@@ -31,9 +31,9 @@ const TONE: Record<AskTone, string> = {
 };
 
 /** 상황 표시(단추 모양) — 진행 중·끝난 행사 두 목록이 같은 것을 쓴다 */
-function StateChips({ labels }: { labels: (AskLabel | null)[] }) {
+function StateChips({ labels, row = false }: { labels: (AskLabel | null)[]; row?: boolean }) {   // row: 휴대폰에서 이름 아래 한 줄로(끝난 행사 목록)
     return (
-        <span className="flex max-w-[50%] flex-wrap justify-end gap-1 sm:max-w-none">
+        <span className={`flex flex-wrap gap-1 ${row ? "w-full sm:w-auto sm:justify-end" : "max-w-[50%] justify-end sm:max-w-none"}`}>
             {labels.map(x => x && <span key={x.text} title={x.hint} className={`rounded-md px-2 py-0.5 text-[12px] font-bold ${TONE[x.tone]}`}>{x.text}</span>)}
         </span>
     );
@@ -225,7 +225,7 @@ export function ConsentGroups({ posts, loading, onChanged, actor, onOpen }: { po
                                         </span>
                                     </span>
                                     <ConsentBadges src={sources[x.account]} st={site[x.account]} />
-                                    <StateChips labels={x.labels} />
+                                    <StateChips labels={x.labels} row />
                                 </div>
                             ))}
                         </div>
