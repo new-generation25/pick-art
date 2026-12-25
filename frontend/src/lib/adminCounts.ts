@@ -11,7 +11,7 @@ import { POSTER_HOLDS } from "@/lib/collectedKind";
  * 사람 몫만 센다: 자동화(정기 실행)가 판단하지 못해 넘긴 것과 사람이 보낸 것.
  * 건수는 count 질의로 세므로 1,000줄 한계에 걸리지 않는다. 한 종류가 실패해도 나머지는 보여 준다(errors).
  */
-export type QueueGroup = "publish" | "received" | "refine";
+export type QueueGroup = "publish" | "received" | "refine" | "sources";
 export type QueueItem = {
     key: string;
     group: QueueGroup;
@@ -29,7 +29,7 @@ export type RoutineLine = {
 };
 export type AdminCounts = { loadedAt: string; items: QueueItem[]; routine: RoutineLine; errors: string[] };
 
-export const GROUP_LABEL: Record<QueueGroup, string> = { publish: "공개 판단", received: "받은 것", refine: "정보 다듬기" };
+export const GROUP_LABEL: Record<QueueGroup, string> = { publish: "공개 판단", received: "받은 것", refine: "정보 다듬기", sources: "출처·단체" };
 
 type Counted = { count: number; oldest: string | null };
 
@@ -140,7 +140,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
         { key: "leaflets", group: "received", label: "리플렛", hint: "사이트·카카오톡으로 받은 리플렛", ...leaflets, href: "/admin/leaflets" },
         { key: "reports", group: "received", label: "신고·제보", hint: "오류 신고와 행사 제보", ...reports, href: "/admin/reports" },
         { key: "partners", group: "received", label: "협약 신청", hint: "단체 동의 양식과 철회 요청", ...partners, href: "/admin/partners" },
-        { key: "spaces", group: "received", label: "공간 고치기", hint: "공간이 보낸 «다른 것이 달라요»와 아직 보지 않은 고침", ...spaces, href: "/admin/venue-survey#edits" },
+        { key: "spaces", group: "sources", label: "공간 고치기", hint: "공간이 보낸 «다른 것이 달라요»와 아직 보지 않은 고침", ...spaces, href: "/admin/venue-survey#edits" },
         { key: "genre", group: "refine", label: "세부 갈래", hint: "규칙으로 정하지 못한 진행 중 행사", count: genre, oldest: null, href: "/admin/refine#genre-pending" },
         { key: "venues", group: "refine", label: "장소 확인", hint: `후보에서 고르기${venuesFailed ? ` · 찾지 못함 ${venuesFailed}곳은 따로` : ""}`, count: venuesPending, oldest: null, href: "/admin/venues" },
         { key: "placeholders", group: "refine", label: "안내 그림 후보", hint: "여러 행사에 같은 그림 — 포스터가 아닐 수 있음", count: placeholders, oldest: null, href: "/admin/refine#placeholder-images" },
@@ -148,15 +148,15 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
     return { loadedAt: new Date().toISOString(), items, routine, errors };
 }
 
-/** 메뉴 숫자 (운영자 2026-11-29 5개 메뉴): 공개 판단 = 공개 후보·사람 판단·동의 필요·자동 공개 대기, 받은 것 = 리플렛·신고·제보·협약 신청·공간 고치기,
- *  행사 = 세부 갈래·장소 확인·안내 그림 후보, 현황 = 켜진 경고 수 */
-export type MenuBadges = { publish: number; received: number; events: number; status: number };
+/** 메뉴 숫자 (운영자 2026-11-29 5개 메뉴): 공개 판단 = 공개 후보·사람 판단·동의 필요·자동 공개 대기, 받은 것 = 리플렛·신고·제보·협약 신청,
+ *  행사 = 세부 갈래·장소 확인·안내 그림 후보, 출처·단체 = 공간 고치기(숫자는 그 내용이 있는 메뉴에만 붙인다 — 운영자 2026-12-25 «받은것이 1인데 들어가보면 내용이 없어»), 현황 = 켜진 경고 수 */
+export type MenuBadges = { publish: number; received: number; events: number; sources: number; status: number };
 export function menuBadges(c: AdminCounts | null): MenuBadges {
-    if (!c) return { publish: 0, received: 0, events: 0, status: 0 };
+    if (!c) return { publish: 0, received: 0, events: 0, sources: 0, status: 0 };
     // 세부 갈래는 이용자에게 보이지 않을 때(SHOW_SUBCATEGORY=false) 할 일 숫자에 넣지 않는다. 목록·고치기는 그대로 둔다
     const sum = (g: QueueGroup) => c.items.filter(i => i.group === g && (SHOW_SUBCATEGORY || i.key !== "genre")).reduce((n, i) => n + i.count, 0);
     return {
-        publish: sum("publish"), received: sum("received"), events: sum("refine"),
+        publish: sum("publish"), received: sum("received"), events: sum("refine"), sources: sum("sources"),
         status: c.routine.openAlerts.length + (c.routine.missed.state === "missed" ? 1 : 0),
     };
 }

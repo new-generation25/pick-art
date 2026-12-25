@@ -76,7 +76,7 @@ export const ADMIN_SECTIONS: Section[] = [
             { href: "/admin/orgs", label: "단체" },
             { href: "/admin/people", label: "개인" },
             // 공간 설문 결과(2026-12-23 운영자 «이 항목이 출처 단체에 들어가야 하지 않겠어?») — «행사 › 공간·장소 확인»의 탭에서 옮김
-            { href: "/admin/venue-survey", label: "공간 설문" },
+            { href: "/admin/venue-survey", label: "공간 설문", count: ["spaces"] },
             // 지역 확장 후보(운영자 2026-12-23 «'부산경남 외' 라는 것을 만들고»). 보기 전용, 수집·연락하지 않는다
             { href: "/admin/expansion", label: "부산·경남 외" },
         ],
@@ -159,7 +159,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     const current = sectionOf(pathname);
     const badges = menuBadges(counts);
-    const badgeOf = (key: SectionKey) => key === "sources" || key === "sns" ? 0 : badges[key];
+    const badgeOf = (key: SectionKey) => key === "sns" ? 0 : badges[key];
     // 메뉴 숫자에 붙는 글자와 풀이: 건수, 현황은 «경고 n»(숫자만 있으면 뜻을 알 수 없다 — 운영자 11/27)
     const badgeText = (key: SectionKey, n: number) => key === "status" ? `경고 ${n}` : String(n);
     const firstAlert = counts?.routine.openAlerts[0]?.text || (counts?.routine.missed.state === "missed" ? "정기 실행이 제때 돌지 않았습니다" : "");
@@ -167,6 +167,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         publish: "판단을 기다리는 것 (공개 후보·사람 판단·동의 필요·자동 공개 대기)",
         received: "받고 기다리는 것 (리플렛·신고·제보·협약 신청)",
         events: "다듬을 것 (세부 갈래 미정·장소 확인·안내 그림 후보)",
+        sources: "살펴볼 것 (공간 설문 › 고치기: 공간이 알려 준 것·고친 것)",
     };
     const badgeHint = (key: SectionKey, n: number) => key === "status"
         ? `켜진 경고 ${n}건${firstAlert ? ` — ${firstAlert}` : ""} (운영 현황 맨 위에서 확인)`
