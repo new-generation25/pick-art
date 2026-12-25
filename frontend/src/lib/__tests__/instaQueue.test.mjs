@@ -60,10 +60,10 @@ test("순서 올리기·내리기는 그날 같은 kind 안에서 1부터 다시
 });
 
 test("남은 날", () => {
-    assert.deepEqual(remain("2026-12-08", "2026-12-20", TODAY), { text: "시작 D-3", urgent: false, key: 3 });
-    assert.deepEqual(remain("2026-12-07", null, TODAY), { text: "시작 D-2", urgent: true, key: 2 });
-    assert.deepEqual(remain("2026-12-01", "2026-12-06", TODAY), { text: "진행 중 · 종료 D-1", urgent: true, key: 1 });
-    assert.deepEqual(remain("2026-12-01", "2026.12.05", TODAY), { text: "오늘 끝남", urgent: true, key: 0 });
+    assert.deepEqual(remain("2026-12-08", "2026-12-20", TODAY), { text: "시작 D-3", urgent: false });
+    assert.deepEqual(remain("2026-12-07", null, TODAY), { text: "시작 D-2", urgent: true });
+    assert.deepEqual(remain("2026-12-01", "2026-12-06", TODAY), { text: "진행 중 · 종료 D-1", urgent: true });
+    assert.deepEqual(remain("2026-12-01", "2026.12.05", TODAY), { text: "오늘 끝남", urgent: true });
     assert.equal(remain("2026-11-01", "2026-11-30", TODAY).text, "끝남");
     assert.equal(remain(null, null, TODAY), null);
 });

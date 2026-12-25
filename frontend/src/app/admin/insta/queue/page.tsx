@@ -28,7 +28,7 @@ import { IgHandle } from "@/app/admin/inbox/igLinks";
 import { dayTime as fmtAt, md, mdw } from "@/lib/adminTime";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, FEED_CAP, STORY_CAP, PENDING, dayRows, eventDayGroups, lastFeedPost, nextSlot, postedDay, postedGroups, remain, skipText, spreadTimes, warningsOf, ymd,
+    CONSENT_LABEL, DEFAULT_TIME, FEED_CAP, STORY_CAP, PENDING, dayRows, eventDayGroups, lastFeedPost, nextSlot, postedDay, postedGroups, remain, skipText, spreadTimes, urgencyKey, warningsOf, ymd,
     type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
@@ -46,8 +46,6 @@ type Act = (ids: { id: string; patch: Partial<QRow> }[], done?: string) => Promi
 /** 게시함 목록을 한 번에 읽는 줄 수 */
 const POSTED_PAGE = 80;
 const BACKFILL = "기록 옮김(posted.json)";
-/** 시각을 정하지 않은 카드가 올라가는 기본 시각(운영자 2026-12-09 «시간 설정이 없으면(기본설정 오전11시) 업로드») — PC insta_queue.py DEFAULT_TIME 과 같은 값 */
-const DEFAULT_TIME = "11:00";
 /** 한국 시각 지금 HH:MM(+분) */
 const nowHM = (plusMin = 0) => new Date(Date.now() + 9 * 3600e3 + plusMin * 60e3).toISOString().slice(11, 16);
 /** Business Suite 예약은 지금부터 이만큼 뒤부터 건다(PC insta_queue.py SCHEDULE_LEAD_MIN 과 같은 값) */
@@ -294,7 +292,7 @@ const fact = "text-[13px] leading-relaxed text-ink [overflow-wrap:anywhere]";
 type CardProps = { r: QRow; ev?: EvRow; rows: QRow[]; warnRows: QRow[]; today: string; act: Act; canMove?: boolean; consent?: Consent; origin: string | null; onOpen: () => void };
 
 function cardBits(r: QRow, ev: EvRow | undefined, warnRows: QRow[], today: string) {
-    const start = ymd(r.event_start) || ymd(ev?.event_date_start), end = ymd(r.event_end) || ymd(ev?.event_date_end);
+    const start = ymd(ev?.event_date_start) || ymd(r.event_start), end = ymd(ev?.event_date_end) || ymd(r.event_end);
     const left = remain(start, end, today);
     // 승인 전에는 날짜를 정하지 않으므로 날짜에 관한 경고(지난 날·그날 건수·행사 끝난 뒤)는 보이지 않는다
     const warns = warningsOf(r, warnRows, ev, today).filter(w => r.status !== "queued" || w.code === "same_source" || w.code === "no_consent");
@@ -708,10 +706,10 @@ export default function InstaQueuePage() {
     const cur = tab || (groups.wait.length || noCard.length ? "pick" : "ok");
 
     const regions = useMemo(() => [...new Set([...(rows || []).map(r => r.region), ...noCard.map(x => x.ev?.region)].filter(Boolean))].sort() as string[], [rows, noCard]);
-    /** 행사 시작·끝(대기열 줄에 없으면 행사 표의 날짜) */
-    const spanOf = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return { start: ymd(r.event_start) || ymd(ev?.event_date_start), end: ymd(r.event_end) || ymd(ev?.event_date_end) }; };
-    const urgencyOf = (r: QRow) => { const { start, end } = spanOf(r); return remain(start, end, today)?.key ?? 1e7; };
-    // 순서는 남은 날(시작·종료)이 짧은 것부터. 거르기는 거르기 칸이 보이는 «고를 것»·«올라갈 것»에만 건다
+    /** 행사 시작·끝: 행사 표의 날짜(고치면 바로 따라온다), 없으면 대기열에 넣을 때 적은 날짜. PC space_feed 와 같은 순서 */
+    const spanOf = (r: QRow) => { const ev = r.event_id ? events[r.event_id] : undefined; return { start: ymd(ev?.event_date_start) || ymd(r.event_start), end: ymd(ev?.event_date_end) || ymd(r.event_end) }; };
+    const urgencyOf = (r: QRow) => { const { start, end } = spanOf(r); return urgencyKey(start, end, today); };
+    // 순서는 행사가 끝나는 날이 빠른 것부터(lib urgencyKey). 거르기는 거르기 칸이 보이는 «고를 것»·«올라갈 것»에만 건다
     const byUrgency = (list: QRow[]) => [...list].sort((a, b) => urgencyOf(a) - urgencyOf(b) || (a.slot ?? 1e9) - (b.slot ?? 1e9));
     const passes = (r: QRow) => (!fConsent || r.consent_type === fConsent) && (!fRegion || r.region === fRegion);
     const waitShown = byUrgency(groups.wait.filter(passes));
@@ -821,9 +819,10 @@ export default function InstaQueuePage() {
         }
         const days = [...new Set(updates.map(u => u.planned_date))].sort()
             .map(d => `${md(d)} ${[...new Set(updates.filter(u => u.planned_date === d).map(u => Number(u.planned_time.slice(0, 2))))].sort((a, b) => a - b).join("·")}시`).join(", ");
-        const rest = left.length ? ` ${left.length}건은 행사가 끝나기 전에 남은 자리가 없어 그대로 두었습니다.` : "";
+        const rest = left.length ? ` ${left.length}건은 행사가 끝나기 전이나 30일 안에 놓을 자리가 없어 그대로 두었습니다.` : "";
         setMsg(fail ? `${saved}건만 바꾸고 멈췄습니다: ${fail}`
-            : saved ? `급한 순으로 ${saved}건을 2시간 간격으로 나눴습니다 — ${days}. 예약은 아직 걸지 않았습니다.${rest}` : `시각을 나눌 카드가 없습니다.${rest}`);
+            : saved ? `행사가 끝나는 날이 빠른 순으로 ${saved}건을 2시간 간격으로 나눴습니다 — ${days}. 예약은 아직 걸지 않았습니다.${rest}` : `시각을 나눌 카드가 없습니다.${rest}`);
+        setByEvent(false);   // 새로 정한 시각 순으로 보이게
         await load();
         setSpreadBusy(false);
     };
@@ -844,7 +843,7 @@ export default function InstaQueuePage() {
                 <FilterBar right={cur === "ok" && <>
                     {schedWaiting > 0 && <span className="text-[13px] font-semibold text-ink-soft">예약 요청 {schedWaiting}건 기다림·처리 중</span>}
                     <Button variant="light" radius="xl" size="xs" disabled={spreadBusy || !groups.ok.length} onClick={() => { void spreadAll(); }}
-                        title="예약 전 카드를 급한 순으로 10~21시에 2시간 간격으로 놓습니다(직접 정한 시각도 바뀝니다). 그날 자리가 모자라면 덜 급한 카드는 다음 날로 넘깁니다. 예약 완료된 카드는 그대로입니다">
+                        title="예약 전 카드의 올릴 날과 시각을 행사가 끝나는 날이 빠른 순으로 새로 정합니다. 지금부터 10~21시에 2시간 간격이고, 직접 정한 날·시각도 바뀝니다. 그날 자리가 모자라면 덜 급한 카드는 다음 날로 넘깁니다. 예약 완료된 카드는 그대로입니다">
                         {spreadBusy ? "시각 나누는 중" : "긴급순으로 시간 배치하기"}
                     </Button>
                     <Button radius="xl" size="xs" disabled={bulkBusy || !schedTargets.length} onClick={() => { void askScheduleAll(); }}
@@ -862,7 +861,7 @@ export default function InstaQueuePage() {
             {rows && !err && cur === "ok" && msg && <p className="mt-2 px-1 text-[13px] leading-relaxed text-ink">방금 한 일: {msg}</p>}
 
             {rows && !err && cur === "pick" && groups.wait.length > 0 && <>
-                <SectionHead title="승인 기다림" n={waitShown.length} sub="남은 날이 짧은 순" />
+                <SectionHead title="승인 기다림" n={waitShown.length} sub="행사가 끝나는 날이 빠른 순" />
                 {waitShown.length ? <div className={grid}>{waitShown.map(r => card(r))}</div> : <Empty>{NONE}</Empty>}
             </>}
             {rows && !err && cur === "pick" && !groups.wait.length && !noCard.length && !partErr && <Empty>고를 카드가 없습니다.</Empty>}
