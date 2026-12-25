@@ -48,22 +48,25 @@ const HOLD_TEXT: Record<string, string> = {
     placeholder_only: "포스터 없음 — 안내 그림(«이미지 준비 중»·아이콘 등)뿐입니다",
     link_failed: "원본 링크가 열리지 않음",
     movie: "극장 영화라 넣지 않음",
-    paused_source: "쉬는 출처라 이번 회차에 검사하지 않음",
+    paused_source: "자동으로 접속하지 않는 사이트라 확인 못 함",
     ready_waiting_date: "검사 통과 — 공개일만 기다림",
     no_date: "날짜 없음 — 시작일·끝나는 날을 읽지 못함",
     no_original_link: "원문 페이지 없음 — 공공데이터 자료라 확인할 원문 주소가 없습니다(공식 안내 주소를 찾으면 원문으로)",
 };
 /** 이유 한 줄. 이유 칸이 없으면 짐작하지 않고 «기록 없음»이라고 쓴다 */
-export function holdText(h: PublishHold | null): string {
+export function holdText(h: PublishHold | null, far = false): string {
     if (!h?.reason) return "이유 기록 없음 — 다음 정기 실행(10:00·16:00)이 이유를 남깁니다";
+    // «쉬는 출처라 이번 회차에 검사하지 않음»은 알아듣기 어렵고 다음 회차에는 검사할 것처럼 읽혔다(운영자 2026-12-25 «문구 고쳐»).
+    // far: 60일 뒤 행사는 아직 할 일이 없어 승인 안내를 뺀다
+    if (h.reason === "paused_source") return [HOLD_TEXT.paused_source, h.detail, far ? "" : "원문을 보고 승인하면 공개"].filter(Boolean).join(". ");
     return `${HOLD_TEXT[h.reason] || h.reason}${h.detail ? ` (${h.detail})` : ""}`;
 }
 
 const HEAD: Record<Exclude<Kind, "ready" | "ended">, { title: string; todo: string }> = {
     nodate: { title: "날짜 없음", todo: "원문에서 시작일·끝나는 날을 확인해 넣고 «공개 승인»을 누르세요. «날짜 저장»만 하면 다음 정기 실행이 다시 검사합니다." },
     poster: { title: "포스터 없음·받지 못함", todo: "포스터 없는 행사는 공개하지 않습니다. 공식 포스터 주소를 넣거나 «반영 안 함»을 누르세요." },
-    stuck: { title: "검증에서 멈춤", todo: "원문을 열어 날짜·장소·포스터를 확인하고 «공개 승인»을 누르거나 «반영 안 함»을 누르세요. 쉬는 출처는 정기 실행이 원문을 열지 않아 승인 없이는 공개되지 않습니다." },
-    unchecked: { title: "아직 때가 아님(60일 뒤 행사)", todo: "정기 실행이 링크·중복·포스터를 미리 검사하고, 포스터가 아직 없으면 원문에 올라왔는지 계속 봅니다. 통과하면 «자동 공개 대기»로 갑니다. 쉬는 출처 글은 공개 범위(60일)에 들어오면 «검증에서 멈춤»으로 옮겨져 승인을 기다립니다." },
+    stuck: { title: "검증에서 멈춤", todo: "원문을 열어 날짜·장소·포스터를 확인하고 «공개 승인»을 누르거나 «반영 안 함»을 누르세요. 자동으로 접속하지 않는 사이트(다봄 등)의 글은 정기 실행이 원문을 열지 않아 승인 없이는 공개되지 않습니다." },
+    unchecked: { title: "아직 때가 아님(60일 뒤 행사)", todo: "정기 실행이 링크·중복·포스터를 미리 검사하고, 포스터가 아직 없으면 원문에 올라왔는지 계속 봅니다. 통과하면 «자동 공개 대기»로 갑니다. 자동으로 접속하지 않는 사이트의 글은 공개 범위(60일)에 들어오면 «검증에서 멈춤»으로 옮겨져 승인을 기다립니다." },
 };
 
 /** 수집분(COLLECTED·PENDING) 공개 승인 — 카드와 자세히 보기 창이 같이 쓴다(운영자 2026-12-07 «카드안에서의 버튼도 통일»).
@@ -168,7 +171,7 @@ export function CollectedCard({ p, kind, today, showTodo, onDone, onOpen }: { p:
     };
 
     const reasonText = kind === "nodate" ? "날짜 없음 — 시작일·끝나는 날을 읽지 못함"
-        : kind === "unchecked" ? `${md(a.date_start || "")} 시작 — ${POSTER_HOLDS.includes(holdOf(p)?.reason || "") ? "원문에 아직 포스터 없음" : `링크·중복·포스터 검사 전${holdOf(p)?.reason === "paused_source" ? " · 쉬는 출처" : ""}`} · ${md(addDays(a.date_start || "", -WINDOW_DAYS))}쯤 다시 판단`
+        : kind === "unchecked" ? `${md(a.date_start || "")} 시작 — ${POSTER_HOLDS.includes(holdOf(p)?.reason || "") ? "원문에 아직 포스터 없음" : `링크·중복·포스터 검사 전${holdOf(p)?.reason === "paused_source" ? " · 자동으로 접속하지 않는 사이트" : ""}`} · ${md(addDays(a.date_start || "", -WINDOW_DAYS))}쯤 다시 판단`
             : kind === "ready" ? `검사 통과 — ${md(addDays(a.date_start || "", -WINDOW_DAYS))}쯤 공개(시작 60일 전)` : holdText(holdOf(p));
     const todo = kind === "ready" ? "할 일 없음 — 공개일이 되면 정기 실행이 그대로 공개합니다. 공개하지 않을 글이면 «반영 안 함»." : HEAD[kind as keyof typeof HEAD]?.todo;
     const line = msg || (approved ? "승인됨 — 다음 정기 실행(10:00·16:00)이 날짜·중복을 확인한 뒤 공개합니다." : showTodo ? todo : "");

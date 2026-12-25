@@ -21,6 +21,8 @@ export function holdOf(p: Post): PublishHold | null {
     const f = p.content?.poster_fetch as { result?: string; at?: string } | undefined;
     if (hold.reason === "no_poster" && f?.result === "ok" && (p.image_urls || []).length && (f.at || "") > (hold.at || ""))
         return { reason: "paused_source", detail: "포스터는 받아 둠", at: f.at };
+    // 수집기가 적은 설명(«쉬는 출처(주소) — 다시 읽기 시작하면 검증») 대신 화면에는 포스터가 있는지만 덧붙인다
+    if (hold.reason === "paused_source") return { ...hold, detail: (p.image_urls || []).length ? "포스터는 받아 둠" : undefined };
     return hold;
 }
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { kindOf, needsHuman, POSTER_HOLDS } from "../collectedKind.ts";
+import { holdOf, kindOf, needsHuman, POSTER_HOLDS } from "../collectedKind.ts";
 
 const today = "2026-12-24";
 const post = (s, reason, extra = {}, image_urls = []) => ({ image_urls, content: { ai_suggestion: { date_start: s, date_end: s }, publish_hold: reason ? { reason } : undefined, ...extra } });
@@ -36,4 +36,9 @@ test("검사 뒤에 포스터를 받아 붙인 글은 «포스터 없음»이 �
     assert.equal(kindOf(p("2026-12-24T08:08:24Z", ["https://x/y.webp"]), today), "stuck");
     assert.equal(kindOf(p("2026-12-24T08:08:24Z", []), today), "poster");
     assert.equal(kindOf(p("2026-12-23T08:08:24Z", ["https://x/y.webp"]), today), "poster");   // 그 그림을 보고도 «포스터 없음»이면 그대로
+});
+test("접속하지 않는 사이트의 글은 수집기 설명 대신 포스터가 있는지만 덧붙인다", () => {
+    const p = imgs => ({ image_urls: imgs, content: { publish_hold: { reason: "paused_source", detail: "쉬는 출처(busandabom.net) — 다시 읽기 시작하면 검증", at: "t" } } });
+    assert.deepEqual(holdOf(p(["https://x/y.webp"])), { reason: "paused_source", detail: "포스터는 받아 둠", at: "t" });
+    assert.equal(holdOf(p([])).detail, undefined);
 });
