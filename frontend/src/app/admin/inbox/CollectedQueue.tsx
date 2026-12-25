@@ -43,6 +43,7 @@ export interface CollectedPost {
 /** ready: 자동 공개 대기 / ended: 끝남(만료 예정) / 나머지는 사람 판단 */
 const HOLD_TEXT: Record<string, string> = {
     no_poster: "포스터 없음 — 원문에 그림이 없습니다",
+    amateur_check: "아마추어 단체일 수 있음",
     poster_unreachable: "포스터를 받지 못함 — 그림 주소는 있지만 받지 못했습니다(접속이 막힌 사이트 등)",
     placeholder_only: "포스터 없음 — 안내 그림(«이미지 준비 중»·아이콘 등)뿐입니다",
     link_failed: "원본 링크가 열리지 않음",
@@ -227,8 +228,9 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
         );
     }
 
-    const human = (["nodate", "poster", "stuck"] as const);
-    const total = human.reduce((n, k) => n + groups[k].length, 0);
+    // 바로 판단할 수 있는 글을 위에, «포스터 없음»은 맨 아래 접힌 묶음에(운영자 2026-12-25 «포스터가 없는걸 아래로 내리든지 … 아래까지 내리지 않아도 돼지»)
+    const human = (["nodate", "stuck"] as const);
+    const total = human.reduce((n, k) => n + groups[k].length, 0) + groups.poster.length;
     return (
         <section aria-label="자동으로 공개되지 않는 수집분">
             <SectionHead title="누리집·블로그·KOPIS 수집분" n={total} sub="그대로 두면 공개되지 않는 글" />
@@ -239,6 +241,12 @@ export function CollectedQueue({ posts, loading, onChanged, onOpen, mode }: { po
                     {cards(groups[k], k)}
                 </div>
             ))}
+            {groups.poster.length > 0 && (
+                <Fold className="mt-6" lazy title={HEAD.poster.title} n={groups.poster.length}>
+                    <p className="mb-3 px-1 text-[13px] leading-relaxed text-ink-soft">{HEAD.poster.todo}</p>
+                    {cards(groups.poster, "poster")}
+                </Fold>
+            )}
             {groups.unchecked.length + groups.ended.length > 0 && (
                 <p className="mt-4 px-1 text-[12.5px] leading-relaxed text-ink-soft">
                     여기서 뺀 글: {[groups.unchecked.length && `아직 때가 아님(60일 뒤 행사) ${groups.unchecked.length}건은 «자동 공개 대기» 탭 아래`, groups.ended.length && `이미 끝난 것 ${groups.ended.length}건은 다음 정기 실행이 «만료»로 정리`].filter(Boolean).join(" · ")}
