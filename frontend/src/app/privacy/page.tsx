@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDoc, Section } from "@/components/ui/LegalDoc";
-import { POLICY_EFFECTIVE, POLICY_PREVIOUS, POLICY_REVISED, SPACE_EFFECTIVE, SPACE_PREVIOUS, SPACE_REVISED, STAMPS_EFFECTIVE, STAMPS_PREVIOUS, STAMPS_REVISED } from "@/lib/privacyVersion";
+import { LATEST_PREVIOUS, LATEST_REVISED, POLICY_EFFECTIVE, POLICY_PREVIOUS, POLICY_REVISED, SPACE_EFFECTIVE, SPACE_PREVIOUS, SPACE_REVISED, STAMPS_EFFECTIVE, STAMPS_PREVIOUS, STAMPS_REVISED } from "@/lib/privacyVersion";
 
 export const metadata: Metadata = {
     title: "개인정보처리방침 | 피카 pica",
@@ -15,13 +15,14 @@ const CONTACT = "pick.art.pica@gmail.com";
 // 회원 방문 기록(회원별 날짜·초)은 안내 7일 뒤(POLICY_EFFECTIVE)부터. 날짜는 lib/privacyVersion.ts 한 곳에서 바꾼다. 이전 판은 /privacy/2026-12-02
 // 우표첩 판(specs/035): 올리는 날(STAMPS_REVISED)부터 기기 저장, 안내 7일 뒤(STAMPS_EFFECTIVE)부터 계정 저장. 이전 판은 /privacy/2026-12-24
 // 공간 고치기 판(specs/036): 공간 관리 권한·고친 기록은 안내 7일 뒤(SPACE_EFFECTIVE)부터. 이전 판은 /privacy/2026-12-25
+// 지금 판: 공간을 고칠 회원을 먼저 등록한 계정으로 정함, 공연 다음 날 알림. 이전 판은 /privacy/2026-12-25-2
 
 export default function PrivacyPage() {
     return (
-        <LegalDoc title="개인정보처리방침" effective={SPACE_REVISED}>
+        <LegalDoc title="개인정보처리방침" effective={LATEST_REVISED}>
             <p className="border-[1.5px] border-line bg-card px-3 py-2 text-[14px]">
-                이 판은 {SPACE_REVISED}부터 적용됩니다. 다만 «회원 방문 기록»은 {POLICY_EFFECTIVE}부터, 우표첩의 우표를 회원 계정에 저장하는 것은 {STAMPS_EFFECTIVE}부터, 공간이 자기 페이지를 고치는 것은 {SPACE_EFFECTIVE}부터 합니다.{" "}
-                <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판 보기</Link>
+                이 판은 {LATEST_REVISED}부터 적용됩니다. 다만 «회원 방문 기록»은 {POLICY_EFFECTIVE}부터, 우표첩의 우표를 회원 계정에 저장하는 것과 찜한 공연이 끝난 다음 날 알림은 {STAMPS_EFFECTIVE}부터, 공간이 자기 페이지를 고치는 것은 {SPACE_EFFECTIVE}부터 합니다.{" "}
+                <Link href={LATEST_PREVIOUS.href} className="underline underline-offset-2">이전 판 보기</Link>
             </p>
             <p>
                 릴로컬이 운영하는 피카(pica, 이하 &ldquo;서비스&rdquo;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고, 관련 고충을
@@ -53,7 +54,7 @@ export default function PrivacyPage() {
                         <tr><td>설정</td><td>알림 설정, 내 지역 자동 적용</td><td>설정 화면에서 바꿀 때</td></tr>
                         <tr><td>선택</td><td>전화번호</td><td>설정 화면에 직접 적을 때만. 비워 둬도 모든 기능을 쓸 수 있습니다</td></tr>
                         <tr><td>선택</td><td>프로필 사진</td><td>「내 정보」에서 직접 올릴 때만. 가운데를 잘라 줄여서 다시 저장해 사진 위치 정보를 지웁니다. 본인만 볼 수 있고, 본인 화면(내 정보·맨 위 줄)에만 보입니다</td></tr>
-                        <tr><td>켤 때</td><td>휴대폰 알림 구독 정보(브라우저가 주는 알림 주소와 암호 키, 브라우저 종류), 알림 종류 설정(찜한 행사 전날과 찜한 전시가 끝나기 7일 전·찜한 장소 새 행사·주말 요약), 보낸 기록(무슨 알림을 언제 보냈는지)</td><td>내 정보·홈에서 «휴대폰 알림 켜기»를 누를 때(로그인 회원). 끄면 그 기기의 구독 정보를 지웁니다</td></tr>
+                        <tr><td>켤 때</td><td>휴대폰 알림 구독 정보(브라우저가 주는 알림 주소와 암호 키, 브라우저 종류), 알림 종류 설정(찜한 행사 전날과 찜한 전시가 끝나기 7일 전·찜한 공연이 끝난 다음 날({STAMPS_EFFECTIVE}부터)·찜한 장소 새 행사·주말 요약), 보낸 기록(무슨 알림을 언제 보냈는지)</td><td>내 정보·홈에서 «휴대폰 알림 켜기»를 누를 때(로그인 회원). 끄면 그 기기의 구독 정보를 지웁니다</td></tr>
                         <tr><td>올릴 때</td><td>리플렛·포스터 이미지, 단체 이름, 공식 안내 주소, 적은 내용, 권리 확인 문구 판, 보낸 회원 계정</td><td>「리플렛으로 알리기」로 올릴 때(로그인 회원). 이미지는 줄여서 다시 저장해 사진 위치 정보를 지웁니다. 운영자와 보낸 회원만 볼 수 있습니다</td></tr>
                         <tr><td>보낼 때</td><td>카카오톡 채널 «피카»로 보낸 리플렛·포스터 사진과 글, 권리 확인에 동의한 문구 판, 보낸 사람 구분값(카카오가 챗봇마다 따로 주는 비식별 값을 한 번 더 바꾼 것), 회원이 연결 코드로 이은 경우 그 회원 계정</td><td>카카오톡 채널 챗봇으로 보낼 때. 카카오 이름·프로필·전화번호는 받지 않습니다. 운영자만 봅니다(「내 정보」의 「카카오톡 제보 연결」로 이었다면 그 회원도 자기 제보를 봅니다). 1:1 채팅으로 보낸 사진은 운영자가 같은 자리에 옮겨 올립니다</td></tr>
                         <tr><td>붙일 때</td><td>우표첩의 우표: 본 행사(직접 적은 경우 그 이름과 장소), 본 날, 누구랑 봤는지(선택: 혼자·같이), 한 줄(선택), 붙인 때</td><td>{STAMPS_EFFECTIVE}부터, 로그인한 회원이 «봤어요»를 누르거나 직접 적을 때와 이 기기에 있던 우표를 계정으로 옮길 때. 본인만 볼 수 있고 관리자 화면에도 내용을 보이지 않습니다. 그 전이거나 로그인하지 않았으면 이 기기의 브라우저 저장소에만 두고 서버로 보내지 않습니다</td></tr>
@@ -193,7 +194,8 @@ export default function PrivacyPage() {
                     <li>{POLICY_EFFECTIVE}: 회원 방문 기록(회원이 온 날짜와 그날 화면을 본 시간, 13개월 또는 탈퇴 때까지 보관)을 더함({POLICY_REVISED}에 미리 알림)</li>
                     <li>{STAMPS_REVISED}: 우표첩을 더함(우표는 이 기기에만 저장, 붙인 횟수를 날짜별 숫자로 셈). 찜한 전시가 끝나기 7일 전 알림을 더함. <Link href={STAMPS_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                     <li>{STAMPS_EFFECTIVE}: 우표첩의 우표를 회원 계정에 저장(본인이 떼거나 탈퇴할 때까지)하는 것을 더함({STAMPS_REVISED}에 미리 알림)</li>
-                    <li>{SPACE_EFFECTIVE}: 공간이 자기 페이지를 직접 고치는 데 쓰는 공간 관리 권한과 고친 기록을 더함({SPACE_REVISED}에 미리 알림). <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
+                    <li>{SPACE_EFFECTIVE}: 공간이 자기 페이지를 직접 고치는 데 쓰는 공간 관리 권한과 신청, 고친 기록을 더함({SPACE_REVISED}에 미리 알림). <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
+                    <li>{LATEST_REVISED}: 공간 페이지를 고칠 수 있는 회원을 확인 링크와 신청으로 정하려던 것을, 그 공간의 파트너십을 가장 먼저 맺은 회원 계정으로 정하기로 바꿈({SPACE_EFFECTIVE}부터). 확인 링크 신청 기록은 받지 않음. 찜한 공연이 끝난 다음 날 알림을 더함({STAMPS_EFFECTIVE}부터). <Link href={LATEST_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                 </ul>
             </Section>
         </LegalDoc>

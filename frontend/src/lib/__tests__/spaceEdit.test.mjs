@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { FIELD_CASES } from "../../../../supabase/tests/space_edit_cases.mjs";
 import { checkField, diffForm, fieldErrorText, formOf, openDraft, packDraft, rebase, spaceErrorText } from "../spaceEdit.ts";
 import { EDIT_FACTS, EDIT_STEPS, applyEdits, buildVenueProfile, hasContent } from "../venuePublic.ts";
-import { SPACE_EFFECTIVE, SPACE_REVISED, spaceEditOpen } from "../privacyVersion.ts";
+import { LATEST_PREVIOUS, LATEST_REVISED, SPACE_EFFECTIVE, SPACE_REVISED, spaceEditOpen } from "../privacyVersion.ts";
 
 const at = "2026-12-25T03:00:00Z";
 const base = () => ({
@@ -143,6 +143,8 @@ test("거절한 까닭을 칸 이름과 함께 말한다", () => {
 
 test("시행일: 올리는 날 + 7일 이상이고 DB 의 space_edit_start() 와 같은 날", () => {
     assert.ok((Date.parse(SPACE_EFFECTIVE) - Date.parse(SPACE_REVISED)) / 86400000 >= 7);
+    assert.ok(LATEST_REVISED >= SPACE_REVISED && (Date.parse(SPACE_EFFECTIVE) - Date.parse(LATEST_REVISED)) / 86400000 >= 7, "공간을 고칠 회원을 정하는 방법을 바꾼 판도 7일 전에 알린다");
+    assert.ok(fs.existsSync(new URL(`../../app${LATEST_PREVIOUS.href}/page.tsx`, import.meta.url)));
     const sql = fs.readFileSync(new URL("../../../../supabase/migrations/20261225200000_space_edit.sql", import.meta.url), "utf8");
     assert.equal(sql.match(/FUNCTION public\.space_edit_start\(\)[\s\S]*?date '(\d{4}-\d{2}-\d{2})'/)?.[1], SPACE_EFFECTIVE);
     assert.equal(spaceEditOpen("2027-01-01", "2027-01-02"), false); assert.equal(spaceEditOpen("2027-01-02", "2027-01-02"), true); assert.equal(spaceEditOpen("2027-06-01", ""), false);

@@ -29,3 +29,9 @@
 - [X] T018 실제 브라우저: 붙이기 → 새로 고침, 시행일 전 요청 0, 375px 넘침 0
 - [X] T019 독립 검토 두 건(데이터·화면)과 고침
 - [X] T020 명세와 대조(converge): FR-001~015와 끝 조건 SC-001~007을 시험으로 확인. 배포할 때 STAMPS_REVISED·STAMPS_EFFECTIVE·stamps_start() 날짜를 배포일에 맞춘다
+
+## 1단계에 더하기 — 공연 다음 날 알림 (US7, 12/25)
+- [X] T021 [US7] 고르는 규칙과 시험 `collector/tools/send_push.py`, `collector/tests/test_send_push.py`
+- [X] T022 [US7] 보낸 기록 종류 `supabase/migrations/20261225240000_push_show_after.sql`과 시험
+- [X] T023 [US7] 처리방침·«내 정보»·관리자 이름표
+- [ ] T024 [US7] 배포 뒤: DB에 적용한 다음 send_push.py 를 운영 폴더로 옮긴다. 1월 1일 뒤 첫 오후 회차의 보낸 수를 본다

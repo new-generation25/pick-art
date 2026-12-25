@@ -12,6 +12,7 @@ import { GN_REGIONS } from "@/lib/regions";
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_URL } from "@/lib/site";
 import { todayKST } from "@/lib/utils";
+import { stampsAccountOpen } from "@/lib/privacyVersion";
 import { loginHref, POINTS_NOTE, TIP_EVENT_NAME, TIP_POINTS } from "@/lib/reports";
 import { fetchMyLedger, fetchMyPoints, POINT_REASON, type LedgerRow, type MyPoints } from "@/lib/points";
 import { ShelfTile, type ShelfCard } from "@/components/ui/Shelf";
@@ -319,7 +320,7 @@ export default function MePage() {
                     )}
                     <Line icon={Bell} title="휴대폰 알림" sub="이 기기로 받아요. 기기마다 따로 켜요" />
                     <div className="pb-2"><PushButton /></div>
-                    <Line icon={Heart} title="찜한 행사" sub="시작하기 전날, 전시는 끝나기 7일 전에도" right={<Toggle on={p!.push_favorites} onChange={v => save({ push_favorites: v })} label="찜한 행사 알림" />} />
+                    <Line icon={Heart} title="찜한 행사" sub={stampsAccountOpen(todayKST()) ? "시작하기 전날, 전시는 끝나기 7일 전, 공연은 끝난 다음 날에도" : "시작하기 전날, 전시는 끝나기 7일 전에도"} right={<Toggle on={p!.push_favorites} onChange={v => save({ push_favorites: v })} label="찜한 행사 알림" />} />
                     <Line icon={Building2} title="찜한 장소 새 행사" sub="찜한 장소에 새 행사가 올라오면" right={<Toggle on={p!.push_venues} onChange={v => save({ push_venues: v })} label="찜한 장소 새 행사 알림" />} />
                     <Line icon={Sun} title="주말 행사 요약" sub={`금요일 오후, ${p!.region || "내 지역"}의 이번 주말 행사`} right={<Toggle on={p!.push_weekend} onChange={v => save({ push_weekend: v })} label="주말 행사 요약 알림" />} />
                 </div>

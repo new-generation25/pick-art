@@ -1,8 +1,9 @@
 """휴대폰 알림 보내기 (specs/018, 2026-11-27 운영자 «이메일 구독 칸 빼, 푸시 알림이 갈 수 있도록해»).
 
-정기 실행(main.py)이 매 회차 부른다. 네 가지를 보낸다(회원이 내 정보에서 끌 수 있다):
+정기 실행(main.py)이 매 회차 부른다. 다섯 가지를 보낸다(회원이 내 정보에서 끌 수 있다):
   favorite_eve : 찜한 행사가 내일 시작하면 «내일 ○○» (행사마다 한 번)
   favorite_ending : 찜한 전시가 끝나기 7일 전 (행사마다 한 번, specs/035). push_sent 가 이 종류를 받아야 한다(migration 20261225100000)
+  show_after   : 찜한 공연이 끝난 다음 날 낮 12시 뒤 회차에 «어제 공연 어땠어요?» (행사마다 한 번, 2027-01-01 부터, specs/035 FR-016, migration 20261225240000)
   weekend      : 금요일 오후 회차(낮 12시 뒤), 내 지역(설정)의 이번 주말 행사 수와 대표 몇 개 (주마다 한 번)
   venue_new    : 찜한 장소에 새로 공개된 행사 (행사마다 한 번, 한 사람에게 한 회차에 한 통으로 묶음)
 같은 알림은 push_sent 에 남겨 두 번 보내지 않는다. 기기가 알림을 막아 404/410 이 오면 그 구독을 지운다.
@@ -20,7 +21,7 @@ import json
 import os
 import sys
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
@@ -37,6 +38,10 @@ REGION_SLUGS = {
     "함양": "hamyang", "창녕": "changnyeong", "의령": "uiryeong", "남해": "namhae", "하동": "hadong", "산청": "sancheong",
     "부산": "busan",
 }
+
+
+# 우표를 계정에 저장하는 날부터 «다음 날» 알림을 보낸다. frontend/src/lib/privacyVersion.ts STAMPS_EFFECTIVE 와 같은 날(시험이 대조)
+SHOW_AFTER_FROM = date(2027, 1, 1)
 
 
 def now_kst():
@@ -76,8 +81,20 @@ def days_left(e, today):
     return (end - today).days if start <= today else None
 
 
+def days_after_show(e, faved_at, today):
+    """공개 중인 공연이 끝난 지 며칠인가(한국 날짜). 공연이 아니거나 숨겼거나 날짜를 모르거나, 끝난 뒤에 찜했으면 None"""
+    if e.get("status") != "PUBLISHED" or e.get("category") != "공연":
+        return None
+    try:
+        end = datetime.fromisoformat(e.get("event_date_end") or e["event_date_start"]).date()
+        faved = datetime.fromisoformat(faved_at.replace("Z", "+00:00")).astimezone(KST).date()
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    return (today - end).days if faved <= end else None
+
+
 def plan(sb, today, force_weekend=False, afternoon=True):
-    """→ [(user_id, kind, refs[], payload)]. afternoon: 낮 12시 뒤 회차인지(주말 요약은 금요일 오후 회차에만, specs/018)"""
+    """→ [(user_id, kind, refs[], payload)]. afternoon: 낮 12시 뒤 회차인지(주말 요약은 금요일 오후 회차에만, specs/018. 공연 다음 날 알림도 오후 회차에만)"""
     profiles = {p["id"]: p for p in all_rows(sb.table("profiles").select("id,region,push_favorites,push_weekend,push_venues"))}
     subs_users = {s["user_id"] for s in all_rows(sb.table("push_subscriptions").select("user_id"))}
     sent = {(r["user_id"], r["kind"], r["ref"]) for r in all_rows(sb.table("push_sent").select("user_id,kind,ref"))}
@@ -86,7 +103,7 @@ def plan(sb, today, force_weekend=False, afternoon=True):
 
     # 1) 찜한 행사 전날
     tomorrow = (today + timedelta(days=1)).isoformat()
-    favs = all_rows(sb.table("favorites").select("user_id,event_id,events(id,title,venue,region,category,event_date_start,event_date_end,status)"))
+    favs = all_rows(sb.table("favorites").select("user_id,event_id,created_at,events(id,title,venue,region,category,event_date_start,event_date_end,status)"))
     for f in favs:
         e = f.get("events") or {}
         u = f["user_id"]
@@ -116,6 +133,28 @@ def plan(sb, today, force_weekend=False, afternoon=True):
             "body": f"{e.get('venue') or e.get('region') or ''} · 찜한 전시가 {int(e['event_date_end'][5:7])}월 {int(e['event_date_end'][8:10])}일에 끝나요".strip(" ·"),
             "url": f"/events/{e['id']}", "tag": f"end-{e['id']}",
         }))
+
+    # 1-3) 찜한 공연이 끝난 다음 날(오후 회차). 그날 회차가 없었으면 이틀 뒤까지. 둘 이상이면 한 통으로 묶는다.
+    #      우표를 이미 붙였는지는 보지 않는다 — 우표는 본인만 읽는다고 약속했다(specs/035 FR-008)
+    if afternoon and today >= SHOW_AFTER_FROM:
+        over = defaultdict(list)
+        for f in favs:
+            e = f.get("events") or {}
+            u = f["user_id"]
+            if u not in users or not profiles[u].get("push_favorites", True):
+                continue
+            gone = days_after_show(e, f.get("created_at"), today)
+            if gone in (1, 2) and (u, "show_after", e["id"]) not in sent:
+                over[u].append((gone, e))
+        for u, shows in over.items():
+            shows.sort(key=lambda x: (x[0], x[1]["title"] or ""))
+            first = shows[0][1]
+            more = f" 외 {len(shows) - 1}편" if len(shows) > 1 else ""
+            out.append((u, "show_after", [e["id"] for _, e in shows], {
+                "title": "어제 공연 어땠어요?" if all(g == 1 for g, _ in shows) else "공연 어땠어요?",
+                "body": f"〈{short(first['title'])}〉{more} · 보고 왔다면 우표첩에 남겨 보세요",
+                "url": "/me#saved" if more else f"/events/{first['id']}", "tag": f"after-{today.isoformat()}",
+            }))
 
     # 2) 금요일 오후 회차의 주말 요약 (내 지역, 지역을 안 정했으면 보내지 않는다).
     #    11/27 첫 금요일에 08:20 회차가 보내 명세(오후 3시 회차)와 달랐다 → 낮 12시 뒤 회차로 맞춤
@@ -188,7 +227,9 @@ def plan(sb, today, force_weekend=False, afternoon=True):
 
 
 def send(sb, items, dry):
+    import requests
     from pywebpush import WebPushException, webpush
+    from urllib3.exceptions import MaxRetryError
     key = os.environ.get("VAPID_PRIVATE_KEY")
     subject = os.environ.get("VAPID_SUBJECT", SITE)
     if not key and not dry:
@@ -214,12 +255,12 @@ def send(sb, items, dry):
                 fail += 1
                 print(f"    기록하지 못해 보내지 않음: {str(ex)[:120]}")
                 continue
-        delivered = False
+        delivered = False   # 받았거나 받았을 수 있음
         for s in devices:
             try:
                 webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                         data=json.dumps(payload, ensure_ascii=False), vapid_private_key=key,
-                        vapid_claims={"sub": subject}, ttl=60 * 60 * 12)
+                        vapid_claims={"sub": subject}, ttl=60 * 60 * 12, timeout=10)
                 delivered = True
                 ok += 1
                 sb.table("push_subscriptions").update({"last_ok_at": datetime.now(timezone.utc).isoformat(), "fail_count": 0}).eq("id", s["id"]).execute()
@@ -236,6 +277,13 @@ def send(sb, items, dry):
                     else:
                         sb.table("push_subscriptions").update({"fail_count": n}).eq("id", s["id"]).execute()
                     print(f"    실패 {code}: {str(ex)[:120]}")
+            except requests.RequestException as ex:   # 연결이 끊기거나 늦음: 구독 탓이 아니므로 실패 횟수에 넣지 않고 다음 기기·회원으로 간다
+                fail += 1
+                # 연결조차 못 했으면 다음에 다시 보낸다. 보낸 뒤 답만 못 받았으면 받았을 수 있으므로 다시 보내지 않는다(같은 알림은 한 번만)
+                if isinstance(ex, (requests.Timeout, requests.ConnectionError)) and not isinstance(ex, requests.ConnectTimeout) \
+                        and not (ex.args and isinstance(ex.args[0], MaxRetryError)):
+                    delivered = True
+                print(f"    연결 실패: {str(ex)[:120]}")
         if rows and not delivered:   # 한 기기에도 닿지 않았으면 다음 실행에서 다시 보낸다
             sb.table("push_sent").delete().eq("user_id", u).eq("kind", kind).in_("ref", refs).execute()
     return ok, fail, gone

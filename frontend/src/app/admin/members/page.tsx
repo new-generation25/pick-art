@@ -227,7 +227,7 @@ function Signups() {
                     <ResultLine total={total} shown={rows.length} unit="명" right={role === "" && !q.trim() ? "운영자 포함" : undefined} />
                     <List>
                         {rows.map(m => {
-                            const push = [m.push_favorites && "찜한 행사(전날·전시 7일 전)", m.push_venues && "찜한 장소 새 행사", m.push_weekend && "주말 요약"].filter(Boolean) as string[];
+                            const push = [m.push_favorites && "찜한 행사(전날·전시 7일 전·공연 다음 날)", m.push_venues && "찜한 장소 새 행사", m.push_weekend && "주말 요약"].filter(Boolean) as string[];
                             return (
                                 <Row key={m.id} title={m.nickname?.trim() || "별명 없음"}
                                     badges={<>

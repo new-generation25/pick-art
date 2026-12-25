@@ -12,7 +12,7 @@
 
 `stamps`(migration `20261225100000_stamps.sql`): id(기기에서 만든 번호 — 두 번 보내도 한 줄), user_id(탈퇴 시 함께 삭제), event_id(행사가 지워지면 비움), title 1~200자, venue 200자, seen_on, who solo·together, note 80자, made_at, created_at. (user_id, event_id, seen_on) 하나뿐.
 RLS: 네 동작 모두 본인 행만, 넣기·고치기는 `stamps_open()`(시행일)과 오늘까지의 날만. 관리자 읽기 정책 없음.
-같은 파일에서 `count_site`에 `stamp_added`, `push_sent`에 `favorite_ending`, 합계만 주는 `admin_stamp_stats()`.
+같은 파일에서 `count_site`에 `stamp_added`, `push_sent`에 `favorite_ending`(다음 날 알림 `show_after`는 20261225240000), 합계만 주는 `admin_stamp_stats()`.
 
 ## 시행일
 
