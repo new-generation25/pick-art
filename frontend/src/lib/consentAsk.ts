@@ -79,3 +79,67 @@ export function askLabels(list: (AskLabel | null)[]): AskLabel[] {
 export function surveyLabel(who?: DmContact): AskLabel | null {
     return who?.survey_at ? { text: `공간 설문 보냄 · ${md(who.survey_at)}`, tone: "off", hint: "허락 DM 이 아니라 공간 안내 설문입니다" } : null;
 }
+
+// ── «끝난 행사» 탭 (운영자 2026-12-25 «행사가 끝나면 없어지니까 … 탭으로 끝난행사 만들어서 숫자도 보이게해. 상황은 버튼으로») ──
+// 허락 DM 에 답이 없는데 «동의 필요»에 남은 글이 없는 계정. 행사가 끝난 것 말고 중복·제외·이미 공개로 빠진 것도 있어 까닭을 함께 보인다.
+
+/** 물어본 게시물의 지금 상태(raw_posts) */
+export interface AskedPost { status: string; source_url: string; title?: string | null; dstart?: string | null; dend?: string | null }
+export interface ClosedAsk {
+    account: string; at: string; days: number; replied: boolean; survey: boolean;
+    event: string; url: string | null; labels: AskLabel[];
+}
+export type ClosedFilter = "all" | "over7" | "over14" | "replied" | "survey";
+
+/** 물어본 게시물 주소(저장된 모양 두 가지). 사라진 계정 것만 읽으려고 미리 만든다 */
+export function askedUrls(contacts: Record<string, DmContact> | null, live: Set<string>): string[] {
+    return Object.entries(contacts || {}).filter(([a, c]) => c.state === "waiting" && !live.has(a))
+        .flatMap(([, c]) => Object.keys(c.asked || {})).flatMap(k => [`https://www.instagram.com/p/${k}/`, `https://www.instagram.com/reel/${k}/`]);
+}
+
+/** 물어볼 때 적은 행사 이름 속 기간의 끝나는 날(«2026-12-02~2027-02-23», «2026.12.9~2027.1.31», «~12/31»). 해가 없으면 물은 해(시작보다 이르면 다음 해) */
+export function eventEnd(event: string | undefined, at: string | undefined): string {
+    const m = (event || "").match(/(?:(\d{1,2})[-./](\d{1,2})\s*)?[~–]\s*(?:(20\d\d)[-./]\s*)?(\d{1,2})[-./](\d{1,2})(?!\d)/);
+    if (!m) return "";
+    const [, sm, , y, mo, d] = m, year = Number((at || "").slice(0, 4));
+    if (!y && !year) return "";
+    if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31) return "";
+    const yy = y ? +y : sm && +mo < +sm ? year + 1 : year;
+    return `${yy}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`;
+}
+
+function whyClosed(p: AskedPost | undefined, today: string, told: string): AskLabel {
+    // 수집할 때 끝나는 날을 잘못 읽어 닫힌 글이 있다(소울아트스페이스 12/2~2/23 전시가 12/2 에 끝난 것으로) — 적어 둔 기간이 남았으면 끝났다고 하지 않는다
+    if (told >= today && (!p || p.status === "EXPIRED")) return { text: `아직 열리는 중 · ${md(told)}까지`, tone: "todo", hint: "수집한 글은 닫혔지만, 물어볼 때 적은 기간이 남아 있습니다" };
+    if (!p) return { text: "수집한 글 없음", tone: "off", hint: "물어본 게시물이 수집 목록에 없어 행사가 끝났는지 알 수 없습니다" };
+    const end = p.dend || p.dstart || "";
+    if (p.status === "EXPIRED" || (ISO.test(end) && end < today)) return { text: `행사 끝남${md(end) ? ` · ${md(end)}` : ""}`, tone: "off" };
+    if (p.status === "PUBLISHED") return { text: "이미 공개됨", tone: "yes", hint: "답을 받기 전에 다른 근거나 승인으로 공개된 행사입니다" };
+    if (p.status === "DUPLICATE") return { text: "중복으로 정리", tone: "off", hint: "같은 행사가 다른 글이나 출처로 들어와 이 글은 닫았습니다" };
+    if (p.status === "REJECTED") return { text: "제외함", tone: "off", hint: "다루지 않는 글이라 반영하지 않았습니다" };
+    return { text: "공개 판단에 있음", tone: "off", hint: "동의 필요가 아닌 다른 갈래에 있습니다" };
+}
+
+/** 답이 없는 채로 «동의 필요»에서 빠진 계정. 오래 기다린 순 */
+export function closedAsks(contacts: Record<string, DmContact> | null, live: Set<string>, posts: AskedPost[], today: string): ClosedAsk[] {
+    const byCode = new Map(posts.map(p => [codeOf(p.source_url), p]));
+    return Object.entries(contacts || {}).filter(([a, c]) => c.state === "waiting" && !live.has(a)).map(([account, c]) => {
+        const asked = Object.keys(c.asked || {}).map(k => byCode.get(k)).filter((x): x is AskedPost => !!x);
+        // 여러 번 물었으면 가장 늦게 끝나는 행사로 까닭을 본다
+        const post = asked.sort((x, y) => (y.dend || y.dstart || "").localeCompare(x.dend || x.dstart || ""))[0];
+        const days = c.at ? Math.max(0, Math.round((Date.parse(today) - Date.parse(c.at.slice(0, 10))) / 864e5)) : 0;
+        const survey = surveyLabel(c);
+        const labels: AskLabel[] = [
+            c.replied ? { text: `답장 있음(허락 아님) · ${md(c.at)} 보냄`, tone: "todo", hint: "답장은 왔지만 허락한다는 말은 없었습니다. 대화를 열어 확인하세요" }
+                : { text: `답 없음 · ${md(c.at)} 보냄 · ${days}일째`, tone: "wait" },
+            whyClosed(post, today, eventEnd(c.event, c.at)),
+            ...(c.no_dm ? [{ text: "DM 제외", tone: "off" as const, hint: "운영자가 DM 대상에서 뺀 계정입니다" }] : []),
+            ...(survey ? [survey] : []),
+        ];
+        return { account, at: c.at || "", days, replied: !!c.replied, survey: !!survey, event: c.event || post?.title || "", url: post?.source_url || null, labels };
+    }).sort((x, y) => x.at.localeCompare(y.at) || x.account.localeCompare(y.account));
+}
+
+export const closedPick: Record<ClosedFilter, (x: ClosedAsk) => boolean> = {
+    all: () => true, over7: x => !x.replied && x.days > 7, over14: x => !x.replied && x.days > 14, replied: x => x.replied, survey: x => x.survey,
+};

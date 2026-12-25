@@ -290,10 +290,9 @@ function AdminInbox() {
                     <ReviewQueue bucket="human" posts={bucket("human")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} />
                     <CollectedQueue mode="human" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />
                 </>}
-                {/* 동의 필요 화면(ConsentGroups)은 운영자 승인 없이 고치지 않는다 — 감싸서 색만 맞춘다(globals.css .pica-consent) */}
-                {tab === "consent" && (bucket("consent").length === 0 ? (loading ? <Loading /> : <Empty>동의를 기다리는 글이 없습니다.</Empty>) : (
-                    <div className="pica-consent"><ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} /></div>
-                ))}
+                {/* 동의 필요 화면(ConsentGroups)은 운영자 승인 없이 고치지 않는다 — 감싸서 색만 맞춘다(globals.css .pica-consent).
+                    글이 없어도 «끝난 행사» 탭이 있으니 늘 그린다(운영자 2026-12-25) */}
+                {tab === "consent" && <div className="pica-consent"><ConsentGroups posts={bucket("consent")} loading={loading} onChanged={onReviewChanged} actor={email} onOpen={open} /></div>}
                 {tab === "pending" && <CollectedQueue mode="ready" posts={collected as unknown as CollectedPost[]} loading={loading} onChanged={onCollectedChanged} onOpen={open} />}
 
                 {tab === "results" && (
