@@ -261,6 +261,7 @@ function ConfirmBox({ a, note, onDone, onError }: { a: Agreement; note: string; 
                 </InfoNote>
             )}
             {same.length > 1 && !pick && <InfoNote className="mt-2.5">이름이 같은 단체와 인스타 계정이 같은 단체가 따로 있습니다. 협약을 표시할 곳을 골라 주세요.</InfoNote>}
+            {a.user_id && <InfoNote className="mt-2.5">피카에 이름이나 인스타 계정이 같은 공간이 있으면, 협약을 확인하는 순간 이 회원이 그 공간 페이지를 고칠 수 있게 됩니다. 공간 분이 맞는지 보고 눌러 주세요.</InfoNote>}
             <Button size="xs" mt="sm" loading={busy} disabled={!pick} onClick={confirm} h="auto" py={7} styles={{ label: { whiteSpace: "normal" } }}>
                 협약 확인 ({pick === NEW_ORG ? "단체를 새로 만들어 협약 표시" : picked ? `«${picked.name}»에 협약 표시` : "단체에 협약 표시"} · 출처는 상시 동의로)
             </Button>

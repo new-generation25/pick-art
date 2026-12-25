@@ -15,7 +15,7 @@ import { PhotoEditor } from "./PhotoEditor";
 import { dropPhotos, uploadPhotos } from "./photos";
 import { bad, box, h1, h2, hint, label, main, side } from "./style";
 
-export type EditVenue = { id: string; name: string; closedDays: string | null };
+export type EditVenue = { id: string; name: string; closedDays: string | null; region?: string | null; district?: string | null };
 type Say = { tone: "ok" | "bad"; text: string; login?: boolean } | null;
 const bothText = (keys: string[]) => (keys.length ? `그 사이 다른 분이 ${keys.map(k => `«${FIELD_NAME[k]}»`).join(", ")}도 고쳤어요. 지금 저장하면 여기 적은 내용으로 바뀌어요.` : "");
 const keep = { get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* 저장 공간을 쓸 수 없으면 담아 두지 않는다 */ } } };

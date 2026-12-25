@@ -140,7 +140,7 @@ export async function fetchAdminCounts(): Promise<AdminCounts> {
         { key: "leaflets", group: "received", label: "리플렛", hint: "사이트·카카오톡으로 받은 리플렛", ...leaflets, href: "/admin/leaflets" },
         { key: "reports", group: "received", label: "신고·제보", hint: "오류 신고와 행사 제보", ...reports, href: "/admin/reports" },
         { key: "partners", group: "received", label: "협약 신청", hint: "단체 동의 양식과 철회 요청", ...partners, href: "/admin/partners" },
-        { key: "spaces", group: "received", label: "공간 고치기", hint: "공간이 보낸 링크 신청·알림과 아직 보지 않은 고침", ...spaces, href: "/admin/venue-survey#edits" },
+        { key: "spaces", group: "received", label: "공간 고치기", hint: "공간이 보낸 «다른 것이 달라요»와 아직 보지 않은 고침", ...spaces, href: "/admin/venue-survey#edits" },
         { key: "genre", group: "refine", label: "세부 갈래", hint: "규칙으로 정하지 못한 진행 중 행사", count: genre, oldest: null, href: "/admin/refine#genre-pending" },
         { key: "venues", group: "refine", label: "장소 확인", hint: `후보에서 고르기${venuesFailed ? ` · 찾지 못함 ${venuesFailed}곳은 따로` : ""}`, count: venuesPending, oldest: null, href: "/admin/venues" },
         { key: "placeholders", group: "refine", label: "안내 그림 후보", hint: "여러 행사에 같은 그림 — 포스터가 아닐 수 있음", count: placeholders, oldest: null, href: "/admin/refine#placeholder-images" },

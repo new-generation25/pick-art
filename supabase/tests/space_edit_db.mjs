@@ -22,7 +22,9 @@ CREATE FUNCTION public.is_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY D
 CREATE TABLE public.venues (id uuid PRIMARY KEY, name text, region text, district text, address text, geo_status text);
 CREATE TABLE public.venue_survey_invites (token text PRIMARY KEY, venue_id uuid, target_name text, handle text, source text DEFAULT 'target', created_at timestamptz DEFAULT now(), revoked boolean DEFAULT false, no_page_note text);
 CREATE TABLE public.venue_surveys (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), invite_token text, venue_id uuid, part1_at timestamptz, photo_consent boolean, public_photos text[]);
-CREATE TABLE public.partner_agreements (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, org_name text, insta_handle text, official_url text, status text, withdraw_requested_at timestamptz, created_at timestamptz DEFAULT now());
+CREATE TABLE public.partner_agreements (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, org_name text, insta_handle text, official_url text, region text, status text, withdraw_requested_at timestamptz, created_at timestamptz DEFAULT now());
+ALTER TABLE public.partner_agreements ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Member insert own agreement" ON public.partner_agreements FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid() AND status = 'new');
 CREATE TABLE storage.objects (bucket_id text, name text, PRIMARY KEY (bucket_id, name)); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;
@@ -33,6 +35,8 @@ GRANT USAGE ON SCHEMA public, auth, storage TO anon, authenticated; GRANT ALL ON
     await db.exec(file("20261224240000_public_space_list.sql"));
     const sql = file("20261225200000_space_edit.sql");
     await db.exec(sql); await db.exec(sql);   // 두 번 적용해도 된다
+    const own = file("20261225230000_space_owner.sql");
+    await db.exec(own); await db.exec(own);
     for (const u of [ADMIN, PARTNER, OWNER, STRANGER, NAMESAKE]) await db.query("INSERT INTO auth.users VALUES ($1)", [u]);
     await db.exec(`
 INSERT INTO profiles VALUES ('${ADMIN}', '운영자', 'admin'), ('${PARTNER}', '협약한 분', 'user'), ('${OWNER}', '공간지기', 'user'), ('${STRANGER}', '지나가는 회원', 'user'), ('${NAMESAKE}', '이름만 같은 분', 'user');
@@ -42,8 +46,9 @@ INSERT INTO venue_survey_invites (token, venue_id, target_name, handle, source, 
   ('t1', '${V.hall}', '시험 소극장', '@Test.Hall', 'target', NULL), ('t2', '${V.other}', '시험 갤러리', '@other_space', 'target', NULL),
   ('t3', '${V.nopage}', '시험 원하지 않는 곳', '@nopage', 'target', '원하지 않음'), ('t4', '${V.self}', '시험 스스로 적은 곳', '@test.hall', 'self', NULL);
 INSERT INTO venue_surveys (invite_token, venue_id, part1_at, photo_consent, public_photos) VALUES ('t2', '${V.other}', now(), true, ARRAY['survey-a.jpg', 'survey-b.jpg']);
-INSERT INTO partner_agreements (user_id, org_name, insta_handle, official_url, status) VALUES
-  ('${PARTNER}', '시험 소극장', NULL, 'https://www.instagram.com/test.hall/', 'confirmed'), ('${NAMESAKE}', '시험 소극장', 'another_hall', '', 'confirmed'), ('${STRANGER}', '시험 소극장', 'test.hall', '', 'new');`);
+INSERT INTO partner_agreements (user_id, org_name, insta_handle, official_url, region, status, created_at) VALUES
+  ('${PARTNER}', '시험 소극장', NULL, 'https://www.instagram.com/test.hall/', NULL, 'confirmed', '2026-12-01'), ('${NAMESAKE}', '시험 소극장', 'another_hall', '', '부산', 'confirmed', '2026-11-01'),
+  ('${STRANGER}', '시험 소극장', 'test.hall', '', '부산', 'new', '2026-10-01'), ('${OWNER}', '시험 갤러리', 'other_space', '', '김해', 'confirmed', '2026-12-02');`);
     let queue = Promise.resolve();   // 한 연결이라 역할 바꾸기가 섞이지 않게 차례로
     const as = (uid, q, args) => (queue = queue.then(async () => {
         await db.exec(`SELECT set_config('test.uid', '${uid || ""}', false); SET ROLE ${uid ? "authenticated" : "anon"}`);

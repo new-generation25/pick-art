@@ -234,14 +234,15 @@ export default function AdminVenuesPage() {
         if (!confirm(`「${v.name}」을(를) 「${target.name}」에 합칩니다.\n연결된 행사 ${counts[v.id] || 0}건이 옮겨지고, 「${v.name}」 장소 줄은 지워집니다. 되돌릴 수 없습니다.`)) return;
         setBusyId(v.id);
         const failed = (text: string) => { setBusyId(null); notice.bad(text); };
-        // 공간이 직접 고친 글·사진·권한이 있는 장소는 지우지 않는다(specs/036). 반만 합쳐지지 않게 먼저 본다
-        const owned = (id: string) => Promise.all((["space_page_edits", "space_editors", "space_edits", "space_photos"] as const).map(t => supabase.from(t).select("venue_id").eq("venue_id", id).limit(1)));
-        const [own, theirs, req, link] = await Promise.all([owned(v.id), owned(target.id),
-            supabase.from("space_requests").select("id").eq("venue_id", v.id).in("status", ["new", "sent"]).limit(1),
-            supabase.from("space_links").select("id").eq("venue_id", v.id).is("used_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(1)]);
-        if ([...own, ...theirs, req, link].some(r => r.error)) { failed("공간이 직접 고친 내용이 있는지 읽지 못해 합치지 않았습니다. 다시 눌러 주세요."); return; }
-        if (own.some(r => r.data?.length)) { failed(`「${v.name}」은 공간이 직접 고친 내용이나 고칠 수 있는 계정이 있어 지울 수 없습니다. ${theirs.some(r => r.data?.length) ? `「${target.name}」도 마찬가지라 여기서는 합칠 수 없습니다.` : `「${target.name}」 쪽을 이 장소로 합쳐 주세요.`}`); return; }
-        if (req.data?.length || link.data?.length) { failed(`「${v.name}」에 답하지 않은 신청이나 아직 쓰지 않은 확인 링크가 있습니다. «공간 설문 › 고치기»에서 먼저 처리해 주세요.`); return; }
+        // 공간이 고친 내용이나 고칠 수 있는 계정이 있는 장소는 지우지 않는다(specs/036). 반만 합쳐지지 않게 DB 가 먼저 보고, 막을 까닭이 있으면 돌려준다
+        const { data: why, error: seen } = await supabase.rpc("admin_space_merge", { p_from: v.id, p_to: target.id });
+        if (seen) { failed("공간이 직접 고친 내용이 있는지 확인하지 못해 합치지 않았습니다. 다시 눌러 주세요."); return; }
+        if (why) {
+            failed(why === "request" ? `「${v.name}」에 아직 확인하지 않은 «다른 것이 달라요» 글이 있습니다. «공간 설문 › 고치기»에서 먼저 처리해 주세요.`
+                : why === "wait" ? `「${v.name}」으로 보낸 파트너십 맺기를 아직 확인하지 않았습니다. «파트너»에서 먼저 확인해 주세요. 지금 합치면 그 회원이 자기 공간을 고칠 수 없게 됩니다.`
+                : `「${v.name}」은 ${why === "edited" ? "공간이 직접 고친 내용이" : "고칠 수 있는 계정이"} 있어 지울 수 없습니다. 「${target.name}」 쪽을 이 장소로 합쳐 주세요. 그쪽도 막히면 «공간 설문 › 고치기»에서 잘못 등록한 계정을 끊은 뒤 다시 합쳐 주세요.`);
+            return;
+        }
         const aliases = [...new Set([...(target.aliases || []), v.name, ...(v.aliases || [])])];
         const r1 = await supabase.from("venues").update({ aliases, ...stamp() }).eq("id", target.id);
         if (r1.error) { failed(`합치기 실패: ${r1.error.message}`); return; }

@@ -11,42 +11,64 @@ const err = async (p, msg) => { const r = await p; return !!r.error && r.error.m
 const edits = async v => (await rpc("", "public_space_edits", v)).value;
 
 await setStart("2999-01-01");
-ok("시행일 전: 협약한 공간도 아직 못 고친다", (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "before" && await err(rpc(PARTNER, "save_space_edit", V.hall, 0, { hours: "x" }), "not_allowed"));
+ok("시행일 전: 등록한 공간도 아직 못 고친다", (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "before" && await err(rpc(PARTNER, "save_space_edit", V.hall, 0, { hours: "x" }), "not_allowed"));
 ok("시행일 전: 관리자는 쓸 수 있다", (await rpc(ADMIN, "open_space_edit", V.hall)).value.state === "edit");
 await setStart("2020-01-01");
 
 // ── 권한
 ok("비로그인은 열거나 저장할 수 없다", await err(rpc("", "open_space_edit", V.hall), "permission denied") && await err(rpc("", "save_space_edit", V.hall, 0, { hours: "x" }), "permission denied"));
-ok("협약하지 않은 회원은 신청 화면", (await rpc(STRANGER, "open_space_edit", V.hall)).value.state === "ask");
+const open1 = async (uid, v) => (await rpc(uid, "open_space_edit", v)).value.state, can = async (uid, v) => (await rpc(uid, "can_edit_space", v)).value;
+const deal = (uid, set) => db.query(`UPDATE partner_agreements SET ${set} WHERE user_id = $1`, [uid]);
+const reg = (uid, name, o = {}) => db.query("INSERT INTO partner_agreements (user_id, org_name, insta_handle, region, status, created_at) VALUES ($1, $2, $3, $4, $5, $6)", [uid, name, o.insta ?? null, o.region ?? null, o.status ?? "confirmed", o.at ?? "2026-12-10"]);
+ok("등록한 계정은 로그인만으로 바로 열린다(신청·링크·따로 확인 없음)", await open1(PARTNER, V.hall) === "edit" && await can(PARTNER, V.hall) === true);
+ok("먼저 보냈어도 확정되지 않은 등록으로는 권한이 없고, 다른 계정이 확정돼 있으면 그렇게 알린다", await open1(STRANGER, V.hall) === "taken" && await can(STRANGER, V.hall) === false);
 ok("권한 없는 회원의 저장은 거절", await err(rpc(STRANGER, "save_space_edit", V.hall, 0, { hours: "x" }), "not_allowed"));
-ok("이름만 같고 계정이 다른 협약으로는 권한이 생기지 않는다", (await rpc(NAMESAKE, "open_space_edit", V.hall)).value.state === "ask");
-ok("공간이 스스로 적어 낸 초대의 계정으로는 권한이 생기지 않는다", (await rpc(PARTNER, "open_space_edit", V.self)).value.state === "ask");
-const deal = async uid => (await db.query("SELECT id FROM partner_agreements WHERE user_id = $1", [uid])).rows[0].id, dp = await deal(PARTNER);
-ok("협약이 확인됐어도 운영자가 계정을 확인하지 않았으면 신청 화면", (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "ask");
-await rpc(PARTNER, "ask_space_link", V.hall);
+ok("이름이 같아도 계정이 다르면 먼저 등록했어도 권한이 생기지 않는다", await open1(NAMESAKE, V.hall) === "taken" && await can(NAMESAKE, V.hall) === false);
+ok("공간이 스스로 적어 낸 초대의 계정으로는 권한이 생기지 않는다. 등록이 없으면 등록 안내", await open1(PARTNER, V.self) === "join");
+ok("다른 공간은 열리지도 저장되지도 않는다", await open1(PARTNER, V.other) === "taken" && await err(rpc(PARTNER, "save_space_edit", V.other, 0, { hours: "x" }), "not_allowed"));
+await deal(PARTNER, "status = 'new'");
+ok("등록을 확인하는 중이면 기다림", await open1(PARTNER, V.hall) === "wait" && await can(PARTNER, V.hall) === false);
+await deal(PARTNER, "status = 'rejected'");
+ok("반려되면 등록 안내로", await open1(PARTNER, V.hall) === "join");
+await deal(PARTNER, "status = 'confirmed'");
+await deal(PARTNER, "official_url = 'https://my.example/?from=instagram.com/other_space', insta_handle = NULL, org_name = '다른 이름', created_at = '2026-01-01'");
+ok("내 누리집 주소 뒤에 붙인 남의 계정은 읽지 않는다", await can(PARTNER, V.other) === false && await can(PARTNER, V.hall) === false);
+await deal(PARTNER, "official_url = 'https://www.instagram.com/test.hall/', org_name = '시험 소극장', created_at = '2026-12-01'");
+await deal(STRANGER, "status = 'confirmed', created_at = '2026-12-05'");
+ok("두 번째로 등록한 계정은 고치지 못한다", await can(PARTNER, V.hall) === true && await can(STRANGER, V.hall) === false && await open1(STRANGER, V.hall) === "taken");
+await deal(PARTNER, "withdraw_requested_at = now()");
+ok("처음 등록한 계정이 협약을 거두면 다음에 등록한 계정이 고친다", await can(PARTNER, V.hall) === false && await can(STRANGER, V.hall) === true);
+await deal(PARTNER, "withdraw_requested_at = NULL");
+ok("관리자가 끊고 여는 것은 관리자만", await err(rpc(PARTNER, "admin_space_account", V.hall, STRANGER, true), "admin_only"));
+await rpc(ADMIN, "admin_space_account", V.hall, PARTNER, true); await rpc(ADMIN, "admin_space_account", V.hall, PARTNER, true);
 {
-    const p = (await rpc(ADMIN, "admin_space_board")).value.partners;
-    ok("관리자에게 계정을 확인할 협약이 나온다(신청 중·계정이 다른 협약은 없다)", p.length === 1 && p[0].id === dp && p[0].venue_id === V.hall && p[0].handle === "test.hall" && p[0].ok === null && p[0].editor === null);
-    ok("확인할 협약과 신청이 관리자 숫자에 든다", (await rpc(ADMIN, "admin_space_todo")).value.count === 2);
-    ok("협약 계정 확인은 관리자만, 화면에 보인 계정과 같을 때만", await err(rpc(PARTNER, "admin_space_partner", dp, "test.hall", true), "admin_only") && await err(rpc(ADMIN, "admin_space_partner", dp, "other_space", true), "handle_changed") && await err(rpc(ADMIN, "admin_space_partner", await deal(STRANGER), "test.hall", true), "handle_changed"));
-    await db.query("UPDATE partner_agreements SET official_url = 'https://my.example/?from=instagram.com/other_space' WHERE user_id = $1", [PARTNER]);
-    ok("내 누리집 주소 뒤에 붙인 남의 계정은 읽지 않는다", (await rpc(ADMIN, "admin_space_board")).value.partners.length === 0 && await err(rpc(ADMIN, "admin_space_partner", dp, "other_space", true), "handle_changed"));
-    await db.query("UPDATE partner_agreements SET official_url = 'https://www.instagram.com/test.hall/' WHERE user_id = $1", [PARTNER]);
-    await rpc(ADMIN, "admin_space_partner", dp, "test.hall", false);
-    ok("«아닙니다»라고 답하면 할 일에서 빠지고 신청 화면 그대로", (await rpc(ADMIN, "admin_space_todo")).value.count === 1 && (await rpc(ADMIN, "admin_space_board")).value.partners[0].ok === false && (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "ask");
-    ok("관리자가 계정을 확인한다", !(await rpc(ADMIN, "admin_space_partner", dp, "test.hall", true)).error && (await rpc(ADMIN, "admin_space_board")).value.partners[0].ok === true);
+    const a = (await rpc(ADMIN, "admin_space_board")).value.accounts.filter(x => x.venue_id === V.hall);
+    ok("끊으면 다음에 등록한 계정이 고치고, 끊긴 계정은 그렇게 알린다", await open1(PARTNER, V.hall) === "cut" && await can(STRANGER, V.hall) === true && a.map(x => `${x.who}:${x.state}`).join() === "협약한 분:cut,지나가는 회원:owner");
 }
-ok("운영자가 확인한 협약의 계정은 바로 열린다", (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "edit" && (await rpc(ADMIN, "admin_space_todo")).value.count === 0);
-ok("다른 공간은 열리지도 저장되지도 않는다", (await rpc(PARTNER, "open_space_edit", V.other)).value.state === "ask" && await err(rpc(PARTNER, "save_space_edit", V.other, 0, { hours: "x" }), "not_allowed"));
-for (const t of ["space_editors", "space_requests", "space_links", "space_page_edits", "space_edits", "space_photos"]) {
+await rpc(ADMIN, "admin_space_account", V.hall, PARTNER, false);
+ok("다시 열면 처음 등록한 계정으로 돌아온다. 관리자에게 차례가 보인다", await can(PARTNER, V.hall) === true && await can(STRANGER, V.hall) === false
+    && (await rpc(ADMIN, "admin_space_board")).value.accounts.map(x => `${x.name}/${x.who}:${x.state}`).join() === "시험 갤러리/공간지기:owner,시험 소극장/협약한 분:owner,시험 소극장/지나가는 회원:later");
+await db.query("UPDATE venue_survey_invites SET revoked = true WHERE venue_id = $1", [V.hall]);
+ok("설문 링크를 끊어도 공식 계정은 그대로라 권한이 바뀌지 않는다", await can(PARTNER, V.hall) === true && await can(NAMESAKE, V.hall) === false);
+await db.query("UPDATE venue_survey_invites SET revoked = false WHERE venue_id = $1", [V.hall]);
+ok("회원이 등록한 날짜를 스스로 정해 신청 표에 직접 넣을 수 없다", (await as(STRANGER, "INSERT INTO partner_agreements (user_id, org_name, insta_handle, status, created_at) VALUES ($1, '시험 소극장', 'test.hall', 'new', '2026-01-01')", [STRANGER])).error?.code === "42501");
+await reg(STRANGER, "시험빈공간", { region: "부산", insta: "empty.kr" });
+ok("이름만 같을 때는 지역이 어긋나면 잇지 않는다", await can(STRANGER, V.empty) === false);
+await db.query("INSERT INTO venues VALUES ($1, '시험 빈 공간', '부산', NULL, NULL, 'confirmed')", ["7".repeat(8) + "-0000-4000-8000-000000000001"]);
+await reg(NAMESAKE, "시험 빈 공간");
+ok("지역을 적지 않았고 다른 지역에 같은 이름이 있으면 어느 곳인지 몰라 잇지 않는다", await can(NAMESAKE, V.empty) === false);
+await db.query("DELETE FROM venues WHERE id = $1", ["7".repeat(8) + "-0000-4000-8000-000000000001"]);
+ok("피카가 공식 계정을 모르는 공간은 이름으로 잇는다", await can(NAMESAKE, V.empty) === true && await can(STRANGER, V.empty) === false);
+await db.query("DELETE FROM partner_agreements WHERE org_name IN ('시험빈공간', '시험 빈 공간')"); await deal(STRANGER, "status = 'new'");
+for (const t of ["space_account_cuts", "space_requests", "space_page_edits", "space_edits", "space_photos"]) {
     ok(`${t}: 회원·비로그인이 직접 읽거나 쓸 수 없다`, (await as(PARTNER, `SELECT * FROM ${t}`)).rows.length === 0 && (await as("", `SELECT * FROM ${t}`)).error?.code === "42501"
         && (await as(PARTNER, `DELETE FROM ${t}`)).error?.code === "42501" && (await as(PARTNER, `INSERT INTO ${t} DEFAULT VALUES`)).error?.code === "42501");
 }
 const inner = (await db.query("SELECT p.oid::regprocedure::text f FROM pg_proc p WHERE pronamespace = 'public'::regnamespace AND proname LIKE '\\_space%' AND (has_function_privilege('anon', p.oid, 'EXECUTE') OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))")).rows;
 ok("안에서만 쓰는 함수는 밖에서 부를 수 없다", inner.length === 0);
 const anonOk = (await db.query("SELECT proname FROM pg_proc p WHERE pronamespace = 'public'::regnamespace AND proname ~ 'space' AND has_function_privilege('anon', p.oid, 'EXECUTE') ORDER BY 1")).rows.map(r => r.proname);
-ok("비로그인이 부를 수 있는 것은 공개 읽기 셋뿐", anonOk.join() === "public_space_edits,public_space_list,space_link_state");
-for (const [f, ...a] of [["admin_space_board"], ["admin_space_todo"], ["admin_space_link", V.hall, null, null], ["admin_space_revert", 1], ["admin_space_seen", V.hall, 1], ["admin_space_partner", V.hall, "x", true], ["admin_space_editor_off", V.hall], ["admin_space_link_off", V.hall], ["admin_space_request_close", V.hall, "taken"]])
+ok("비로그인이 부를 수 있는 것은 공개 읽기 둘뿐", anonOk.join() === "public_space_edits,public_space_list");
+for (const [f, ...a] of [["admin_space_board"], ["admin_space_todo"], ["admin_space_revert", 1], ["admin_space_seen", V.hall, 1], ["admin_space_account", V.hall, PARTNER, true], ["admin_space_request_close", V.hall]])
     ok(`${f}: 관리자만`, await err(rpc(PARTNER, f, ...a), "admin_only"));
 
 // ── 저장
@@ -75,53 +97,17 @@ ok("아직 보지 않은 고침이 관리자 숫자에 나오고, 봤다고 하�
     await rpc(PARTNER, "save_space_edit", V.hall, 6, { fee: "무료예요" }); await rpc(ADMIN, "admin_space_seen", V.hall, last); const mid = (await rpc(ADMIN, "admin_space_todo")).value.count;   // 화면을 연 뒤 새로 고친 것은 남는다
     await rpc(ADMIN, "admin_space_seen", V.hall, last + 1); return a === 1 && mid === 1 && (await rpc(ADMIN, "admin_space_todo")).value.count === 0; })());
 
-// ── 협약 철회·권한 끊기
-await db.query("UPDATE partner_agreements SET withdraw_requested_at = now() WHERE user_id = $1", [PARTNER]);
-ok("협약을 거두면 협약으로 얻은 권한도 멈춘다", await err(rpc(PARTNER, "save_space_edit", V.hall, 7, { fee: "유료" }), "not_allowed"));
-await db.query("UPDATE partner_agreements SET withdraw_requested_at = NULL WHERE user_id = $1", [PARTNER]);
-await rpc(ADMIN, "admin_space_partner", dp, "test.hall", false);
-ok("계정이 아니라고 바꾸면 협약으로 얻은 권한이 멈춘다", await err(rpc(PARTNER, "save_space_edit", V.hall, 7, { fee: "유료" }), "not_allowed") && (await rpc(ADMIN, "admin_space_board")).value.editors[0].ok === false);
-await rpc(ADMIN, "admin_space_partner", dp, "test.hall", true);
-await db.query("UPDATE partner_agreements SET insta_handle = 'changed_acct' WHERE user_id = $1", [PARTNER]);
-ok("협약의 계정이 바뀌면 전에 한 확인은 효력이 없다", (await rpc(PARTNER, "can_edit_space", V.hall)).value === false);
-await db.query("UPDATE partner_agreements SET insta_handle = NULL WHERE user_id = $1", [PARTNER]);
-const ed = (await rpc(ADMIN, "admin_space_board")).value.editors.find(e => e.venue_id === V.hall);
-await rpc(ADMIN, "admin_space_editor_off", ed.id);
-await db.query("DELETE FROM space_partner_handles");
-ok("권한을 끊은 회원은 «끊음»으로 나오고 다시 묻지 않는다", (await rpc(ADMIN, "admin_space_board")).value.partners[0].editor === "cut" && (await rpc(ADMIN, "admin_space_todo")).value.count === 0);
-await rpc(ADMIN, "admin_space_partner", dp, "test.hall", true);
-ok("운영자가 끊은 권한은 협약으로 되살아나지 않는다", (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "ask");
-
-// ── 신청과 링크
-ok("신청할 때 보낼 계정이 보인다", (await rpc(STRANGER, "open_space_edit", V.other)).value.handle === "other_space");
-await rpc(STRANGER, "ask_space_link", V.other); await rpc(STRANGER, "ask_space_link", V.other);
-let b = (await rpc(ADMIN, "admin_space_board")).value;
-ok("두 번 눌러도 신청은 하나", b.requests.length === 1 && (await rpc(STRANGER, "open_space_edit", V.other)).value.request.status === "new");
-ok("아는 계정과 다른 계정으로는 만들 수 없다", await err(rpc(ADMIN, "admin_space_link", V.other, "fake_acct", null), "handle_mismatch"));
-ok("계정을 모르는 공간은 계정을 넣어야 한다", await err(rpc(ADMIN, "admin_space_link", V.empty, null, null), "handle_required") && (await rpc(ADMIN, "admin_space_link", V.empty, "@Empty.Space", null)).value.handle === "empty.space");
-let l1 = (await rpc(ADMIN, "admin_space_link", V.other, null, b.requests[0].id)).value;
-ok("링크 토큰은 24자, DB 에는 해시만", /^[A-Za-z0-9_-]{24}$/.test(l1.token) && !JSON.stringify((await db.query("SELECT * FROM space_links")).rows).includes(l1.token));
-ok("여는 것만으로는 쓰이지 않는다", (await rpc("", "space_link_state", l1.token)).value.state === "ok" && (await rpc("", "space_link_state", l1.token)).value.state === "ok");
-let l2 = (await rpc(ADMIN, "admin_space_link", V.other, null, b.requests[0].id)).value;
-ok("새로 만들면 전 링크는 끊긴다", await err(rpc(OWNER, "use_space_link", l1.token), "link_revoked") && (await rpc("", "space_link_state", l1.token)).value.state === "revoked");
-ok("관리자는 링크를 써 버리지 않는다", await err(rpc(ADMIN, "use_space_link", l2.token), "admin_account"));
-await db.query("UPDATE space_links SET expires_at = now() - interval '1 minute' WHERE id = $1", [l2.id]);
-ok("기한이 지난 링크는 거절", await err(rpc(OWNER, "use_space_link", l2.token), "link_expired") && (await rpc("", "space_link_state", l2.token)).value.state === "expired");
-ok("링크가 지나면 신청한 사람이 다시 신청할 수 있다", (await rpc(STRANGER, "open_space_edit", V.other)).value.request.status === "expired" && !(await rpc(STRANGER, "ask_space_link", V.other)).error && (await rpc(STRANGER, "open_space_edit", V.other)).value.request.status === "new");
-let l3 = (await rpc(ADMIN, "admin_space_link", V.other, null, b.requests[0].id)).value;
-ok("링크로 들어온 계정에 권한이 생긴다", (await rpc(OWNER, "use_space_link", l3.token)).value === V.other && (await rpc(OWNER, "open_space_edit", V.other)).value.state === "edit");
-ok("같은 사람이 두 번 눌러도 된다", (await rpc(OWNER, "use_space_link", l3.token)).value === V.other);
-ok("쓴 링크는 다른 사람에게 거절", await err(rpc(STRANGER, "use_space_link", l3.token), "link_used"));
-ok("없는 링크·빈 링크는 거절", await err(rpc(OWNER, "use_space_link", "x".repeat(24)), "link_invalid") && (await rpc("", "space_link_state", null)).value.state === "invalid");
-const l4 = (await rpc(ADMIN, "admin_space_link", V.hall, null, null)).value; await rpc(ADMIN, "admin_space_link_off", l4.id);
-ok("끊은 링크는 거절", await err(rpc(OWNER, "use_space_link", l4.token), "link_revoked"));
-const l5 = (await rpc(ADMIN, "admin_space_link", V.hall, null, null)).value;
-ok("끊긴 계정도 새 링크로는 다시 권한을 얻는다", (await rpc(PARTNER, "use_space_link", l5.token)).value === V.hall && (await rpc(PARTNER, "open_space_edit", V.hall)).value.state === "edit");
-await rpc(NAMESAKE, "ask_space_link", V.other); b = (await rpc(ADMIN, "admin_space_board")).value;
-await rpc(ADMIN, "admin_space_request_close", b.requests.find(q => q.status === "new").id, "taken");
-ok("보내지 못하는 까닭이 신청한 사람에게 보인다", (await rpc(NAMESAKE, "open_space_edit", V.other)).value.request.reason === "taken");
-ok("페이지를 원하지 않는 공간·좌표를 확인하지 않은 공간은 닫혀 있다", (await rpc(ADMIN, "open_space_edit", V.nopage)).value.state === "closed" && (await edits(V.nopage)).open === false && await err(rpc(ADMIN, "admin_space_link", V.nopage, "x", null), "space_closed") && (await rpc(ADMIN, "open_space_edit", V.pending)).value.state === "closed");
+ok("페이지를 원하지 않는 공간·좌표를 확인하지 않은 공간은 닫혀 있다", await open1(ADMIN, V.nopage) === "closed" && (await edits(V.nopage)).open === false && await open1(ADMIN, V.pending) === "closed" && await can(ADMIN, V.pending) === false);
 ok("«다른 것이 달라요»는 권한이 있는 사람만", !(await rpc(OWNER, "tell_space_wrong", V.other, "이름이 바뀌었어요")).error && await err(rpc(STRANGER, "tell_space_wrong", V.other, "이름이요"), "not_allowed"));
+{
+    const q = (await rpc(ADMIN, "admin_space_board")).value.requests;
+    ok("알려 준 글이 관리자에게 보이고 숫자에 든다. 확인하면 빠진다", q.length === 1 && q[0].body === "이름이 바뀌었어요" && (await rpc(ADMIN, "admin_space_todo")).value.count === 1
+        && !(await rpc(ADMIN, "admin_space_request_close", q[0].id)).error && (await rpc(ADMIN, "admin_space_board")).value.requests.length === 0 && (await rpc(ADMIN, "admin_space_todo")).value.count === 0);
+}
+{
+    const old = (await db.query("SELECT proname FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND prosrc ~ 'space_links|space_editors|space_partner_handles|_space_partner|_space_editor_ok|_space_link|_space_handle'")).rows;
+    ok("없앤 표와 함수를 부르는 함수가 없다", old.length === 0 && (await db.query("SELECT 1 FROM pg_tables WHERE tablename IN ('space_links', 'space_editors', 'space_partner_handles')")).rows.length === 0);
+}
 
 // ── 사진
 const put = (uid, bucket, name) => as(uid, "INSERT INTO storage.objects (bucket_id, name) VALUES ($1, $2)", [bucket, name]);
@@ -154,12 +140,26 @@ ok("공간 목록에 «직접 알려 준 공간»으로 들어간다", (await rp
 await rpc(ADMIN, "save_space_edit", V.empty, 0, { closed: "", hours: "매일" });
 const told = async v => (await rpc("", "public_space_list")).value.find(x => x.id === v).told;
 ok("운영자만 고친 공간은 «직접 알려 준 공간»이 아니다", (await told(V.empty)) === false && (await edits(V.empty)).data.hours.by === "pica");
-const l6 = (await rpc(ADMIN, "admin_space_link", V.empty, null, null)).value; await rpc(NAMESAKE, "use_space_link", l6.token); await rpc(NAMESAKE, "save_space_edit", V.empty, 1, { fee: "무료" });
+await reg(NAMESAKE, "시험 빈 공간"); await rpc(NAMESAKE, "save_space_edit", V.empty, 1, { fee: "무료" });
 ok("공간이 고치면 들어가고, 모두 비우면 빠진다", (await told(V.empty)) === true && !("by" in (await edits(V.empty)).data.fee) && !(await rpc(NAMESAKE, "save_space_edit", V.empty, 2, { fee: "" })).error && (await told(V.empty)) === false);
 ok("고친 글이 있는 공간은 지워지지 않고, 없는 공간은 지워진다", await db.query("DELETE FROM venues WHERE id = $1", [V.empty]).then(() => false, e => /foreign key/.test(e.message)) && (await db.query("DELETE FROM venues WHERE id = $1", [V.pending])).affectedRows === 1);
-await setStart("2999-01-01");
-ok("시행일 전에 만든 링크의 14일은 시행일부터 센다", (await rpc(ADMIN, "admin_space_link", V.hall, null, null)).value.expires_at.startsWith("2999-01-1"));
-await setStart("2020-01-01");
+await rpc(ADMIN, "admin_space_account", V.hall, OWNER, true);
+// ── 중복 장소 합치기
+const A = "8".repeat(8) + "-0000-4000-8000-000000000001", B = "8".repeat(8) + "-0000-4000-8000-000000000002";
+await db.query("INSERT INTO venues VALUES ($1, '시험 봄 소극장', '부산', NULL, NULL, 'confirmed'), ($2, '시험 공간 봄', '부산', NULL, NULL, 'confirmed')", [A, B]);
+const merge = async (a, b) => (await rpc(ADMIN, "admin_space_merge", a, b)).value ?? null;
+ok("등록도 고친 글도 없으면 합친다. 관리자만", await merge(A, B) === null && !!(await rpc(STRANGER, "admin_space_merge", A, B)).error);
+await reg(STRANGER, "시험 봄 소극장", { status: "new" });
+ok("확인 중인 등록이 남는 쪽으로 이어지지 않으면 막는다", await merge(A, B) === "wait" && await merge(B, A) === null);
+await db.query("UPDATE partner_agreements SET status = 'confirmed' WHERE user_id = $1 AND org_name = '시험 봄 소극장'", [STRANGER]);
+ok("고치는 계정이 있는 쪽은 지우지 못하고, 반대로는 합친다", await merge(A, B) === "owner" && await merge(B, A) === null);
+await reg(NAMESAKE, "시험 공간 봄");
+ok("두 쪽의 계정이 다르면 양쪽 다 막는다", await merge(A, B) === "owner" && await merge(B, A) === "owner");
+await rpc(ADMIN, "admin_space_account", A, STRANGER, true);
+ok("잘못 등록한 계정을 끊으면 합칠 수 있고, 끊은 표시는 남는 쪽으로 간다", await merge(A, B) === null && await merge(B, A) === "owner"
+    && (await db.query("DELETE FROM venues WHERE id = $1 RETURNING id", [A])).rows.length === 1 && (await db.query("SELECT 1 FROM space_account_cuts WHERE venue_id = $1 AND user_id = $2", [B, STRANGER])).rows.length === 1 && await can(NAMESAKE, B) === true);
+await rpc(ADMIN, "save_space_edit", B, 0, { fee: "무료" });
+ok("공간 글을 고친 쪽은 지우지 못한다", await merge(B, V.hall) === "edited");
 await db.query("DELETE FROM auth.users WHERE id = $1", [OWNER]);
-ok("탈퇴하면 권한은 지워지고 기록에서 계정 번호가 비워진다", (await db.query("SELECT 1 FROM space_editors WHERE user_id = $1", [OWNER])).rows.length === 0 && (await db.query("SELECT 1 FROM space_edits WHERE venue_id = $1 AND user_id IS NULL", [V.other])).rows.length >= 30 && (await edits(V.other)).data.photos.v.names.length === 1);
+ok("탈퇴하면 끊은 표시는 지워지고 기록에서 계정 번호가 비워진다", (await db.query("SELECT 1 FROM space_account_cuts WHERE user_id = $1", [OWNER])).rows.length === 0 && (await db.query("SELECT 1 FROM space_edits WHERE venue_id = $1 AND user_id IS NULL", [V.other])).rows.length >= 30 && (await edits(V.other)).data.photos.v.names.length === 1);
 console.log(`${n}개 통과`);

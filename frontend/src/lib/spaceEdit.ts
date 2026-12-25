@@ -191,7 +191,7 @@ export function fieldErrorText(key: string, e: string): string {
 }
 /** 로그인이 풀린 채 부른 것: 로그인하지 않은 사람은 저장 함수를 부를 권한이 아예 없어 permission denied 가 온다 */
 export const isLoggedOut = (m: string | null | undefined) => /login_required|permission denied|JWT/i.test(m || "");
-/** 저장·신청·링크가 거절됐을 때의 말. detail 은 DB 가 알려 주는 칸 이름 */
+/** 저장이 거절됐을 때의 말. detail 은 DB 가 알려 주는 칸 이름 */
 export function spaceErrorText(message: string | null | undefined, detail?: string | null): string {
     const m = message || "";
     if (/private_contact|too_long|bad_value/.test(m) && detail && FIELD_NAME[detail]) return `«${FIELD_NAME[detail]}» — ${fieldErrorText(detail, m)}`;
@@ -199,13 +199,5 @@ export function spaceErrorText(message: string | null | undefined, detail?: stri
     if (m.includes("daily_limit")) return "오늘 할 수 있는 횟수를 모두 썼어요. 내일 다시 해 주세요.";
     if (m.includes("not_allowed")) return "이 공간을 고칠 수 있는 계정이 아니에요. 다른 계정으로 로그인했는지 확인해 주세요.";
     if (isLoggedOut(m)) return "로그인이 풀렸어요. 다시 로그인해 주세요.";
-    if (m.includes("link_used")) return "이미 쓴 링크예요. 다른 계정으로 열었다면 그 계정으로 로그인해 주세요.";
-    if (m.includes("link_expired")) return "기한이 지난 링크예요.";
-    if (m.includes("link_revoked")) return "더 쓸 수 없는 링크예요. 새 링크를 받았다면 그 링크를 열어 주세요.";
-    if (m.includes("link_invalid")) return "링크 주소가 맞지 않아요. 받은 메시지에서 다시 눌러 주세요.";
-    if (m.includes("admin_account")) return "관리자 계정으로는 이 링크를 쓸 수 없어요. 공간의 계정으로 로그인해야 해요.";
-    if (m.includes("not_yet")) return "아직 열리지 않았어요.";
     return "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
 }
-/** 확인 링크를 보내지 못한 까닭(운영자가 고른다) */
-export const REJECT_REASONS: Record<string, string> = { no_account: "공간의 공식 계정을 찾지 못했어요.", taken: "이미 다른 분이 관리하고 있어요.", not_asked: "공간에서 요청한 것이 아니라고 답했어요." };

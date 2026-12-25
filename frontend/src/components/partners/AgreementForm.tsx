@@ -84,12 +84,14 @@ export function AgreementForm() {
                 start = { ...EMPTY_AGREEMENT, ...d, ...moved, official_url: "", reg_no: "", fields: Array.isArray(d.fields) ? d.fields : [] };
             }
         } catch { /* 저장소를 못 쓰면 빈 양식으로 */ }
-        // 공간 안내 설문에서 건너왔으면 거기 적은 내용으로 채운다. 로그인하러 갈 때 지우므로(goLogin) 남아 있으면 임시 저장보다 새것이다
+        // 공간 안내 설문이나 공간 고치기에서 건너왔으면 거기 적은 내용으로 채운다. 로그인하러 갈 때 지우므로(goLogin) 남아 있으면 임시 저장보다 새것이다
         // — 다른 단체를 적다 만 임시 저장과 섞이지 않게 그때는 빈 양식에서 시작한다
         const fromSurvey = agreementHandoff.read();
         if (fromSurvey) {
             const of = (a: Partial<AgreementInput>) => ({ name: a.org_name, insta: a.insta_handle, address: a.space_address });
-            const other = !fitsFill(of(start), of(fromSurvey));
+            // 넘어온 값에 계정이 없으면 견줄 것이 이름뿐이다 — 이름이 비었거나 지역이 다른 임시 저장은 다른 곳의 것으로 본다
+            const other = !fitsFill(of(start), of(fromSurvey))
+                || (!fromSurvey.insta_handle && (!start.org_name.trim() || (!!start.region && !!fromSurvey.region && start.region !== fromSurvey.region)));
             const r = fillAgreement(other ? EMPTY_AGREEMENT : start, fromSurvey);
             start = r.form;
             // eslint-disable-next-line react-hooks/set-state-in-effect -- 이 탭에 넣어 둔 값을 처음 한 번 읽는다
@@ -234,7 +236,7 @@ export function AgreementForm() {
             <form onSubmit={send} className="relative flex flex-col gap-[18px]" noValidate>
                 {filled.length > 0 && (
                     <p className="m-0 rounded-[14px] bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink" role="status">
-                        공간 안내 설문에 적은 내용으로 채웠어요: {filled.join(", ")}. 맞는지 보고 고쳐 주세요.
+                        가져온 내용으로 채웠어요: {filled.join(", ")}. 맞는지 보고 고쳐 주세요.
                     </p>
                 )}
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="개인인지 단체·공간인지">

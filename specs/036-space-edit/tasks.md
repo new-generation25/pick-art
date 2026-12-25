@@ -11,8 +11,8 @@
 - [X] T006 [US1] 화면 `frontend/src/app/venues/[id]/edit/page.tsx`, `frontend/src/components/space-edit/`
 - [X] T007 [US1] 로그인에서 돌아오기 `frontend/src/lib/loginFlow.ts`
 
-## 3단계 — 확인 링크 (US2)
-- [X] T008 [US2] 신청과 링크 화면 `frontend/src/app/space-link/[token]/page.tsx`
+## 3단계 — 등록 안내 (US2)
+- [X] T008 [US2] 확인 링크 화면(12/25 T017에서 없앰)
 
 ## 4단계 — 관리자 (US3)
 - [X] T009 [US3] «고치기» 보기 `frontend/src/components/admin/SpaceEditAdmin.tsx`, «살펴볼 것» `frontend/src/app/admin/venue-survey/page.tsx`
@@ -29,3 +29,8 @@
 - [X] T014 tsc·eslint·전체 시험·빌드
 - [X] T015 실제 브라우저(진짜 DB 함수, 가짜 자료): 390px에서 로그인부터 저장, 링크, 되돌리기
 - [X] T016 독립 검토와 고침
+
+## 7단계 — 처음 등록한 계정이 고친다 (12/25)
+- [X] T017 규칙과 없앨 표·함수 `supabase/migrations/20261225230000_space_owner.sql`, 시험 `supabase/tests/space_edit.mjs`
+- [X] T018 화면 `frontend/src/components/space-edit/SpaceGate.tsx`, 관리자 `frontend/src/components/admin/SpaceEditAdmin.tsx`, 협약 확인 창 `frontend/src/app/admin/partners/page.tsx`
+- [X] T019 처리방침 문구 `frontend/src/app/privacy/page.tsx`

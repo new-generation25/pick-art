@@ -13,5 +13,5 @@ export default async function SpaceEditPage({ params }: { params: Promise<{ id: 
     const page = await cachedVenuePage(id);
     if (!page) notFound();
     const { profile, rev } = await readSpace(id);
-    return <SpaceGate venue={{ id: page.venue.id, name: page.venue.name, closedDays: page.venue.closed_days ?? null }} profile={profile} rev={rev} />;
+    return <SpaceGate venue={{ id: page.venue.id, name: page.venue.name, closedDays: page.venue.closed_days ?? null, region: page.venue.region ?? null, district: page.venue.district ?? null }} profile={profile} rev={rev} />;
 }
