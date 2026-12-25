@@ -110,9 +110,9 @@ export function PushMemberStats({ beside }: { beside?: ReactNode }) {
                             { label: "보내기 실패 중", value: push.failing, sub: "기기 · 10번 실패하면 구독을 지움", tone: push.failing ? "warn" : undefined },
                         ]} />
                         <div className="mt-2.5">
-                            <Table caption="최근 보낸 알림 수" head={[{ label: "보낸 알림(통)" }, { label: "최근 7일", num: true }, { label: "30일", num: true }]}>
+                            <Table caption="최근 보낸 알림 수" head={[{ label: "보낸 알림(통)" }, { label: "최근 7일", num: true }, { label: "20일", num: true }]}>
                                 {Object.keys(KIND_LABEL).map(k => (
-                                    <tr key={k}><td>{KIND_LABEL[k]}</td><td className="pica-num text-right">{sentIn(k, 7).toLocaleString("ko-KR")}</td><td className="pica-num text-right">{sentIn(k, 30).toLocaleString("ko-KR")}</td></tr>
+                                    <tr key={k}><td>{KIND_LABEL[k]}</td><td className="pica-num text-right">{sentIn(k, 7).toLocaleString("ko-KR")}</td><td className="pica-num text-right">{sentIn(k, 20).toLocaleString("ko-KR")}</td></tr>
                                 ))}
                             </Table>
                         </div>

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDoc, Section } from "@/components/ui/LegalDoc";
-import { LATEST_PREVIOUS } from "@/lib/privacyVersion";
 
 // 이전 판 (2026-12-25 새벽에 올린 판). «처음 등록한 계정» 판을 /privacy 에 올리면서 그대로 옮겨 둔다(글은 고치지 않음). 검색에는 올리지 않는다
 export const metadata: Metadata = {
     title: "개인정보처리방침(이전 판) | 피카 pica",
     description: "피카(pica) 개인정보처리방침의 이전 판입니다.",
-    alternates: { canonical: LATEST_PREVIOUS.href },
+    alternates: { canonical: "/privacy/2026-12-25-2" },
     robots: { index: false, follow: true },
 };
 

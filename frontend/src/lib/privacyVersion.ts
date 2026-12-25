@@ -77,10 +77,11 @@ export function spaceEditOpen(today: string, effective: string = SPACE_EFFECTIVE
 
 /**
  * 지금 판 (2026-12-25 운영자 «최초 등록한 계정 인증 방식으로», «알림 먼저 만들기»): 공간을 고칠 수 있는 회원을 확인 링크·신청이 아니라 파트너십을 먼저 맺은 계정으로 정하고, 공연 다음 날 알림을 더한다.
+ * 같은 날 휴대폰 알림 보낸 기록의 보관 기한을 20일로 줄였다(supabase/migrations/20261225250000_push_sent_cleanup.sql 과 같은 값, 시험 supabase/tests/usage_cleanup.mjs).
  * 쓰기 시작하는 날은 위의 SPACE_EFFECTIVE·STAMPS_EFFECTIVE 그대로다. ▶ 배포일이 바뀌면 LATEST_REVISED 만 고친다(공간 고치기 시행일까지 7일이 되는지 시험이 본다)
  */
 export const LATEST_REVISED = "2026-12-25";
-export const LATEST_PREVIOUS = { revised: SPACE_REVISED, href: "/privacy/2026-12-25-2" } as const;
+export const LATEST_PREVIOUS = { revised: SPACE_REVISED, href: "/privacy/2026-12-25-3" } as const;
 
 /** 안내 띠에 올리는 판. 판마다 시행일 전날까지, 닫지 않은 것만 보인다. r2: 내용을 고쳐 다시 올렸으므로 앞 판에서 닫은 사람에게도 한 번 더 보인다 */
 export const POLICY_NOTICES = [

@@ -16,6 +16,7 @@ const CONTACT = "pick.art.pica@gmail.com";
 // 우표첩 판(specs/035): 올리는 날(STAMPS_REVISED)부터 기기 저장, 안내 7일 뒤(STAMPS_EFFECTIVE)부터 계정 저장. 이전 판은 /privacy/2026-12-24
 // 공간 고치기 판(specs/036): 공간 관리 권한·고친 기록은 안내 7일 뒤(SPACE_EFFECTIVE)부터. 이전 판은 /privacy/2026-12-25
 // 지금 판: 공간을 고칠 회원을 먼저 등록한 계정으로 정함, 공연 다음 날 알림. 이전 판은 /privacy/2026-12-25-2
+// 같은 날 휴대폰 알림 보낸 기록의 보관 기한을 90일에서 20일로 줄임. 이전 판은 /privacy/2026-12-25-3
 
 export default function PrivacyPage() {
     return (
@@ -102,7 +103,7 @@ export default function PrivacyPage() {
                     <li>검색어별 숫자: 90일. 지나면 지웁니다.</li>
                     <li>우표를 붙인 횟수, 로그인 권유 창 숫자, 자동 접속으로 보고 뺀 수: 사람을 알아볼 수 없는 날짜별 숫자라 따로 지우지 않습니다.</li>
                     <li>회원 방문 기록(온 날짜와 그날 화면을 본 시간): 13개월이 지나거나 회원 탈퇴할 때까지 중 먼저 오는 때. 탈퇴하면 함께 지웁니다.</li>
-                    <li>휴대폰 알림 구독 정보: 알림을 끄거나 탈퇴할 때까지. 기기에서 알림을 막아 보내기가 계속 실패하면 지웁니다. 보낸 기록은 90일 뒤 지웁니다.</li>
+                    <li>휴대폰 알림 구독 정보: 알림을 끄거나 탈퇴할 때까지. 기기에서 알림을 막아 보내기가 계속 실패하면 지웁니다. 보낸 기록은 20일 뒤 지웁니다.</li>
                     <li>법령이 보관을 요구하는 경우에는 그 기간 동안만 따로 보관합니다.</li>
                 </ul>
             </Section>
@@ -195,7 +196,8 @@ export default function PrivacyPage() {
                     <li>{STAMPS_REVISED}: 우표첩을 더함(우표는 이 기기에만 저장, 붙인 횟수를 날짜별 숫자로 셈). 찜한 전시가 끝나기 7일 전 알림을 더함. <Link href={STAMPS_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                     <li>{STAMPS_EFFECTIVE}: 우표첩의 우표를 회원 계정에 저장(본인이 떼거나 탈퇴할 때까지)하는 것을 더함({STAMPS_REVISED}에 미리 알림)</li>
                     <li>{SPACE_EFFECTIVE}: 공간이 자기 페이지를 직접 고치는 데 쓰는 공간 관리 권한과 신청, 고친 기록을 더함({SPACE_REVISED}에 미리 알림). <Link href={SPACE_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
-                    <li>{LATEST_REVISED}: 공간 페이지를 고칠 수 있는 회원을 확인 링크와 신청으로 정하려던 것을, 그 공간의 파트너십을 가장 먼저 맺은 회원 계정으로 정하기로 바꿈({SPACE_EFFECTIVE}부터). 확인 링크 신청 기록은 받지 않음. 찜한 공연이 끝난 다음 날 알림을 더함({STAMPS_EFFECTIVE}부터). <Link href={LATEST_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
+                    <li>{LATEST_REVISED}: 공간 페이지를 고칠 수 있는 회원을 확인 링크와 신청으로 정하려던 것을, 그 공간의 파트너십을 가장 먼저 맺은 회원 계정으로 정하기로 바꿈({SPACE_EFFECTIVE}부터). 확인 링크 신청 기록은 받지 않음. 찜한 공연이 끝난 다음 날 알림을 더함({STAMPS_EFFECTIVE}부터). <Link href="/privacy/2026-12-25-2" className="underline underline-offset-2">이전 판</Link></li>
+                    <li>{LATEST_REVISED}: 휴대폰 알림을 보낸 기록의 보관 기간을 90일에서 20일로 줄임. <Link href={LATEST_PREVIOUS.href} className="underline underline-offset-2">이전 판</Link></li>
                 </ul>
             </Section>
         </LegalDoc>
