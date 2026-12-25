@@ -144,22 +144,48 @@ await reg(NAMESAKE, "시험 빈 공간"); await rpc(NAMESAKE, "save_space_edit",
 ok("공간이 고치면 들어가고, 모두 비우면 빠진다", (await told(V.empty)) === true && !("by" in (await edits(V.empty)).data.fee) && !(await rpc(NAMESAKE, "save_space_edit", V.empty, 2, { fee: "" })).error && (await told(V.empty)) === false);
 ok("고친 글이 있는 공간은 지워지지 않고, 없는 공간은 지워진다", await db.query("DELETE FROM venues WHERE id = $1", [V.empty]).then(() => false, e => /foreign key/.test(e.message)) && (await db.query("DELETE FROM venues WHERE id = $1", [V.pending])).affectedRows === 1);
 await rpc(ADMIN, "admin_space_account", V.hall, OWNER, true);
-// ── 중복 장소 합치기
+// ── 중복 장소 합치기 (A 를 B 에). 막히면 아무것도 바뀌지 않는다
 const A = "8".repeat(8) + "-0000-4000-8000-000000000001", B = "8".repeat(8) + "-0000-4000-8000-000000000002";
-await db.query("INSERT INTO venues VALUES ($1, '시험 봄 소극장', '부산', NULL, NULL, 'confirmed'), ($2, '시험 공간 봄', '부산', NULL, NULL, 'confirmed')", [A, B]);
-const merge = async (a, b) => (await rpc(ADMIN, "admin_space_merge", a, b)).value ?? null;
-ok("등록도 고친 글도 없으면 합친다. 관리자만", await merge(A, B) === null && !!(await rpc(STRANGER, "admin_space_merge", A, B)).error);
-await reg(STRANGER, "시험 봄 소극장", { status: "new" });
-ok("확인 중인 등록이 남는 쪽으로 이어지지 않으면 막는다", await merge(A, B) === "wait" && await merge(B, A) === null);
-await db.query("UPDATE partner_agreements SET status = 'confirmed' WHERE user_id = $1 AND org_name = '시험 봄 소극장'", [STRANGER]);
-ok("고치는 계정이 있는 쪽은 지우지 못하고, 반대로는 합친다", await merge(A, B) === "owner" && await merge(B, A) === null);
-await reg(NAMESAKE, "시험 공간 봄");
-ok("두 쪽의 계정이 다르면 양쪽 다 막는다", await merge(A, B) === "owner" && await merge(B, A) === "owner");
+const merge = async (a, b) => { const r = await rpc(ADMIN, "admin_space_merge", a, b, "op"); return r.error ? r.error.message : r.value ?? "합침"; };
+const row = async (q, ...p) => (await db.query(q, p)).rows;
+async function twins({ a = "시험 봄 소극장", b = "시험 공간 봄", geo = "confirmed" } = {}) {
+    await db.query("DELETE FROM partner_agreements WHERE user_id = ANY($1)", [[STRANGER, NAMESAKE]]);
+    for (const t of ["space_requests", "space_page_edits", "space_edits", "space_photos", "venue_surveys", "venue_survey_invites"]) await db.query(`DELETE FROM ${t} WHERE venue_id = ANY($1)`, [[A, B]]);
+    await db.query("DELETE FROM events"); await db.query("DELETE FROM venues WHERE id = ANY($1)", [[A, B]]);
+    await db.query("INSERT INTO venues (id, name, region, geo_status, aliases) VALUES ($1, $3, '부산', $5, '{옛 이름}'), ($2, $4, '부산', 'confirmed', NULL)", [A, B, a, b, geo]);
+    await db.query("INSERT INTO events VALUES (1, $1), (2, $2)", [A, B]);
+}
+const whole = async () => (await row("SELECT 1 FROM venues WHERE id = ANY($1)", [A, B])).length === 2 && (await row("SELECT 1 FROM events WHERE venue_id = $1", A)).length === 1;
+await twins();
+ok("관리자만 합친다", !!(await rpc(STRANGER, "admin_space_merge", A, B, "op")).error && await whole());
+await db.query("INSERT INTO venue_survey_invites (token, venue_id, handle, source) VALUES ('m1', $1, 'spring.hall', 'target')", [A]);
+await db.query("INSERT INTO venue_surveys (invite_token, venue_id, part1_at) VALUES ('m1', $1, now())", [A]);
+await db.query("INSERT INTO venue_page_text VALUES ($1, '{\"x\": 1}')", [A]);
+await db.query("INSERT INTO venue_follows (user_id, venue_id) VALUES ($1, $3), ($2, $3), ($2, $4)", [STRANGER, NAMESAKE, A, B]);
+ok("행사·설문·다듬은 글·장소 찜·이름이 남는 쪽으로 간다", await merge(A, B) === "합침" && (await row("SELECT 1 FROM venue_follows WHERE venue_id = $1", B)).length === 2 && (await row("SELECT 1 FROM events WHERE venue_id = $1", B)).length === 2
+    && (await row("SELECT 1 FROM venue_survey_invites i JOIN venue_surveys s ON s.invite_token = i.token JOIN venue_page_text t ON t.venue_id = i.venue_id WHERE i.venue_id = $1 AND s.venue_id = $1", B)).length === 1
+    && (await row("SELECT aliases, checked_by FROM venues WHERE id = $1", B)).map(x => x.aliases.join() + x.checked_by).join() === "시험 봄 소극장,옛 이름op" && (await row("SELECT 1 FROM venues WHERE id = $1", A)).length === 0);
+for (const geo of ["confirmed", "pending"]) {
+    await twins({ geo }); await reg(STRANGER, "시험 봄 소극장", { status: "new" });
+    ok(`확인 중인 등록이 이어지지 않으면 막는다(${geo})`, await merge(A, B) === "wait" && await whole());
+    await db.query("UPDATE partner_agreements SET status = 'confirmed' WHERE user_id = $1", [STRANGER]);
+    ok(`고치는 계정이 있는 쪽은 지우지 못한다(${geo})`, await merge(A, B) === "owner" && await whole());
+}
+await twins(); await reg(STRANGER, "시험 봄 소극장");
+ok("반대로는 합치고 권한이 그대로다", await merge(B, A) === "합침" && await can(STRANGER, A) === true);
+await twins(); await reg(STRANGER, "시험 봄 소극장"); await reg(NAMESAKE, "시험 공간 봄");
+ok("두 쪽의 계정이 다르면 양쪽 다 막는다", await merge(A, B) === "owner" && await merge(B, A) === "owner" && await whole());
 await rpc(ADMIN, "admin_space_account", A, STRANGER, true);
-ok("잘못 등록한 계정을 끊으면 합칠 수 있고, 끊은 표시는 남는 쪽으로 간다", await merge(A, B) === null && await merge(B, A) === "owner"
-    && (await db.query("DELETE FROM venues WHERE id = $1 RETURNING id", [A])).rows.length === 1 && (await db.query("SELECT 1 FROM space_account_cuts WHERE venue_id = $1 AND user_id = $2", [B, STRANGER])).rows.length === 1 && await can(NAMESAKE, B) === true);
-await rpc(ADMIN, "save_space_edit", B, 0, { fee: "무료" });
-ok("공간 글을 고친 쪽은 지우지 못한다", await merge(B, V.hall) === "edited");
+ok("잘못 등록한 계정을 끊으면 합치고, 끊은 표시도 간다", await merge(A, B) === "합침" && (await row("SELECT 1 FROM space_account_cuts WHERE venue_id = $1 AND user_id = $2", B, STRANGER)).length === 1 && await can(NAMESAKE, B) === true);
+await twins({ a: "시험 봄극장", b: "시험 봄 극장" }); await reg(STRANGER, "시험 봄 극장"); await rpc(ADMIN, "admin_space_account", A, STRANGER, true);
+ok("한쪽에서만 끊은 계정이 남는 쪽을 고치고 있으면 막고, 둘 다 끊으면 합친다", await merge(A, B) === "cut" && await whole() && !(await rpc(ADMIN, "admin_space_account", B, STRANGER, true)).error && await merge(A, B) === "합침" && await can(STRANGER, B) === false);
+await twins({ a: "시험 봄극장", b: "시험 봄 극장" }); await reg(STRANGER, "시험 봄 극장", { insta: "spring.hall" }); await reg(NAMESAKE, "시험 봄 극장", { insta: "other.spring", at: "2026-01-01" });
+await db.query("INSERT INTO venue_survey_invites (token, venue_id, handle, source) VALUES ('m2', $1, 'spring.hall', 'target')", [A]);
+ok("공식 계정이 옮겨 와 남는 쪽을 고치던 계정이 바뀌면 모두 되돌린다", await can(NAMESAKE, B) === true && await merge(A, B) === "keep" && await whole() && (await row("SELECT 1 FROM venue_survey_invites WHERE token = 'm2' AND venue_id = $1", A)).length === 1);
+await db.query("UPDATE partner_agreements SET status = 'new' WHERE user_id = $1", [NAMESAKE]); await db.query("DELETE FROM partner_agreements WHERE user_id = $1", [STRANGER]);
+ok("남는 쪽의 확인 중인 등록이 끊어져도 되돌린다", await merge(A, B) === "wait" && await whole());
+await twins(); await rpc(ADMIN, "save_space_edit", A, 0, { fee: "무료" });
+ok("공간 글을 고친 쪽은 지우지 못한다", await merge(A, B) === "edited" && await whole());
 await db.query("DELETE FROM auth.users WHERE id = $1", [OWNER]);
 ok("탈퇴하면 끊은 표시는 지워지고 기록에서 계정 번호가 비워진다", (await db.query("SELECT 1 FROM space_account_cuts WHERE user_id = $1", [OWNER])).rows.length === 0 && (await db.query("SELECT 1 FROM space_edits WHERE venue_id = $1 AND user_id IS NULL", [V.other])).rows.length >= 30 && (await edits(V.other)).data.photos.v.names.length === 1);
 console.log(`${n}개 통과`);

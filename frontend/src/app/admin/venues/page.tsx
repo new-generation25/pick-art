@@ -234,22 +234,21 @@ export default function AdminVenuesPage() {
         if (!confirm(`「${v.name}」을(를) 「${target.name}」에 합칩니다.\n연결된 행사 ${counts[v.id] || 0}건이 옮겨지고, 「${v.name}」 장소 줄은 지워집니다. 되돌릴 수 없습니다.`)) return;
         setBusyId(v.id);
         const failed = (text: string) => { setBusyId(null); notice.bad(text); };
-        // 공간이 고친 내용이나 고칠 수 있는 계정이 있는 장소는 지우지 않는다(specs/036). 반만 합쳐지지 않게 DB 가 먼저 보고, 막을 까닭이 있으면 돌려준다
-        const { data: why, error: seen } = await supabase.rpc("admin_space_merge", { p_from: v.id, p_to: target.id });
-        if (seen) { failed("공간이 직접 고친 내용이 있는지 확인하지 못해 합치지 않았습니다. 다시 눌러 주세요."); return; }
+        // 행사·설문·이름을 옮기고 옛 장소를 지우는 일을 DB 가 한 번에 한다. 공간이 고친 내용이나 고칠 수 있는 계정을 잃게 되면 아무것도 바꾸지 않고 까닭을 돌려준다(specs/036)
+        const { data: why, error: err } = await supabase.rpc("admin_space_merge", { p_from: v.id, p_to: target.id, p_by: email });
+        if (err) { failed(`합치지 못했습니다: ${err.message}`); return; }
         if (why) {
-            failed(why === "request" ? `「${v.name}」에 아직 확인하지 않은 «다른 것이 달라요» 글이 있습니다. «공간 설문 › 고치기»에서 먼저 처리해 주세요.`
-                : why === "wait" ? `「${v.name}」으로 보낸 파트너십 맺기를 아직 확인하지 않았습니다. «파트너»에서 먼저 확인해 주세요. 지금 합치면 그 회원이 자기 공간을 고칠 수 없게 됩니다.`
-                : `「${v.name}」은 ${why === "edited" ? "공간이 직접 고친 내용이" : "고칠 수 있는 계정이"} 있어 지울 수 없습니다. 「${target.name}」 쪽을 이 장소로 합쳐 주세요. 그쪽도 막히면 «공간 설문 › 고치기»에서 잘못 등록한 계정을 끊은 뒤 다시 합쳐 주세요.`);
+            const other = `「${target.name}」 쪽을 이 장소로 합쳐 주세요.`, fix = "«공간 설문 › 고치기»";
+            failed(({
+                request: `「${v.name}」에 아직 확인하지 않은 «다른 것이 달라요» 글이 있습니다. ${fix}에서 먼저 처리해 주세요.`,
+                edited: `「${v.name}」은 공간이 직접 고친 내용이 있어 지울 수 없습니다. ${other} 두 곳 모두 고친 내용이 있으면 이 화면에서는 합칠 수 없습니다.`,
+                cut: `「${v.name}」에서 끊은 계정이 「${target.name}」을 고치고 있습니다. ${fix}에서 두 곳을 같게(둘 다 끊거나 다시 열어) 맞춘 뒤 합쳐 주세요.`,
+                wait: "아직 확인하지 않은 파트너십 맺기가 있어, 지금 합치면 보낸 회원이 자기 공간을 고칠 수 없게 됩니다. «파트너»에서 먼저 확인해 주세요.",
+                owner: `「${v.name}」으로 등록한 계정이 있어, 지우면 그 회원이 자기 공간을 고칠 수 없게 됩니다. ${v.geo_status === "confirmed" ? "" : "먼저 이 장소의 좌표를 확정한 뒤 "}${other} 잘못 등록한 계정이면 ${fix}에서 끊은 뒤 다시 합쳐 주세요.`,
+                keep: `합치면 「${target.name}」을 고치던 계정이 바뀝니다. ${fix}에서 두 곳의 계정을 먼저 확인해 주세요.`,
+            } as Record<string, string>)[why as string] || `합치지 못했습니다: ${why}`);
             return;
         }
-        const aliases = [...new Set([...(target.aliases || []), v.name, ...(v.aliases || [])])];
-        const r1 = await supabase.from("venues").update({ aliases, ...stamp() }).eq("id", target.id);
-        if (r1.error) { failed(`합치기 실패: ${r1.error.message}`); return; }
-        const r2 = await supabase.from("events").update({ venue_id: target.id }).eq("venue_id", v.id);
-        if (r2.error) { failed(`행사 옮기기 실패: ${r2.error.message}`); return; }
-        const r3 = await supabase.from("venues").delete().eq("id", v.id);
-        if (r3.error) { failed(`옛 장소 지우기 실패: ${r3.error.message}`); return; }
         await load();
         setBusyId(null);
         notice.ok(`「${v.name}」을(를) 「${target.name}」에 합쳤습니다.`);

@@ -35,12 +35,13 @@ CREATE POLICY space_account_cuts_admin_read ON public.space_account_cuts FOR SEL
 DROP POLICY IF EXISTS "Member insert own agreement" ON public.partner_agreements;
 /* 공간마다 등록한 회원(확정·확인 중, 철회하지 않은 것).
    피카가 공간의 공식 계정을 알고 협약에도 계정이 있으면 계정이 같아야 한다. 한쪽이라도 모르면 이름이 같고 지역이 어긋나지 않아야 한다(지역을 적지 않았으면 다른 지역에 같은 이름이 없을 때만).
-   공간이 스스로 적어 낸 초대(source=self)의 계정은 공식 계정으로 보지 않는다. 끊은 초대의 계정은 그대로 쓴다 — 끊는 것은 설문 링크이고, 계정을 모르는 것으로 바뀌면 이름만 같은 곳이 이어진다 */
-CREATE OR REPLACE FUNCTION public._space_regs(p_venue uuid) RETURNS TABLE (venue_id uuid, user_id uuid, agreement_id uuid, org_name text, status text, at timestamptz) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+   공간이 스스로 적어 낸 초대(source=self)의 계정은 공식 계정으로 보지 않는다. 끊은 초대의 계정은 그대로 쓴다 — 끊는 것은 설문 링크이고, 계정을 모르는 것으로 바뀌면 이름만 같은 곳이 이어진다.
+   p_any: 페이지가 아직 없는 장소도 본다(합치기에서만) */
+CREATE OR REPLACE FUNCTION public._space_regs(p_venue uuid, p_any boolean DEFAULT false) RETURNS TABLE (venue_id uuid, user_id uuid, agreement_id uuid, org_name text, status text, at timestamptz) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
     WITH s AS (
         SELECT v.id, v.region, _space_name_key(v.name) AS n, ARRAY(SELECT _space_insta_key(i.handle) FROM venue_survey_invites i
             WHERE i.venue_id = v.id AND i.source = 'target' AND _space_insta_key(i.handle) IS NOT NULL) AS handles
-        FROM venues v WHERE (p_venue IS NULL OR v.id = p_venue) AND _space_open(v.id)
+        FROM venues v WHERE (p_venue IS NULL OR v.id = p_venue) AND (p_any OR _space_open(v.id))
     ), a AS (
         SELECT g.id, g.user_id, g.org_name, g.status, g.created_at, nullif(g.region, '') AS region, _space_name_key(g.org_name) AS n, _space_agreed_handle(g.insta_handle, g.official_url) AS handle
         FROM partner_agreements g WHERE g.user_id IS NOT NULL AND g.status IN ('new', 'confirmed') AND g.withdraw_requested_at IS NULL
@@ -125,18 +126,41 @@ BEGIN
                 'changes', d.changes, 'reverts', d.reverts, 'reverted_at', d.reverted_at, 'seen_at', d.seen_at) AS j
             FROM space_edits d JOIN venues v ON v.id = d.venue_id LEFT JOIN profiles p ON p.id = d.user_id ORDER BY d.id DESC LIMIT 200) x), '[]'::jsonb));
 END $$;
-/* 중복 장소 p_from 을 p_to 에 합쳐 지워도 되는가. NULL 이면 되고, 아니면 막는 까닭: request 답하지 않은 글 · edited 공간이 고친 글·기록·사진 · wait 확인 중인 등록이 p_to 로 이어지지 않음 · owner 고치는 계정이 p_to 에서는 다름
-   된다고 답할 때 끊은 표시를 p_to 에도 남긴다(p_from 의 것은 장소와 함께 지워진다). p_to 를 지금 고치는 계정은 그대로 둔다 */
-CREATE OR REPLACE FUNCTION public.admin_space_merge(p_from uuid, p_to uuid) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE own uuid := _space_owner(p_from); keep uuid := _space_owner(p_to);
+/* 중복 장소 p_from 을 p_to 에 합치고 지운다. 행사·설문 초대·설문 답·다듬은 글·장소 찜·끊은 표시를 옮긴다. 한 번에 다 되거나 하나도 바뀌지 않는다.
+   NULL 이면 합쳤다. 아니면 합치지 않은 까닭: request 답하지 않은 글 · edited 공간이 고친 글·기록·사진 · cut 여기서 끊은 계정이 p_to 를 고치고 있음
+   · owner p_from 을 고치는 계정이 p_to 를 고칠 수 없게 됨 · keep p_to 를 고치던 계정이 바뀜 · wait 두 곳 가운데 한 곳의 확인 중인 등록이 p_to 로 이어지지 않음 */
+CREATE OR REPLACE FUNCTION public.admin_space_merge(p_from uuid, p_to uuid, p_by text) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE why text; keep uuid; own uuid; waits uuid[]; v venues%ROWTYPE;
 BEGIN
     PERFORM _space_admin();
+    PERFORM 1 FROM venues WHERE id IN (p_from, p_to) ORDER BY id FOR UPDATE;
+    SELECT * INTO v FROM venues WHERE id = p_from;
+    IF NOT FOUND OR p_from = p_to OR NOT EXISTS (SELECT 1 FROM venues WHERE id = p_to) THEN RAISE EXCEPTION 'not_found' USING ERRCODE = 'P0001'; END IF;
     IF EXISTS (SELECT 1 FROM space_requests WHERE venue_id = p_from AND status = 'new') THEN RETURN 'request'; END IF;
     IF EXISTS (SELECT 1 FROM space_page_edits WHERE venue_id = p_from) OR EXISTS (SELECT 1 FROM space_edits WHERE venue_id = p_from) OR EXISTS (SELECT 1 FROM space_photos WHERE venue_id = p_from) THEN RETURN 'edited'; END IF;
-    IF EXISTS (SELECT 1 FROM _space_regs(p_from) r WHERE r.status = 'new' AND NOT EXISTS (SELECT 1 FROM _space_regs(p_to) t WHERE t.agreement_id = r.agreement_id)
-        AND NOT EXISTS (SELECT 1 FROM space_account_cuts c WHERE c.venue_id = p_from AND c.user_id = r.user_id)) THEN RETURN 'wait'; END IF;
-    IF own IS NOT NULL AND own IS DISTINCT FROM keep THEN RETURN 'owner'; END IF;
-    INSERT INTO space_account_cuts (venue_id, user_id, cut_at) SELECT p_to, c.user_id, c.cut_at FROM space_account_cuts c WHERE c.venue_id = p_from AND c.user_id IS DISTINCT FROM keep ON CONFLICT DO NOTHING;
+    keep := _space_owner(p_to);
+    IF EXISTS (SELECT 1 FROM space_account_cuts WHERE venue_id = p_from AND user_id = keep) THEN RETURN 'cut'; END IF;
+    -- 좌표를 아직 확인하지 않은 장소의 등록도 본다
+    WITH regs AS (SELECT r.* FROM (SELECT * FROM _space_regs(p_from, true) UNION ALL SELECT * FROM _space_regs(p_to, true)) r
+        WHERE NOT EXISTS (SELECT 1 FROM space_account_cuts c WHERE c.venue_id = r.venue_id AND c.user_id = r.user_id))
+    SELECT (SELECT user_id FROM regs WHERE venue_id = p_from AND status = 'confirmed' ORDER BY at, agreement_id LIMIT 1), (SELECT array_agg(agreement_id) FROM regs WHERE status = 'new') INTO own, waits;
+    BEGIN
+        UPDATE venue_survey_invites SET venue_id = p_to WHERE venue_id = p_from;
+        UPDATE venue_surveys SET venue_id = p_to WHERE venue_id = p_from;
+        UPDATE venue_page_text SET venue_id = p_to WHERE venue_id = p_from AND NOT EXISTS (SELECT 1 FROM venue_page_text WHERE venue_id = p_to);
+        UPDATE events SET venue_id = p_to WHERE venue_id = p_from;
+        INSERT INTO venue_follows (user_id, venue_id, created_at) SELECT user_id, p_to, created_at FROM venue_follows WHERE venue_id = p_from ON CONFLICT DO NOTHING;
+        INSERT INTO space_account_cuts (venue_id, user_id, cut_at) SELECT p_to, user_id, cut_at FROM space_account_cuts WHERE venue_id = p_from ON CONFLICT DO NOTHING;
+        UPDATE venues t SET checked_by = p_by, checked_at = now(), aliases = (SELECT array_agg(x.a ORDER BY x.n) FROM (
+            SELECT u.a, min(u.n) AS n FROM unnest(coalesce(t.aliases, '{}') || v.name || coalesce(v.aliases, '{}')) WITH ORDINALITY u(a, n) GROUP BY u.a) x) WHERE t.id = p_to;
+        DELETE FROM venues WHERE id = p_from;
+        -- 합친 뒤의 권한을 그대로 계산해 보고, 누가 권한을 잃으면 모두 되돌린다
+        why := CASE WHEN keep IS NOT NULL AND _space_owner(p_to) IS DISTINCT FROM keep THEN 'keep'
+                    WHEN own IS NOT NULL AND _space_owner(p_to) IS DISTINCT FROM own THEN 'owner'
+                    WHEN EXISTS (SELECT 1 FROM unnest(waits) w WHERE NOT EXISTS (SELECT 1 FROM _space_regs(p_to, true) r WHERE r.agreement_id = w)) THEN 'wait' END;
+        IF why IS NOT NULL THEN RAISE EXCEPTION 'undo' USING ERRCODE = 'PM001'; END IF;
+    EXCEPTION WHEN SQLSTATE 'PM001' THEN RETURN why;
+    END;
     RETURN NULL;
 END $$;
 /* 관리자 메뉴 숫자: 답하지 않은 알림, 아직 보지 않은 고침(공간 수) */
@@ -161,4 +185,4 @@ DO $$ DECLARE f regprocedure; BEGIN
     LOOP EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', f); END LOOP;
 END $$;
 GRANT EXECUTE ON FUNCTION public.can_edit_space(uuid), public.open_space_edit(uuid), public.tell_space_wrong(uuid, text), public.admin_space_request_close(uuid), public.admin_space_account(uuid, uuid, boolean),
-    public.admin_space_board(), public.admin_space_merge(uuid, uuid), public.admin_space_todo() TO authenticated;
+    public.admin_space_board(), public.admin_space_merge(uuid, uuid, text), public.admin_space_todo() TO authenticated;
