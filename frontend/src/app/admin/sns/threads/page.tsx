@@ -14,18 +14,21 @@
 // 12/24 운영자 «앱에서 순서나 내용을 수정할 수 있도록 해»: 초안 «수정»(이어지는 글·투표 더하고 빼기)과 초안·예약 글의 «위로·아래로».
 //   순서 바꾸기 = 이웃한 두 글의 날짜·시각을 한 요청으로 맞바꿈. 초안은 PC 가 Claude 없이 적으므로 기다리는 동안에도 저장한 모습으로 보이고 이어서 고친다.
 //   초안 «예약 등록하기»(12/24 운영자 «단추도 더해»): 다시 물은 뒤 payload {target:"reserve", draft}. PC 가 Threads 에 예약을 만들고 그 글을 «올라갈 것»으로 옮긴다. 그동안 그 초안은 잠근다
+// 12/26 운영자 «날짜와 시간을 지정할 수 있도록 수정해 / 추가도 할 수 있고»: 줄마다 날짜·시각 칸(WhenFields)과 «글 추가».
+//   PC 가 시작하기 전이면 요청한 뒤에도 시각을 다시 정한다: 예약 글은 그 요청의 after 만 고치고, 예약 등록을 기다리는 초안은 그 요청을 취소하고 새 시각으로 다시 맡긴다.
+//   새 글 = {target:"drafts", add}. «저장하고 예약 등록»은 add 와 reserve 두 줄을 한 번에 넣는다
 //   예약 글은 Claude 가 Threads 에서 고치므로 끝날 때까지 두 글을 잠근다. 규칙·모양은 lib/snsPlan.ts(checkChanges·draftView)
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActionIcon, Button } from "@mantine/core";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { clearAdminReadCache } from "@/lib/adminReadCache";
 import { dayTime, md, mdw, weekday } from "@/lib/adminTime";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { Chips, Empty, ErrorNote, Fold, Inset, LinkPill, List, Loading, MoreButton, PageHead, Pill, SectionHead, StageTabs, StatBand, Table, useNotice } from "@/components/admin/ui";
 import {
-    changesOf, charCount, checkChanges, checkReserve, dayDiff, dependents, draftKey, draftTitle, draftView, editTitle, foldBody, isLocked, isReserving, kstNow, lostEdits, movingSlots, pickDraft, pickEdit,
-    postedItems, readThreads, requestFor, reserveOf, reserveTitle, reservingSlots, sortHistory, sourceCounts, swapChanges, swapTitle, toPost, uploadState, whenLabel, withGaps,
+    addOf, addTitle, changesOf, charCount, checkAdd, checkChanges, checkReserve, dayDiff, dependents, draftKey, draftTitle, draftView, editTitle, foldBody, freeDay, isLocked, isReserving, kstNow, lostEdits, movingSlots, pickDraft, pickEdit,
+    postedItems, readThreads, requestFor, reserveOf, reserveTitle, reservingSlots, retimable, sortHistory, sourceCounts, swapChanges, swapTitle, toPost, uploadState, usedTags, whenLabel, withGaps,
     POLL_LIMIT, POLL_MAX, RESERVE_SCREEN_AHEAD, SCREEN_AHEAD, THREADS_LIMIT,
     type Change, type DraftFields, type DraftRow, type EditFields, type EditRequest, type HistoryFilter, type HistorySort, type NextItem, type ThreadHistory, type ThreadPost, type ThreadResult,
 } from "@/lib/snsPlan";
@@ -96,8 +99,9 @@ function PollFields({ name, items, onChange }: { name: string; items: string[]; 
 type Form = EditFields | DraftFields;
 
 /** 줄 안의 편집 칸. 적던 글은 화면(page)이 들고 있어 탭을 옮기거나 자료를 다시 읽어도 남는다. 예약 글은 이어지는 글의 수와 투표를 바꿀 수 없다 */
-function EditForm({ f, onChange, draft, why, busy, onSave, onCancel }: {
-    f: Form; onChange: (f: Form) => void; draft: boolean; /** 저장할 수 없는 까닭 */ why: string; busy: boolean; onSave: () => void; onCancel: () => void;
+function EditForm({ f, onChange, draft, why, busy, tags, book, onSave, onCancel }: {
+    f: Form; onChange: (f: Form) => void; draft: boolean; /** 저장할 수 없는 까닭 */ why: string; busy: boolean; /** 쓴 적 있는 태그 */ tags: string[];
+    /** 새 글에만: 저장하고 바로 예약 등록 */ book?: Act; onSave: () => void; onCancel: () => void;
 }) {
     const poll = "poll" in f ? f : null;
     // 적어 둔 칸을 빼면 되돌릴 수 있게 빼기 전 것을 둔다. 그 뒤에 글·투표 칸을 또 고치면 버린다
@@ -122,7 +126,8 @@ function EditForm({ f, onChange, draft, why, busy, onSave, onCancel }: {
                 <label className={`grid min-w-0 gap-1 ${LABEL}`}>시각(한국)
                     <input type="time" className={FIELD} value={f.time} onChange={e => set({ time: e.target.value.slice(0, 5) })} /></label>
                 <label className={`col-span-2 grid min-w-0 gap-1 sm:col-span-1 ${LABEL}`}>태그
-                    <input type="text" className={FIELD} value={f.tag} onChange={e => set({ tag: e.target.value })} /></label>
+                    <input type="text" list="threads-tags" className={FIELD} value={f.tag} onChange={e => set({ tag: e.target.value })} /></label>
+                <datalist id="threads-tags">{tags.map(t => <option key={t} value={t} />)}</datalist>
             </div>
             <label className={`grid gap-1 ${LABEL}`}>
                 <span className="flex justify-between">본문 <Count text={f.body} /></span>
@@ -142,11 +147,12 @@ function EditForm({ f, onChange, draft, why, busy, onSave, onCancel }: {
             {draft && <div><button type="button" className={SMALL} onClick={() => setMore([...f.more, ""])}>이어지는 글 더하기</button></div>}
             {undo && <p role="status" className="text-[12.5px] text-ink-soft">적은 칸을 뺐습니다. <button type="button" className={SMALL} onClick={() => { setUndo(null); onChange({ ...f, ...undo } as Form); }}>되돌리기</button></p>}
             <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" radius="xl" disabled={busy || !!why} onClick={onSave}>{busy ? "저장하는 중…" : draft ? "저장" : "저장하고 Threads에 반영"}</Button>
+                {book && <Button size="sm" radius="xl" disabled={busy || !!book.why} title={book.why} onClick={book.run}>{busy ? "저장하는 중…" : "저장하고 예약 등록"}</Button>}
+                <Button variant={book ? "light" : "filled"} size="sm" radius="xl" disabled={busy || !!why} onClick={onSave}>{busy ? "저장하는 중…" : book ? "초안으로 저장" : draft ? "저장" : "저장하고 Threads에 반영"}</Button>
                 <Button variant="default" size="sm" radius="xl" disabled={busy} onClick={onCancel}>닫기</Button>
-                {why && <span className="text-[12.5px] font-semibold text-warn" role="status">{why}</span>}
+                {(why || book?.why) && <span className="text-[12.5px] font-semibold text-warn" role="status">{why || `바로 예약할 수 없음: ${book?.why}`}</span>}
             </div>
-            <p className="text-[11.5px] text-ink-soft">{draft ? "Threads에는 아직 없는 글입니다. 저장하면 10분 안에 PC가 초안에 적습니다."
+            <p className="text-[11.5px] text-ink-soft">{book ? "«저장하고 예약 등록»은 10분 안에 PC가 Threads에 예약을 시작합니다. «초안으로 저장»은 올라가지 않습니다. 태그는 Threads에 있는 글자와 똑같아야 예약됩니다." : draft ? "Threads에는 아직 없는 글입니다. 저장하면 10분 안에 PC가 초안에 적습니다."
                 : "저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 이어지는 글의 개수는 Threads에서 바꿉니다."}</p>
         </fieldset>
     );
@@ -154,9 +160,9 @@ function EditForm({ f, onChange, draft, why, busy, onSave, onCancel }: {
 
 /** 반영하지 못한 요청에 적었던 글. 화면에서 다시 볼 곳이 여기뿐이다 */
 function Wrote({ r }: { r: EditRequest }) {
-    const list = changesOf(r);
-    if (list.length !== 1) return null;   // 순서 바꾸기는 새로 적은 글이 없다
-    const a = pickDraft(list[0].after);
+    const list = changesOf(r), add = addOf(r);
+    if (!add && list.length !== 1) return null;   // 순서 바꾸기는 새로 적은 글이 없다
+    const a = add || pickDraft(list[0].after);
     return (
         <details className="w-full"><summary className="cursor-pointer text-[12.5px] font-bold text-accent">적었던 글 보기</summary>
             <p className="mt-1.5 text-[12.5px] text-ink-soft">{editTitle(a).slice(8)} · #{a.tag}</p>
@@ -170,7 +176,9 @@ function Wrote({ r }: { r: EditRequest }) {
 function RequestLine({ r, draft, keep = "", again, onChanged }: { r: EditRequest; draft: boolean; keep?: string; again?: () => void; onChanged: () => void }) {
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState("");
-    const swap = (r.payload?.changes?.length || 0) > 1, reserve = !!reserveOf(r);
+    const swap = (r.payload?.changes?.length || 0) > 1, reserve = !!reserveOf(r), add = !!addOf(r);
+    const one = changesOf(r).length === 1 ? changesOf(r)[0] : null;
+    const moved = one && (one.before.date !== one.after.date || one.before.time !== one.after.time) ? `${whenLabel(one.before)} → ${whenLabel(one.after)}` : "";
     const cancel = async () => {
         setBusy(true);
         const { data, error } = await supabase.from("insta_now_requests").update({ status: "cancelled" })
@@ -182,12 +190,13 @@ function RequestLine({ r, draft, keep = "", again, onChanged }: { r: EditRequest
     };
     const box = "mt-3 flex max-w-[44em] flex-wrap items-center gap-2";
     if (r.status === "pending") return (
-        <Inset className={box}><Pill tone="ok">{reserve ? "예약" : swap ? "순서 바꾸기" : draft ? "저장" : "반영"} 요청함 · 10분 안에 PC가 {draft && !reserve ? "초안에 적음" : "시작"}</Pill>
+        <Inset className={box}><Pill tone="ok">{reserve ? "예약" : add ? "새 글 추가" : swap ? "순서 바꾸기" : draft ? "저장" : "반영"} 요청함 · 10분 안에 PC가 {draft && !reserve ? "초안에 적음" : "시작"}</Pill>
+            {moved && <span className="pica-num font-semibold text-ink">{moved}</span>}
             {swap && !draft && <span>두 글의 시각을 Threads에서 고치느라 10분 넘게 걸릴 수 있습니다.</span>}
             {keep ? <span className="text-ink-soft">{keep}</span> : <Button variant="default" size="xs" radius="xl" disabled={busy} onClick={cancel}>요청 취소</Button>}
             {msg && <span className="font-semibold text-bad">{msg}</span>}
         </Inset>);
-    if (r.status === "running") return <Inset className={box}><Pill tone="ok">{reserve ? "Threads에 예약 중" : draft ? "초안에 적는 중" : "Threads에 반영 중"}</Pill></Inset>;
+    if (r.status === "running") return <Inset className={box}><Pill tone="ok">{reserve ? "Threads에 예약 중" : draft ? "초안에 적는 중" : "Threads에 반영 중"}</Pill>{moved && <span className="pica-num font-semibold text-ink">{moved}</span>}</Inset>;
     if (r.status === "done") return <Inset className={box}><Pill tone="ok">{reserve ? "예약됨" : draft ? "저장됨" : "반영됨"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>{r.result}</Inset>;
     if (r.status === "failed") return <Inset className={box}><Pill tone="bad">{reserve ? "예약하지 못함" : draft ? "저장하지 못함" : "반영하지 못함"}</Pill><span className="min-w-0">{r.result || "이유가 적히지 않음"}{swap && again ? " — 순서를 다시 바꿀 수 있습니다" : ""}{reserve && /멈춘 것으로/.test(r.result || "") ? ". 다시 누르기 전에 위 «예약 관리»에서 이 글이 이미 예약됐는지 봐 주세요" : ""}</span>
         {!swap && again && <Button variant="default" size="xs" radius="xl" onClick={again}>적었던 글로 다시 고치기</Button>}<Wrote r={r} /></Inset>;
@@ -209,10 +218,34 @@ function Poll({ items }: { items?: string[] | null }) {
 
 /** 줄에서 할 수 있는 일. why 가 있으면 잠긴 까닭 */
 type Act = { why: string; run: () => void };
-type RowActions = { edit: Act; up: Act; down: Act; /** 초안만. note: 예약할 수 없는 까닭(줄에 적는다) */ reserve?: Act & { note: string }; form: React.ReactNode | null; keep?: string; again?: () => void };
+type When = { date: string; time: string };
+/** 줄에서 바로 정하는 날짜·시각. at: 지금 값(요청한 것이 있으면 그 값). lock: 바꿀 수 없는 까닭. check: 그 시각으로 바꿀 수 없는 까닭 */
+type WhenAct = { at: When; lock: string; note?: string; min: string; check: (w: When) => string; save: (w: When) => Promise<boolean> };
+type RowActions = { when: WhenAct; edit: Act; up: Act; down: Act; /** 초안만. note: 예약할 수 없는 까닭(줄에 적는다) */ reserve?: Act & { note: string }; form: React.ReactNode | null; keep?: string; again?: () => void };
 
 function MoveButton({ act, label, dir, children }: { act: Act; label: string; dir: "up" | "down"; children: React.ReactNode }) {
     return <ActionIcon data-act={dir} variant="default" size={38} radius="xl" aria-label={label} title={act.why || label} disabled={!!act.why} onClick={act.run}>{children}</ActionIcon>;
+}
+
+/** 날짜·시각 칸. 바꾸면 저장 단추가 나온다(날짜와 시각을 다 고른 뒤 한 번만 보내려고 바로 저장하지 않는다) */
+function WhenFields({ w, name }: { w: WhenAct; name: string }) {
+    const [v, setV] = useState<When | null>(null);
+    const cur = v ?? w.at, dirty = cur.date !== w.at.date || cur.time !== w.at.time;
+    const why = dirty ? w.lock || w.check(cur) : "";
+    return (
+        <div className="order-1 grid w-full gap-1.5 md:order-none" role="group" aria-label={`${name} 날짜·시각`}>
+            <div className="flex flex-wrap gap-1.5">
+                <input type="date" aria-label={`${name} 날짜`} className="pica-date disabled:opacity-60" min={w.min} disabled={!!w.lock} title={w.lock} value={cur.date} onChange={e => setV({ ...cur, date: e.target.value })} />
+                <input type="time" aria-label={`${name} 시각`} className="pica-date !w-[116px] disabled:opacity-60" disabled={!!w.lock} title={w.lock} value={cur.time} onChange={e => setV({ ...cur, time: e.target.value.slice(0, 5) })} />
+            </div>
+            {dirty && <div className="flex flex-wrap items-center gap-1.5">
+                <Button data-act="when" size="sm" radius="xl" disabled={!!why} onClick={() => void w.save(cur).then(ok => { if (ok) setV(null); })}>이 시각으로 바꾸기</Button>
+                <Button variant="subtle" color="gray" size="sm" radius="xl" px={8} onClick={() => setV(null)}>되돌리기</Button>
+                {why && <span className="w-full font-semibold text-warn" role="status">{why}</span>}
+            </div>}
+            {w.note && <span>{w.note}</span>}
+        </div>
+    );
 }
 
 /** «올라갈 것»·«초안»의 한 줄: 왼쪽 날짜, 가운데 본문, 오른쪽 수정·위아래·답을 쓸 곳·태그·글자 수 */
@@ -224,7 +257,7 @@ function PostRow({ p, id, draft = false, now, act, req, onChanged }: {
     const k = isDay(p.date) ? dayDiff(p.date as string, now.slice(0, 10)) : 99;
     const name = `${isDay(p.date) ? md(p.date) : "날짜 미정"} 글`;
     return (
-        <article data-row={id} tabIndex={-1} className="grid gap-2.5 px-4 py-4 outline-none md:grid-cols-[84px_minmax(0,1fr)_230px] md:gap-5 md:px-5 md:py-[18px]">
+        <article data-row={id} tabIndex={-1} className="grid gap-2.5 px-4 py-4 outline-none md:grid-cols-[84px_minmax(0,1fr)_276px] md:gap-5 md:px-5 md:py-[18px]">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 md:block">
                 <b className="pica-num block text-[18px] leading-tight text-ink md:text-[22px]">{isDay(p.date) ? md(p.date) : "날짜 미정"}</b>
                 {isDay(p.date) && <span className="block text-[13px] text-ink-soft">{weekday(p.date)}요일{p.time ? ` ${p.time.slice(0, 5)}` : ""}</span>}
@@ -254,6 +287,7 @@ function PostRow({ p, id, draft = false, now, act, req, onChanged }: {
                     {req && <RequestLine key={req.id} r={req} draft={draft} keep={act?.keep} again={act?.again} onChanged={onChanged} />}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-soft md:flex-col md:flex-nowrap md:items-start md:justify-start">
+                    {act && <WhenFields w={act.when} name={name} />}
                     {act && <div className="order-2 flex flex-wrap items-center gap-1.5 md:order-none">
                         <Button data-act="edit" variant="light" size="sm" radius="xl" disabled={!!act.edit.why} onClick={act.edit.run} title={act.edit.why || "이 글을 고칩니다"}>수정</Button>
                         {act.reserve && <Button data-act="reserve" variant="default" size="sm" radius="xl" disabled={!!act.reserve.why} onClick={act.reserve.run} title={act.reserve.why || "이 글을 Threads에 예약합니다"}>예약 등록하기</Button>}
@@ -302,11 +336,12 @@ function HistoryRow({ h, showDate }: { h: ThreadHistory; showDate: boolean }) {
 }
 
 /** 글이 없는 날 줄 */
-function GapRow({ date, hasDraft, onDraft }: { date: string; hasDraft: boolean; onDraft: () => void }) {
+function GapRow({ date, hasDraft, onDraft, add }: { date: string; hasDraft: boolean; onDraft: () => void; add: Act }) {
     return (
-        <div className="flex items-center gap-3 border-dashed bg-paper/50 px-4 py-3 text-[13.5px] text-ink-soft md:gap-5 md:px-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-dashed bg-paper/50 px-4 py-3 text-[13.5px] text-ink-soft md:gap-5 md:px-5">
             <span className="pica-num font-bold md:w-[84px]">{md(date)} {weekday(date)}</span>예약된 글 없음
             {hasDraft && <button type="button" className="font-bold text-accent" onClick={onDraft}>초안 보기</button>}
+            <button type="button" className={SMALL} disabled={!!add.why} title={add.why} aria-label={`${md(date)}에 글 추가`} onClick={add.run}>글 추가</button>
         </div>
     );
 }
@@ -347,7 +382,8 @@ const RESERVING = "Threads에 예약 등록 중이라 잠겼습니다";
 type Tab = "draft" | "next" | "posted";
 const PAGE = 20;
 /** 고치고 있는 글 하나. 여는 동안 그 탭의 목록은 연 때 그대로 둔다(뒤에서 자료를 다시 읽어도 적던 칸이 옮겨 가거나 사라지지 않게) */
-type Editing = { key: string; before: Form; f: Form } & ({ tab: "draft"; rows: DraftRow[] } | { tab: "next"; items: NextItem[] });
+type Editing = { key: string; before: Form; f: Form; /** 새로 쓰는 글. before 는 쓰지 않는다 */ isNew?: boolean } & ({ tab: "draft"; rows: DraftRow[] } | { tab: "next"; items: NextItem[] });
+const NEW = "새 글";
 const postKey = (p: ThreadPost) => `${p.date} ${p.time} ${p.body || ""}`;
 
 export default function AdminSnsThreadsPage() {
@@ -360,6 +396,7 @@ export default function AdminSnsThreadsPage() {
     const nextItems = useMemo(() => withGaps(next, drafts.rows.map(r => r.p), now.slice(0, 10)), [next, drafts, now]);
     const posted = useMemo(() => postedItems(plan), [plan]);
     const counts = useMemo(() => sourceCounts(posted), [posted]);
+    const tags = useMemo(() => usedTags(plan), [plan]);
     const [tab, setTab] = useState<Tab>("next");
     const [filter, setFilter] = useState<HistoryFilter>("");
     const [sort, setSort] = useState<HistorySort>("new");
@@ -403,20 +440,41 @@ export default function AdminSnsThreadsPage() {
         const c = checkReserve(draftRows, d, { taken: [...plan.posts, ...movingSlots(reqs), ...reservingSlots(reqs, plan.posts)], ahead: RESERVE_SCREEN_AHEAD });
         return c.ok ? "" : c.why;
     };
+    type Ask = { title: string; payload: object };
     const send = (draft: boolean, title: string, changes: Change[], done: string) =>
-        post(() => check(draft, changes), title, draft ? { target: "drafts", changes } : changes.length > 1 ? { changes } : changes[0], done);
-    const post = async (verify: () => string, title: string, payload: object, done: string): Promise<boolean> => {
+        post(() => check(draft, changes), [{ title, payload: draft ? { target: "drafts", changes } : changes.length > 1 ? { changes } : changes[0] }], done);
+    /** asks 는 한 번에 들어간다(모두 들어가거나 하나도 안 들어감). instead: PC 가 시작하기 전인 그 요청을 먼저 취소하고 대신 넣는다 */
+    const post = async (verify: () => string, asks: Ask[], done: string, instead?: EditRequest): Promise<boolean> => {
         if (sending.current) return false;
         const why = verify();   // 누르는 순간의 시각과 목록으로 다시 본다
         if (why) { notice.bad(why); return false; }
         sending.current = true; setBusy(true);
+        const fail = (m: string) => { sending.current = false; setBusy(false); clearAdminReadCache(); reloadReqs(); notice.bad(m); return false; };
+        if (instead) {
+            const { data, error } = await supabase.from("insta_now_requests").update({ status: "cancelled" }).eq("id", instead.id).eq("status", "pending").select("id");
+            if (error || !data?.length) return fail(error ? `바꾸지 못했습니다: ${error.message}` : "PC가 이미 시작해 시각을 바꾸지 못했습니다");
+        }
         const { data, error } = await supabase.from("insta_now_requests")
-            .insert({ kind: "threads_edit", title, requested_by: email || "운영자", payload }).select(REQ_COLS).single();
-        sending.current = false; setBusy(false);
+            .insert(asks.map(a => ({ kind: "threads_edit", requested_by: email || "운영자", ...a }))).select(REQ_COLS);
         // 답만 끊기고 줄은 들어갔을 수 있다. 기억해 둔 옛 목록이 아니라 지금 것을 읽는다
-        if (error || !data) { clearAdminReadCache(); reloadReqs(); notice.bad(`요청하지 못했습니다: ${error?.message || "답이 없음"}`); return false; }
-        addReq(data as EditRequest);
+        if (error || !data?.length) return fail(`요청하지 못했습니다${instead ? "(앞서 맡긴 예약은 취소됐습니다. 다시 눌러 주세요)" : ""}: ${error?.message || "답이 없음"}`);
+        sending.current = false; setBusy(false);
+        for (const r of data as EditRequest[]) addReq(r);
         notice.ok(done);
+        return true;
+    };
+    /** PC 를 기다리는 예약 글 고치기 요청의 바꿀 시각만 다시 정한다 */
+    const retime = async (r: EditRequest, verify: () => string, payload: object): Promise<boolean> => {
+        if (sending.current) return false;
+        const why = verify();
+        if (why) { notice.bad(why); return false; }
+        sending.current = true; setBusy(true);
+        const { data, error } = await supabase.from("insta_now_requests").update({ payload }).eq("id", r.id).eq("status", "pending").select(REQ_COLS);
+        sending.current = false; setBusy(false);
+        clearAdminReadCache(); reloadReqs();
+        if (error || !data?.length) { notice.bad(error ? `바꾸지 못했습니다: ${error.message}` : "PC가 이미 시작해 시각을 바꾸지 못했습니다"); return false; }
+        addReq(data[0] as EditRequest);
+        notice.ok("요청한 시각을 바꿨습니다");
         return true;
     };
     const swap = async (draft: boolean, title: string, changes: Change[], told: string, key: string, up: boolean) => {
@@ -427,10 +485,29 @@ export default function AdminSnsThreadsPage() {
         lastSwap.current = { pair, at: clock() };
         focusAfter(key, up ? ["[data-act=up]", "[data-act=down]"] : ["[data-act=down]", "[data-act=up]"]);
     };
-    const book = async (d: DraftFields, key: string) => {
+    const askBook = (d: DraftFields) => {
         const more = [d.poll.length || d.more_poll.length ? "투표" : "", d.more.length ? `이어지는 글 ${d.more.length}개` : ""].filter(Boolean).join("와 ");
-        if (sending.current || !window.confirm(`이 글이 ${whenLabel(d)}에 올라가도록 Threads에 예약할까요?\n\n«${d.body.split("\n")[0]}»${more ? `\n${more}까지 함께 예약합니다.` : ""}`)) return;
-        if (await post(() => checkBook(d), reserveTitle(d), { target: "reserve", draft: d }, "예약을 요청했습니다. 10분 안에 PC가 시작합니다")) focusAfter(key, []);
+        return !sending.current && window.confirm(`이 글이 ${whenLabel(d)}에 올라가도록 Threads에 예약할까요?\n\n«${d.body.split("\n")[0]}»${more ? `\n${more}까지 함께 예약합니다.` : ""}`);
+    };
+    const reserveAsk = (d: DraftFields): Ask => ({ title: reserveTitle(d), payload: { target: "reserve", draft: d } });
+    const book = async (d: DraftFields, key: string) => {
+        if (askBook(d) && await post(() => checkBook(d), [reserveAsk(d)], "예약을 요청했습니다. 10분 안에 PC가 시작합니다")) focusAfter(key, []);
+    };
+    /** 초안과 예약 글(바뀔 시각까지)이 차지한 날짜·시각. but: 이 요청이 잡아 둔 자리는 빼고 */
+    const taken = (rows: ThreadPost[], but?: EditRequest) => { const l = reqs.filter(r => r !== but); return [...rows, ...plan.posts, ...movingSlots(l), ...reservingSlots(l, plan.posts)]; };
+    // ── 새 글 ──
+    const checkNew = (f: Form, ahead: number) => { if (!f.body.trim()) return "본문을 적어 주세요"; const c = checkAdd(pickDraft(f), taken(draftRows), { ahead }); return c.ok ? "" : c.why; };
+    const saveNew = async (f: Form, reserve: boolean) => {
+        const d = pickDraft(f), add = { title: addTitle(d), payload: { target: "drafts", add: d } };
+        if (reserve && (checkNew(f, RESERVE_SCREEN_AHEAD) || !askBook(d))) return;
+        if (await post(() => checkNew(f, reserve ? RESERVE_SCREEN_AHEAD : SCREEN_AHEAD), reserve ? [add, reserveAsk(d)] : [add],
+            reserve ? "새 글의 예약을 요청했습니다. 10분 안에 PC가 시작하고, 끝나면 «올라갈 것»으로 옮겨집니다" : "초안에 더했습니다. «예약 등록하기»를 누르기 전에는 올라가지 않습니다")) {
+            focusAfter(draftKey(d), ["[data-act=edit]"]); setEditing(null); setTab("draft");
+        }
+    };
+    const openNew = (date?: string, from?: DraftFields) => {
+        const f: DraftFields = from ?? { date: date ?? freeDay([...draftRows, ...plan.posts], now.slice(0, 10)), time: "19:00", tag: tags[0] || "", body: "", more: [], poll: [], more_poll: [] };
+        openForm({ tab: "draft", key: NEW, rows: drafts.rows, before: f, f, isNew: true });
     };
     const saveForm = async () => {
         if (!editing) return;
@@ -441,9 +518,31 @@ export default function AdminSnsThreadsPage() {
             setEditing(null);
         }
     };
-    const closeForm = () => { if (editing) focusAfter(editing.key, ["[data-act=edit]"]); setEditing(null); };
+    const closeForm = () => { if (editing && !editing.isNew) focusAfter(editing.key, ["[data-act=edit]"]); setEditing(null); };
     const openForm = (e: Editing) => { focusAfter(e.key, ["textarea"]); setEditing(e); };
     const wait = !reqLoaded ? "요청 기록을 읽은 뒤에 고치거나 예약할 수 있습니다" : busy ? "저장하는 중입니다" : editing ? "고치고 있는 글을 먼저 저장하거나 닫아 주세요" : "";
+    /** 줄의 날짜·시각 칸. PC 가 시작하기 전이면 맡긴 뒤에도 바꾼다 */
+    const whenOf = (draft: boolean, p: ThreadPost, req: EditRequest | null): WhenAct => {
+        const min = now.slice(0, 10), before = draft ? pickDraft(p) : pickEdit(p), at = { date: before.date || "", time: before.time };
+        const booked = draft && req && reserveOf(req) && req.status === "pending" ? req : null, mine = draft ? null : retimable(reqs, p);
+        if (booked) {
+            const move = (w: When) => pickDraft({ ...before, ...w });
+            const verify = (w: When) => { const c = checkAdd(move(w), taken(draftRows.filter(x => x !== p), booked), { ahead: RESERVE_SCREEN_AHEAD }); return c.ok ? "" : c.why; };
+            return { at, min, lock: wait, check: verify, note: "PC가 시작하기 전까지는 시각을 다시 정할 수 있습니다.",
+                save: w => post(() => verify(w), [{ title: draftTitle(before), payload: { target: "drafts", changes: [{ before, after: move(w) }] } }, reserveAsk(move(w))], "새 시각으로 예약을 다시 요청했습니다", booked) };
+        }
+        if (mine) {
+            const c0 = changesOf(mine)[0], after = pickEdit(c0.after), others = reqs.filter(r => r !== mine);
+            const verify = (w: When) => { const c = checkChanges(plan.posts, [{ before, after: { ...after, ...w } }], { ahead: SCREEN_AHEAD, others: [...movingSlots(others), ...reservingSlots(others, plan.posts)] as ThreadPost[] });
+                return c.ok ? "" : c.why === "바꾼 내용이 없음" ? "지금 예약된 시각과 같습니다. 그대로 두려면 «요청 취소»를 누르세요" : c.why; };
+            return { at: { date: after.date, time: after.time }, min, lock: wait, check: verify, note: "PC가 시작하기 전까지는 시각을 다시 정할 수 있습니다.",
+                save: w => retime(mine, () => verify(w), { before, after: { ...after, ...w } }) };
+        }
+        const lock = wait || (draft && isReserving(reqs, p, snap.updatedAt) ? RESERVING : !draft && isLocked(reqs, p) ? "반영을 기다리는 요청이 있어 잠겼습니다" : "");
+        const change = (w: When): Change[] => [{ before, after: { ...before, ...w } as Form }];
+        return { at, min, lock, check: w => check(draft, change(w)),
+            save: w => send(draft, draft ? draftTitle(before) : editTitle(before), change(w), draft ? "날짜·시각을 바꿨습니다" : "시각 바꾸기를 요청했습니다. 10분 안에 PC가 시작합니다") };
+    };
     /** 순서를 바꿀 수 있는 글(all) 가운데 i 번째 줄에서 할 수 있는 일 */
     const actions = (draft: boolean, all: ThreadPost[], i: number, key: string, open: (f?: Form) => void, req: EditRequest | null, keep?: string): RowActions => {
         const p = all[i];
@@ -461,11 +560,12 @@ export default function AdminSnsThreadsPage() {
         const note = draft && !reserving && !editing ? checkBook(pickDraft(p)) : "";
         const mine = editing?.tab === (draft ? "draft" : "next") && editing.key === key ? editing : null;
         return {
+            when: whenOf(draft, p, req),
             keep: editing ? "고치고 있는 글을 저장하거나 닫은 뒤 취소할 수 있습니다" : keep, up: move(i - 1), down: move(i + 1),
             edit: { why: editWhy, run: () => open() },
             reserve: draft ? { why: editWhy || note, note, run: () => void book(pickDraft(p), key) } : undefined,
             again: editWhy || !req || reserveOf(req) ? undefined : () => { if (wrote.length === 1) open(draft ? pickDraft(wrote[0].after) : pickEdit(wrote[0].after)); },
-            form: mine && <EditForm f={mine.f} draft={draft} busy={busy} onChange={f => setEditing({ ...mine, f })} onSave={() => void saveForm()} onCancel={closeForm}
+            form: mine && <EditForm f={mine.f} draft={draft} busy={busy} tags={tags} onChange={f => setEditing({ ...mine, f })} onSave={() => void saveForm()} onCancel={closeForm}
                 why={check(draft, [{ before: mine.before, after: mine.f }])} />,
         };
     };
@@ -477,14 +577,15 @@ export default function AdminSnsThreadsPage() {
     /** 고치는 동안 줄의 차례와 글은 멈춰 두지만 요청 상태는 지금 것으로 */
     const reqNow = (r: EditRequest | null) => (r && reqs.find(x => x.id === r.id)) || r;
     const lostNote = (r: EditRequest, why: string) => (
-        <Inset key={r.id} className="mb-3 flex flex-wrap items-center gap-2 !bg-card"><Pill tone="bad">{reserveOf(r) ? "예약하지 못함" : "반영하지 못함"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>
-            <span className="min-w-0">{(reserveOf(r) ? [reserveOf(r) as DraftFields] : changesOf(r).map(c => pickDraft(c.before))).map(f => editTitle(f).slice(8)).join(" ↔ ")} 글: {r.result || "이유가 적히지 않음"}. {why}</span><Wrote r={r} /></Inset>
+        <Inset key={r.id} className="mb-3 flex flex-wrap items-center gap-2 !bg-card"><Pill tone="bad">{reserveOf(r) ? "예약하지 못함" : addOf(r) ? "추가하지 못함" : "반영하지 못함"}{r.done_at ? ` · ${dayTime(r.done_at)}` : ""}</Pill>
+            <span className="min-w-0">{(reserveOf(r) || addOf(r) ? [(reserveOf(r) || addOf(r)) as DraftFields] : changesOf(r).map(c => pickDraft(c.before))).map(f => editTitle(f).slice(8)).join(" ↔ ")} 글: {r.result || "이유가 적히지 않음"}. {why}</span>
+            {addOf(r) && !wait && <Button variant="default" size="xs" radius="xl" onClick={() => openNew(undefined, addOf(r) as DraftFields)}>적었던 글로 다시 추가</Button>}<Wrote r={r} /></Inset>
     );
     const keepWhy = (r: EditRequest | null) => (r?.status === "pending" && dependents(plan.drafts, reqs, plan.posts, snap.updatedAt, r.id) ? "뒤에 이어서 고치거나 예약한 것이 있어 이 요청만 취소할 수 없습니다" : "");
 
     const TABS: { key: Tab; label: string; n: number; d: string }[] = [
-        { key: "draft", label: "초안", n: drafts.rows.length, d: "아직 Threads에 예약하지 않은 글입니다. «예약 등록하기»를 누르면 PC가 그 날짜·시각으로 Threads에 예약합니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
-        { key: "next", label: "올라갈 것", n: next.length, d: "«수정»에서 고쳐 저장하면 10분 안에 PC가 Threads 예약 글을 고칩니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
+        { key: "draft", label: "초안", n: drafts.rows.length, d: "아직 Threads에 예약하지 않은 글입니다. «예약 등록하기»를 누르면 PC가 그 날짜·시각으로 Threads에 예약합니다. 날짜·시각은 줄에서 바로 바꾸고, 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
+        { key: "next", label: "올라갈 것", n: next.length, d: "날짜·시각을 줄에서 바꾸거나 «수정»에서 글을 고치면 10분 안에 PC가 Threads 예약 글을 고칩니다. 위아래 단추는 이웃한 두 글의 날짜·시각을 맞바꿉니다." },
         { key: "posted", label: "게시함", n: posted.length, d: "Threads에 실제로 올라간 글입니다." },
     ];
     const cur = TABS.find(x => x.key === tab) || TABS[1];
@@ -493,7 +594,7 @@ export default function AdminSnsThreadsPage() {
 
     return (
         <div>
-            <PageHead title="쓰레드" desc={<>초안은 여기서 예약하고, 예약한 글을 지우는 것은 Threads에서 합니다. {snap.loading || snap.error ? "" : basisLabel(snap.updatedAt)}</>}
+            <PageHead title="쓰레드" desc={<>글은 여기서 쓰고 예약하고, 예약한 글을 지우는 것은 Threads에서 합니다. {snap.loading || snap.error ? "" : basisLabel(snap.updatedAt)}</>}
                 right={<>
                     {plan.manage && <LinkPill external href={plan.manage}>예약 관리</LinkPill>}
                     {plan.profile && <LinkPill external href={plan.profile}>프로필</LinkPill>}
@@ -511,15 +612,25 @@ export default function AdminSnsThreadsPage() {
                 )}
 
                 <StageTabs items={TABS} value={cur.key} onChange={setTab} label="단계" loading={snap.loading} />
-                <p className="my-3 px-1 text-[13px] text-ink-soft">{cur.d}</p>
+                <div className="my-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
+                    <p className="min-w-0 flex-1 basis-[260px] text-[13px] text-ink-soft">{cur.d}</p>
+                    {cur.key !== "posted" && !snap.loading && !editing?.isNew && <Button size="sm" radius="xl" leftSection={<Plus size={16} aria-hidden />} disabled={!!wait} title={wait || "새 글을 씁니다"} onClick={() => openNew()}>글 추가</Button>}
+                </div>
+                {editing?.isNew && cur.key !== "posted" && (
+                    <List className="mb-3"><section data-row={NEW} aria-label="새 글 쓰기" className="px-4 py-4 md:px-5">
+                        <h2 className="mb-3 text-[15px] font-bold text-ink">새 글</h2>
+                        <EditForm f={editing.f} draft busy={busy} tags={tags} onChange={f => setEditing({ ...editing, f })} onCancel={closeForm}
+                            why={checkNew(editing.f, SCREEN_AHEAD)} onSave={() => void saveNew(editing.f, false)}
+                            book={{ why: checkNew(editing.f, RESERVE_SCREEN_AHEAD), run: () => void saveNew(editing.f, true) }} />
+                    </section></List>)}
 
                 {/* 휴대폰에서는 단추에 마우스를 올려 까닭을 볼 수 없으므로 잠긴 까닭을 적는다 */}
-                {editing && cur.key !== "posted" && <Inset className="mb-3 flex flex-wrap items-center gap-2 !bg-card">
+                {editing && !editing.isNew && cur.key !== "posted" && <Inset className="mb-3 flex flex-wrap items-center gap-2 !bg-card">
                     <span>{(editing.tab === "draft" ? draftTitle(editing.before) : editTitle(editing.before)).slice(8)} 글을 고치는 중이라 다른 글의 단추를 잠갔습니다.</span>
                     <button type="button" className={SMALL} onClick={() => { focusAfter(editing.key, ["textarea"]); setTab(editing.tab); }}>고치던 글로 가기</button></Inset>}
 
                 {snap.loading ? <Loading /> : <>
-                    {cur.key === "draft" && drafts.lost.map(r => lostNote(r, `${reserveOf(r) ? "예약하려던" : "고치려던"} 초안이 지금 목록에 없거나 바뀌었습니다.`))}
+                    {cur.key === "draft" && drafts.lost.map(r => lostNote(r, addOf(r) ? "" : `${reserveOf(r) ? "예약하려던" : "고치려던"} 초안이 지금 목록에 없거나 바뀌었습니다.`))}
                     {cur.key === "draft" && drafts.stray.map(r => (
                         <Inset key={r.id} className="mb-3 !bg-card">{editTitle(reserveOf(r) as DraftFields).slice(8)} 초안을 예약해 달라고 했는데, 그 초안이 지금 목록에 없거나 바뀌었습니다.
                             <RequestLine r={r} draft onChanged={reloadReqs} /></Inset>))}
@@ -530,7 +641,7 @@ export default function AdminSnsThreadsPage() {
 
                     {cur.key === "next" && (next.length === 0 ? <Empty>올라갈 글이 없습니다.</Empty>
                         : <List>{shownNext.map((x, i) => {
-                            if (x.kind === "gap") return <GapRow key={`g-${x.date}`} date={x.date} hasDraft={x.hasDraft} onDraft={() => setTab("draft")} />;
+                            if (x.kind === "gap") return <GapRow key={`g-${x.date}`} date={x.date} hasDraft={x.hasDraft} onDraft={() => setTab("draft")} add={{ why: wait, run: () => openNew(x.date) }} />;
                             const key = postKey(x.p), at = movable.indexOf(x.p), req = requestFor(reqs, x.p);
                             return <PostRow key={`${key}-${i}`} id={key} p={x.p} now={now} req={req} onChanged={reloadReqs}
                                 act={at < 0 ? undefined : actions(false, movable, at, key, f => { const b = pickEdit(x.p); openForm({ tab: "next", key, items: nextItems, before: b, f: f ?? b }); }, req)} />;

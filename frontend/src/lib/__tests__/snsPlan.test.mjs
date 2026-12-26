@@ -312,3 +312,68 @@ test("예약 글로 옮겨진 뒤에는 자기 예약 요청 때문에 고치기
     const run = [book("r", "running", RA)], b = pickEdit(RA), c = [{ before: b, after: { ...b, body: "다" } }];
     assert.equal(checkChanges([RA], c, { others: reservingSlots(run, [RA]), nowMs: rNow }).ok, true); assert.equal(reservingSlots(run, []).length, 1);
 });
+
+// ── 줄에서 날짜·시각 정하기와 글 추가 (2026-12-26 운영자 «날짜와 시간을 지정할 수 있도록 수정해 / 추가도 할 수 있고») ──
+import { addOf, checkAdd, dependents as deps, draftView as view, freeDay, retimable, usedTags } from "../snsPlan.ts";
+
+const T0 = Date.UTC(2026, 11, 26, 6, 0);   // 한국 12/26 15:00
+const N = { date: "2027-01-05", time: "19:00", tag: "부산", body: "새 글", more: [], poll: [], more_poll: [] };
+const OLD = [{ date: "2027-01-02", time: "20:00", tag: "공연", body: "초안 하나" }];
+const BASE = "2026-12-26T05:00:00Z";
+const reqAdd = (x = {}) => ({ id: "a", status: "pending", requested_at: "2026-12-26T06:00:00Z", payload: { target: "drafts", add: N }, ...x });
+
+test("새 글 검사: 겹치는 시각·지난 시각·빈 칸을 막는다", () => {
+    const why = (x, taken = OLD, o = {}) => { const c = checkAdd({ ...N, ...x }, taken, { nowMs: T0, ...o }); return c.ok ? "" : c.why; };
+    assert.equal(why({}), "");
+    assert.equal(why({ date: "2027-01-02", time: "20:00" }), "같은 시각에 다른 글이 있음");
+    assert.match(why({ date: "2026-12-26", time: "15:10" }), /20분 안임/);
+    assert.equal(why({ date: "2026-12-26", time: "15:25" }), "");
+    assert.match(why({ date: "2026-12-26", time: "15:25" }, OLD, { ahead: 30 }), /30분 안임/);
+    assert.match(why({ body: " " }), /빈 칸/);
+    assert.match(why({ tag: "" }), /빈 칸/);
+    assert.match(why({ date: "" }), /날짜·시각이 없음/);
+    assert.match(why({ body: "가".repeat(501) }), /500자/);
+});
+
+test("새 글의 첫 날짜와 태그 고르기", () => {
+    assert.equal(freeDay([{ date: "2026-12-26" }, { date: "2026-12-27" }, { date: "2026-12-29" }], "2026-12-26", "19:00", T0), "2026-12-28");
+    assert.equal(freeDay([], "2026-12-26", "19:00", T0), "2026-12-26");
+    assert.equal(freeDay([], "2026-12-26", "15:20", T0), "2026-12-27");
+    assert.deepEqual(usedTags({ posts: [{ tag: "부산" }, { tag: "공연" }], drafts: [{ tag: "공연" }, { tag: "" }], history: [{ tag: null }] }), ["공연", "부산"]);
+});
+
+test("더한 글은 PC 가 적기 전에도 초안에 보이고, 자료가 올라온 뒤에는 한 번만 보인다", () => {
+    const v = view(OLD, [reqAdd()], [], BASE, T0);
+    assert.deepEqual(v.rows.map(r => [r.p.body, r.req?.id ?? null]), [["초안 하나", null], ["새 글", "a"]]);
+    const done = reqAdd({ status: "done", started_at: "2026-12-26T06:05:00Z", done_at: "2026-12-26T06:05:20Z" });
+    const w = view([...OLD, { ...N, hold: "초안" }], [done], [], "2026-12-26T06:05:10Z", T0);
+    assert.deepEqual(w.rows.map(r => [r.p.body, r.req?.id ?? null]), [["초안 하나", null], ["새 글", "a"]]);
+    assert.equal(view(OLD, [reqAdd({ status: "cancelled" })], [], BASE, T0).rows.length, 1);
+});
+
+test("더하면서 바로 예약: 그 줄은 예약 요청으로 보이고, 더하기만 취소할 수는 없다", () => {
+    const book = { id: "b", status: "pending", requested_at: "2026-12-26T06:00:00Z", payload: { target: "reserve", draft: N } };
+    const v = view(OLD, [reqAdd(), book], [], BASE, T0);
+    assert.equal(v.rows[1].req.id, "b"); assert.equal(v.stray.length, 0);
+    assert.equal(deps(OLD, [reqAdd(), book], [], BASE, "a"), 1);
+});
+
+test("더하지 못한 글은 까닭과 함께 남고, 시각을 바꿔 다시 더하면 사라진다", () => {
+    const bad = reqAdd({ status: "failed", done_at: "2026-12-26T06:05:00Z", result: "같은 시각에 다른 글이 있음" });
+    const v = view(OLD, [bad], [], BASE, T0);
+    assert.deepEqual([v.rows.length, v.lost.map(r => r.id)], [1, ["a"]]);
+    assert.equal(addOf(bad).body, "새 글");
+    const other = reqAdd({ id: "o", requested_at: "2026-12-26T06:06:00Z", payload: { target: "drafts", add: { ...N, body: "다른 새 글", date: "2027-01-07" } } });
+    assert.deepEqual(view(OLD, [bad, other], [], BASE, T0).lost.map(r => r.id), ["a"]);
+    const retry = reqAdd({ id: "c", requested_at: "2026-12-26T06:06:00Z", payload: { target: "drafts", add: { ...N, date: "2027-01-06" } } });
+    assert.deepEqual(view(OLD, [bad, retry], [], BASE, T0).lost, []);
+});
+
+test("PC 가 시작하기 전인 예약 글 하나 고치기만 시각을 다시 정할 수 있다", () => {
+    const p = { date: "2026-12-28", time: "19:00" }, one = (x = {}) => ({ id: "1", status: "pending", payload: { before: p, after: { ...p, time: "20:00" } }, ...x });
+    assert.equal(retimable([one()], p)?.id, "1");
+    assert.equal(retimable([one({ status: "running" })], p), null);
+    assert.equal(retimable([one({ status: "done" })], p), null);
+    assert.equal(retimable([one({ payload: { changes: [{ before: p, after: p }, { before: { date: "2026-12-29", time: "19:00" }, after: p }] } })], p), null);
+    assert.equal(retimable([one()], { date: "2026-12-29", time: "19:00" }), null);
+});
