@@ -257,6 +257,18 @@ function spreadOnce(targets: QRow[], rows: QRow[], busy: Busy[], urgency: (r: QR
     return { updates, left };
 }
 
+/** «예약 수정»으로 고른 시각을 요청할 수 없는 까닭(빈 글자 = 할 수 있음).
+ *  target 고른 시각 / booked 지금 걸린 예약 시각 / asked 이미 요청해 두고 PC 를 기다리는 시각(없으면 null) / now·leadMin 지금과 예약에 필요한 여유 */
+export function rescheduleWhy(target: string, booked: string | null, asked: string | null, now: number, leadMin: number): string {
+    const t = Date.parse(target), lead = now + leadMin * 60e3;
+    const same = (x: string | null) => !!x && Math.abs(t - Date.parse(x)) < 60e3;
+    if (booked && Date.parse(booked) < lead) return `지금 예약 시각이 ${leadMin}분 안이라 바꿀 수 없습니다`;
+    if (t < lead) return `바꿀 시각이 ${leadMin}분 안이거나 지났습니다`;
+    if (same(asked)) return "이미 요청한 시각과 같습니다";
+    if (same(booked)) return asked ? "지금 걸린 예약 시각과 같습니다 — 그대로 두려면 «요청 취소»를 누르세요" : "지금 예약 시각과 같습니다";
+    return "";
+}
+
 /** «행사일시로 배치»(운영자 2026-12-21): 보는 순서만 바꾼다. 이미 하고 있는 행사(끝나는 날 순) → 시작일별 → 끝났거나 날짜 없는 것.
  *  start·end 는 YYYY-MM-DD 나 null */
 export function eventDayGroups<T>(items: T[], span: (x: T) => { start: string | null; end: string | null }, today: string): { key: string; items: T[] }[] {

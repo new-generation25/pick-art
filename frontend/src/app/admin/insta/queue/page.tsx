@@ -28,7 +28,7 @@ import { IgHandle } from "@/app/admin/inbox/igLinks";
 import { dayTime as fmtAt, md, mdw } from "@/lib/adminTime";
 import { todayKST } from "@/lib/utils";
 import {
-    CONSENT_LABEL, DEFAULT_TIME, FEED_CAP, STORY_CAP, PENDING, dayRows, eventDayGroups, lastFeedPost, nextSlot, postedDay, postedGroups, remain, skipText, spreadTimes, urgencyKey, warningsOf, ymd,
+    CONSENT_LABEL, DEFAULT_TIME, FEED_CAP, STORY_CAP, PENDING, dayRows, eventDayGroups, lastFeedPost, nextSlot, postedDay, postedGroups, remain, rescheduleWhy, skipText, spreadTimes, urgencyKey, warningsOf, ymd,
     type Consent, type ConsentType, type QEvent, type QRow, type QStatus,
 } from "@/lib/instaQueue";
 
@@ -120,7 +120,14 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const minDay = today;
     const dateOk = !!r.planned_date && r.planned_date >= minDay;
     const open = pending || r.status === "hold" || r.status === "skipped";   // 아직 올리지 않은 줄 — 단추를 보인다
-    const toDate = (d: string) => d && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
+    // PC 를 기다리는 «예약 등록하기» 요청: PC 는 시작할 때 이 줄의 날짜·시각을 읽으므로 그 전까지는 고친 값으로 예약된다(운영자 2026-12-26
+    // «예약을 등록 한 이후(아직 반영전) 다시 수정이 안되는데 수정되도록 고쳐»). PC 가 시작한 뒤에 고치면 화면과 실제 예약이 달라지므로 잠근다
+    const { reqs: nowReqs, waiting, retarget } = useContext(NowCtx);
+    const schedReq = nowReqs.find(q => q.kind === "schedule" && q.queue_id === r.id && (q.status === "pending" || q.status === "running"));
+    const schedRunning = schedReq?.status === "running";
+    const schedWaitId = schedReq?.status === "pending" ? schedReq.id : null;
+    const canEdit = useCallback(async () => !schedWaitId || waiting(schedWaitId), [schedWaitId, waiting]);
+    const toDate = async (d: string) => d && await canEdit() && run([{ id: r.id, patch: { planned_date: d, slot: nextSlot(rows, d, r.kind, r.id), skipped_reason: null } }], `${md(d)}로 옮겼습니다`);
     // 시각은 한 시간 단위 −/+ 단추로(운영자 2026-12-09 «예약 시간은 그냥 시간 단위로 +- 버튼으로»).
     // 시각은 늘 들어 있다 — 비어 있으면 11:00(운영자 2026-12-09 «11:00 로 기본 입력이 되어있어야지», DB 기본값도 11:00)
     // 누를 때마다 목록을 다시 불러오면 깜박이고 카드가 자리를 옮긴다(운영자 2026-12-09 «하나씩 누를때 마다 적용되면(깜박이면) 10번정도를 어떻게 눌러»)
@@ -130,14 +137,17 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const [timeState, setTimeState] = useState<"" | "saving" | "saved" | "error">("");
     const saveTimer = useRef<number | undefined>(undefined);
     const pendingTime = useRef<string | null>(null);
+    const savedHour = useRef(hour);
     const saveTimeQuiet = useCallback(async (t: string) => {
         pendingTime.current = null;
         setTimeState("saving");
+        if (!await canEdit()) { setHour(savedHour.current); setTimeState("error"); return; }
         const who = email || "운영자";
         const { data, error } = await supabase.from("insta_queue")
             .update({ planned_time: t, assigned_by: who, updated_by: who, updated_at: new Date().toISOString() }).eq("id", r.id).select("id");
+        if (!error && data?.length) savedHour.current = Number(t.slice(0, 2));
         setTimeState(error || !data?.length ? "error" : "saved");
-    }, [email, r.id]);
+    }, [email, r.id, canEdit]);
     useEffect(() => () => {
         window.clearTimeout(saveTimer.current);
         if (pendingTime.current) void saveTimeQuiet(pendingTime.current);   // 저장 전에 카드가 사라져도 잃지 않게
@@ -160,7 +170,6 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     // «예약 수정»(운영자 2026-12-23 «인스타/ 올라갈것 에서 예약 수정버튼도 만들어»): 예약 완료 카드의 Business Suite 예약 시각을 바꾼다.
     // 화면은 바꿀 시각을 insta_now_requests(kind=reschedule, target_at)에 적고, PC(now_requests.py)가 Business Suite 에서 그 예약의 시각을 고친다.
     // 승인 취소로 되돌려 다시 예약하면 Business Suite 의 옛 예약이 남아 두 번 올라가므로, 예약을 새로 걸지 않고 시각만 바꾼다.
-    const { reqs: nowReqs } = useContext(NowCtx);
     const scheduled = isScheduled(r);
     const curAt = r.posted_at ? new Date(Date.parse(r.posted_at) + 9 * 3600e3).toISOString() : "";   // 한국 시각 글자
     const [rsOpen, setRsOpen] = useState(false);
@@ -169,12 +178,19 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
     const rsTarget = `${rsDate}T${String(rsHour).padStart(2, "0")}:00:00+09:00`;
     const rsLead = Date.now() + SCHEDULE_LEAD_MIN * 60e3;
     const rsLocked = !!r.posted_at && Date.parse(r.posted_at) < rsLead;   // 지금 예약 시각이 20분 안 — 바꿀 수 없다
-    const rsWhy = rsLocked ? "지금 예약 시각이 20분 안이라 바꿀 수 없습니다"
-        : Date.parse(rsTarget) < rsLead ? "바꿀 시각이 20분 안이거나 지났습니다"
-        : r.posted_at && Math.abs(Date.parse(rsTarget) - Date.parse(r.posted_at)) < 60e3 ? "지금 예약 시각과 같습니다" : "";
     const rsLast = nowReqs.find(q => q.kind === "reschedule" && q.queue_id === r.id);
-    const rsBusy = !!rsLast && (rsLast.status === "pending" || rsLast.status === "running");
-    const rescheduleBox = scheduled && rsOpen && !rsBusy ? (
+    const rsRunning = rsLast?.status === "running";
+    const rsWait = rsLast?.status === "pending" ? rsLast : null;   // PC 가 아직 시작하지 않은 요청 — 바꿀 시각을 다시 고치거나 취소할 수 있다
+    const rsWhy = rescheduleWhy(rsTarget, r.posted_at, rsWait?.target_at || null, rsLead - SCHEDULE_LEAD_MIN * 60e3, SCHEDULE_LEAD_MIN);
+    const [rsSaving, setRsSaving] = useState(false);
+    const openReschedule = () => {
+        if (!rsOpen) {   // 요청해 둔 시각이 있으면 그 시각에서 시작한다
+            const at = rsWait?.target_at ? new Date(Date.parse(rsWait.target_at) + 9 * 3600e3).toISOString() : curAt;
+            if (at) { setRsDate(at.slice(0, 10)); setRsHour(Math.min(RS_HOUR_MAX, Math.max(RS_HOUR_MIN, Number(at.slice(11, 13))))); }
+        }
+        setRsOpen(v => !v);
+    };
+    const rescheduleBox = scheduled && rsOpen && !rsRunning ? (
         <div className="flex flex-wrap items-center gap-2.5">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
                 바꿀 날
@@ -186,8 +202,10 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
                 <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{`${String(rsHour).padStart(2, "0")}:00`}</span>
                 <Button variant="default" size="xs" radius="xl" px={10} disabled={rsHour >= RS_HOUR_MAX} onClick={() => setRsHour(h => Math.min(RS_HOUR_MAX, h + 1))} aria-label="한 시간 뒤로">+</Button>
             </span>
-            <NowButton ask={{ kind: "reschedule", queue_id: r.id, event_id: r.event_id, title: r.title, target_at: rsTarget }} label="이 시각으로 예약 수정" disabled={!!rsWhy}
-                why={rsWhy || `10분 안에 PC가 Business Suite 예약을 ${fmtAt(r.posted_at)} → ${md(rsDate)} ${String(rsHour).padStart(2, "0")}:00으로 바꿉니다`} />
+            {rsWait ? <Button size="xs" radius="xl" disabled={rsSaving || !!rsWhy} title={rsWhy || "PC가 시작하기 전이라 요청한 시각만 바꿉니다"}
+                onClick={async () => { setRsSaving(true); if (await retarget(rsWait.id, rsTarget)) setRsOpen(false); setRsSaving(false); }}>이 시각으로 다시 요청</Button>
+            : <NowButton ask={{ kind: "reschedule", queue_id: r.id, event_id: r.event_id, title: r.title, target_at: rsTarget }} label="이 시각으로 예약 수정" disabled={!!rsWhy}
+                why={rsWhy || `10분 안에 PC가 Business Suite 예약을 ${fmtAt(r.posted_at)} → ${md(rsDate)} ${String(rsHour).padStart(2, "0")}:00으로 바꿉니다`} />}
             <Button variant="subtle" color="gray" size="xs" radius="xl" onClick={() => setRsOpen(false)}>닫기</Button>
             {rsWhy && <span className="text-[12px] text-ink-soft">{rsWhy}</span>}
         </div>
@@ -197,19 +215,21 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         <div className="flex flex-wrap items-center gap-2.5">
             <label className="flex items-center gap-1 text-[13px] text-ink-soft">
                 올릴 날
-                <input type="date" min={minDay} value={r.planned_date || ""} disabled={busy} onChange={e => toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
+                <input type="date" min={minDay} value={r.planned_date || ""} disabled={busy || schedRunning} onChange={e => void toDate(e.currentTarget.value)} className="pica-date" aria-label="올릴 날" />
             </label>
             <span className="flex items-center gap-1 text-[13px] text-ink-soft" role="group" aria-label="올릴 시각"
                 title={r.planned_date ? "정하면 그 시각으로 Business Suite 예약 게시 — «예약 등록하기»를 눌러야 예약됩니다" : "올릴 날을 먼저 정해 주세요"}>
                 시각
-                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || schedRunning || hour <= HOUR_MIN} onClick={() => bump(-1)} aria-label="한 시간 앞으로">−</Button>
                 <span className="pica-num min-w-[64px] text-center text-[14px] font-bold text-ink" aria-live="polite">{hmText(`${String(hour).padStart(2, "0")}:00`)}</span>
-                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || hour >= HOUR_MAX} onClick={() => bump(1)} aria-label="한 시간 뒤로">+</Button>
-                {hour !== defH && <Button variant="subtle" color="gray" size="xs" radius="xl" px={6} disabled={busy} onClick={resetTime}>11:00으로</Button>}
+                <Button variant="default" size="xs" radius="xl" px={10} disabled={busy || schedRunning || hour >= HOUR_MAX} onClick={() => bump(1)} aria-label="한 시간 뒤로">+</Button>
+                {hour !== defH && !schedRunning && <Button variant="subtle" color="gray" size="xs" radius="xl" px={6} disabled={busy} onClick={resetTime}>11:00으로</Button>}
                 <span className={`min-w-[44px] text-[12px] ${timeState === "error" ? "font-semibold text-bad" : "text-ink-soft"}`} aria-live="polite">
                     {timeState === "saving" ? "저장 중" : timeState === "saved" ? "저장됨" : timeState === "error" ? "저장 못 함" : ""}
                 </span>
             </span>
+            {schedReq && <span className="text-[12px] text-ink-soft">{schedRunning ? "PC가 예약을 거는 중이라 잠시 고칠 수 없습니다 — 끝나면 «예약 수정»으로 바꿉니다"
+                : timeLate(r.planned_date || today, timeNow, today) ? "이 시각으로는 예약할 수 없습니다 — PC가 시작하기 전에 뒤로 바꿔 주세요" : "PC가 시작하기 전까지 고치면 고친 날짜·시각으로 예약합니다"}</span>}
             {/* 순서 올리기·내리기 화살표는 뺐다 — 같은 날은 올릴 시각 순으로 올라간다(운영자 2026-12-09 «+-도 있고 화살표도 있고») */}
         </div>
     ) : null;
@@ -227,18 +247,19 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
         )}
         {r.status === "approved" && (
             // 예약 상태 표시(누르는 단추 아님) — PC 가 Business Suite 예약을 걸면 «예약 완료»로 바뀐다
-            timeLate(r.planned_date || today, timeNow, today)
+            !schedReq && timeLate(r.planned_date || today, timeNow, today)
                 ? <Pill tone="warn" title="올릴 시각이 20분 안이거나 지나 예약할 수 없습니다 — 시각을 다시 정하거나 «긴급순으로 시간 배치하기»를 누른 뒤 «예약 등록하기»를 누르세요. 누르기 전에는 올라가지 않습니다">예약 전 · 시각 지남</Pill>
                 : <NowButton ask={{ kind: "schedule", queue_id: r.id, event_id: r.event_id, title: r.title }} label="예약 등록하기" disabled={busy}
                     why={`10분 안에 PC가 Business Suite에 ${md(r.planned_date || today)} ${timeNow} 예약을 겁니다(누르기 전에는 예약하지 않습니다)`} />
         )}
     </>) : scheduled ? (<>
         <Pill tone="ok" title="Business Suite에 예약을 걸었습니다 — 시각은 «예약 수정»으로 바꾸고, 취소는 Business Suite «콘텐츠 › 예약됨»에서"><CheckCircle size={14} aria-hidden />예약 완료 · {fmtAt(r.posted_at)}</Pill>
-        {rsBusy
-            ? <Pill tone="ok" title={`요청 ${fmtAt(rsLast!.requested_at)}${rsLast!.started_at ? ` · 시작 ${fmtAt(rsLast!.started_at)}` : ""}`}>{rsLast!.status === "pending" ? "예약 수정 요청함 · 10분 안에 PC가 시작" : "예약 수정 처리 중"}</Pill>
-            : <Button variant="default" size="xs" radius="xl" disabled={rsLocked} onClick={() => setRsOpen(v => !v)}
+        {(rsWait || rsRunning) && <Pill tone="ok" title={`요청 ${fmtAt(rsLast!.requested_at)}${rsLast!.started_at ? ` · 시작 ${fmtAt(rsLast!.started_at)}` : ""}`}>
+            {rsLast!.target_at ? `${fmtAt(rsLast!.target_at)}으로 ` : ""}{rsWait ? "예약 수정 요청함 · 10분 안에 PC가 시작" : "예약 수정 처리 중"}</Pill>}
+        {rsWait && <CancelRequest id={rsWait.id} />}
+        {!rsRunning && <Button variant="default" size="xs" radius="xl" disabled={rsLocked} onClick={openReschedule}
                 title={rsLocked ? "지금 예약 시각이 20분 안이라 바꿀 수 없습니다" : rsLast?.status === "failed" ? `지난 예약 수정이 끝나지 못했습니다: ${rsLast.result || ""}` : "Business Suite에 걸린 예약 시각을 바꿉니다"}>
-                {rsLast?.status === "failed" ? "다시 예약 수정" : "예약 수정"}</Button>}
+                {rsWait ? "시각 다시 고치기" : rsLast?.status === "failed" ? "다시 예약 수정" : "예약 수정"}</Button>}
     </>) : r.posted_url ? (
         <Button component="a" href={r.posted_url} target="_blank" rel="noopener noreferrer" variant="default" size="xs" radius="xl" rightSection={<ExternalLink size={12} />}>게시물 보기</Button>
     ) : null;
@@ -255,15 +276,26 @@ function useRowActions(r: QRow, rows: QRow[], act: Act, today: string) {
 
 /** «지금 제작»·«예약 등록하기» 요청(운영자 2026-12-16 «'지금제작'도 넣어서 누르면 클로드로 연결», «예약 등록하기 버튼은 없어?» → «10분으로»).
  *  화면은 DB insta_now_requests 에 줄을 적고, PC 작업 «pick-art 지금 요청»(10분마다 collector/tools/now_requests.py check)이 Claude 로 처리한다. */
-type NowReq = { id: string; kind: "make" | "schedule" | "reschedule" | "memo"; raw_post_id: string | null; event_id: string | null; queue_id: string | null; status: string; requested_at: string; started_at: string | null; done_at: string | null; result: string | null };
+type NowReq = { id: string; kind: "make" | "schedule" | "reschedule" | "memo"; raw_post_id: string | null; event_id: string | null; queue_id: string | null; status: string; requested_at: string; started_at: string | null; done_at: string | null; result: string | null; target_at: string | null };
 type NowAsk = { kind: "make" | "schedule" | "reschedule"; raw_post_id?: string | null; event_id?: string | null; queue_id?: string | null; title?: string | null; target_at?: string | null };
-const NowCtx = createContext<{ reqs: NowReq[]; ask: (x: NowAsk) => Promise<void> }>({ reqs: [], ask: async () => {} });
+/** waiting: 그 요청을 PC 가 아직 시작하지 않았는가(DB 를 새로 읽는다) / retarget: 기다리는 «예약 수정» 요청의 바꿀 시각을 고친다 / cancel: 기다리는 요청을 취소한다 */
+type NowCtxValue = { reqs: NowReq[]; ask: (x: NowAsk) => Promise<void>; waiting: (id: string) => Promise<boolean>; retarget: (id: string, at: string) => Promise<boolean>; cancel: (id: string) => Promise<void> };
+const NowCtx = createContext<NowCtxValue>({ reqs: [], ask: async () => {}, waiting: async () => true, retarget: async () => false, cancel: async () => {} });
+function CancelRequest({ id }: { id: string }) {
+    const { cancel } = useContext(NowCtx);
+    const [busy, setBusy] = useState(false);
+    return <Button variant="default" size="xs" radius="xl" disabled={busy} title="PC가 아직 시작하지 않은 요청을 취소합니다"
+        onClick={async () => { setBusy(true); await cancel(id); setBusy(false); }}>요청 취소</Button>;
+}
 function NowButton({ ask: payload, label, disabled, why }: { ask: NowAsk; label: string; disabled?: boolean; why?: string }) {
     const { reqs, ask } = useContext(NowCtx);
     const [busy, setBusy] = useState(false);
     const last = reqs.find(q => q.kind === payload.kind && (payload.kind === "make" ? q.raw_post_id === payload.raw_post_id : q.queue_id === payload.queue_id));
     if (last && (last.status === "pending" || last.status === "running"))
-        return <Pill tone="ok" title={`요청 ${fmtAt(last.requested_at)}${last.started_at ? ` · 시작 ${fmtAt(last.started_at)}` : ""}`}>{last.status === "pending" ? `${label} 요청함 · 10분 안에 PC가 시작` : `${label} 처리 중`}</Pill>;
+        return <>
+            <Pill tone="ok" title={`요청 ${fmtAt(last.requested_at)}${last.started_at ? ` · 시작 ${fmtAt(last.started_at)}` : ""}`}>{last.status === "pending" ? `${label} 요청함 · 10분 안에 PC가 시작` : `${label} 처리 중`}</Pill>
+            {last.status === "pending" && payload.kind === "schedule" && <CancelRequest id={last.id} />}
+        </>;
     const failed = last?.status === "failed";
     return (
         <Button variant={payload.kind === "make" ? "light" : "filled"} size="xs" radius="xl" disabled={busy || disabled} title={failed ? `지난 요청이 끝나지 못했습니다: ${last?.result || ""}` : why}
@@ -562,7 +594,7 @@ const HELP = (
         <p>카드는 «고를 것» → «올라갈 것» → «게시함» 순서로 넘어갑니다. <b className="text-ink">운영자가 할 일은 «고를 것»에서 인스타에 올릴지 정해 «승인»이나 «카드뉴스 제작»을 누르는 것</b>이고(제작 요청한 카드는 만들어지면 바로 «올라갈 것»), 그다음 «올라갈 것»에서 날짜·시각을 정하고 <b className="text-ink">«예약 등록하기»나 «예약 한꺼번에 등록»을 눌러야 올라갑니다</b>(승인만 한 카드는 PC가 예약하지 않습니다).</p>
         <p>시각은 −/+ 한 시간 단위(24시간제, 기본 11:00)이고, 그 시각으로 Business Suite 예약 게시가 걸립니다. 날짜·순서·캡션을 바꾸거나 보류·반려한 카드는 PC 자동 배정이 다시 건드리지 않습니다. 카드를 누르면 카드 그림·캡션을 크게 봅니다.</p>
         <p><b className="text-ink">고를 것</b> — 인스타에 올릴지 정하는 곳입니다. 날짜·시각은 여기서 정하지 않습니다. 카드가 있으면 «승인», 카드가 아직 없으면 «카드뉴스 제작»을 누릅니다(제작 요청이 곧 승인). 누르지 않은 행사도 PC 정기 회차가 카드를 만들어 여기 «승인 기다림»으로 넣습니다. 카드 없는 행사는 피카 앱에 공개돼 있어야 만들 수 있습니다.</p>
-        <p><b className="text-ink">올라갈 것</b> — 승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고, 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각은 «예약 수정»으로 바꿉니다(10분 안에 PC가 Business Suite 예약 시각을 바꿉니다). 예약 취소는 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다. 하루에 피드 {FEED_CAP}건 · 스토리 {STORY_CAP}건, 같은 출처 피드는 7일에 1건입니다.</p>
+        <p><b className="text-ink">올라갈 것</b> — 승인한 카드를 올라갈 날·시각 순으로 보입니다. «예약 등록하기»를 누르면 10분 안에 PC가 그 시각으로 Meta Business Suite 예약을 걸고, 걸면 «예약 완료 · 시각»으로 바뀝니다. 예약 완료된 카드의 시각은 «예약 수정»으로 바꿉니다(10분 안에 PC가 Business Suite 예약 시각을 바꿉니다). 요청한 뒤에도 PC가 시작하기 전까지는 날짜·시각을 다시 고치거나 «요청 취소»를 누를 수 있습니다. 이미 걸린 예약 취소는 Business Suite «콘텐츠 › 예약됨»에서 합니다. 예약 전 카드는 «승인 취소»로 되돌릴 수 있습니다. 하루에 피드 {FEED_CAP}건 · 스토리 {STORY_CAP}건, 같은 출처 피드는 7일에 1건입니다.</p>
         <p><b className="text-ink">게시함</b> — «게시물 보기»를 누르면 실제 게시물이 열립니다.</p>
         <p><b className="text-ink">보류 · 건너뜀</b> — 운영자가 보류했거나 게시 단계가 올리지 못한 카드입니다. 승인하면 «올라갈 것»으로 가고, 거기서 날짜·시각을 정합니다.</p>
     </div>
@@ -601,7 +633,7 @@ export default function InstaQueuePage() {
 
     const load = useCallback(async () => {
         // 지금 요청(최근 3일) — 읽지 못하면 «요청함» 표시가 빠질 수 있다고 알린다
-        void supabase.from("insta_now_requests").select("id,kind,raw_post_id,event_id,queue_id,status,requested_at,started_at,done_at,result")
+        void supabase.from("insta_now_requests").select("id,kind,raw_post_id,event_id,queue_id,status,requested_at,started_at,done_at,result,target_at")
             .gte("requested_at", new Date(Date.now() - 3 * 864e5).toISOString()).order("requested_at", { ascending: false })
             .then(({ data, error }) => { setReqErr(error ? error.message : ""); if (!error) setNowReqs((data || []) as NowReq[]); });
         const [live, done, inQueue, asked] = await Promise.all([
@@ -772,10 +804,30 @@ export default function InstaQueuePage() {
         setMsg(error ? `요청하지 못했습니다: ${error.message}` : `${x.kind === "make" ? "지금 제작" : x.kind === "reschedule" ? "예약 수정" : "예약 등록"}을 요청했습니다 — 10분 안에 PC가 시작합니다(PC가 꺼져 있으면 다음 회차가 합니다)`);
         await load();
     }, [email, load, setMsg]);
+    // 요청한 뒤 PC 가 시작하기 전(pending)에만 고치거나 취소한다. PC 도 pending 인 줄만 running 으로 바꾸므로 둘이 겹치지 않는다
+    const waiting = useCallback(async (id: string) => {
+        clearAdminReadCache();   // 1분 전에 읽어 둔 상태가 아니라 지금 상태를 본다
+        const { data, error } = await supabase.from("insta_now_requests").select("status").eq("id", id).maybeSingle();
+        if (!error && (data?.status === "pending" || data?.status === "cancelled")) return true;
+        setMsg(error ? `고치지 못했습니다: ${error.message}` : "PC가 이미 예약을 걸기 시작해 고치지 못했습니다 — 끝나면 «예약 수정»으로 바꿔 주세요");
+        await load();
+        return false;
+    }, [load, setMsg]);
+    const changeWaiting = useCallback(async (id: string, patch: Partial<NowReq>, done: string, verb: string) => {
+        const { data, error } = await supabase.from("insta_now_requests").update(patch).eq("id", id).eq("status", "pending").select("id");
+        const ok = !error && !!data?.length;
+        setMsg(error ? `${verb} 못했습니다: ${error.message}` : ok ? done : `PC가 이미 시작해 ${verb} 못했습니다`);
+        await load();
+        return ok;
+    }, [load, setMsg]);
+    const retarget = useCallback((id: string, at: string) => changeWaiting(id, { target_at: at }, `요청한 시각을 ${fmtAt(at)}으로 바꿨습니다`, "고치지"), [changeWaiting]);
+    const cancel = useCallback(async (id: string) => {
+        await changeWaiting(id, { status: "cancelled", done_at: new Date().toISOString(), result: "운영자가 시작 전에 취소함" }, "요청을 취소했습니다", "취소하지");
+    }, [changeWaiting]);
     // 요청이 기다리거나 도는 동안은 1분마다 다시 읽어 끝난 것을 보인다(PC 가 바꾼 것을 보려고 관리자 읽기 기억을 비우고 읽는다)
     const nowBusy = nowReqs.some(q => q.status === "pending" || q.status === "running");
     useEffect(() => { if (!nowBusy) return; const t = window.setInterval(() => { clearAdminReadCache(); void load(); }, 60_000); return () => window.clearInterval(t); }, [nowBusy, load]);
-    const nowCtx = useMemo(() => ({ reqs: nowReqs, ask: askNow }), [nowReqs, askNow]);
+    const nowCtx = useMemo(() => ({ reqs: nowReqs, ask: askNow, waiting, retarget, cancel }), [nowReqs, askNow, waiting, retarget, cancel]);
     // 운영자 2026-12-18 «각각이 아닌 한번에 할수 있는 버튼도 만들어(상단에)»: 예약할 수 있는 승인 카드(시각이 20분 넘게 남음)
     // 가운데 예약 요청이 아직 없거나(기다림·처리 중이 아닌) 줄을 한 번에 요청한다. PC 는 기다리는 요청을 한 번에 모아 처리한다.
     const schedTargets = useMemo(() => (groups.ok || []).filter(r => !timeLate(r.planned_date || today, r.planned_time, today)
