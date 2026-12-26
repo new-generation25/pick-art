@@ -257,13 +257,32 @@ function spreadOnce(targets: QRow[], rows: QRow[], busy: Busy[], urgency: (r: QR
     return { updates, left };
 }
 
+/** 예약 시각이 지난 뒤 이만큼은 Business Suite 가 올리는 중일 수 있어 손대지 않는다(PC insta_queue.py LATE_GRACE_MIN 과 같은 값) */
+export const LATE_GRACE_MIN = 10;
+/** 걸어 둔 예약의 시각을 지금 바꿀 수 없는 까닭(빈 글자 = 바꿀 수 있음). 시각이 지난 예약도 받는다 — PC 가 올라갔는지 먼저 확인한다
+ *  (운영자 2026-12-26 «인스타 예약시간이 지난 것도 예약을 수정할수 있도록 수정해») */
+export function rescheduleLock(booked: string | null, now: number, leadMin: number): string {
+    if (!booked) return "";
+    const b = Date.parse(booked);
+    if (b >= now + leadMin * 60e3 || b <= now - LATE_GRACE_MIN * 60e3) return "";
+    return b > now ? `지금 예약 시각이 ${leadMin}분 안이라 바꿀 수 없습니다` : `지금 올라가는 중일 수 있습니다 — 예약 시각 ${LATE_GRACE_MIN}분 뒤부터 바꿀 수 있습니다`;
+}
+/** 시각이 지난 예약을 고칠 때 처음 보여 줄 새 시각: 여유 시간 뒤 첫 정각, 늦었으면 다음 날 첫 시각(한국 시각) */
+export function nextRescheduleSlot(now: number, leadMin: number, hourMin: number, hourMax: number): { date: string; hour: number } {
+    const k = new Date(now + leadMin * 60e3 + 9 * 3600e3);   // 한국 시각을 UTC 칸으로 읽는다
+    const h = k.getUTCHours() + (k.getUTCMinutes() || k.getUTCSeconds() || k.getUTCMilliseconds() ? 1 : 0);
+    if (h <= hourMax) return { date: k.toISOString().slice(0, 10), hour: Math.max(hourMin, h) };
+    return { date: new Date(k.getTime() + 864e5).toISOString().slice(0, 10), hour: hourMin };
+}
 /** «예약 수정»으로 고른 시각을 요청할 수 없는 까닭(빈 글자 = 할 수 있음).
- *  target 고른 시각 / booked 지금 걸린 예약 시각 / asked 이미 요청해 두고 PC 를 기다리는 시각(없으면 null) / now·leadMin 지금과 예약에 필요한 여유 */
-export function rescheduleWhy(target: string, booked: string | null, asked: string | null, now: number, leadMin: number): string {
+ *  target 고른 시각 / booked 지금 걸린 예약 시각 / asked 이미 요청해 두고 PC 를 기다리는 시각(없으면 null) / now·leadMin 지금과 예약에 필요한 여유 / endDay 행사 끝나는 날(모르면 null) */
+export function rescheduleWhy(target: string, booked: string | null, asked: string | null, now: number, leadMin: number, endDay: string | null = null): string {
     const t = Date.parse(target), lead = now + leadMin * 60e3;
     const same = (x: string | null) => !!x && Math.abs(t - Date.parse(x)) < 60e3;
-    if (booked && Date.parse(booked) < lead) return `지금 예약 시각이 ${leadMin}분 안이라 바꿀 수 없습니다`;
+    const lock = rescheduleLock(booked, now, leadMin);
+    if (lock) return lock;
     if (t < lead) return `바꿀 시각이 ${leadMin}분 안이거나 지났습니다`;
+    if (endDay && new Date(t + 9 * 3600e3).toISOString().slice(0, 10) > endDay) return `행사가 끝난 날(${Number(endDay.slice(5, 7))}/${Number(endDay.slice(8, 10))}) 뒤입니다`;
     if (same(asked)) return "이미 요청한 시각과 같습니다";
     if (same(booked)) return asked ? "지금 걸린 예약 시각과 같습니다 — 그대로 두려면 «요청 취소»를 누르세요" : "지금 예약 시각과 같습니다";
     return "";
