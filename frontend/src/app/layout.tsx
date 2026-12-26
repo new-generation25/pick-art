@@ -6,6 +6,7 @@ import { ColorSchemeScript, MantineProvider, createTheme } from "@mantine/core";
 import { cn } from "@/lib/utils";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { SiteAnalytics } from "@/components/SiteAnalytics";
+import { LOGO_ONCE } from "@/components/ui/LogoWord";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -77,6 +78,8 @@ export default function RootLayout({
     <html lang="ko" suppressHydrationWarning>
       <head>
         <ColorSchemeScript />
+        {/* 맨 위 줄 로고 글자를 방문마다 처음 한 번만 움직이게 (2026-12-26). 첫 그림 전에 돌아야 깜박이지 않는다 */}
+        <script dangerouslySetInnerHTML={{ __html: LOGO_ONCE }} />
         {/* Pretendard (OFL) — 공개 화면 본문 글꼴. 쓰이는 글자 묶음만 내려받는 dynamic subset */}
         <link
           rel="stylesheet"
