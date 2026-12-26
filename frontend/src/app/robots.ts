@@ -8,6 +8,10 @@ const SCRAPERS = ["AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "Bytespider", 
 
 const OPEN = { allow: ["/", "/_next/static/", "/_next/image"], disallow: ["/admin", "/api", "/settings", "/me", "/welcome", "/auth", "/venue-survey", "/venues/*/edit", "/*?*"] };
 
+// 12/26: 페이스북에 붙인 주소의 미리보기 그림·제목을 읽는 로봇. 공유 단추와 SNS 주소에는 ?utm_… 이 붙는데 «/*?*» 에 막혀 그림이 안 나왔다.
+// 사람이 붙인 주소만 읽으므로 이 로봇에게만 물음표 주소를 연다. 이름이 따로 있는 로봇은 * 규칙을 따르지 않아 나머지 막기를 그대로 옮긴다
+const LINK_PREVIEW = { ...OPEN, disallow: OPEN.disallow.filter(p => p !== "/*?*") };
+
 export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
@@ -16,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
             { userAgent: "*", ...OPEN },
             // 네이버 로봇(Yeti)도 같은 규칙 — 서치어드바이저 검증 화면에서 바로 보이게 따로 적는다(12/23)
             { userAgent: "Yeti", ...OPEN },
+            { userAgent: "facebookexternalhit", ...LINK_PREVIEW },
             { userAgent: SCRAPERS, disallow: "/" },
         ],
         sitemap: `${SITE_URL}/sitemap.xml`,
